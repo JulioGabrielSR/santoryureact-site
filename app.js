@@ -704,8 +704,36 @@ function ativarRevelar() {
   new MutationObserver(() => preparar(document)).observe($("#conteudo"), { childList: true, subtree: true });
 }
 
+/* ---------- Tema de Natal ----------
+   Liga sozinho entre CONFIG.natal.inicio e CONFIG.natal.fim (dia/mês).
+   Coloca a classe "tema-natal" no <html> (o visual fica no estilo.css) e cria a neve. */
+function natalAtivo(hoje = new Date()) {
+  const n = CONFIG.natal;
+  if (!n || !n.inicio || !n.fim) return false;
+  const num = dm => { const [d, m] = dm.split("/").map(Number); return m * 100 + d; };   // "06/01" -> 106
+  const agora = (hoje.getMonth() + 1) * 100 + hoje.getDate();
+  const ini = num(n.inicio), fim = num(n.fim);
+  return ini <= fim ? agora >= ini && agora <= fim : agora >= ini || agora <= fim;       // dez -> jan vira o ano
+}
+function temaNatal() {
+  if (!natalAtivo()) return;
+  document.documentElement.classList.add("tema-natal");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // quem pede menos movimento não vê neve
+  const neve = document.createElement("div");
+  neve.className = "neve";
+  neve.setAttribute("aria-hidden", "true");
+  // 36 flocos com posição, tamanho e velocidade variados (sempre os mesmos valores, sem sorteio)
+  for (let i = 0; i < 36; i++) {
+    const f = document.createElement("i");
+    f.style.cssText = `left:${(i * 37) % 100}%;--t:${3 + (i * 7) % 5}px;--d:${9 + (i * 5) % 9}s;--a:-${(i * 3) % 14}s;--x:${(i % 2 ? 1 : -1) * (10 + (i * 11) % 30)}px`;
+    neve.appendChild(f);
+  }
+  document.body.appendChild(neve);
+}
+
 /* ---------- Início ---------- */
 (async function iniciar() {
+  temaNatal();
   const [videos, fila, catalogo, leituras] = await Promise.all([
     carregarPlanilhaVideos(), carregarJSON("fila"), carregarJSON("catalogo"), carregarJSON("leituras")]);
   prepararDados(videos, [...fila, ...catalogo], leituras);

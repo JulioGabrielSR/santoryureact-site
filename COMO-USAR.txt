@@ -44,6 +44,10 @@ COMO USAR O SITE DO SANTORYUREACT
    Para colocar uma capa num filme, adicione  capa: "link-da-imagem",
    (sem capa, o site cria uma capa colorida automática).
 
+   TEMA DE NATAL: no dados.js, CONFIG.natal: { inicio: "01/12", fim: "06/01" }
+   liga neve + gorrinho na logo + cores de Natal entre essas datas (dia/mês)
+   e volta ao normal sozinho. Para desligar de vez: natal: false,
+
    APENAS UM DE NÓS: para obra patrocinada só para um, adicione
      para: "Julio",   ou   para: "Flávia",
    Aparece o selo "Apenas Julio/Flávia" e ela entra no filtro certo da

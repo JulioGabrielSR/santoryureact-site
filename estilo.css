@@ -240,6 +240,36 @@ h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; margin: 0; letter-sp
 .card-hover small { font-size: .7rem; opacity: .8; text-transform: uppercase; letter-spacing: .08em; }
 .card-hover b { color: var(--marrom); font-size: .95rem; line-height: 1.25; }
 .card-hover em { font-style: normal; font-size: .78rem; font-weight: 700; margin-top: 6px; color: var(--texto); }
+/* =========================================================
+   TEMA DE NATAL (só aparece com a classe "tema-natal",
+   que o app.js liga sozinho entre as datas do dados.js)
+   ========================================================= */
+/* Neve caindo (leve: só bolinhas feitas com CSS, sem imagem) */
+.neve { position: fixed; inset: 0; pointer-events: none; z-index: 15; overflow: hidden; }
+.neve i { position: absolute; top: -12px; width: var(--t); height: var(--t); border-radius: 50%;
+  background: #FBE8CF; opacity: .75; box-shadow: 0 0 6px rgba(251,232,207,.6);
+  animation: cair var(--d) linear var(--a) infinite; }
+@keyframes cair {
+  0%   { transform: translate(0, -12px); }
+  50%  { transform: translate(var(--x), 50vh); }
+  100% { transform: translate(0, 105vh); }
+}
+@media (prefers-reduced-motion: reduce) { .neve { display: none; } }
+
+/* Gorrinho de Papai Noel em cima da logo
+   (para ajustar a posição: mude --gorro-x e --gorro-y) */
+.tema-natal .logo { position: relative; --gorro-x: -4px; --gorro-y: -6px; }
+.tema-natal .logo::before { content: ""; position: absolute; left: var(--gorro-x); top: var(--gorro-y);
+  width: 34px; height: 30px; transform: rotate(-22deg); z-index: 2; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'%3E%3Cpath d='M8 44 C14 18 34 4 52 10 C46 16 44 26 46 40 Z' fill='%23C8102E'/%3E%3Ccircle cx='53' cy='10' r='7' fill='%23FBE8CF'/%3E%3Crect x='4' y='40' width='48' height='12' rx='6' fill='%23FBE8CF'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+
+/* Toque de cores de Natal: linha vermelha e verde embaixo do topo e brilho nos cards */
+.tema-natal .topo { border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, #C8102E, #FDAC2F, #1E7B3C, #FDAC2F, #C8102E) 1; }
+.tema-natal .card:hover .card-capa { outline-color: #C8102E;
+  box-shadow: 0 14px 30px rgba(0,0,0,.45), 0 0 22px rgba(200,16,46,.35); }
+
 /* Filtros Juntos / Apenas Julio / Apenas Flávia empurrados para o canto direito */
 .chips { flex: 1; }
 .chips-pessoas { display: flex; flex-wrap: wrap; gap: 6px; }  /* os 3 andam sempre juntos, alinhados à esquerda */

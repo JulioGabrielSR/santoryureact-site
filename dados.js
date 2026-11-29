@@ -15,6 +15,10 @@ const CONFIG = {
 
   leituraFechada: true,                // true = mostra "Lista de leitura fechada" | false = aberta
 
+  // TEMA DE NATAL (neve, gorrinho na logo e cores de Natal).
+  // Liga sozinho entre as datas (dia/mês) e volta ao normal depois. natal: false = desligado.
+  natal: { inicio: "01/12", fim: "06/01" },
+
   // Links extras no menu. Deixe "" (vazio) para esconder.
   linkVods: "https://cinefy.gg/santoryureact",
   linkApoie: "https://incentive.gg/SantoryuReact",                       // ex.: "https://livepix.gg/seucanal"
