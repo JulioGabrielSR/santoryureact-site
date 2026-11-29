@@ -82,6 +82,7 @@ html { scroll-behavior: smooth; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; }
   * { transition-duration: .15s !important; }
+  .podio-lugar .nome-rgb, .coroa-rgb, .podio .lugar-1::before { animation: rgb-anda 3s linear infinite !important; }   /* o RGB do 1º lugar gira sempre */
 }
 body {
   margin: 0; background: var(--fundo); color: var(--texto);
@@ -545,3 +546,455 @@ html.tema-noite body { background-image: none; }
 .pessoa-inicial { overflow: hidden; }
 .pessoa-inicial img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pessoa-inicial:has(img) { width: 104px; height: 104px; box-shadow: 0 0 0 3px var(--marrom), 0 6px 18px rgba(0,0,0,.35); }
+
+/* Faixa de aviso no topo (vem da aba "Aviso" da planilha) */
+.aviso-topo { background: #FDAC2F; color: #081B40; text-align: center; font-weight: 700; font-size: .92rem; padding: 8px 16px; line-height: 1.35; }
+.aviso-topo a { color: inherit; text-decoration: underline; }
+
+/* Ranking de apoiadores (Início e página apoiadores.html) */
+.podio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: end; margin: 8px 0 18px; }
+.podio-lugar { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); padding: 18px 14px; text-align: center; }
+.podio-lugar strong { display: block; font-size: 1.1rem; margin: 6px 0 4px; overflow-wrap: anywhere; }
+.podio-lugar small { color: var(--suave); font-size: .82rem; }
+.podio-medalha { font-size: 2rem; line-height: 1; }
+.lugar-1 { order: 2; border: 2px solid var(--marrom); padding-top: 30px; padding-bottom: 26px; }
+.lugar-1 strong { font-size: 1.3rem; color: var(--marrom); }
+.lugar-2 { order: 1; }
+.lugar-3 { order: 3; }
+.ranking { list-style: none; counter-reset: pos 3; padding: 0; margin: 0 0 30px; display: grid; gap: 8px; }
+.ranking li { counter-increment: pos; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 10px 14px; }
+.ranking li::before { content: counter(pos) "º"; color: var(--marrom); font-weight: 700; min-width: 2.2em; }
+.ranking small { color: var(--suave); margin-left: auto; }
+@media (max-width: 600px) {
+  .podio { grid-template-columns: 1fr; }
+  .lugar-1, .lugar-2, .lugar-3 { order: 0; }
+}
+.podio-pontos { display: block; font-weight: 700; color: var(--marrom); margin-bottom: 4px; }
+.ranking-pontos { color: var(--marrom); min-width: 4em; text-align: right; }
+.ranking-regras { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px 20px; margin: 0 0 36px; }
+.ranking-regras h2 { font-size: 1.3rem; margin: 0 0 8px; }
+.ranking-regras ul { margin: 10px 0; padding-left: 4px; list-style: none; display: grid; gap: 6px; }
+.ranking-regras p { color: var(--suave); }
+
+/* 1º lugar do ranking: nome em RGB (várias cores andando) e título */
+.podio-lugar .nome-rgb {
+  display: inline-block; margin-left: auto; margin-right: auto;
+  background: linear-gradient(90deg, #ff4d4d, #ffb84d, #fff24d, #4dff88, #4dd2ff, #8c6bff, #ff4dd8);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent !important; -webkit-text-fill-color: transparent;
+  animation: rgb-anda 3s linear infinite;   /* as cores vão girando */
+}
+@keyframes rgb-anda { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+.podio-titulo { display: inline-block; font-size: .8rem; font-weight: 700; color: #081B40; background: #FDAC2F; border-radius: 999px; padding: 3px 10px; margin: 2px 0 6px; }
+.podio-lugar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }   /* um item embaixo do outro, centralizado */
+.coroa-rgb { display: inline-block; animation: rgb-anda 3s linear infinite; }   /* coroa do título: mesmas cores e mesmo ritmo do nome */
+/* Borda RGB do 1º lugar: um anel arco-íris por trás da borda, girando as cores junto com o nome e a coroa */
+.podio .lugar-1 { position: relative; border-color: transparent; }
+.podio .lugar-1::before {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(#ff4d4d, #ffb84d, #fff24d, #4dff88, #4dd2ff, #8c6bff, #ff4dd8, #ff4d4d);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;   /* deixa só o anel da borda */
+  animation: rgb-anda 3s linear infinite;
+}
+
+/* ---------- Página Notas da Saga Marvel ---------- */
+.marvel-ordem { margin-bottom: 14px; }
+.marvel-cabeca, .marvel-linha { display: grid; grid-template-columns: 34px 46px 1fr 70px 70px 70px; align-items: center; gap: 12px; }
+.marvel-cabeca { padding: 0 14px 6px; color: var(--suave); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+.marvel-cabeca span:nth-child(n+4) { text-align: center; }
+.marvel-lista { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.marvel-linha { background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; padding: 6px 14px; }
+.marvel-pos { color: var(--marrom); font-weight: 800; text-align: right; }
+.marvel-capa img { width: 46px; height: 69px; object-fit: cover; border-radius: 6px; display: block; }
+.marvel-titulo strong { display: block; }
+.marvel-titulo a { color: inherit; text-decoration: none; }
+.marvel-titulo a:hover { text-decoration: underline; }
+.marvel-titulo small { color: var(--suave); font-size: .8rem; }
+.marvel-nota { text-align: center; }
+.marvel-conta { color: var(--suave); font-size: .85rem; margin-bottom: 36px; }
+@media (max-width: 700px) {
+  .marvel-cabeca { display: none; }
+  /* celular: nº e capa à esquerda; título em cima; as 3 notas embaixo, lado a lado */
+  .marvel-linha { grid-template-columns: 22px 40px 1fr 1fr 1fr; gap: 4px 10px; }
+  .marvel-pos, .marvel-capa { grid-row: span 2; }
+  .marvel-titulo { grid-column: 3 / 6; }
+  .marvel-capa img { width: 40px; height: 60px; }
+  .marvel-nota { text-align: left; }
+  .marvel-nota::before { content: attr(data-quem) " "; color: var(--suave); font-size: .75rem; font-weight: 600; }
+  .marvel-nota .nota { font-size: .95rem; }
+}
+.chip[aria-pressed="true"]:hover { background: var(--marrom); }   /* botão escolhido continua dourado com o mouse em cima */
+
+/* ---------- Página Marvel: visual novo ---------- */
+/* Topo (hero) com degradê azul → vermelho Marvel e 3 capas em leque */
+.mv-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 20px;
+  margin: 28px 0 30px; padding: 34px 36px; border-radius: 22px; border: 1px solid rgba(253,172,47,.35);
+  background: radial-gradient(circle at 85% 30%, rgba(230,36,41,.45), transparent 55%), linear-gradient(120deg, #0F2553 0%, #081B40 55%, #3a0d1a 100%);
+  box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+.mv-selo { display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: #E62429; padding: 5px 10px; border-radius: 6px; }
+.mv-hero h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.05; margin: 14px 0 8px; color: #FBE8CF; }
+.mv-hero h1 em { font-style: normal; color: #E62429; text-shadow: 0 0 24px rgba(230,36,41,.5); }
+.mv-hero p { color: #C4BCAE; max-width: 34em; margin: 0; }
+.mv-numeros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.mv-numeros div { background: rgba(8,27,64,.65); border: 1px solid rgba(253,172,47,.3); border-radius: 14px; padding: 10px 16px; min-width: 110px; }
+.mv-numeros strong { display: block; font-size: 1.7rem; color: #FDAC2F; line-height: 1.1; }
+.mv-numeros small { color: #C4BCAE; font-size: .78rem; }
+.mv-hero-capas { position: relative; height: 250px; }
+.mv-hero-capas > * { position: absolute; top: 10px; width: 140px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; box-shadow: 0 14px 30px rgba(0,0,0,.5); border: 2px solid rgba(251,232,207,.15); }
+.mv-hero-capas > :nth-child(1) { left: 50%; transform: translateX(-50%); z-index: 3; top: 0; width: 155px; }
+.mv-hero-capas > :nth-child(2) { left: 50%; transform: translateX(-120%) rotate(-9deg); z-index: 2; }
+.mv-hero-capas > :nth-child(3) { left: 50%; transform: translateX(20%) rotate(9deg); z-index: 1; }
+
+.mv-sub { font-size: 1.5rem; margin: 6px 0 14px; }
+
+/* Pódio Top 3 com capas grandes */
+.mv-podio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: end; margin-bottom: 26px; }
+.mv-podio-item { text-align: center; background: var(--cartao); border: 1px solid var(--borda); border-radius: 18px; padding: 16px 14px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mv-podio-capa { position: relative; width: 120px; }
+.mv-podio-capa img, .mv-podio-capa .capa-falsa { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; display: block; box-shadow: 0 10px 24px rgba(0,0,0,.4); }
+.mv-medalha { position: absolute; top: -12px; right: -12px; font-size: 2rem; filter: drop-shadow(0 3px 6px rgba(0,0,0,.5)); }
+.mv-lugar-1 { order: 2; border: 2px solid #FDAC2F; box-shadow: 0 0 30px rgba(253,172,47,.18); padding-top: 22px; }
+.mv-lugar-1 .mv-podio-capa { width: 150px; }
+.mv-lugar-2 { order: 1; }
+.mv-lugar-3 { order: 3; }
+
+/* Favoritos de cada um */
+.mv-favs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 30px; }
+.mv-fav { display: flex; align-items: center; gap: 14px; background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px; padding: 12px 16px; }
+.mv-fav-capa { width: 54px; flex: none; }
+.mv-fav-capa img, .mv-fav-capa .capa-falsa { width: 54px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; display: block; }
+.mv-fav small { display: block; color: var(--suave); font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; }
+.mv-fav strong { display: block; font-size: 1.05rem; margin: 2px 0 4px; }
+
+/* Notas em "pílulas" coloridas pela faixa */
+.nota { display: inline-block; min-width: 3.2em; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 1rem; text-align: center; border: 1px solid transparent; }
+.nota-alem { background: rgba(253,172,47,.18); border-color: #FDAC2F; color: #FDAC2F; box-shadow: 0 0 14px rgba(253,172,47,.35); }
+.nota-9 { background: rgba(77,255,136,.12); color: #6dffa0; }
+.nota-8 { background: rgba(77,210,255,.12); color: #6fdcff; }
+.nota-7 { background: rgba(255,184,77,.12); color: #ffc46d; }
+.nota-0 { background: rgba(255,77,77,.14); color: #ff7a7a; }
+.nota-vazia { color: var(--suave); }
+.marvel-media .nota { font-size: 1.1rem; outline: 2px solid rgba(251,232,207,.15); }
+.mv-podio-media .nota { font-size: 1.25rem; }
+
+/* Linhas da lista: leve destaque ao passar o mouse */
+.marvel-linha { transition: transform .15s, border-color .15s; }
+.marvel-linha:hover { transform: translateX(4px); border-color: #FDAC2F; }
+.marvel-cabeca, .marvel-linha { grid-template-columns: 34px 46px 1fr 80px 80px 86px; }
+
+@media (max-width: 800px) {
+  .mv-hero { grid-template-columns: 1fr; padding: 26px 22px; }
+  .mv-hero-capas { display: none; }
+  .mv-podio { gap: 10px; }
+  .mv-podio-capa { width: 80px; } .mv-lugar-1 .mv-podio-capa { width: 96px; }
+  .mv-podio-item strong { font-size: .85rem; }
+  .mv-favs { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .marvel-linha { grid-template-columns: 22px 40px 1fr 1fr 1fr; }
+  .nota { min-width: 0; padding: 2px 8px; }
+}
+@media (max-width: 560px) {
+  .mv-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mv-numeros div { min-width: 0; padding: 8px 10px; }
+  .mv-numeros strong { font-size: 1.3rem; }
+  .mv-podio { gap: 6px; }
+  .mv-podio-item { min-width: 0; padding: 12px 6px 14px; }
+  .mv-podio-capa { width: 100%; max-width: 78px; } .mv-lugar-1 .mv-podio-capa { max-width: 92px; }
+  .mv-medalha { font-size: 1.5rem; top: -10px; right: -8px; }
+  .mv-podio-item strong { font-size: .78rem; overflow-wrap: anywhere; }
+  .mv-podio-media .nota { font-size: 1rem; }
+}
+
+/* ---------- Página Vídeos: mesmo estilo da Marvel, em vermelho YouTube ---------- */
+.vd-hero { background: radial-gradient(circle at 85% 30%, rgba(253,172,47,.42), transparent 55%), linear-gradient(120deg, #0F2553 0%, #081B40 55%, #16305F 100%); }
+.vd-selo { background: #FDAC2F; }
+.vd-hero h1 em { color: #FDAC2F; text-shadow: 0 0 24px rgba(253,172,47,.5); }
+/* 3 miniaturas em leque */
+.vd-hero-thumbs { position: relative; height: 210px; }
+.vd-hero-thumbs > * { position: absolute; top: 40px; left: 50%; width: 220px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; box-shadow: 0 14px 30px rgba(0,0,0,.5); border: 2px solid rgba(251,232,207,.15); }
+.vd-hero-thumbs > :nth-child(1) { transform: translateX(-50%); z-index: 3; top: 30px; width: 240px; }
+.vd-hero-thumbs > :nth-child(2) { transform: translateX(-95%) translateY(-28px) rotate(-8deg); z-index: 2; }
+.vd-hero-thumbs > :nth-child(3) { transform: translateX(-5%) translateY(38px) rotate(7deg); z-index: 1; }
+
+/* Destaque do próximo vídeo */
+.vd-proximo { display: grid; grid-template-columns: 320px 1fr; gap: 22px; align-items: center; text-decoration: none; color: inherit;
+  background: var(--cartao); border: 2px solid #FDAC2F; border-radius: 18px; padding: 14px; margin-bottom: 30px;
+  box-shadow: 0 0 30px rgba(253,172,47,.15); transition: transform .15s; }
+.vd-proximo:hover { transform: translateY(-2px); }
+.vd-proximo-thumb { position: relative; display: block; }
+.vd-proximo-thumb img, .vd-proximo-thumb .capa-falsa { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; }
+.vd-play { position: absolute; inset: 0; margin: auto; width: 58px; height: 40px; border-radius: 12px; background: #FDAC2F; color: #081B40; display: grid; place-items: center; font-size: 1.1rem; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+.vd-proximo-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.vd-tag { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #081B40; background: #FDAC2F; padding: 4px 9px; border-radius: 6px; }
+.vd-proximo-info strong { font-size: 1.35rem; line-height: 1.25; }
+.vd-proximo-info small { color: var(--suave); }
+.vd-proximo-info small b { color: var(--marrom); }
+
+/* Miniatura nas linhas da lista (só na página Vídeos; no Início continua sem) */
+.lv-thumb { display: none; }
+.pg-videos .lv-thumb { display: block; flex: 0 0 120px; }
+.pg-videos .lv-thumb img { width: 120px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }
+.pg-videos .linha-video { padding: 10px 16px; }
+.pg-videos .linha-video:hover { border-color: #FDAC2F; transform: translateX(4px); }
+.pg-videos .linha-video:hover .lv-pos { background: #FDAC2F; color: #081B40; }
+
+@media (max-width: 800px) {
+  .vd-hero-thumbs { display: none; }
+  .vd-proximo { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .pg-videos .lv-thumb { flex-basis: 84px; }
+  .pg-videos .lv-thumb img { width: 84px; }
+  .pg-videos .linha-video { gap: 10px; padding: 8px 10px; }
+  .vd-proximo-info strong { font-size: 1.1rem; }
+}
+/* Bloco no lugar da miniatura (vídeos sem imagem) */
+.vd-falsa { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px;
+  background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.12), transparent 50%), linear-gradient(135deg, #FDAC2F, #c77d12); }
+.vd-hero-thumbs > .vd-falsa { position: absolute; width: 220px; }
+.vd-falsa-play { width: 56px; height: 40px; border-radius: 12px; background: #fff; color: #FDAC2F; display: grid; place-items: center; font-size: 1.1rem; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.vd-falsa-num { position: absolute; left: 10px; bottom: 8px; font-weight: 800; color: #081B40; font-size: .95rem; }
+.vd-proximo .vd-falsa-play { width: 72px; height: 50px; font-size: 1.4rem; }
+.lv-info strong, .lv-info small, .vd-proximo-info strong { overflow-wrap: anywhere; }   /* títulos que são links longos quebram a linha em vez de vazar da tela */
+
+/* ---------- Página Cronograma: mesmo estilo da Marvel, em roxo Twitch ---------- */
+.cr-hero { background: radial-gradient(circle at 85% 30%, rgba(253,172,47,.45), transparent 55%), linear-gradient(120deg, #0F2553 0%, #081B40 55%, #16305F 100%); }
+.cr-selo { background: #FDAC2F; }
+.cr-hero h1 em { color: #FDAC2F; text-shadow: 0 0 24px rgba(253,172,47,.55); }
+/* Cartão da próxima live dentro do topo */
+.pg-cron .cr-hero .prox { background: rgba(8,27,64,.7); border: 2px solid #FDAC2F; box-shadow: 0 0 30px rgba(253,172,47,.25); }
+.pg-cron .cr-hero .prox::after { background: #FDAC2F; opacity: .18; }
+.pg-cron .cr-hero .prox-rotulo { color: #FDAC2F; }
+.pg-cron .cr-hero .prox .btn { background: #FDAC2F; border-color: #FDAC2F; color: #081B40; }
+.pg-cron .contagem div { background: rgba(253,172,47,.16); }
+/* "Quer ver algo na live?" ocupa a largura toda */
+.pg-cron .cron-topo { grid-template-columns: 1fr; margin: 0 0 28px; }
+.pg-cron .dica { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+.pg-cron .dica h2 { margin: 0; }
+.pg-cron .dica p { flex: 1 1 320px; margin: 0; }
+/* Dias da semana */
+.pg-cron .dia { transition: transform .15s, border-color .15s; }
+.pg-cron .dia:hover { transform: translateY(-3px); border-color: #FDAC2F; }
+.pg-cron .dia.hoje { border: 2px solid #FDAC2F; box-shadow: 0 0 26px rgba(253,172,47,.22); }
+.pg-cron .tag-hoje { background: #FDAC2F; color: #081B40; }
+.pg-cron .evento { border-left-color: #FDAC2F; }
+.pg-cron .evento-hora { display: inline-block; background: rgba(253,172,47,.18); color: #FDAC2F; padding: 2px 8px; border-radius: 999px; }
+@media (max-width: 800px) {
+  .cr-hero .prox { margin-top: 6px; }
+}
+
+/* Vídeos e Cronograma usam as cores do canal (azul noite, creme, dourado). Só a página Marvel usa vermelho. */
+.vd-selo, .cr-selo { color: #081B40; }
+.vd-hero h1 em, .cr-hero h1 em { text-shadow: 0 0 24px rgba(253,172,47,.4); }
+
+/* ---------- Início: faixa "Próxima live" no estilo novo (cores do canal) ---------- */
+.faixa.fx { display: grid; grid-template-columns: auto 1fr auto auto; grid-template-areas: none; align-items: center; gap: 18px 26px;
+  margin: 24px 0 8px; padding: 18px 22px; border-radius: 22px; border: 1px solid rgba(253,172,47,.35);
+  background: radial-gradient(circle at 80% 20%, rgba(253,172,47,.22), transparent 55%), linear-gradient(120deg, #0F2553 0%, #081B40 60%, #16305F 100%);
+  box-shadow: 0 16px 40px rgba(0,0,0,.3); }
+.fx > * { grid-area: auto; }
+.fx-capa { width: 72px; }
+.fx-capa img { width: 72px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; display: block; box-shadow: 0 8px 20px rgba(0,0,0,.45); border: 2px solid rgba(253,172,47,.4); }
+.fx-icone { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 16px; background: rgba(253,172,47,.15); font-size: 2rem; }
+.fx-info { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.fx-rotulo { display: inline-flex; align-items: center; gap: 8px; font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #081B40; background: #FDAC2F; padding: 4px 10px; border-radius: 6px; }
+.fx-rotulo .pulso { flex: 0 0 8px; width: 8px; height: 8px; background: #081B40; }
+.fx-info strong { font-family: var(--titulo); font-size: 1.7rem; line-height: 1.15; color: #FBE8CF; }
+.fx-quando { color: #C4BCAE; font-size: .92rem; }
+.fx .status-twitch { margin: 6px 0 0; }
+.fx-contagem { display: flex; gap: 8px; }
+.fx-contagem div { min-width: 58px; text-align: center; background: rgba(8,27,64,.75); border: 1px solid rgba(253,172,47,.3); border-radius: 12px; padding: 8px 4px; }
+.fx-contagem b { display: block; font-family: var(--titulo); font-size: 1.6rem; line-height: 1.1; color: #FDAC2F; font-variant-numeric: tabular-nums; }
+.fx-contagem small { font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: #C4BCAE; }
+.fx .faixa-acoes { flex-direction: column; margin: 0; }
+.fx .faixa-acoes .btn { justify-content: center; }
+@media (max-width: 1000px) {
+  .faixa.fx { grid-template-columns: auto 1fr; }
+  .fx-contagem, .fx .faixa-acoes { grid-column: 1 / -1; }
+  .fx .faixa-acoes { flex-direction: row; }
+  .fx .faixa-acoes .btn { flex: 1; }
+}
+@media (max-width: 560px) {
+  .faixa.fx { padding: 16px; gap: 14px; }
+  .fx-capa, .fx-capa img { width: 56px; }
+  .fx-icone { width: 56px; height: 56px; }
+  .fx-info strong { font-size: 1.3rem; }
+  .fx-contagem div { flex: 1; min-width: 0; }
+}
+
+/* ---------- Página Redes: estilo novo (cores do canal) ---------- */
+.rd-hero-icones { position: relative; height: 200px; }
+.rd-hero-icones .rede-icone { position: absolute; width: 84px; height: 84px; border-radius: 24px; box-shadow: 0 12px 28px rgba(0,0,0,.45); }
+.rd-hero-icones .rede-icone.tem-logo img { width: 44px; height: 44px; }
+.rd-hero-icones .rede-icone.tem-logo.cheio img { width: 66px; height: 66px; }
+.rd-hero-icones > :nth-child(1) { left: 50%; top: 56px; transform: translateX(-50%) scale(1.15); z-index: 3; }
+.rd-hero-icones > :nth-child(2) { left: 50%; top: 18px; transform: translateX(-170%) rotate(-10deg); z-index: 2; }
+.rd-hero-icones > :nth-child(3) { left: 50%; top: 18px; transform: translateX(70%) rotate(10deg); z-index: 2; }
+.rd-hero-icones > :nth-child(4) { left: 50%; top: 110px; transform: translateX(-210%) rotate(8deg); z-index: 1; }
+.rd-hero-icones > :nth-child(5) { left: 50%; top: 110px; transform: translateX(110%) rotate(-8deg); z-index: 1; }
+.rd-selo { color: #081B40; }
+.rd-hero h1 em { text-shadow: 0 0 24px rgba(253,172,47,.4); }
+
+/* Destaque da rede principal (Twitch) */
+.rd-destaque { display: flex; align-items: center; gap: 20px; text-decoration: none; color: inherit; margin-bottom: 30px; padding: 20px 24px; border-radius: 20px;
+  background: radial-gradient(circle at 90% 50%, rgba(253,172,47,.18), transparent 55%), var(--cartao); border: 2px solid #FDAC2F; box-shadow: 0 0 30px rgba(253,172,47,.15); transition: transform .15s; }
+.rd-destaque:hover { transform: translateY(-2px); }
+.rd-destaque .rede-icone { flex: 0 0 72px; height: 72px; border-radius: 20px; }
+.rd-destaque .rede-icone.tem-logo img { width: 38px; height: 38px; }
+.rd-destaque-info { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.rd-tag { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #081B40; background: #FDAC2F; padding: 3px 9px; border-radius: 6px; }
+.rd-destaque-info strong { font-family: var(--titulo); font-size: 1.6rem; line-height: 1.1; }
+.rd-destaque-info small { color: var(--suave); }
+
+/* Cartões das redes */
+.pg-redes .redes { margin: 0 0 30px; }
+.pg-redes .rede { padding: 18px 20px; border-radius: 18px; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.pg-redes .rede:hover { transform: translateY(-3px); border-color: #FDAC2F; box-shadow: 0 10px 26px rgba(253,172,47,.12); }
+.pg-redes .rede .rede-icone { flex-basis: 56px; height: 56px; border-radius: 16px; }
+.pg-redes .rede-seta { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(253,172,47,.4); font-size: 1rem; transition: background-color .15s, color .15s; }
+.pg-redes .rede:hover .rede-seta { background: #FDAC2F; color: #081B40; }
+
+@media (max-width: 800px) {
+  .rd-hero-icones { display: none; }
+}
+@media (max-width: 560px) {
+  .rd-destaque { flex-wrap: wrap; padding: 16px; gap: 14px; }
+  .rd-destaque .btn { width: 100%; justify-content: center; }
+  .rd-destaque-info strong { font-size: 1.3rem; }
+}
+/* Redes: topo nas cores do canal (sem o vermelho da Marvel) */
+.rd-hero { background: radial-gradient(circle at 85% 30%, rgba(253,172,47,.30), transparent 55%), linear-gradient(120deg, #0F2553 0%, #081B40 55%, #16305F 100%); }
+.rd-selo { background: #FDAC2F; }
+.rd-hero h1 em { color: #FDAC2F; }
+/* Redes principais (Twitch e YouTube) lado a lado */
+.rd-destaques { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 30px; }
+.rd-destaques .rd-destaque { margin-bottom: 0; }
+
+/* ---------- Filtros e botões de escolha (todas as páginas): visual novo ---------- */
+/* A barra de filtros vira um painel */
+.filtros { background: linear-gradient(120deg, rgba(15,37,83,.9), rgba(8,27,64,.9)); border: 1px solid var(--borda); border-radius: 18px; padding: 12px 14px; box-shadow: 0 10px 26px rgba(0,0,0,.18); }
+/* Botões (chips) */
+.chip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid rgba(251,232,207,.12); background: rgba(251,232,207,.04); color: #C4BCAE; font-weight: 700; letter-spacing: .01em;
+  transition: background-color .2s, border-color .2s, color .2s, transform .15s, box-shadow .2s; }
+.chip:hover { border-color: rgba(253,172,47,.7); color: #FBE8CF; background: rgba(253,172,47,.08); transform: translateY(-1px); }
+.chip[aria-pressed="true"], .chip[aria-pressed="true"]:hover {
+  background: linear-gradient(135deg, #FDAC2F, #ffc766); border-color: #FDAC2F; color: #081B40; box-shadow: 0 4px 16px rgba(253,172,47,.35); transform: none; }
+/* Numerozinho dentro do botão */
+.chip-n { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: .72rem; font-weight: 800;
+  background: rgba(251,232,207,.1); color: #FBE8CF; }
+.chip[aria-pressed="true"] .chip-n { background: #081B40; color: #FDAC2F; }
+/* Caixa de ordenar e busca no mesmo estilo */
+.ordem { height: 36px; border: 1px solid rgba(251,232,207,.12); background-color: rgba(251,232,207,.04); color: #FBE8CF; font-weight: 700; cursor: pointer; transition: border-color .2s; }
+.ordem:hover, .ordem:focus { border-color: #FDAC2F; outline: none; }
+.busca input { height: 38px; border: 1px solid rgba(251,232,207,.12); background: rgba(251,232,207,.04); }
+/* Separadorzinho antes do grupo Juntos / Apenas Julio / Apenas Flávia */
+.chips-pessoas { padding-left: 10px; border-left: 1px solid rgba(251,232,207,.12); }
+@media (max-width: 700px) {
+  .filtros { padding: 10px; }
+  .chips-pessoas { padding-left: 0; border-left: none; }
+}
+/* Organização do painel: busca + ordenar em cima, botões embaixo (linha inteira) */
+.filtros { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; }
+.filtros .busca { max-width: 420px; }
+.filtros .chips { grid-column: 1 / -1; order: 3; padding-top: 10px; border-top: 1px solid rgba(251,232,207,.08); }
+.filtros > label:last-child { margin-left: 0; justify-self: end; }
+.filtros > label[hidden] { display: none; }
+@media (max-width: 560px) {
+  .filtros .busca { max-width: none; }
+}
+.filtros .chips:empty { display: none; }   /* página Vídeos não tem botões */
+@media (max-width: 700px) {
+  /* celular: busca e ordenar um embaixo do outro; botões deslizam para o lado dentro do painel */
+  .filtros { grid-template-columns: 1fr; }
+  .filtros > label:last-child { justify-self: stretch; }
+  .filtros .ordem { width: 100%; }
+  .filtros .chips { margin: 0; width: auto; padding: 10px 0 2px; }
+  .chips-pessoas { flex: 0 0 auto; flex-wrap: nowrap; }
+}
+
+/* ---------- TESTE: fundo com brilho suave nos cantos (opção 1) ----------
+   Uma camada fixa atrás de tudo, só com tons de azul (o dourado fraco ficava com cara de "sujo"):
+   brilhos azuis nos cantos. Não se move quando a página rola.
+   Para desfazer: apague este bloco. */
+html.tema-noite body { position: relative; }
+html.tema-noite body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 60% at 8% 0%, rgba(45,85,170,.45), transparent 70%),
+    radial-gradient(ellipse 65% 55% at 100% 100%, rgba(60,110,205,.55), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 95% 15%, rgba(30,62,125,.75), transparent 70%),
+    #081B40;
+}
+
+/* =====================================================================
+   ANIMAÇÕES NOVAS (escolhidas pelo Julio): "Entrada dos topos" e "Brilho passando"
+   Usam !important para funcionar mesmo em PCs com "reduzir animações" ligado.
+   Para desligar uma delas, apague o bloco correspondente.
+   ===================================================================== */
+
+/* ---------- 1. Entrada dos topos ----------
+   Ao abrir a página: o quadro do topo aparece, depois selo, título, texto e números
+   sobem um depois do outro, e as capas/ícones da direita entram deslizando. */
+@keyframes entra-quadro { from { opacity: 0; scale: .97; } to { opacity: 1; scale: 1; } }
+@keyframes entra-baixo { from { opacity: 0; translate: 0 22px; } to { opacity: 1; translate: 0 0; } }
+@keyframes entra-lado { from { opacity: 0; translate: 46px 0; } to { opacity: 1; translate: 0 0; } }
+
+.mv-hero, .faixa.fx { animation: entra-quadro .6s cubic-bezier(.2,.8,.2,1) both !important; }
+.mv-hero-texto > *, .fx > * { animation: entra-baixo .6s cubic-bezier(.2,.8,.2,1) both !important; }
+.mv-hero-texto > :nth-child(1), .fx > :nth-child(1) { animation-delay: .15s !important; }
+.mv-hero-texto > :nth-child(2), .fx > :nth-child(2) { animation-delay: .25s !important; }
+.mv-hero-texto > :nth-child(3), .fx > :nth-child(3) { animation-delay: .35s !important; }
+.mv-hero-texto > :nth-child(4), .fx > :nth-child(4) { animation-delay: .45s !important; }
+/* lado direito do topo: capas da Marvel, telinhas dos Vídeos, ícones das Redes, próxima live do Cronograma */
+.mv-hero-capas > *, .vd-hero-thumbs > *, .rd-hero-icones > *, .cr-hero > .prox { animation: entra-lado .7s cubic-bezier(.2,.8,.2,1) both !important; }
+.mv-hero-capas > :nth-child(1), .vd-hero-thumbs > :nth-child(1), .rd-hero-icones > :nth-child(1), .cr-hero > .prox { animation-delay: .4s !important; }
+.mv-hero-capas > :nth-child(2), .vd-hero-thumbs > :nth-child(2), .rd-hero-icones > :nth-child(2) { animation-delay: .55s !important; }
+.mv-hero-capas > :nth-child(3), .vd-hero-thumbs > :nth-child(3), .rd-hero-icones > :nth-child(3) { animation-delay: .7s !important; }
+.rd-hero-icones > :nth-child(4) { animation-delay: .85s !important; }
+.rd-hero-icones > :nth-child(5) { animation-delay: 1s !important; }
+/* destaques logo abaixo do topo */
+.mv-podio-item, .rd-destaque, .vd-proximo, .podio-lugar { animation: entra-baixo .6s cubic-bezier(.2,.8,.2,1) both !important; animation-delay: .5s !important; }
+.mv-podio-item:nth-child(2), .rd-destaque:nth-child(2), .podio-lugar:nth-child(2) { animation-delay: .62s !important; }
+.mv-podio-item:nth-child(3), .podio-lugar:nth-child(3) { animation-delay: .74s !important; }
+
+/* ---------- 2. Brilho passando ----------
+   De tempos em tempos (a cada 6 segundos) uma faixa de luz atravessa os destaques:
+   1º lugar dos pódios, próxima live do Início, redes principais e próximo vídeo. */
+@keyframes brilho-passa { 0%, 68% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+.mv-lugar-1, .podio .lugar-1, .faixa.fx, .rd-destaque, .vd-proximo { position: relative; }
+.mv-lugar-1::after, .podio .lugar-1::after, .faixa.fx::after, .rd-destaque::after, .vd-proximo::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+  background: linear-gradient(110deg, transparent 38%, rgba(251,232,207,.16) 47%, rgba(255,255,255,.28) 50%, rgba(251,232,207,.16) 53%, transparent 62%);
+  background-size: 250% 100%; background-repeat: no-repeat;
+  animation: brilho-passa 6s ease-in-out 1.2s infinite !important;
+}
+.rd-destaque:nth-child(2)::after { animation-delay: 2.2s !important; }   /* YouTube brilha um pouco depois da Twitch */
+
+/* ---------- Topo padrão (Catálogo, Em breve, Apoiadores, Quem somos): cores do canal ---------- */
+.hero-canal { background: radial-gradient(circle at 85% 30%, rgba(60,110,205,.40), transparent 55%), linear-gradient(120deg, #0F2553 0%, #081B40 55%, #16305F 100%); }
+.hero-canal .mv-selo { background: #FDAC2F; color: #081B40; }
+.hero-canal h1 em { color: #FDAC2F; text-shadow: 0 0 24px rgba(253,172,47,.35); }
+.hero-canal.sem-lado { grid-template-columns: 1fr; }
+
+/* ---------- Títulos de seção: barrinha dourada à esquerda no lugar da pincelada ---------- */
+.secao-topo h2::after { display: none !important; }
+.secao-topo h2, .mv-sub { padding-left: 14px; border-left: 4px solid #FDAC2F; border-radius: 2px; line-height: 1.15; }
+
+/* ---------- Quem somos: contorno RGB nos cartões de Julio e Flávia e nomes em RGB (o @ continua dourado) ---------- */
+.pessoa { position: relative; border-color: transparent !important; }
+.pessoa::before {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(#ff4d4d, #ffb84d, #fff24d, #4dff88, #4dd2ff, #8c6bff, #ff4dd8, #ff4d4d);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;   /* deixa só o anel do contorno */
+  animation: rgb-anda 3s linear infinite !important;
+}
+.pessoa strong {
+  display: inline-block;
+  background: linear-gradient(90deg, #ff4d4d, #ffb84d, #fff24d, #4dff88, #4dd2ff, #8c6bff, #ff4dd8);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  animation: rgb-anda 3s linear infinite !important;
+}

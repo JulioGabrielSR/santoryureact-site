@@ -24,10 +24,11 @@ const CONFIG = {
   linkApoie: "https://incentive.gg/SantoryuReact",                       // ex.: "https://livepix.gg/seucanal"
 
   // Redes sociais (página "Redes"). Deixe url "" para esconder uma rede.
+  // principal: true = aparece em destaque, no topo da página Redes.
   redes: [
-    { nome: "Twitch",    url: "https://twitch.tv/santoryureact",     texto: "Lives e reacts ao vivo" },
-    { nome: "Cinefy",    url: "https://cinefy.gg/santoryureact",     texto: "Reacts completos de filmes e séries" },
-    { nome: "YouTube",   url: "https://www.youtube.com/@SantoryuReact", texto: "Cortes e reacts completos" },
+    { nome: "Twitch",    url: "https://twitch.tv/santoryureact",     texto: "Nossas Lives", principal: true },
+    { nome: "Cinefy",    url: "https://cinefy.gg/santoryureact",     texto: "VODs Completas" },
+    { nome: "YouTube",   url: "https://www.youtube.com/@SantoryuReact", texto: "Nosso Canal Principal", principal: true },
     { nome: "Instagram do canal", icone: "instagram", url: "https://instagram.com/santoryureactofc", texto: "@santoryureactofc" },
     { nome: "Instagram do Julio", icone: "instagram", url: "https://instagram.com/julio.gos",        texto: "@julio.gos" },
     { nome: "Instagram da Flávia", icone: "instagram", url: "https://instagram.com/flavia_hochs",    texto: "@flavia_hochs" },
@@ -37,7 +38,22 @@ const CONFIG = {
   ]
 };
 
+/* ---------- PLANILHA GOOGLE (cronograma, obras, leituras e aviso) ----------
+   Cole entre as aspas o link de "Publicar na Web" (formato CSV) de cada aba.
+   Com o link preenchido, o site usa a PLANILHA no lugar dos dados daqui e dos arquivos dados/*.json.
+   Mudar a planilha NÃO gasta créditos do Netlify. Leva alguns minutos para aparecer no site.
+   Link vazio "" = o site continua usando os dados de sempre.
+   Passo a passo: pasta "Planilha do site", arquivo COMO-FAZER.txt */
+const PLANILHA = {
+  cronograma: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=1383854422",   // aba Cronograma
+  obras: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=726529522",        // aba Obras (fila + catálogo juntos)
+  leituras: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=1902605512",     // aba Leituras
+  aviso: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=1965521444",        // aba Aviso (faixa no topo do site)
+  marvel: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=999268401"        // aba Marvel (notas da saga Marvel)
+};
+
 /* ---------- 2. CRONOGRAMA DA SEMANA ----------
+   (se a aba Cronograma da planilha estiver ligada lá em cima, ela manda e isto aqui é só reserva)
    Repete toda semana. Para cada dia, liste o que vai rolar. Exemplo:
      terca: [
        { inicio: "19:00", fim: "22:00", titulo: "Bugonia", tipo: "filme", detalhe: "Filme da semana", indicadoPor: "Harley" }
@@ -46,7 +62,7 @@ const CONFIG = {
    Dia sem live: deixe []  */
 const CRONOGRAMA = {
   segunda: [
-    { inicio: "11:30", fim: "16:30", titulo: "Invencível", tipo: "Animação", detalhe: "2 Temporada Episódio 06 até Episódio 08 + Especial Eve", patrocinadoPor: "Meta" }
+    { inicio: "11:30", fim: "16:30", titulo: "Invencível", tipo: "Animação", detalhe: "2 Temporada Episódio 06 até Episódio 08 + Especial Eve", patrocinadoPor: "Meta", capa: "capas/invencivel.jpg" }
   ],
   terca: [
     { inicio: "11:30", fim: "16:30", titulo: "Gameplay Wuthering Waves", tipo: "jogo" },
@@ -146,33 +162,21 @@ const QUEM_SOMOS_PESSOAS = [
 ];
 
 const QUEM_SOMOS = `
-## Prazer, somos Julio e Flávia!
+## Prazer, Julio e Flávia!
 
-Somos um casal apaixonado pelo universo geek, pela cultura pop, pelos animes, pela música e por tudo aquilo que desperta emoções e cria boas histórias.
+Um casal que passa tempo demais vendo anime, ouvindo música geek e discutindo final de série. Uma hora a gente pensou: por que não fazer isso ao vivo? Foi assim que nasceu o **Santoryu React**.
 
-Foi dessa paixão em comum que nasceu o **Santoryu React**, um projeto criado para compartilhar nossas reações, opiniões e experiências com pessoas que também gostam desse universo.
+A ideia é simples: assistir junto com vocês e reagir de verdade. Tem dia que a gente se emociona, tem dia que a gente xinga o roteiro, e quase sempre a gente ri. Nada ensaiado.
 
-Mais do que simplesmente assistir a vídeos, nosso objetivo sempre foi transformar cada conteúdo em uma experiência. Seja descobrindo uma música geek pela primeira vez, revivendo momentos marcantes de um anime ou conhecendo algo completamente novo, gostamos de compartilhar nossas impressões de forma espontânea, divertida e autêntica.
+## O que rola por aqui
 
-## A história do Santoryu React
+Nas lives da Twitch a gente reage a animes, séries, filmes, leituras e vídeos que vocês mandam. Os reacts completos ficam na Cinefy, e os cortes vão para o YouTube.
 
-O Santoryu React nasceu da vontade de criar um espaço onde pudéssemos compartilhar aquilo que gostamos e, ao mesmo tempo, conhecer pessoas que compartilham das mesmas paixões.
+O que entra na fila é escolha de vocês, por patrocínio. Então, se tem alguma coisa que você quer muito ver a gente reagindo, já sabe o caminho.
 
-Com o tempo, o que começou como um projeto de conteúdo se transformou em uma comunidade. Cada vídeo, cada reação, cada transmissão ao vivo e cada interação com o público ajudaram a construir o que somos hoje.
+## Valeu por estar aqui
 
-Nosso conteúdo tem como principal destaque os reacts de músicas geek, animes e outros conteúdos relacionados ao universo nerd. Mas estamos sempre abertos a novas experiências e às sugestões de quem acompanha nosso trabalho.
+O canal só existe porque tem gente que aparece na live, comenta, patrocina e volta no dia seguinte. Se você é uma dessas pessoas: obrigado, de verdade.
 
-## Nossa comunidade
-
-Acreditamos que o Santoryu React não é feito apenas por quem aparece diante das câmeras, mas também por todas as pessoas que acompanham, comentam, participam das lives e fazem parte dessa caminhada.
-
-Queremos construir um espaço onde todos possam compartilhar suas paixões, descobrir novos conteúdos e se divertir junto com a gente.
-
-## Muito prazer, somos o Santoryu React!
-
-Somos Julio e Flávia. Duas pessoas, uma paixão em comum e um projeto que continua crescendo a cada novo vídeo.
-
-Seja no YouTube, nas transmissões ao vivo ou em nossas outras plataformas, nosso propósito continua o mesmo: **compartilhar experiências, descobrir coisas novas e transformar cada reação em um momento especial.**
-
-Seja bem-vindo ao Santoryu React!
+Chega mais, pega a pipoca e bora assistir junto! 🍿
 `;

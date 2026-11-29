@@ -11,6 +11,8 @@ const PAGINAS = [
   ["catalogo.html", "catalogo", "Catálogo"],
   ["em-breve.html", "em-breve", "Em breve"],
   ["videos.html", "videos", "Vídeos"],
+  ["marvel.html", "marvel", "Marvel"],
+  ["apoiadores.html", "apoiadores", "Apoiadores"],
   ["redes.html", "redes", "Redes"],
   ["quem-somos.html", "quem-somos", "Quem somos"]
 ];
@@ -129,6 +131,104 @@ async function carregarPlanilhaVideos() {
   } catch (e) { return null; }   // se a planilha não responder, usa a lista do dados.js
 }
 
+/* ---------- Planilha Google (abas Cronograma, Obras, Leituras e Aviso) ----------
+   Os links ficam em PLANILHA, no dados.js. Link vazio = o site usa os dados de sempre.
+   Mudar a planilha NÃO gasta créditos do Netlify: quem busca é o navegador do visitante. */
+function linkPlanilha(aba) {
+  return (typeof PLANILHA !== "undefined" && PLANILHA[aba]) || "";
+}
+// Nome da coluna -> nome do campo no site (o nome da coluna é comparado sem acento, espaço ou maiúscula)
+const COLUNAS = {
+  titulo: "titulo", status: "status", tipo: "tipo", formato: "formato", para: "para", ano: "ano",
+  detalhe: "detalhe", adiantado: "adiantado", patrocinadopor: "patrocinadoPor", resgatadopor: "resgatadoPor",
+  indicadopor: "indicadoPor", adiantadopor: "adiantadoPor", capa: "capa", cinefy: "cinefy", sinopse: "sinopse",
+  dia: "dia", inicio: "inicio", fim: "fim", aviso: "aviso", link: "link",
+  filme: "titulo", julio: "julio", flavia: "flavia", catalogo: "catalogo"   // aba Marvel
+};
+// Baixa uma aba e devolve uma lista de objetos (uma por linha). Devolve null se der erro.
+async function lerAba(aba) {
+  const url = linkPlanilha(aba);
+  if (!url) return null;
+  try {
+    const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 7000);
+    const r = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const linhas = lerCSV(await r.text());
+    const campos = (linhas.shift() || []).map(h => COLUNAS[semAcento(h).replace(/[^a-z0-9]/g, "")]);
+    if (!campos.length || !campos.some(Boolean)) throw new Error("aba sem cabeçalho");
+    return linhas.map(l => {
+      const o = {};
+      campos.forEach((c, i) => {
+        const val = String(l[i] || "").trim();
+        if (c && val && !/^(=|#(ERROR|N\/A|REF|VALUE|NAME))/i.test(val)) o[c] = val;   // ignora fórmulas e erros
+      });
+      return o;
+    });
+  } catch (e) { console.warn("Não carregou a aba " + aba + " da planilha", e); return null; }
+}
+// Ajusta o que vem da planilha para o formato que o site usa
+function arrumarObra(o) {
+  if (o.status) {
+    const s = semAcento(o.status);
+    o.status = /incomplet|metade/.test(s) ? "incompleto" : /breve|fila/.test(s) ? "em-breve" : "assistido";
+  }
+  if (o.tipo) o.tipo = semAcento(o.tipo);
+  if ("adiantado" in o) {
+    if (/^(sim|s|x|true|1)$/.test(semAcento(o.adiantado))) o.adiantado = true; else delete o.adiantado;
+  }
+  if (o.ano && /^\d+$/.test(o.ano)) o.ano = Number(o.ano);
+  if (o.para) o.para = /flav/.test(semAcento(o.para)) ? "Flávia" : /julio/.test(semAcento(o.para)) ? "Julio" : o.para;
+  return o;
+}
+async function carregarObras(aba, arquivos) {
+  const daPlanilha = await lerAba(aba);
+  if (daPlanilha) return daPlanilha.filter(o => o.titulo).map(arrumarObra);
+  // planilha sem link ou com erro: usa os arquivos de sempre (dados/*.json)
+  const listas = await Promise.all(arquivos.map(carregarJSON));
+  return listas.flat();
+}
+// Aba Cronograma: troca o CRONOGRAMA e as FOLGAS do dados.js pelo que está na planilha
+async function carregarCronograma() {
+  const linhas = await lerAba("cronograma");
+  if (!linhas) return;
+  const novo = {}, folgas = {};
+  DIAS.forEach(d => novo[d] = []);
+  for (const l of linhas) {
+    const d = semAcento(l.dia).slice(0, 3);
+    const chave = DIAS.find(x => x.startsWith(d));
+    if (!d || !chave) continue;
+    // o Google às vezes escreve "11:30:00" ou "9:00": deixa sempre "HH:MM"
+    for (const h of ["inicio", "fim"]) {
+      const m = String(l[h] || "").match(/(\d{1,2})[:h](\d{2})/);
+      if (!m) { delete l[h]; continue; }
+      let hora = Number(m[1]);
+      if (/pm/i.test(l[h]) && hora < 12) hora += 12;   // "4:30 PM" = 16:30
+      if (/am/i.test(l[h]) && hora === 12) hora = 0;
+      l[h] = String(hora).padStart(2, "0") + ":" + m[2];
+    }
+    if (l.titulo) { if (l.tipo) l.tipo = TIPOS[semAcento(l.tipo)] ? semAcento(l.tipo) : l.tipo; novo[chave].push(l); }
+    else if (l.detalhe) folgas[chave] = l.detalhe;   // linha só com Dia + Detalhe = mensagem de folga
+  }
+  for (const k in CRONOGRAMA) delete CRONOGRAMA[k];
+  Object.assign(CRONOGRAMA, novo);
+  if (typeof FOLGAS !== "undefined") { for (const k in FOLGAS) delete FOLGAS[k]; Object.assign(FOLGAS, folgas); }
+}
+// Aba Aviso: o primeiro texto da coluna Aviso aparece numa faixa no topo de todas as páginas
+async function carregarAviso() {
+  const linhas = await lerAba("aviso");
+  const l = (linhas || []).find(x => x.aviso);
+  return l ? { texto: l.aviso, link: l.link || "" } : null;
+}
+function mostrarAviso(a) {
+  if (!a) return;
+  const faixa = document.createElement("div");
+  faixa.className = "aviso-topo";
+  faixa.innerHTML = a.link
+    ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.texto)}</a>`
+    : esc(a.texto);
+  $("#topo").appendChild(faixa);
+}
+
 /* Fila, catálogo e leituras ficam em dados/*.json (editados pelo PAINEL: /painel).
    Obs.: abrindo o site direto pelo arquivo (file://) o navegador bloqueia isso;
    para testar no PC use o servidor (localhost). */
@@ -156,6 +256,8 @@ function prepararDados(videosPlanilha, titulos, leituras) {
     usados[id] = (usados[id] || 0) + 1;
     if (usados[id] > 1) id += "-" + usados[id];
     item.id = id;
+    // Sem capa na planilha? Tenta "capas/nome-da-obra.jpg" (se o arquivo não existir, aparece a capa colorida com o nome)
+    if (item.tipo !== "video" && !item.capa) item.capa = `capas/${slug(item.titulo)}.jpg`;
     if (item.tipo === "video" && !item.capa) {
       const yt = idYoutube(item.link);
       if (yt) item.capa = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
@@ -315,7 +417,7 @@ function proximaLiveHTML() {
   return `<section class="prox" aria-label="Próxima live">
     <div class="prox-rotulo"><span class="pulso"></span>${p.rolando ? "No horário da live agora" : "Próxima live"}</div>
     <h3>${esc(p.titulo)}</h3>
-    <p>${quando} • ${esc(p.inicio)}${p.fim ? "–" + esc(p.fim) : ""}${p.detalhe ? " • " + esc(p.detalhe) : ""}</p>
+    <p>${quando} • ${esc(p.inicio)}${p.fim ? " – " + esc(p.fim) : ""}${p.detalhe ? " • " + esc(p.detalhe) : ""}</p>
     ${p.rolando ? '<div style="height:20px"></div>' : `<div class="contagem" data-alvo="${p.ini.getTime()}" aria-live="off">
       <div><strong data-u="d">0</strong>dias</div><div><strong data-u="h">0</strong>horas</div>
       <div><strong data-u="m">0</strong>min</div><div><strong data-u="s">0</strong>seg</div></div>`}
@@ -336,7 +438,7 @@ function iniciarContagem() {
 
 function eventoHTML(ev) {
   const item = itemPorTitulo(ev.titulo);
-  const tag = `${esc(ev.inicio)}${ev.fim ? "–" + esc(ev.fim) : ""}`;
+  const tag = `${esc(ev.inicio)}${ev.fim ? " – " + esc(ev.fim) : ""}`;
   const titulo = item ? `<a href="${linkDoItem(item)}">${esc(ev.titulo)}</a>` : esc(ev.titulo);
   const creditos = creditosHTML(ev);
   return `<div class="evento">
@@ -433,6 +535,96 @@ function contarApoiadores() {
       .filter(n => n && !/^\?+$/.test(n)).forEach(n => nomes.add(n))));
   return nomes.size;
 }
+/* ---------- Ranking de apoiadores ----------
+   Soma PONTOS para cada nome que aparece nas obras, leituras e vídeos.
+   Nomes separados por vírgula ou & ganham os pontos cada um.
+   Quem fica de fora: "???" e "Anônimo" (coloque outros nomes em IGNORAR, se quiser).
+   Para mudar quanto vale cada apoio, troque os números em PONTOS. */
+const PONTOS = {
+  patrocinioObra: 5,      // patrocinar filme, série ou anime
+  patrocinioLeitura: 2,   // patrocinar leitura
+  patrocinioVideo: 2,     // patrocinar vídeo do YouTube
+  adiantar: 3,            // adiantar uma obra na fila
+  resgatar: 1             // resgatar
+};
+const RANKING_MAXIMO = 20;   // quantas pessoas aparecem na página de apoiadores
+const TITULO_PRIMEIRO = "👑 Rico do Santoryu";   // título que aparece embaixo do nome do 1º lugar
+const IGNORAR = ["???", "anonimo", "anonima"];
+function rankingApoiadores() {
+  const pessoas = {};
+  const somar = (texto, tipo, pontos) =>
+    String(texto || "").split(/[,&]/).map(n => n.trim()).filter(Boolean).forEach(nome => {
+      const chave = semAcento(nome);
+      if (IGNORAR.includes(chave) || /^\?+$/.test(chave)) return;
+      const p = pessoas[chave] ||= { nome, patrocinou: 0, adiantou: 0, resgatou: 0, pontos: 0 };
+      p[tipo]++; p.pontos += pontos;
+    });
+  ITENS.forEach(t => {
+    if (t.status !== "em-breve") return;   // REGRA: só conta enquanto a obra está na fila (assistido/incompleto não contam)
+    const valor = t.tipo === "video" ? PONTOS.patrocinioVideo : t.tipo === "leitura" ? PONTOS.patrocinioLeitura : PONTOS.patrocinioObra;
+    somar(t.patrocinadoPor, "patrocinou", valor);
+    somar(t.adiantadoPor, "adiantou", PONTOS.adiantar);
+    somar(t.resgatadoPor, "resgatou", PONTOS.resgatar);
+  });
+  // mais pontos primeiro; empate: quem mais patrocinou; depois ordem alfabética
+  return Object.values(pessoas).sort((a, b) =>
+    b.pontos - a.pontos || b.patrocinou - a.patrocinou || a.nome.localeCompare(b.nome, "pt-BR"));
+}
+function apoiosTexto(p) {
+  return [p.patrocinou && plural(p.patrocinou, "patrocínio", "patrocínios"),
+    p.adiantou && plural(p.adiantou, "adiantamento", "adiantamentos"),
+    p.resgatou && plural(p.resgatou, "resgate", "resgates")].filter(Boolean).join(" • ");
+}
+const MEDALHAS = ["🥇", "🥈", "🥉"];
+function podioHTML(lista) {
+  return `<div class="podio">${lista.slice(0, 3).map((p, i) => `
+    <div class="podio-lugar lugar-${i + 1}">
+      <span class="podio-medalha" aria-hidden="true">${MEDALHAS[i]}</span>
+      <strong${i === 0 ? ' class="nome-rgb"' : ""}>${esc(p.nome)}</strong>
+      ${i === 0 ? `<span class="podio-titulo">${esc(TITULO_PRIMEIRO).replace("👑", '<span class="coroa-rgb">👑</span>')}</span>` : ""}
+      <span class="podio-pontos">${plural(p.pontos, "ponto", "pontos")}</span>
+      <small>${apoiosTexto(p)}</small>
+    </div>`).join("")}</div>`;
+}
+/* Topo padrão das páginas (quadro com degradê, selo dourado e título com uma palavra em dourado).
+   capas = lista de imagens para o leque do lado direito (opcional). */
+function topoHTML(selo, titulo, texto, capas = []) {
+  const leque = capas.filter(Boolean).slice(0, 3);
+  return `<section class="mv-hero hero-canal${leque.length ? "" : " sem-lado"}">
+      <div class="mv-hero-texto">
+        <span class="mv-selo">${selo}</span>
+        <h1>${titulo}</h1>
+        <p>${texto}</p>
+      </div>
+      ${leque.length ? `<div class="mv-hero-capas" aria-hidden="true">${leque.map(c => `<img src="${esc(c)}" alt="" loading="lazy">`).join("")}</div>` : ""}
+    </section>`;
+}
+function paginaApoiadores() {
+  const lista = rankingApoiadores().slice(0, RANKING_MAXIMO);
+  $("#conteudo").innerHTML = `<div class="container">
+    ${topoHTML("Ranking da comunidade", "Nossos <em>apoiadores</em>", "Quem mais apoiou as lives patrocinando, adiantando e resgatando obras. Obrigado! 💛")}
+    ${lista.length ? podioHTML(lista) : "<p>Ainda não tem ninguém aqui.</p>"}
+    ${lista.length > 3 ? `<ol class="ranking" start="4">${lista.slice(3).map(p => `
+      <li><strong>${esc(p.nome)}</strong><small>${apoiosTexto(p)}</small><b class="ranking-pontos">${plural(p.pontos, "pt", "pts")}</b></li>`).join("")}</ol>` : ""}
+    <section class="ranking-regras">
+      <h2>Como funcionam os pontos?</h2>
+      <p>Cada apoio que você faz para as lives vale pontos. Quanto mais você apoia, mais alto fica no ranking!</p>
+      <ul>
+        <li>🎬 Patrocinar um <b>filme, série ou anime</b>: <b>${plural(PONTOS.patrocinioObra, "ponto", "pontos")}</b></li>
+        <li>⏩ <b>Adiantar</b> uma obra na fila: <b>${plural(PONTOS.adiantar, "ponto", "pontos")}</b></li>
+        <li>📖 Patrocinar uma <b>leitura</b>: <b>${plural(PONTOS.patrocinioLeitura, "ponto", "pontos")}</b></li>
+        <li>▶️ Patrocinar um <b>vídeo do YouTube</b>: <b>${plural(PONTOS.patrocinioVideo, "ponto", "pontos")}</b></li>
+        <li>🎟️ <b>Resgatar</b> uma obra: <b>${plural(PONTOS.resgatar, "ponto", "pontos")}</b></li>
+      </ul>
+      <p>Se um apoio foi feito por mais de uma pessoa, cada uma ganha os pontos completos.
+        Em caso de empate, fica na frente quem patrocinou mais vezes.
+        Apoios anônimos não entram no ranking.</p>
+      <p>Os pontos só valem enquanto a obra está na fila para assistir. Quando ela é assistida, os pontos daquela obra saem do ranking.
+        O ranking conta os apoios a partir de um certo período, então alguns apoios mais antigos podem não aparecer aqui.</p>
+    </section>
+  </div>`;
+}
+
 function paginaInicio() {
   const midia = ITENS.filter(t => t.tipo !== "video");
   const vistos = midia.filter(t => t.status !== "em-breve");
@@ -443,18 +635,23 @@ function paginaInicio() {
   $("#conteudo").innerHTML = `
     <div class="container">
       <h1 class="so-leitor">${esc(CONFIG.nome)} — ${esc(CONFIG.frase)}</h1>
-      <section class="faixa${p && p.rolando ? " ao-vivo" : ""}" aria-label="Próxima live">
-        <div class="faixa-live">
-          <span class="pulso" aria-hidden="true"></span>
-          <div>
-            <small>${!p ? "Próxima live" : p.rolando ? "No horário da live agora" : "Próxima live"}</small>
-            <strong>${p ? esc(p.titulo) : "Nada marcado ainda"}</strong>
-            <span class="faixa-quando">${p
-              ? `${quando} • ${esc(p.inicio)}${p.fim ? "–" + esc(p.fim) : ""}${p.rolando ? "" : ` • começa em <span class="contagem-mini" data-alvo="${p.ini.getTime()}"><b data-u="d">0</b>d <b data-u="h">00</b>h <b data-u="m">00</b>m <b data-u="s">00</b>s</span>`}`
-              : "Fique de olho na Twitch para os avisos."}</span>
-          </div>
+      <section class="faixa fx${p && p.rolando ? " ao-vivo" : ""}" aria-label="Próxima live">
+        ${(() => {   // capa da obra da próxima live (se ela estiver no catálogo/fila); senão, um ícone
+          // a capa vem do campo "capa" do cronograma; se não tiver, procura a obra no catálogo/fila pelo nome
+          const capa = p ? (p.capa || itemPorTitulo(p.titulo)?.capa) : null;
+          return `<div class="fx-capa">${capa ? `<img src="${esc(capa)}" alt="" loading="lazy">` : `<span class="fx-icone" aria-hidden="true">📺</span>`}</div>`;
+        })()}
+        <div class="fx-info">
+          <span class="fx-rotulo"><span class="pulso" aria-hidden="true"></span>${!p ? "Próxima live" : p.rolando ? "No horário da live agora" : "Próxima live"}</span>
+          <strong>${p ? esc(p.titulo) : "Nada marcado ainda"}</strong>
+          <span class="fx-quando">${p
+            ? `${quando} • ${esc(p.inicio)}${p.fim ? " – " + esc(p.fim) : ""}${p.detalhe ? " • " + esc(p.detalhe) : ""}`
+            : "Fique de olho na Twitch para os avisos."}</span>
+          <div class="status-twitch" aria-live="polite"><span class="st-bolinha"></span><span class="st-texto">Verificando a Twitch…</span></div>
         </div>
-        <div class="status-twitch" aria-live="polite"><span class="st-bolinha"></span><span class="st-texto">Verificando a Twitch…</span></div>
+        ${p && !p.rolando ? `<div class="fx-contagem" data-alvo="${p.ini.getTime()}" aria-label="Contagem para a live">
+          <div><b data-u="d">0</b><small>dias</small></div><div><b data-u="h">00</b><small>horas</small></div>
+          <div><b data-u="m">00</b><small>min</small></div><div><b data-u="s">00</b><small>seg</small></div></div>` : ""}
         <div class="faixa-acoes">
           <a class="btn btn-vazio" href="cronograma.html">Cronograma</a>
           <a class="btn btn-cheio btn-assistir" href="${linkTwitch()}" target="_blank" rel="noopener">Twitch ↗</a>
@@ -466,6 +663,9 @@ function paginaInicio() {
       ${(() => { const fv = videos.filter(v => v.status === "em-breve"); return fv.length ? `<section class="secao">
         <div class="secao-topo"><h2>Vídeos na fila<small>${fv.length} no total</small></h2><a class="ver-tudo" href="videos.html">Ver todos →</a></div>
         ${listaVideosHTML(fv.slice(0, 5), fv)}</section>` : ""; })()}
+      ${(() => { const r = rankingApoiadores(); return r.length ? `<section class="secao">
+        <div class="secao-topo"><h2>Top apoiadores</h2><a class="ver-tudo" href="apoiadores.html">Ver ranking →</a></div>
+        ${podioHTML(r)}</section>` : ""; })()}
       ${fileiraHTML("Animes assistidos", vistos.filter(t => t.tipo === "anime"), "catalogo.html?tipo=anime")}
       ${fileiraHTML("Séries assistidas", vistos.filter(t => t.tipo === "serie"), "catalogo.html?tipo=serie")}
       ${fileiraHTML("Filmes assistidos", vistos.filter(t => t.tipo === "filme"), "catalogo.html?tipo=filme")}
@@ -497,6 +697,101 @@ async function verificarAoVivo() {
   }
 }
 
+/* ---------- Notas da Saga Marvel (página marvel.html) ----------
+   Vem da aba "Marvel" da planilha (colunas Filme, Júlio, Flávia, Catálogo).
+   Se a planilha não estiver ligada, usa o arquivo dados/marvel.json.
+   "Catálogo" = nome do filme igual ao do catálogo do site, para puxar a capa e o link da Cinefy.
+   A ordem das linhas é a ordem cronológica. Nota acima de 10 ganha destaque 🔥. */
+async function carregarMarvel() {
+  const lista = (await lerAba("marvel")) || (await carregarJSON("marvel"));
+  return lista.filter(f => f.titulo);
+}
+function lerNota(v) {
+  const n = parseFloat(String(v ?? "").replace(",", "."));
+  return isNaN(n) ? null : n;
+}
+function notaTexto(n) {
+  return n === null ? "–" : String(Math.round(n * 100) / 100).replace(".", ",");
+}
+// A cor da nota muda conforme a faixa: acima de 10 dourado, 9+ verde, 8+ azul, 7+ laranja, abaixo de 7 vermelho
+function notaHTML(n) {
+  if (n === null) return `<span class="nota nota-vazia">–</span>`;
+  const faixa = n > 10 ? "alem" : n >= 9 ? "9" : n >= 8 ? "8" : n >= 7 ? "7" : "0";
+  return `<span class="nota nota-${faixa}">${notaTexto(n)}${n > 10 ? " 🔥" : ""}</span>`;
+}
+function paginaMarvel(lista) {
+  lista = (lista || []).map((f, i) => {
+    const j = lerNota(f.julio), fl = lerNota(f.flavia);
+    const media = j !== null && fl !== null ? (j + fl) / 2 : j ?? fl;
+    return { ...f, pos: i + 1, j, fl, media, item: f.catalogo ? itemPorTitulo(f.catalogo) : null };
+  });
+  const comNota = lista.filter(f => f.media !== null);
+  const mediaDe = campo => { const v = comNota.map(f => f[campo]).filter(x => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const melhor = campo => comNota.reduce((a, b) => (b[campo] ?? -1) > (a?.[campo] ?? -1) ? b : a, null);
+  const fav = [["Favorito do Julio", melhor("j"), "j"], ["Favorito da Flávia", melhor("fl"), "fl"], ["Média geral do Julio", null, mediaDe("j")], ["Média geral da Flávia", null, mediaDe("fl")]];
+  let ordem = "crono";
+  const linhas = () => {
+    const l = [...lista];
+    if (ordem === "menor") l.sort((a, b) => (a.media ?? 99) - (b.media ?? 99) || a.pos - b.pos);   // menor média primeiro (sem nota vai pro fim)
+    else if (ordem !== "crono") l.sort((a, b) => (b[ordem] ?? -1) - (a[ordem] ?? -1) || a.pos - b.pos);
+    return l.map(f => `
+      <li class="marvel-linha">
+        <span class="marvel-pos">${f.pos}</span>
+        <span class="marvel-capa">${f.item?.capa ? `<img src="${esc(f.item.capa)}" alt="" loading="lazy">` : ""}</span>
+        <span class="marvel-titulo"><strong>${f.item ? `<a href="${linkDoItem(f.item)}">${esc(f.titulo)}</a>` : esc(f.titulo)}</strong>
+          ${f.item && f.item.titulo !== f.titulo ? `<small>${esc(f.item.titulo)}${f.item.ano ? " • " + f.item.ano : ""}</small>` : f.item?.ano ? `<small>${f.item.ano}</small>` : ""}</span>
+        <span class="marvel-nota" data-quem="Julio">${notaHTML(f.j)}</span>
+        <span class="marvel-nota" data-quem="Flávia">${notaHTML(f.fl)}</span>
+        <span class="marvel-nota marvel-media" data-quem="Média">${notaHTML(f.media)}</span>
+      </li>`).join("");
+  };
+  // Top 3 pela média (empate: quem veio primeiro na saga)
+  const top = [...comNota].sort((a, b) => b.media - a.media || a.pos - b.pos).slice(0, 3);
+  const capaG = f => f?.item?.capa ? `<img src="${esc(f.item.capa)}" alt="" loading="lazy">` : capaFalsa(f?.titulo || "");
+  const favCard = (rotulo, f, campo) => f ? `
+      <div class="mv-fav"><div class="mv-fav-capa">${capaG(f)}</div>
+        <div><small>${rotulo}</small><strong>${esc(f.titulo)}</strong>${notaHTML(f[campo])}</div></div>` : "";
+  $("#conteudo").innerHTML = `<div class="container">
+    <section class="mv-hero">
+      <div class="mv-hero-texto">
+        <span class="mv-selo">MCU em ordem cronológica</span>
+        <h1>Notas da Saga <em>Marvel</em></h1>
+        <p>As notas de Julio &amp; Flávia para cada filme. Acima de 10? O filme quebrou a escala! 🔥</p>
+        <div class="mv-numeros">
+          <div><strong>${comNota.length}</strong><small>filmes vistos</small></div>
+          <div><strong>${notaTexto(mediaDe("j"))}</strong><small>média do Julio</small></div>
+          <div><strong>${notaTexto(mediaDe("fl"))}</strong><small>média da Flávia</small></div>
+        </div>
+      </div>
+      <div class="mv-hero-capas" aria-hidden="true">${top.map(capaG).join("")}</div>
+    </section>
+
+    ${top.length ? `<h2 class="mv-sub">Top 3 do casal</h2>
+    <div class="mv-podio">${top.map((f, i) => `
+      <div class="mv-podio-item mv-lugar-${i + 1}">
+        <div class="mv-podio-capa">${capaG(f)}<span class="mv-medalha">${MEDALHAS[i]}</span></div>
+        <strong>${esc(f.titulo)}</strong>
+        <span class="mv-podio-media">${notaHTML(f.media)}</span>
+      </div>`).join("")}</div>` : ""}
+
+    <div class="mv-favs">${favCard("Favorito do Julio", melhor("j"), "j")}${favCard("Favorito da Flávia", melhor("fl"), "fl")}</div>
+
+    <h2 class="mv-sub">Todos os filmes</h2>
+    <div class="chips marvel-ordem" role="group" aria-label="Ordenar">
+      ${[["crono", "Ordem cronológica"], ["media", "Maior média"], ["menor", "Menor média"], ["j", "Notas do Julio"], ["fl", "Notas da Flávia"]].map(([v, t]) =>
+        `<button class="chip" data-ordem="${v}" aria-pressed="${v === ordem}">${t}</button>`).join("")}
+    </div>
+    <div class="marvel-cabeca" aria-hidden="true"><span>#</span><span></span><span>Filme</span><span>Julio</span><span>Flávia</span><span>Média</span></div>
+    <ol class="marvel-lista">${linhas()}</ol>
+    <p class="marvel-conta">${plural(comNota.length, "filme assistido", "filmes assistidos")} até agora.</p>
+  </div>`;
+  $$(".marvel-ordem .chip").forEach(b => b.addEventListener("click", () => {
+    ordem = b.dataset.ordem;
+    $$(".marvel-ordem .chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $(".marvel-lista").innerHTML = linhas();
+  }));
+}
+
 /* ---------- Cronograma ---------- */
 function paginaCronograma() {
   const hoje = new Date();
@@ -506,15 +801,21 @@ function paginaCronograma() {
   const prox = proximaLive(hoje);
   if (!prox || prox.ini >= proxSeg) seg.setDate(seg.getDate() + 7);
   const dias = Array.from({ length: 7 }, (_, i) => { const d = new Date(seg); d.setDate(seg.getDate() + i); return d; });
-  $("#conteudo").innerHTML = `<div class="container">
-    <header class="cabecalho"><h1>Cronograma</h1><p>A programação da semana. Horários de Brasília.</p></header>
-    <div class="cron-topo">
+  $("#conteudo").innerHTML = `<div class="container pg-cron">
+    <section class="mv-hero cr-hero">
+      <div class="mv-hero-texto">
+        <span class="mv-selo cr-selo">Agenda da semana</span>
+        <h1>Cronograma das <em>lives</em></h1>
+        <p>A programação da semana na Twitch. Horários de Brasília.</p>
+      </div>
       ${proximaLiveHTML()}
+    </section>
+    <div class="cron-topo">
       <div class="dica"><h2>Quer ver algo na live?</h2>
         <p>No momento, aceitamos apenas <b>patrocínios</b>, feitos pelo Incentive. Os patrocinados entram na fila do <a href="em-breve.html">Em breve</a> e da página de <a href="videos.html">Vídeos</a>.</p>
         ${CONFIG.linkApoie ? `<a class="btn btn-cheio" href="${esc(CONFIG.linkApoie)}" target="_blank" rel="noopener">Patrocinar no Incentive ↗</a>` : ""}</div>
     </div>
-    <h2 style="font-size:1.6rem;margin-bottom:12px">Semana</h2>
+    <h2 class="mv-sub">Semana</h2>
     <div class="semana">${dias.map(d => diaHTML(d, hoje)).join("")}</div>
   </div>`;
   iniciarContagem();
@@ -523,14 +824,14 @@ function paginaCronograma() {
 /* ---------- Páginas de lista (Catálogo, Em breve, Vídeos) ---------- */
 const LISTAS = {
   catalogo: {
-    titulo: "Catálogo", texto: "Tudo o que já assistimos e lemos nas lives.",
+    titulo: "Catálogo", selo: "Tudo o que já vimos", tituloHTML: "Nosso <em>catálogo</em>", texto: "Tudo o que já assistimos e lemos nas lives.",
     base: () => ITENS.filter(t => t.tipo !== "video" && t.status !== "em-breve"),
     chips: [["todos", "Todos"], ["filme", "Filmes"], ["serie", "Séries"], ["anime", "Animes"], ["leitura", "Leituras"], ["incompleto", "Incompletos"]],
     filtra: (t, f) => f === "todos" || t.tipo === f || t.status === f, nome: ["título", "títulos"],
     vazio: "Assim que terminarmos algo da fila, ele aparece aqui."
   },
   "em-breve": {
-    titulo: "Em breve", texto: "A fila do que vamos assistir e ler nas lives, na ordem.",
+    titulo: "Em breve", selo: "A fila das lives", tituloHTML: "Vem aí, <em>em breve</em>", texto: "A fila do que vamos assistir e ler nas lives, na ordem.",
     base: () => ITENS.filter(t => t.tipo !== "video" && t.status === "em-breve"),
     chips: [["todos", "Todos"], ["adiantado", "✓ Adiantados"], ["anime", "Animes"], ["serie", "Séries"], ["filme", "Filmes"], ["leitura", "Leituras"],
             ["juntos", "👥 Juntos"], ["julio", "Apenas Julio"], ["flavia", "Apenas Flávia"]],   // estes 3 ficam no canto direito
@@ -556,6 +857,7 @@ function linhaVideoHTML(t, posicao) {
     : t.indicadoPor ? `Indicado por <b>${esc(t.indicadoPor)}</b>` : "";
   return `<a class="linha-video" href="${linkDoItem(t)}">
     <span class="lv-pos">${posicao}</span>
+    ${t.capa ? `<span class="lv-thumb"><img src="${esc(t.capa)}" alt="" loading="lazy"></span>` : ""}
     <span class="lv-info">
       <strong>${esc(t.titulo)}${t.link ? ' <span class="lv-link" title="Tem link">↗</span>' : ""}</strong>
       <small>${[t.canal && esc(t.canal), quem].filter(Boolean).join(" • ")}</small>
@@ -563,6 +865,51 @@ function linhaVideoHTML(t, posicao) {
     ${t.detalhe ? `<span class="lv-dur">${esc(t.detalhe)}</span>` : ""}
   </a>`;
 }
+/* Topo da página de Vídeos (mesmo estilo da página Marvel, em vermelho YouTube) */
+function duracaoSeg(txt) {   // "05:15" ou "1:02:03" -> segundos
+  const p = String(txt || "").match(/\d+(:\d+){1,2}/);
+  return p ? p[0].split(":").reduce((s, n) => s * 60 + Number(n), 0) : 0;
+}
+function duracaoTexto(seg) {
+  const h = Math.floor(seg / 3600), m = Math.round(seg % 3600 / 60);
+  return h ? `${h}h ${String(m).padStart(2, "0")}min` : `${m} min`;
+}
+function videosTopoHTML(fila) {
+  const vistos = ITENS.filter(t => t.tipo === "video" && t.status !== "em-breve").length;
+  const total = fila.reduce((s, t) => s + duracaoSeg(t.detalhe), 0);
+  const apoiadores = new Set(fila.flatMap(t => String(t.patrocinadoPor || "").split(/[,&]/).map(n => semAcento(n.trim())).filter(n => n && !IGNORAR.includes(n) && !/^\?+$/.test(n)))).size;
+  // miniatura do vídeo; sem miniatura, mostra um bloco vermelho com ▶ e a posição na fila
+  const thumb = (t, i = 0) => t?.capa ? `<img src="${esc(t.capa)}" alt="" loading="lazy">`
+    : `<span class="vd-falsa"><span class="vd-falsa-play">▶</span><span class="vd-falsa-num">#${i + 1}</span></span>`;
+  const prox = fila[0];
+  const quem = t => t.patrocinadoPor ? `Patrocinado por <b>${esc(t.patrocinadoPor)}</b>` : t.resgatadoPor ? `Resgatado por <b>${esc(t.resgatadoPor)}</b>` : "";
+  return `<section class="mv-hero vd-hero">
+      <div class="mv-hero-texto">
+        <span class="mv-selo vd-selo">Fila da comunidade</span>
+        <h1>Vídeos do <em>YouTube</em></h1>
+        <p>Vídeos patrocinados pela comunidade para reagirmos em live, na ordem da fila.</p>
+        <div class="mv-numeros">
+          <div><strong>${fila.length}</strong><small>na fila</small></div>
+          ${total ? `<div><strong>${duracaoTexto(total)}</strong><small>de vídeo na fila</small></div>` : ""}
+          <div><strong>${apoiadores}</strong><small>${apoiadores === 1 ? "patrocinador" : "patrocinadores"}</small></div>
+          ${vistos ? `<div><strong>${vistos}</strong><small>já assistidos</small></div>` : ""}
+        </div>
+      </div>
+      <div class="vd-hero-thumbs" aria-hidden="true">${fila.slice(0, 3).map((t, i) => thumb(t, i)).join("")}</div>
+    </section>
+    ${prox ? `<h2 class="mv-sub">Próximo da fila</h2>
+    <a class="vd-proximo" href="${linkDoItem(prox)}">
+      <span class="vd-proximo-thumb">${thumb(prox)}${prox.capa ? '<span class="vd-play" aria-hidden="true">▶</span>' : ""}</span>
+      <span class="vd-proximo-info">
+        <span class="vd-tag">#1 da fila</span>
+        <strong>${esc(prox.titulo)}</strong>
+        <small>${[prox.canal && esc(prox.canal), quem(prox)].filter(Boolean).join(" • ")}</small>
+        ${prox.detalhe ? `<span class="lv-dur">${esc(prox.detalhe)}</span>` : ""}
+      </span>
+    </a>` : ""}
+    <h2 class="mv-sub">Todos os vídeos</h2>`;
+}
+
 function listaVideosHTML(lista, base) {
   return `<div class="lista-videos">${lista.map(t => linhaVideoHTML(t, base.indexOf(t) + 1)).join("")}</div>`;
 }
@@ -575,15 +922,16 @@ function paginaLista(cfg) {
     busca: params.get("q") || "",
     ordem: params.get("ordem") || "recentes"
   };
-  $("#conteudo").innerHTML = `<div class="container">
-    <header class="cabecalho"><h1>${cfg.titulo}</h1><p>${cfg.texto}</p></header>
+  $("#conteudo").innerHTML = `<div class="container${cfg.videos ? " pg-videos" : ""}">
+    ${cfg.videos ? videosTopoHTML(base) : topoHTML(cfg.selo || "", cfg.tituloHTML || esc(cfg.titulo), cfg.texto, base.slice(0, 3).map(t => t.capa))}
     <div class="filtros">
       <label class="busca"><span class="pular">Buscar</span>
         <input type="search" placeholder="Buscar pelo nome${cfg.videos ? ", canal ou quem patrocinou" : ""}..." value="${esc(estado.busca)}"></label>
       <div class="chips" role="group" aria-label="Filtrar">${(() => {
         // Juntos / Apenas Julio / Apenas Flávia ficam num grupo próprio, no canto direito
         const PESSOAS = ["juntos", "julio", "flavia"];
-        const botao = ([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${v === estado.filtro}">${n}</button>`;
+        // cada botão mostra quantos itens tem naquele filtro (o numerozinho ao lado do nome)
+        const botao = ([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${v === estado.filtro}">${n}<span class="chip-n">${base.filter(t => cfg.filtra(t, v)).length}</span></button>`;
         const pessoas = cfg.chips.filter(c => PESSOAS.includes(c[0]));
         return cfg.chips.filter(c => !PESSOAS.includes(c[0])).map(botao).join("") +
           (pessoas.length ? `<span class="chips-pessoas">${pessoas.map(botao).join("")}</span>` : "");
@@ -640,7 +988,7 @@ function textoSimplesHTML(txt) {
 function paginaQuemSomos() {
   const pessoas = typeof QUEM_SOMOS_PESSOAS !== "undefined" ? QUEM_SOMOS_PESSOAS : [];
   $("#conteudo").innerHTML = `<div class="container quem-somos">
-    <header class="cabecalho"><h1>Quem somos</h1><p>O casal por trás do ${esc(CONFIG.nome)}.</p></header>
+    ${topoHTML("Julio &amp; Flávia", "Quem <em>somos</em>", `O casal por trás do ${esc(CONFIG.nome)}.`)}
     ${pessoas.length ? `<div class="pessoas">${pessoas.map(p => `
       <div class="pessoa">
         <span class="pessoa-inicial" aria-hidden="true">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : esc(p.nome.charAt(0))}</span>
@@ -650,6 +998,7 @@ function paginaQuemSomos() {
     <article class="texto-quem">${textoSimplesHTML(typeof QUEM_SOMOS !== "undefined" ? QUEM_SOMOS : "")}</article>
     <div class="quem-acoes">
       <a class="btn btn-cheio" href="${linkTwitch()}" target="_blank" rel="noopener">Assistir na Twitch ↗</a>
+      ${CONFIG.linkVods ? `<a class="btn btn-cheio" href="${esc(CONFIG.linkVods)}" target="_blank" rel="noopener">VODs na Cinefy ↗</a>` : ""}
       <a class="btn btn-vazio" href="redes.html">Ver nossas redes</a>
     </div>
   </div>`;
@@ -673,13 +1022,30 @@ function iconeRede(r) {
 }
 function paginaRedes() {
   const redes = (CONFIG.redes || []).filter(r => r.url);
-  $("#conteudo").innerHTML = `<div class="container">
-    <header class="cabecalho"><h1>Redes</h1><p>Siga o ${esc(CONFIG.nome)} em todo lugar.</p></header>
-    <div class="redes">${redes.map(r => `
+  // Redes com principal: true viram destaque; as com "Julio" ou "Flávia" no nome vão para o grupo do casal
+  const principais = redes.filter(r => r.principal), resto = redes.filter(r => !r.principal);
+  const doCasal = r => /julio|flavia/.test(semAcento(r.nome));
+  const canal = resto.filter(r => !doCasal(r)), casal = resto.filter(doCasal);
+  const cartao = r => `
       <a class="rede" href="${esc(r.url)}" target="_blank" rel="noopener">
         ${iconeRede(r)}
         <span><strong>${esc(r.nome)}</strong><small>${esc(r.texto || "")}</small></span>
-        <span class="rede-seta" aria-hidden="true">↗</span></a>`).join("")}</div>
+        <span class="rede-seta" aria-hidden="true">↗</span></a>`;
+  $("#conteudo").innerHTML = `<div class="container pg-redes">
+    <section class="mv-hero rd-hero">
+      <div class="mv-hero-texto">
+        <span class="mv-selo rd-selo">Siga a gente</span>
+        <h1>Nossas <em>redes</em></h1>
+        <p>Siga o ${esc(CONFIG.nome)} em todo lugar: lives, reacts completos, cortes e a comunidade.</p>
+      </div>
+      <div class="rd-hero-icones" aria-hidden="true">${redes.filter(r => !doCasal(r)).slice(0, 5).map(iconeRede).join("")}</div>
+    </section>
+    ${principais.length ? `<div class="rd-destaques">${principais.map(r => `<a class="rd-destaque" href="${esc(r.url)}" target="_blank" rel="noopener">
+      ${iconeRede(r)}
+      <span class="rd-destaque-info"><span class="rd-tag">Principal</span><strong>${esc(r.nome)}</strong><small>${esc(r.texto || "")}</small></span>
+      <span class="btn btn-cheio">Seguir ↗</span></a>`).join("")}</div>` : ""}
+    ${canal.length ? `<h2 class="mv-sub">Do canal</h2><div class="redes">${canal.map(cartao).join("")}</div>` : ""}
+    ${casal.length ? `<h2 class="mv-sub">Julio &amp; Flávia</h2><div class="redes">${casal.map(cartao).join("")}</div>` : ""}
   </div>`;
 }
 
@@ -734,15 +1100,20 @@ function temaNatal() {
 /* ---------- Início ---------- */
 (async function iniciar() {
   temaNatal();
-  const [videos, fila, catalogo, leituras] = await Promise.all([
-    carregarPlanilhaVideos(), carregarJSON("fila"), carregarJSON("catalogo"), carregarJSON("leituras")]);
-  prepararDados(videos, [...fila, ...catalogo], leituras);
+  // Tudo é buscado ao mesmo tempo. Obras e leituras: planilha primeiro, arquivos .json se ela falhar.
+  const [videos, obras, leituras, aviso, , marvel] = await Promise.all([   // o espaço vazio é o cronograma
+    carregarPlanilhaVideos(), carregarObras("obras", ["fila", "catalogo"]), carregarObras("leituras", ["leituras"]),
+    carregarAviso(), carregarCronograma(), PAGINA === "marvel" ? carregarMarvel() : null]);
+  prepararDados(videos, obras, leituras);
   montarTopo();
+  mostrarAviso(aviso);
   montarRodape();
   if (PAGINA === "inicio") paginaInicio();
   else if (PAGINA === "cronograma") paginaCronograma();
   else if (PAGINA === "redes") paginaRedes();
   else if (PAGINA === "quem-somos") paginaQuemSomos();
+  else if (PAGINA === "apoiadores") paginaApoiadores();
+  else if (PAGINA === "marvel") paginaMarvel(marvel);
   else if (LISTAS[PAGINA]) paginaLista(LISTAS[PAGINA]);
   if ($("#conteudo")) ativarRevelar();
 })();
