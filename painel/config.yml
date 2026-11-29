@@ -1,0 +1,94 @@
+# =============================================================
+#  CONFIGURACAO DO PAINEL (Decap CMS)
+#  Aqui ficam os campos que aparecem no painel.
+#  repo: troque pelo "usuario/repositorio" do GitHub.
+# =============================================================
+
+backend:
+  name: github
+  repo: JulioGabrielSR/santoryureact-site
+  branch: main
+  commit_messages:
+    update: "Painel: atualiza {{slug}}"
+
+# Para testar no PC (com "npx decap-server" rodando). Online isso é ignorado.
+local_backend: true
+
+locale: pt
+site_url: https://santoryureact.com.br
+display_url: https://santoryureact.com.br
+
+# Onde as capas enviadas pelo painel ficam
+media_folder: "capas"
+public_folder: "capas"
+
+collections:
+  - name: "listas"
+    label: "Listas do site"
+    editor: { preview: false }
+    files:
+      - name: "fila"
+        label: "Em breve (fila)"
+        file: "dados/fila.json"
+        format: "json"
+        fields:
+          - label: "Fila (arraste para mudar a ordem)"
+            name: "itens"
+            widget: "list"
+            collapsed: true
+            summary: "{{fields.titulo}} • {{fields.tipo}}"
+            add_to_top: false
+            fields: &campos_titulo
+              - { label: "Título", name: "titulo", widget: "string" }
+              - { label: "Capa", name: "capa", widget: "image", required: false, choose_url: true }
+              - { label: "Tipo", name: "tipo", widget: "select", options: [ { label: "Filme", value: "filme" }, { label: "Série", value: "serie" }, { label: "Anime", value: "anime" } ] }
+              - { label: "Status", name: "status", widget: "select", options: [ { label: "Em breve (na fila)", value: "em-breve" }, { label: "Assistido", value: "assistido" }, { label: "Incompleto", value: "incompleto" } ] }
+              - { label: "Para quem", name: "para", widget: "select", required: false, hint: "Vazio = os dois juntos", options: [ "Julio", "Flávia" ] }
+              - { label: "Adiantado (✓)", name: "adiantado", widget: "boolean", required: false, default: false }
+              - { label: "Ano", name: "ano", widget: "number", required: false, value_type: "int" }
+              - { label: "Detalhe (episódios / temporada)", name: "detalhe", widget: "string", required: false }
+              - { label: "Patrocinado por", name: "patrocinadoPor", widget: "string", required: false }
+              - { label: "Resgatado por", name: "resgatadoPor", widget: "string", required: false }
+              - { label: "Indicado por", name: "indicadoPor", widget: "string", required: false }
+              - { label: "Adiantado por", name: "adiantadoPor", widget: "string", required: false }
+              - { label: "Link da Cinefy", name: "cinefy", widget: "string", required: false, hint: "Link do vídeo na Cinefy (botão de play)" }
+              - { label: "Sinopse", name: "sinopse", widget: "text", required: false }
+
+      - name: "catalogo"
+        label: "Catálogo (assistidos e incompletos)"
+        file: "dados/catalogo.json"
+        format: "json"
+        fields:
+          - label: "Catálogo"
+            name: "itens"
+            widget: "list"
+            collapsed: true
+            summary: "{{fields.titulo}} • {{fields.tipo}} • {{fields.status}}"
+            add_to_top: true
+            fields: *campos_titulo
+
+      - name: "leituras"
+        label: "Leituras (mangás, manhwas, HQs)"
+        file: "dados/leituras.json"
+        format: "json"
+        fields:
+          - label: "Leituras (arraste para mudar a ordem)"
+            name: "itens"
+            widget: "list"
+            collapsed: true
+            summary: "{{fields.titulo}} • {{fields.formato}} • {{fields.status}}"
+            fields:
+              - { label: "Título", name: "titulo", widget: "string" }
+              - { label: "Capa", name: "capa", widget: "image", required: false, choose_url: true }
+              - { label: "Formato", name: "formato", widget: "select", options: [ "Mangá", "Manhwa", "Manhua", "HQ" ] }
+              - { label: "Status", name: "status", widget: "select", options: [ { label: "Em breve (na fila)", value: "em-breve" }, { label: "Lida", value: "assistido" }, { label: "Incompleta", value: "incompleto" } ] }
+              - { label: "Para quem", name: "para", widget: "select", required: false, hint: "Vazio = os dois juntos", options: [ "Julio", "Flávia" ] }
+              - { label: "Adiantado (✓)", name: "adiantado", widget: "boolean", required: false, default: false }
+              - { label: "Ano", name: "ano", widget: "number", required: false, value_type: "int" }
+              - { label: "Detalhe (capítulos)", name: "detalhe", widget: "string", required: false }
+              - { label: "Patrocinado por", name: "patrocinadoPor", widget: "string", required: false }
+              - { label: "Resgatado por", name: "resgatadoPor", widget: "string", required: false }
+              - { label: "Indicado por", name: "indicadoPor", widget: "string", required: false }
+              - { label: "Adiantado por", name: "adiantadoPor", widget: "string", required: false }
+              - { label: "Link da Cinefy", name: "cinefy", widget: "string", required: false }
+              - { label: "Sinopse", name: "sinopse", widget: "text", required: false }

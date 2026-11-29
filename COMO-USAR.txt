@@ -1,0 +1,72 @@
+COMO USAR O SITE DO SANTORYUREACT
+=================================
+
+1) VER O SITE NO SEU COMPUTADOR
+   Dê dois cliques no arquivo "index.html". Ele abre no navegador.
+
+2) MUDAR O CONTEÚDO (filmes, cronograma, vídeos, redes)
+   - Clique com o botão direito em "dados.js" > Abrir com > Bloco de Notas.
+   - Mude só o que está entre aspas "assim".
+   - Salve (Ctrl+S) e aperte F5 no navegador para ver a mudança.
+
+   Para ADICIONAR um filme/série/anime, copie uma linha parecida com esta
+   e cole logo abaixo de "const TITULOS = [":
+
+     { titulo: "Nome do Filme", tipo: "filme", status: "assistido", ano: 2024,
+       sinopse: "Resumo curtinho." },
+
+   Para ADICIONAR um vídeo do YouTube, cole logo abaixo de "const VIDEOS = [":
+
+     { titulo: "Nome do vídeo", canal: "Canal", link: "https://www.youtube.com/watch?v=XXXXXXXXXXX",
+       status: "em-breve", patrocinadoPor: "nome da pessoa" },
+
+   Quando assistir, troque status: "em-breve" por status: "assistido".
+   (Assim o item sai da fila e vai para o Catálogo.)
+
+   ADIANTADO (✅): coloque  adiantado: true,  no item.
+   Tire (ou troque por false) quando não for mais adiantado.
+
+   CRÉDITOS: use  patrocinadoPor: "Nome",  resgatadoPor: "Nome",  adiantadoPor: "Nome",
+
+   LEITURAS (mangá/manhwa/HQ): ficam em "const LEITURAS = [". Mesmo jeito,
+   com  formato: "Manhwa",  (ou "Mangá", "Manhua", "HQ").
+   Para abrir a lista de leitura de novo: em CONFIG, troque
+   leituraFechada: true  por  leituraFechada: false
+
+   A ORDEM em que os itens estão no arquivo é a ORDEM DA FILA no site.
+
+   CUIDADOS:
+   - Cada item termina com },  (chave + vírgula).
+   - Não apague colchetes [ ] nem chaves { }.
+   - Se o site ficar em branco depois de editar, provavelmente faltou uma
+     vírgula ou aspas. Desfaça (Ctrl+Z) e tente de novo.
+
+   Para colocar uma capa num filme, adicione  capa: "link-da-imagem",
+   (sem capa, o site cria uma capa colorida automática).
+
+   APENAS UM DE NÓS: para obra patrocinada só para um, adicione
+     para: "Julio",   ou   para: "Flávia",
+   Aparece o selo "Apenas Julio/Flávia" e ela entra no filtro certo da
+   página Em breve. Sem "para" = vocês dois juntos (filtro "Juntos").
+
+   BOTÃO DE PLAY (Cinefy): nos títulos e leituras com  status: "assistido"
+   ou  status: "incompleto"  aparece um
+   botão ▶ ao passar o mouse na capa. Ele abre o link do campo
+     cinefy: "https://cinefy.gg/watch/CODIGO",
+   (o link do vídeo daquele título na Cinefy). Sem esse campo, abre a página
+   geral da Cinefy (linkVods, lá no CONFIG).
+
+3) COLOCAR O SITE NA INTERNET (grátis)
+   - Crie uma conta grátis em https://app.netlify.com
+   - Vá em "Add new site" > "Deploy manually".
+   - Arraste a pasta inteira do site para lá. Pronto: ele te dá um link.
+   - Para atualizar depois: edite o dados.js e arraste a pasta de novo
+     (em "Deploys" do seu site).
+   - Dá para trocar o nome do link ou usar um domínio próprio (.com.br)
+     nas configurações do Netlify.
+
+ARQUIVOS
+   dados.js     -> o conteúdo (o ÚNICO que você precisa editar)
+   estilo.css   -> cores e visual
+   app.js       -> o funcionamento (não mexa)
+   *.html       -> as páginas

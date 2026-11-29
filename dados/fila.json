@@ -1,0 +1,870 @@
+{
+  "itens": [
+    {
+      "titulo": "Your Lie in April",
+      "capa": "capas/your-lie-in-april.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2014,
+      "detalhe": "1ª temporada completa",
+      "patrocinadoPor": "???",
+      "adiantadoPor": "Kuro",
+      "sinopse": "Um pianista prodígio que deixou de ouvir a própria música reencontra a paixão ao conhecer uma violinista cheia de vida."
+    },
+    {
+      "titulo": "Undead Unluck",
+      "capa": "capas/undead-unluck.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2023,
+      "detalhe": "Ep 02 – Ep 24",
+      "patrocinadoPor": "Joseph",
+      "adiantadoPor": "Kuro",
+      "sinopse": "Uma garota que traz azar a quem toca encontra um homem imortal que quer, finalmente, morrer."
+    },
+    {
+      "titulo": "Bugonia",
+      "capa": "capas/bugonia.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2025,
+      "patrocinadoPor": "Harley",
+      "sinopse": "Dois conspiracionistas sequestram a executiva de uma grande empresa convencidos de que ela é uma alienígena."
+    },
+    {
+      "titulo": "Crônicas de Natal 2",
+      "capa": "capas/cronicas-de-natal-2.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2020,
+      "patrocinadoPor": "SantoryuGustavoPeixe",
+      "sinopse": "Kate volta a se encontrar com o Papai Noel e precisa salvar o Polo Norte e o próprio Natal."
+    },
+    {
+      "titulo": "A Lenda de Korra",
+      "capa": "capas/a-lenda-de-korra.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2012,
+      "detalhe": "Temporadas 2, 3 e 4",
+      "patrocinadoPor": "Viny",
+      "sinopse": "A nova Avatar, Korra, enfrenta ameaças políticas e espirituais na moderna Cidade República."
+    },
+    {
+      "titulo": "Uma Musume: Cinderella Gray",
+      "capa": "capas/uma-musume-cinderella-gray.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2025,
+      "detalhe": "1ª temporada",
+      "patrocinadoPor": "Kazuma & Rataazana",
+      "sinopse": "Oguri Cap, uma corredora do interior, chega às grandes pistas e desafia as melhores do país."
+    },
+    {
+      "titulo": "Sense8",
+      "capa": "capas/sense8.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2015,
+      "detalhe": "1ª temporada",
+      "patrocinadoPor": "Cleivison",
+      "sinopse": "Oito desconhecidos de diferentes partes do mundo passam a compartilhar pensamentos, sentimentos e habilidades."
+    },
+    {
+      "titulo": "Supergirl",
+      "capa": "capas/supergirl.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "adiantado": true,
+      "patrocinadoPor": "HiagoNeves"
+    },
+    {
+      "titulo": "He-Man",
+      "capa": "capas/he-man.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "adiantado": true,
+      "patrocinadoPor": "HiagoNeves"
+    },
+    {
+      "titulo": "Os Cavaleiros do Zodíaco: A Lenda do Santuário",
+      "capa": "capas/os-cavaleiros-do-zodiaco-a-lenda-do-santuario.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2014,
+      "resgatadoPor": "Ranaru",
+      "sinopse": "Seiya e os Cavaleiros de Bronze sobem as doze casas do Santuário para proteger Atena."
+    },
+    {
+      "titulo": "Família Soprano",
+      "capa": "capas/familia-soprano.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 1999,
+      "detalhe": "1ª temporada • Ep 01",
+      "patrocinadoPor": "Odeio segunda e adora lasanha",
+      "sinopse": "Tony Soprano tenta equilibrar a família, a máfia e as sessões de terapia."
+    },
+    {
+      "titulo": "Cães de Caça",
+      "capa": "capas/caes-de-caca.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2023,
+      "detalhe": "2ª temporada • Ep 01",
+      "patrocinadoPor": "HellFrost",
+      "sinopse": "Dois jovens boxeadores enfrentam uma rede de agiotas implacável em Seul."
+    },
+    {
+      "titulo": "Cobra Kai",
+      "capa": "capas/cobra-kai.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "adiantado": true,
+      "ano": 2018,
+      "detalhe": "5ª temporada (Ep 01 adiantado)",
+      "patrocinadoPor": "SantoryuGustavoPeixe",
+      "sinopse": "Décadas depois do torneio de 1984, Johnny Lawrence reabre o dojô Cobra Kai e reacende a rivalidade com Daniel LaRusso."
+    },
+    {
+      "titulo": "Transformers: O Despertar das Feras",
+      "capa": "capas/transformers-o-despertar-das-feras.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2023,
+      "sinopse": "Os Autobots se aliam aos Maximals para impedir que Unicron devore a Terra nos anos 90."
+    },
+    {
+      "titulo": "Lisbela e o Prisioneiro",
+      "capa": "capas/lisbela-e-o-prisioneiro.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2003,
+      "sinopse": "Um malandro sedutor se apaixona por Lisbela, moça que sonha com os romances do cinema, no interior de Pernambuco."
+    },
+    {
+      "titulo": "100 Namoradas Que Te Amam Muuuuuito",
+      "capa": "capas/100-namoradas-que-te-amam-muuuuuito.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2023,
+      "detalhe": "1ª temporada completa",
+      "sinopse": "Rentarou está destinado a ter 100 almas gêmeas e precisa fazer todas felizes, ou elas morrem."
+    },
+    {
+      "titulo": "Arknights",
+      "capa": "capas/arknights.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2022,
+      "detalhe": "1ª e 2ª temporadas completas",
+      "sinopse": "A organização Rhodes Island luta para curar uma doença que transforma pessoas em párias num mundo devastado."
+    },
+    {
+      "titulo": "Mushoku Tensei",
+      "capa": "capas/mushoku-tensei.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2021,
+      "detalhe": "1ª temporada completa",
+      "patrocinadoPor": "Escalasi3",
+      "sinopse": "Um homem renasce num mundo de magia e decide viver a nova vida sem desperdiçá-la."
+    },
+    {
+      "titulo": "Vivy: Fluorite Eye's Song",
+      "capa": "capas/vivy-fluorite-eye-s-song.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2021,
+      "detalhe": "1ª temporada completa",
+      "resgatadoPor": "PedroMotta",
+      "sinopse": "Uma androide cantora recebe a missão de impedir uma guerra entre humanos e IAs que acontecerá em cem anos."
+    },
+    {
+      "titulo": "Hazbin Hotel",
+      "capa": "capas/hazbin-hotel.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2024,
+      "detalhe": "1ª temporada completa",
+      "patrocinadoPor": "Caio Procaci",
+      "sinopse": "A princesa do Inferno abre um hotel para tentar reabilitar pecadores e levá-los ao Paraíso."
+    },
+    {
+      "titulo": "Fairy Tail",
+      "capa": "capas/fairy-tail.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2009,
+      "detalhe": "Ep 01 – Ep 59",
+      "patrocinadoPor": "Joseph",
+      "sinopse": "Lucy entra para a guilda de magos Fairy Tail e parte em missões com Natsu e o gato Happy."
+    },
+    {
+      "titulo": "Modern Family",
+      "capa": "capas/modern-family.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2009,
+      "detalhe": "Ep 52 – Ep 96",
+      "patrocinadoPor": "Mitsuya_321",
+      "sinopse": "O dia a dia de três famílias ligadas por parentesco, contado em estilo documentário."
+    },
+    {
+      "titulo": "Cross Ange",
+      "capa": "capas/cross-ange.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2014,
+      "detalhe": "Ep 04 – Ep 16",
+      "sinopse": "Uma princesa descobre que não sabe usar magia, perde tudo e é forçada a pilotar robôs contra dragões."
+    },
+    {
+      "titulo": "1408",
+      "capa": "capas/1408.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2007,
+      "sinopse": "Um escritor cético se hospeda no quarto 1408 de um hotel, famoso pelas mortes que aconteceram lá."
+    },
+    {
+      "titulo": "That Time I Got Reincarnated as a Slime",
+      "capa": "capas/that-time-i-got-reincarnated-as-a-slime.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2018,
+      "detalhe": "3ª temporada • Ep 01 – Ep 19",
+      "patrocinadoPor": "AstolfoBanana, Brendom & Matheuscaleb20",
+      "sinopse": "Um homem renasce como slime em outro mundo e acaba fundando uma nação de monstros."
+    },
+    {
+      "titulo": "Soul Eater",
+      "capa": "capas/soul-eater.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2008,
+      "detalhe": "Ep 11 – Ep 20",
+      "sinopse": "Estudantes de uma academia de técnicos e armas vivas caçam almas corrompidas para proteger o mundo."
+    },
+    {
+      "titulo": "Missão: Impossível – Protocolo Fantasma",
+      "capa": "capas/missao-impossivel-protocolo-fantasma.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2011,
+      "detalhe": "Missão Impossível 4",
+      "sinopse": "Acusada de um atentado ao Kremlin, a equipe de Ethan Hunt age sem apoio do governo para evitar uma guerra nuclear."
+    },
+    {
+      "titulo": "Missão: Impossível – Nação Secreta",
+      "capa": "capas/missao-impossivel-nacao-secreta.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2015,
+      "detalhe": "Missão Impossível 5",
+      "sinopse": "Ethan Hunt enfrenta o Sindicato, uma organização secreta formada por ex-agentes."
+    },
+    {
+      "titulo": "Love, Death & Robots",
+      "capa": "capas/love-death-robots.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2019,
+      "detalhe": "7 episódios",
+      "patrocinadoPor": "HiagoNeves",
+      "sinopse": "Antologia de curtas animados de ficção científica, terror e humor."
+    },
+    {
+      "titulo": "O VelociPastor",
+      "capa": "capas/o-velocipastor.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2018,
+      "patrocinadoPor": "Pai do Chat",
+      "sinopse": "Um padre ganha o poder de virar dinossauro e decide combater o crime."
+    },
+    {
+      "titulo": "Rubber, o Pneu Assassino",
+      "capa": "capas/rubber-o-pneu-assassino.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2010,
+      "patrocinadoPor": "Pai do Chat",
+      "sinopse": "Um pneu abandonado no deserto ganha vida e poderes telepáticos e começa a explodir cabeças."
+    },
+    {
+      "titulo": "Rambo: Programado para Matar",
+      "capa": "capas/rambo-programado-para-matar.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 1982,
+      "detalhe": "Rambo 1",
+      "sinopse": "Um veterano do Vietnã é perseguido por policiais de uma cidadezinha e revida na floresta."
+    },
+    {
+      "titulo": "Overlord: O Reino Sagrado",
+      "capa": "capas/overlord-o-reino-sagrado.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2024,
+      "sinopse": "O Reino Sagrado é invadido pelo exército demi-humano de Jaldabaoth e pede ajuda a Ainz Ooal Gown."
+    },
+    {
+      "titulo": "Cidade de Deus",
+      "capa": "capas/cidade-de-deus.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2002,
+      "patrocinadoPor": "Perdido",
+      "sinopse": "Buscapé cresce numa favela do Rio e vê de perto a ascensão do tráfico, sonhando em ser fotógrafo."
+    },
+    {
+      "titulo": "O Máskara",
+      "capa": "capas/o-maskara.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 1994,
+      "sinopse": "Um bancário tímido encontra uma máscara mágica que o transforma num maluco de pele verde."
+    },
+    {
+      "titulo": "Cowboy Bebop",
+      "capa": "capas/cowboy-bebop.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 1998,
+      "detalhe": "Ep 01 – Ep 07",
+      "patrocinadoPor": "HiagoNeves",
+      "sinopse": "Caçadores de recompensas viajam pelo sistema solar a bordo da nave Bebop em 2071."
+    },
+    {
+      "titulo": "Scooby-Doo! Mistério S/A",
+      "capa": "capas/scooby-doo-misterio-s-a.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2010,
+      "detalhe": "Ep 01 – Ep 10",
+      "patrocinadoPor": "Maathzinn",
+      "sinopse": "A turma investiga um mistério maior escondido por trás dos monstros da cidade de Baía Cristal."
+    },
+    {
+      "titulo": "The All-devouring Whale",
+      "capa": "capas/the-all-devouring-whale.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "detalhe": "Ep 01 – Ep 08"
+    },
+    {
+      "titulo": "Jurado Nº 2",
+      "capa": "capas/jurado-n-2.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2024,
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Um jurado percebe que pode ter sido o responsável pela morte que está sendo julgada."
+    },
+    {
+      "titulo": "Código de Conduta",
+      "capa": "capas/codigo-de-conduta.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2009,
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Um pai, revoltado com um acordo judicial, se vinga de todo o sistema de justiça de dentro da prisão."
+    },
+    {
+      "titulo": "Bailarina: Do Universo de John Wick",
+      "capa": "capas/bailarina-do-universo-de-john-wick.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2025,
+      "resgatadoPor": "PedroMotta",
+      "sinopse": "Uma assassina treinada pela Ruska Roma busca vingança pela morte do pai."
+    },
+    {
+      "titulo": "Zatch Bell!",
+      "capa": "capas/zatch-bell.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2003,
+      "detalhe": "Ep 01 – Ep 08",
+      "resgatadoPor": "Mario_detras_do_armario",
+      "sinopse": "Um garoto gênio se une a Zatch, um pequeno mamodo, numa batalha para escolher o rei do mundo mamodo."
+    },
+    {
+      "titulo": "86 Eighty-Six",
+      "capa": "capas/86-eighty-six.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2021,
+      "detalhe": "1ª temporada • Ep 05 – Ep 07",
+      "sinopse": "Uma república diz lutar uma guerra sem baixas, mas usa uma minoria discriminada para pilotar seus drones."
+    },
+    {
+      "titulo": "Classroom of the Elite",
+      "capa": "capas/classroom-of-the-elite.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2017,
+      "detalhe": "1ª temporada • Ep 01 e Ep 04",
+      "patrocinadoPor": "Xxx",
+      "sinopse": "Numa escola de elite, a turma mais desacreditada precisa subir no ranking, e um aluno quieto esconde mais do que mostra."
+    },
+    {
+      "titulo": "Hora de Aventura",
+      "capa": "capas/hora-de-aventura.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2010,
+      "detalhe": "2ª temporada • Ep 12",
+      "sinopse": "Finn e o cachorro mágico Jake vivem aventuras na Terra de Ooo."
+    },
+    {
+      "titulo": "Oroka na Tenshi wa Akuma to Odoru",
+      "capa": "capas/oroka-na-tenshi-wa-akuma-to-odoru.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2024,
+      "detalhe": "Ep 01 – Ep 02",
+      "sinopse": "Um demônio disfarçado de estudante tenta corromper uma garota que se considera um anjo."
+    },
+    {
+      "titulo": "Transformers Prime",
+      "capa": "capas/transformers-prime.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2010,
+      "detalhe": "Ep 01 – Ep 05",
+      "resgatadoPor": "SantoryuYarlei",
+      "sinopse": "Optimus Prime e um pequeno grupo de Autobots protegem a Terra dos Decepticons com a ajuda de três humanos."
+    },
+    {
+      "titulo": "How to Fight",
+      "capa": "capas/how-to-fight-tipo.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "detalhe": "Ep 01 e Ep 02",
+      "patrocinadoPor": "SantoryuGustavoPeixe",
+      "sinopse": "Um estudante que sofre bullying descobre que pode aprender a lutar assistindo a vídeos."
+    },
+    {
+      "titulo": "Spice and Wolf (remake)",
+      "capa": "capas/spice-and-wolf-remake.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2024,
+      "detalhe": "Ep 01 – Ep 05",
+      "sinopse": "Um mercador ambulante viaja com Holo, uma deusa-loba, em direção à terra natal dela."
+    },
+    {
+      "titulo": "Tsukimichi: Moonlit Fantasy",
+      "capa": "capas/tsukimichi-moonlit-fantasy.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2021,
+      "detalhe": "Ep 01 – Ep 04",
+      "sinopse": "Rejeitado pela deusa de outro mundo, Makoto é largado no deserto e passa a viver entre monstros e demi-humanos."
+    },
+    {
+      "titulo": "Mob Psycho 100",
+      "capa": "capas/mob-psycho-100.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2016,
+      "detalhe": "Ep 01 – Ep 05",
+      "sinopse": "Um garoto com poderes psíquicos enormes tenta levar uma vida normal enquanto trabalha para um charlatão."
+    },
+    {
+      "titulo": "Beet the Vandel Buster",
+      "capa": "capas/beet-the-vandel-buster.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2004,
+      "detalhe": "Ep 01 – Ep 03",
+      "sinopse": "Beet herda as armas de um grupo de heróis e parte para caçar os Vandels, demônios que dominam o mundo."
+    },
+    {
+      "titulo": "Busou Renkin",
+      "capa": "capas/busou-renkin.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2006,
+      "detalhe": "Ep 01 – Ep 03",
+      "sinopse": "Depois de morrer protegendo uma garota, Kazuki volta à vida com um núcleo alquímico no lugar do coração."
+    },
+    {
+      "titulo": "Justiça Jovem",
+      "capa": "capas/justica-jovem.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2010,
+      "detalhe": "Ep 01 – Ep 02",
+      "sinopse": "Os jovens parceiros dos heróis da Liga da Justiça formam uma equipe para missões secretas."
+    },
+    {
+      "titulo": "Transformers: War for Cybertron",
+      "capa": "capas/transformers-war-for-cybertron.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2020,
+      "detalhe": "Ep 01 – Ep 04",
+      "patrocinadoPor": "Yarlei",
+      "sinopse": "A guerra entre Autobots e Decepticons nos últimos dias de Cybertron."
+    },
+    {
+      "titulo": "Black Lagoon",
+      "capa": "capas/black-lagoon.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2006,
+      "detalhe": "Ep 01 – Ep 14",
+      "sinopse": "Um assalariado japonês é sequestrado por mercenários e acaba virando parte da tripulação."
+    },
+    {
+      "titulo": "Fruits Basket",
+      "capa": "capas/fruits-basket.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "detalhe": "1ª temporada • Ep 01 e Ep 02",
+      "sinopse": "Tohru vai morar com a família Soma e descobre que eles se transformam nos animais do zodíaco chinês."
+    },
+    {
+      "titulo": "Mahou Shoujo ni Akogarete",
+      "capa": "capas/mahou-shoujo-ni-akogarete.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2024,
+      "detalhe": "1ª temporada • Ep 01 – Ep 02",
+      "sinopse": "Uma garota fã de garotas mágicas ganha poderes, mas do lado dos vilões."
+    },
+    {
+      "titulo": "You and I Are Polar Opposites",
+      "capa": "capas/you-and-i-are-polar-opposites.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "detalhe": "1ª temporada • Ep 01 – Ep 02",
+      "patrocinadoPor": "Floquinhos"
+    },
+    {
+      "titulo": "Saiki Kusuo no Psi-nan",
+      "capa": "capas/saiki-kusuo-no-psi-nan.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2016,
+      "detalhe": "Ep 01 – Ep 02",
+      "patrocinadoPor": "Vinicius Sales",
+      "sinopse": "Um estudante com todos os poderes psíquicos imagináveis só quer uma vida tranquila e sem chamar atenção."
+    },
+    {
+      "titulo": "What If...?",
+      "capa": "capas/what-if.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2021,
+      "detalhe": "Ep 01",
+      "sinopse": "O Vigia mostra versões alternativas de momentos famosos do Universo Marvel."
+    },
+    {
+      "titulo": "Black Mirror",
+      "capa": "capas/black-mirror.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2011,
+      "detalhe": "1ª temporada • Ep 03",
+      "patrocinadoPor": "Juan Canllen",
+      "sinopse": "Antologia sobre o lado sombrio da tecnologia e da sociedade."
+    },
+    {
+      "titulo": "Bleach: Thousand-Year Blood War",
+      "capa": "capas/bleach-thousand-year-blood-war.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2022,
+      "detalhe": "Ep 01 – Ep 02",
+      "patrocinadoPor": "Rafael Paes",
+      "sinopse": "Os Quincy invadem a Soul Society, e Ichigo enfrenta a guerra final."
+    },
+    {
+      "titulo": "13 Horas: Os Soldados Secretos de Benghazi",
+      "capa": "capas/13-horas-os-soldados-secretos-de-benghazi.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2016,
+      "resgatadoPor": "PedroMotta",
+      "sinopse": "Seguranças contratados defendem um complexo dos EUA durante o ataque de 2012 em Benghazi, na Líbia."
+    },
+    {
+      "titulo": "Supernatural",
+      "capa": "capas/supernatural.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2005,
+      "detalhe": "1ª temporada • Ep 01",
+      "patrocinadoPor": "Anônimo",
+      "sinopse": "Os irmãos Sam e Dean Winchester caçam criaturas sobrenaturais pelos Estados Unidos."
+    },
+    {
+      "titulo": "Bleach",
+      "capa": "capas/bleach.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2004,
+      "detalhe": "Ep 252 (dublado)",
+      "sinopse": "Ichigo Kurosaki ganha os poderes de um Shinigami e passa a proteger os vivos dos Hollows."
+    },
+    {
+      "titulo": "Rakudai Kishi no Cavalry",
+      "capa": "capas/rakudai-kishi-no-cavalry.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2015,
+      "detalhe": "Ep 02",
+      "sinopse": "O pior aluno de uma academia de cavaleiros mágicos prova seu valor com técnica e esforço."
+    },
+    {
+      "titulo": "Hell's Paradise",
+      "capa": "capas/hell-s-paradise.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2023,
+      "detalhe": "Ep 03",
+      "sinopse": "Um ninja condenado à morte recebe o perdão se trouxer o elixir da vida de uma ilha misteriosa."
+    },
+    {
+      "titulo": "Fairy Tail: 100 Years Quest",
+      "capa": "capas/fairy-tail-100-years-quest.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2024,
+      "detalhe": "Ep 01",
+      "sinopse": "Natsu e a equipe aceitam a missão de cem anos, que nunca foi concluída por ninguém."
+    },
+    {
+      "titulo": "Dragon Ball Z",
+      "capa": "capas/dragon-ball-z.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 1989,
+      "detalhe": "Ep 01",
+      "sinopse": "Goku descobre sua origem saiyajin e defende a Terra de inimigos cada vez mais poderosos."
+    },
+    {
+      "titulo": "The God of High School",
+      "capa": "capas/the-god-of-high-school.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2020,
+      "detalhe": "Ep 01",
+      "sinopse": "Um torneio de artes marciais para colegiais promete realizar qualquer desejo do campeão."
+    },
+    {
+      "titulo": "Hajime no Ippo",
+      "capa": "capas/hajime-no-ippo.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2000,
+      "detalhe": "Ep 01",
+      "sinopse": "Um garoto tímido que sofria bullying descobre o boxe e decide descobrir o que é ser forte."
+    },
+    {
+      "titulo": "The Shiunji Family Children",
+      "capa": "capas/the-shiunji-family-children.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2025,
+      "detalhe": "Ep 01",
+      "patrocinadoPor": "Arashi",
+      "sinopse": "Sete irmãos descobrem que não têm laços de sangue entre si, e a convivência em casa muda."
+    },
+    {
+      "titulo": "Pokémon XYZ",
+      "capa": "capas/pokemon-xyz.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2015,
+      "detalhe": "1ª temporada • Ep 01",
+      "sinopse": "Ash e os amigos continuam a jornada por Kalos rumo à Liga Pokémon."
+    },
+    {
+      "titulo": "Lookism",
+      "capa": "capas/lookism.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2022,
+      "detalhe": "1ª temporada • Ep 02",
+      "patrocinadoPor": "Elias",
+      "sinopse": "Um garoto que sofre bullying passa a acordar num segundo corpo, alto e bonito."
+    },
+    {
+      "titulo": "13 Reasons Why",
+      "capa": "capas/13-reasons-why.jpg",
+      "tipo": "serie",
+      "status": "em-breve",
+      "ano": 2017,
+      "detalhe": "Ep 01",
+      "patrocinadoPor": "Malu",
+      "sinopse": "Um estudante recebe fitas gravadas por uma colega que tirou a própria vida, explicando seus motivos."
+    },
+    {
+      "titulo": "xxxHOLiC",
+      "capa": "capas/xxxholic.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2006,
+      "detalhe": "Ep 01 – Ep 03",
+      "patrocinadoPor": "Penguin",
+      "sinopse": "Um garoto que vê espíritos começa a trabalhar para uma bruxa que realiza desejos em troca de um preço."
+    },
+    {
+      "titulo": "Saga of Tanya the Evil",
+      "capa": "capas/saga-of-tanya-the-evil.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2017,
+      "detalhe": "Youjo Senki • Ep 02",
+      "resgatadoPor": "AstolfoBanana",
+      "sinopse": "Um assalariado renasce como uma garotinha num mundo em guerra e vira uma oficial militar implacável."
+    },
+    {
+      "titulo": "Yomi no Tsugai",
+      "capa": "capas/yomi-no-tsugai.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2026,
+      "para": "Julio",
+      "detalhe": "1ª temporada completa",
+      "patrocinadoPor": "Panda",
+      "sinopse": "Gêmeos de uma vila isolada descobrem um segredo que os coloca no meio de uma guerra sobrenatural."
+    },
+    {
+      "titulo": "Zumbilândia",
+      "capa": "capas/zumbilandia.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2009,
+      "para": "Julio",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Um universitário medroso segue suas próprias regras para sobreviver num mundo tomado por zumbis."
+    },
+    {
+      "titulo": "Contra o Tempo",
+      "capa": "capas/contra-o-tempo.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2011,
+      "para": "Julio",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Um soldado revive sem parar os últimos oito minutos de um trem para descobrir quem vai explodi-lo."
+    },
+    {
+      "titulo": "Chumbo Grosso",
+      "capa": "capas/chumbo-grosso.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2007,
+      "para": "Julio",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Um policial exemplar de Londres é transferido para um vilarejo calmo demais, onde mortes estranhas começam a acontecer."
+    },
+    {
+      "titulo": "Os Infiltrados",
+      "capa": "capas/os-infiltrados.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2006,
+      "para": "Julio",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Um policial infiltrado na máfia e um mafioso infiltrado na polícia tentam descobrir a identidade um do outro."
+    },
+    {
+      "titulo": "Django Livre",
+      "capa": "capas/django-livre.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2012,
+      "para": "Julio",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Um ex-escravizado se une a um caçador de recompensas para resgatar a esposa."
+    },
+    {
+      "titulo": "Poder sem Limites",
+      "capa": "capas/poder-sem-limites.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2012,
+      "para": "Julio",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Três adolescentes ganham poderes telecinéticos, mas um deles começa a perder o controle."
+    },
+    {
+      "titulo": "Upgrade: Atualização",
+      "capa": "capas/upgrade-atualizacao.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2018,
+      "para": "Julio",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Paralisado após um ataque, um homem recebe um chip que controla seu corpo e parte em busca de vingança."
+    },
+    {
+      "titulo": "Love Unseen Beneath the Clear Night Sky",
+      "capa": "capas/love-unseen-beneath-the-clear-night-sky.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2026,
+      "para": "Flávia",
+      "detalhe": "1ª temporada completa",
+      "patrocinadoPor": "Kuro"
+    },
+    {
+      "titulo": "Firefly Wedding",
+      "capa": "capas/firefly-wedding.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2026,
+      "para": "Flávia",
+      "detalhe": "1ª temporada completa",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Uma jovem nobre de saúde frágil acaba prometida em casamento a um misterioso assassino."
+    },
+    {
+      "titulo": "Fale Comigo",
+      "capa": "capas/fale-comigo.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2023,
+      "para": "Flávia",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Um grupo de amigos descobre como invocar espíritos com uma mão embalsamada e vicia na brincadeira."
+    },
+    {
+      "titulo": "Casamento Sangrento",
+      "capa": "capas/casamento-sangrento.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2019,
+      "para": "Flávia",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Na noite do casamento, uma noiva vira o alvo de um jogo mortal de esconde-esconde da família rica do marido."
+    },
+    {
+      "titulo": "Jojo Rabbit",
+      "capa": "capas/jojo-rabbit.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2019,
+      "para": "Flávia",
+      "patrocinadoPor": "Kuro",
+      "sinopse": "Um garoto alemão que tem Hitler como amigo imaginário descobre que a mãe esconde uma menina judia em casa."
+    }
+  ]
+}
