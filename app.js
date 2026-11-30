@@ -514,8 +514,8 @@ function fileiraHTML(titulo, lista, verTudo, videos = false) {
       <button class="seta seta-dir" aria-label="Avançar" hidden>›</button>
     </div></section>`;
 }
-function ativarSetas() {
-  $$(".fileira-box").forEach(box => {
+function ativarSetas(raiz = document) {
+  $$(".fileira-box", raiz).forEach(box => {
     const f = $(".fileira", box), esq = $(".seta-esq", box), dir = $(".seta-dir", box);
     const atualizar = () => {
       esq.hidden = f.scrollLeft < 10;
@@ -630,33 +630,10 @@ function paginaInicio() {
   const vistos = midia.filter(t => t.status !== "em-breve");
   const fila = midia.filter(t => t.status === "em-breve");
   const videos = ITENS.filter(t => t.tipo === "video");
-  const p = proximaLive();
-  const quando = p ? (p.diasAte === 0 ? "Hoje" : p.diasAte === 1 ? "Amanhã" : DIAS_NOME[p.chave]) : "";
   $("#conteudo").innerHTML = `
     <div class="container">
       <h1 class="so-leitor">${esc(CONFIG.nome)} — ${esc(CONFIG.frase)}</h1>
-      <section class="faixa fx${p && p.rolando ? " ao-vivo" : ""}" aria-label="Próxima live">
-        ${(() => {   // capa da obra da próxima live (se ela estiver no catálogo/fila); senão, um ícone
-          // a capa vem do campo "capa" do cronograma; se não tiver, procura a obra no catálogo/fila pelo nome
-          const capa = p ? (p.capa || itemPorTitulo(p.titulo)?.capa) : null;
-          return `<div class="fx-capa">${capa ? `<img src="${esc(capa)}" alt="" loading="lazy">` : `<span class="fx-icone" aria-hidden="true">📺</span>`}</div>`;
-        })()}
-        <div class="fx-info">
-          <span class="fx-rotulo"><span class="pulso" aria-hidden="true"></span>${!p ? "Próxima live" : p.rolando ? "No horário da live agora" : "Próxima live"}</span>
-          <strong>${p ? esc(p.titulo) : "Nada marcado ainda"}</strong>
-          <span class="fx-quando">${p
-            ? `${quando} • ${esc(p.inicio)}${p.fim ? " – " + esc(p.fim) : ""}${p.detalhe ? " • " + esc(p.detalhe) : ""}`
-            : "Fique de olho na Twitch para os avisos."}</span>
-          <div class="status-twitch" aria-live="polite"><span class="st-bolinha"></span><span class="st-texto">Verificando a Twitch…</span></div>
-        </div>
-        ${p && !p.rolando ? `<div class="fx-contagem" data-alvo="${p.ini.getTime()}" aria-label="Contagem para a live">
-          <div><b data-u="d">0</b><small>dias</small></div><div><b data-u="h">00</b><small>horas</small></div>
-          <div><b data-u="m">00</b><small>min</small></div><div><b data-u="s">00</b><small>seg</small></div></div>` : ""}
-        <div class="faixa-acoes">
-          <a class="btn btn-vazio" href="cronograma.html">Cronograma</a>
-          <a class="btn btn-cheio btn-assistir" href="${linkTwitch()}" target="_blank" rel="noopener">Twitch ↗</a>
-        </div>
-      </section>
+      <div id="lancamentos"></div><!-- "Últimos lançamentos na Cinefy" entra aqui sozinho (carregarLancamentos) -->
       ${fileiraHTML("✓ Adiantados", fila.filter(t => t.adiantado && t.tipo !== "leitura"), "em-breve.html?tipo=adiantado")}
       ${fileiraHTML("Próximos da fila", fila.filter(t => !t.adiantado && t.tipo !== "leitura"), "em-breve.html")}
       ${fileiraHTML("Lista de leitura", fila.filter(t => t.tipo === "leitura"), "em-breve.html?tipo=leitura")}
@@ -671,9 +648,95 @@ function paginaInicio() {
       ${fileiraHTML("Filmes assistidos", vistos.filter(t => t.tipo === "filme"), "catalogo.html?tipo=filme")}
       ${fileiraHTML("Leituras concluídas", vistos.filter(t => t.tipo === "leitura"), "catalogo.html?tipo=leitura")}
     </div>`;
-  iniciarContagem();
   ativarSetas();
-  verificarAoVivo();
+  carregarLancamentos();
+}
+
+/* Mouse perto da borda direita/esquerda da fileira = ela anda sozinha para aquele lado.
+   Quanto mais perto da borda, mais rápido. Só com mouse (no celular continua deslizando com o dedo). */
+function rolarPeloMouse(box) {
+  const f = $(".fileira", box);
+  const BORDA = 0.18;        // tamanho da área que faz andar (18% de cada lado)
+  const VELOCIDADE = 14;     // pixels por quadro, no máximo
+  let vel = 0, rodando = false;
+  const anda = () => {
+    if (!vel) { rodando = false; return; }
+    f.scrollLeft += vel;
+    requestAnimationFrame(anda);
+  };
+  box.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse") return;
+    const r = box.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;   // 0 = borda esquerda, 1 = borda direita
+    vel = x < BORDA ? -VELOCIDADE * (1 - x / BORDA)
+        : x > 1 - BORDA ? VELOCIDADE * (1 - (1 - x) / BORDA) : 0;
+    if (vel && !rodando) { rodando = true; requestAnimationFrame(anda); }
+  });
+  box.addEventListener("pointerleave", () => { vel = 0; });
+}
+
+/* ---------- Últimos lançamentos na Cinefy (Início) ----------
+   Pega na Cinefy as últimas obras postadas no canal (uma capa por obra, a mais recente primeiro).
+   Atualiza sozinho: postou na Cinefy, aparece aqui. Se a Cinefy não responder, a fileira some. */
+const CINEFY_API = "https://api.cinefy.gg/v2/channels/santoryureact/titles";
+async function carregarLancamentos() {
+  const box = $("#lancamentos"); if (!box) return;
+  try {
+    const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch(CINEFY_API, { signal: ctrl.signal, headers: { "Accept-Language": "pt-BR" } });
+    const lista = ((await r.json()).items || []).filter(i => i.title && i.title.poster);
+    if (!lista.length) return;
+    const card = ({ title: o, video: v }) => {
+      const dias = v ? Math.floor((Date.now() - new Date(v.publishedAt)) / 86400000) : null;
+      const quando = dias === null ? "" : dias === 0 ? "Hoje" : dias === 1 ? "Ontem" : `Há ${dias} dias`;
+      const link = v ? `https://cinefy.gg/watch/${v.id}` : CONFIG.linkVods;
+      // estilo Netflix: imagem deitada (backdrop) com o logo da obra por cima; sem backdrop, usa a capa
+      const img = o.backdrop ? `${o.backdrop}?width=640` : `${o.poster}?width=640`;
+      return `<a class="card card-lanc" href="${esc(link)}" target="_blank" rel="noopener"${o.kind !== "movie" && v ? ` data-serie="${esc(o.id)}" data-video="${esc(v.id)}"` : ""}>
+        <div class="card-capa"><img class="lanc-fundo" src="https://cdn.cinefy.gg/titles/${esc(img)}" alt="" loading="lazy" decoding="async">
+          ${o.titleLogo ? `<img class="lanc-logo" src="https://cdn.cinefy.gg/titles/${esc(o.titleLogo)}?width=400" alt="${esc(o.name)}" loading="lazy">` : ""}
+          <span class="card-hover" aria-hidden="true"><em>Assistir na Cinefy ↗</em></span></div>
+        <div class="card-info"><strong>${esc(o.name)}</strong><small>${o.kind === "movie" ? "Filme" : "Série"}${quando ? " • " + quando : ""}</small></div>
+      </a>`;
+    };
+    box.innerHTML = `<section class="secao">
+      <div class="secao-topo"><h2>Últimos lançamentos na Cinefy</h2><a class="ver-tudo" href="${esc(CONFIG.linkVods)}" target="_blank" rel="noopener">Ver tudo ↗</a></div>
+      <div class="fileira-box">
+        <button class="seta seta-esq" aria-label="Voltar" hidden>‹</button>
+        <div class="fileira lanc">${lista.map(card).join("")}</div>
+        <button class="seta seta-dir" aria-label="Avançar" hidden>›</button>
+      </div></section>`;
+    ativarSetas(box);
+    rolarPeloMouse($(".fileira-box", box));
+    $$("[data-serie]", box).forEach(capaDaTemporada);
+  } catch (e) {
+    box.remove();   // sem Cinefy, sem fileira (o resto da página continua normal)
+  }
+}
+
+/* Séries: troca a arte pela capa da TEMPORADA do último episódio postado.
+   A temporada sai do nome do vídeo: "2TEP05" = temporada 2; "Season 2" = temporada 2.
+   Se não achar (ou a Cinefy não tiver capa da temporada), fica a arte normal da série. */
+async function capaDaTemporada(card) {
+  const api = u => fetch("https://api.cinefy.gg/v2/" + u, { headers: { "Accept-Language": "pt-BR" } }).then(r => r.json());
+  try {
+    const video = await api("videos/" + card.dataset.video);
+    const m = String(video.title || "").match(/(\d+)\s*T\s*EP|Season\s*(\d+)|Temporada\s*(\d+)/i);
+    if (!m) return;
+    const num = Number(m[1] || m[2] || m[3]);
+    const temporadas = await api("titles/" + card.dataset.serie + "/children");
+    const t = (temporadas || []).find(s => s.number === num);
+    if (!t) return;
+    const temp = await api("titles/" + t.id);
+    if (!temp.poster) return;
+    const capa = `https://cdn.cinefy.gg/titles/${temp.poster}?width=400`;
+    // fundo: a capa da temporada desfocada; na direita: a capa inteira, em pé
+    const fundo = $(".lanc-fundo", card);
+    fundo.src = capa;
+    fundo.insertAdjacentHTML("afterend", `<img class="lanc-poster" src="${esc(capa)}" alt="" loading="lazy">
+      <span class="lanc-temp">Temporada ${num}</span>`);
+    card.classList.add("com-temporada");
+  } catch (e) { /* sem problema: fica a arte da série */ }
 }
 
 /* Pergunta (pelo serviço gratuito decapi.me) se o canal está ao vivo na Twitch agora */
