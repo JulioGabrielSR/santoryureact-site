@@ -702,11 +702,9 @@ async function carregarLancamentos() {
     box.innerHTML = `<section class="secao">
       <div class="secao-topo"><h2>Últimos lançamentos na Cinefy</h2><a class="ver-tudo" href="${esc(CONFIG.linkVods)}" target="_blank" rel="noopener">Ver tudo ↗</a></div>
       <div class="fileira-box">
-        <button class="seta seta-esq" aria-label="Voltar" hidden>‹</button>
         <div class="fileira lanc">${lista.map(card).join("")}</div>
-        <button class="seta seta-dir" aria-label="Avançar" hidden>›</button>
       </div></section>`;
-    ativarSetas(box);
+    // sem setinhas: a fileira anda com o mouse na borda (rolarPeloMouse)
     rolarPeloMouse($(".fileira-box", box));
     $$("[data-serie]", box).forEach(capaDaTemporada);
   } catch (e) {

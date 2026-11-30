@@ -1001,7 +1001,8 @@ html.tema-noite body::before {
 
 /* ---------- Últimos lançamentos na Cinefy (Início), estilo Netflix ----------
    Cards deitados e grandes, com o logo da obra por cima da imagem. */
-.fileira.lanc { grid-auto-columns: 360px; scroll-snap-type: none; }   /* sem "ímã" para o rolar pelo mouse ficar suave */
+.fileira.lanc { grid-auto-columns: 360px; scroll-snap-type: none; scrollbar-width: none; }   /* sem "ímã" e sem barra de rolagem (anda com o mouse na borda) */
+.fileira.lanc::-webkit-scrollbar { display: none; }
 .card-lanc .card-capa { aspect-ratio: 16 / 9; }
 .card-lanc .card-capa::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to top, rgba(4,12,30,.85), rgba(4,12,30,0) 60%); }
