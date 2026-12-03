@@ -32,7 +32,7 @@ const CONFIG = {
     { nome: "Instagram do canal", icone: "instagram", url: "https://instagram.com/santoryureactofc", texto: "@santoryureactofc" },
     { nome: "Instagram do Julio", icone: "instagram", url: "https://instagram.com/julio.gos",        texto: "@julio.gos" },
     { nome: "Instagram da Flávia", icone: "instagram", url: "https://instagram.com/flavia_hochs",    texto: "@flavia_hochs" },
-    { nome: "TikTok",    url: "",                                    texto: "Melhores momentos das lives" },
+    { nome: "TikTok",    url: "https://www.tiktok.com/@santoryureact",                                  texto: "Melhores momentos das lives" },
     { nome: "X",         url: "",                                    texto: "Avisos de live" },
     { nome: "Discord",   url: "https://discord.gg/ANm99fsufh",       texto: "Comunidade e chat do canal" }
   ]
