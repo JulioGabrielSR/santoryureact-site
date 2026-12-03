@@ -9,7 +9,7 @@ const PAGINAS = [
   [location.protocol === "file:" ? "index.html" : "/", "inicio", "Início"],   // no site publicado, o Início fica só "santoryureact.com.br"
   ["cronograma.html", "cronograma", "Cronograma"],
   ["catalogo.html", "catalogo", "Catálogo"],
-  ["em-breve.html", "em-breve", "Em breve"],
+  ["em-breve.html", "em-breve", "Nossa Lista"],
   ["videos.html", "videos", "Vídeos"],
   ["marvel.html", "marvel", "Marvel"],
   ["apoiadores.html", "apoiadores", "Apoiadores"],
@@ -873,7 +873,7 @@ function paginaCronograma() {
     </section>
     <div class="cron-topo">
       <div class="dica"><h2>Quer ver algo na live?</h2>
-        <p>No momento, aceitamos apenas <b>patrocínios</b>, feitos pelo Incentive. Os patrocinados entram na fila do <a href="em-breve.html">Em breve</a> e da página de <a href="videos.html">Vídeos</a>.</p>
+        <p>No momento, aceitamos apenas <b>patrocínios</b>, feitos pelo Incentive. Os patrocinados entram na <a href="em-breve.html">Nossa Lista</a> e da página de <a href="videos.html">Vídeos</a>.</p>
         ${CONFIG.linkApoie ? `<a class="btn btn-cheio" href="${esc(CONFIG.linkApoie)}" target="_blank" rel="noopener">Patrocinar no Incentive ↗</a>` : ""}</div>
     </div>
     <h2 class="mv-sub">Semana</h2>
@@ -892,7 +892,7 @@ const LISTAS = {
     vazio: "Assim que terminarmos algo da fila, ele aparece aqui."
   },
   "em-breve": {
-    titulo: "Em breve", selo: "A fila das lives", tituloHTML: "Vem aí, <em>em breve</em>", texto: "A fila do que vamos assistir e ler nas lives, na ordem.",
+    titulo: "Nossa Lista", selo: "A fila das lives", tituloHTML: "Nossa <em>Lista</em>", texto: "A fila do que vamos assistir e ler nas lives, na ordem.",
     base: () => ITENS.filter(t => t.tipo !== "video" && t.status === "em-breve"),
     chips: [["todos", "Todos"], ["adiantado", "✓ Adiantados"], ["anime", "Animes"], ["serie", "Séries"], ["filme", "Filmes"], ["leitura", "Leituras"],
             ["juntos", "👥 Juntos"], ["julio", "Apenas Julio"], ["flavia", "Apenas Flávia"]],   // estes 3 ficam no canto direito
