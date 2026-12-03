@@ -5,10 +5,10 @@ COMO USAR O SITE DO SANTORYUREACT
    Dê dois cliques no arquivo "index.html". Ele abre no navegador.
 
 2) MUDAR O CONTEÚDO (filmes, cronograma, vídeos, redes)
-   >>> JEITO NOVO (recomendado): pela PLANILHA GOOGLE, sem gastar créditos do Netlify.
-       Cronograma, obras, leituras e aviso do topo. Veja a pasta "Planilha do site"
-       (fora da pasta site), arquivo COMO-FAZER.txt. O jeito abaixo continua valendo
-       como reserva (e para redes e informações do canal).
+   >>> A PLANILHA GOOGLE FOI DESLIGADA (03/12/2026). Agora é só pedir ao Claudio.
+       Cronograma, vídeos e redes ficam no dados.js.
+       Nossa Lista, catálogo e leituras ficam em dados/fila.json, dados/catalogo.json
+       e dados/leituras.json. Depois de mudar, precisa publicar.
 
    - Clique com o botão direito em "dados.js" > Abrir com > Bloco de Notas.
    - Mude só o que está entre aspas "assim".

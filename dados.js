@@ -38,22 +38,18 @@ const CONFIG = {
   ]
 };
 
-/* ---------- PLANILHA GOOGLE (cronograma, obras, leituras e aviso) ----------
-   Cole entre as aspas o link de "Publicar na Web" (formato CSV) de cada aba.
-   Com o link preenchido, o site usa a PLANILHA no lugar dos dados daqui e dos arquivos dados/*.json.
-   Mudar a planilha NÃO gasta créditos do Netlify. Leva alguns minutos para aparecer no site.
-   Link vazio "" = o site continua usando os dados de sempre.
-   Passo a passo: pasta "Planilha do site", arquivo COMO-FAZER.txt */
+/* ---------- PLANILHA GOOGLE: DESLIGADA (03/12/2026) ----------
+   Agora o site usa só os dados daqui e dos arquivos dados/*.json.
+   (Para religar um dia, cole de novo os links de "Publicar na Web" em CSV.) */
 const PLANILHA = {
-  cronograma: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=1383854422",   // aba Cronograma
-  obras: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=726529522",        // aba Obras (fila + catálogo juntos)
-  leituras: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=1902605512",     // aba Leituras
-  aviso: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=1965521444",        // aba Aviso (faixa no topo do site)
-  marvel: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?single=true&output=csv&gid=999268401"        // aba Marvel (notas da saga Marvel)
+  cronograma: "",
+  obras: "",
+  leituras: "",
+  aviso: "",
+  marvel: ""
 };
 
 /* ---------- 2. CRONOGRAMA DA SEMANA ----------
-   (se a aba Cronograma da planilha estiver ligada lá em cima, ela manda e isto aqui é só reserva)
    Repete toda semana. Para cada dia, liste o que vai rolar. Exemplo:
      terca: [
        { inicio: "19:00", fim: "22:00", titulo: "Bugonia", tipo: "filme", detalhe: "Filme da semana", indicadoPor: "Harley" }
@@ -85,9 +81,8 @@ const CRONOGRAMA = {
 const FOLGAS = {};
 
 /* ---------- 3. FILMES, SÉRIES E ANIMES  +  4. LISTA DE LEITURA ----------
-   Agora ficam no PAINEL:  santoryureact.com.br/painel
-   (os arquivos são dados/fila.json, dados/catalogo.json e dados/leituras.json).
-   Não precisa mais mexer aqui para isso. */
+   Ficam nos arquivos dados/fila.json (Nossa Lista), dados/catalogo.json e dados/leituras.json.
+   A ordem dentro do fila.json é a ordem da fila. */
 
 
 /* ---------- 5. VÍDEOS DO YOUTUBE (patrocinados) ----------
@@ -98,55 +93,42 @@ const FOLGAS = {};
    detalhe: a duração do vídeo (aparece embaixo do título).
    A ORDEM da lista é a ORDEM DA FILA.
 
-   PLANILHA GOOGLE: se o link abaixo estiver preenchido, o site usa a planilha
-   no lugar da lista VIDEOS (a lista só é usada se a planilha não carregar).
-   Cole aqui o link de "Publicar na Web" em formato CSV. */
-const PLANILHA_VIDEOS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxNIhMUJey2H6fgO4NyhI7xnKvxNX-7I4cPhiOdYjm1UD4tGpymeALBM74SvCNxpD6cZ6B-Jobu9bQ/pub?gid=1473570491&single=true&output=csv";
+   (A planilha de vídeos foi desligada em 03/12/2026.) */
+const PLANILHA_VIDEOS = "";   // desligada: o site usa a lista VIDEOS abaixo
 
 const VIDEOS = [
-  { titulo: "Hamilton - Musical Completo Animação/Animatic (Legendado PT-BR)", status: "em-breve",
-    detalhe: "2h 27min", patrocinadoPor: "Wallyandeve" },
-  { titulo: "Maki (Jujutsu Kaisen) - Não sou Zenin | Ky", status: "em-breve",
-    detalhe: "4 min", patrocinadoPor: "Leandro Observador" },
-  { titulo: "BRAT DISRESPECTS Crownless Hologram", status: "em-breve",
-    detalhe: "5 min", patrocinadoPor: "Daniel" },
-  { titulo: "Every CGI Animation in 2024 | Naruto Mobile", status: "em-breve",
-    detalhe: "16 min", patrocinadoPor: "Lil_Raffs" },
-  { titulo: "Casca Vazia - Akira Mukawa (Caminho para o Nada) | Aquiles RAP", status: "em-breve",
-    detalhe: "3 min", patrocinadoPor: "Rubens" },
-  { titulo: "Harry Potter e a Pedra Filosofal | Clipe do banquete de início do ano letivo | HBO Max", status: "em-breve",
-    detalhe: "2 min", resgatadoPor: "SantoryuGustavo" },
-  { titulo: "Wuthering Waves | Demonstração de Combate de Ressonante | Lily", canal: "Wuthering Waves BR (X)",
-    link: "https://x.com/WW_BR_Official_/status/2119263652511613002", status: "em-breve",
-    detalhe: "2 min", patrocinadoPor: "David" },
-  { titulo: "Wuthering Waves EP3.8 — Lily - \"Lily Grace\"", canal: "Wuthering Waves",
-    link: "https://www.youtube.com/watch?v=hSSIe5SbksE", status: "em-breve",
-    detalhe: "3 min", patrocinadoPor: "David" },
-  { titulo: "Wuthering Waves | Programa especial do Canal Interno | Longe de Casa", canal: "Wuthering Waves BR (X)",
-    link: "https://x.com/WW_BR_Official_/status/2120343252742410396", status: "em-breve",
-    detalhe: "3 min", patrocinadoPor: "David" },
-  { titulo: "DENJI (Chainsaw Man) - O QUE VOCÊ FEZ COMIGO | R3", status: "em-breve",
-    detalhe: "3 min", patrocinadoPor: "R3" },
-  { titulo: "Bachira & Charles - OS MLK É LISO", status: "em-breve",
-    detalhe: "2 min", patrocinadoPor: "Mimiii" },
-  { titulo: "Akemy adestrou o chat com ASMR e fomos a loucura - Cortes do Jumentossauro", status: "em-breve",
-    detalhe: "17 min", patrocinadoPor: "Zard" },
-  { titulo: "The Vampair Series – 1ª Temporada Completa (Legendas em Português)", status: "em-breve",
-    detalhe: "24 min", patrocinadoPor: "Wally" },
-  { titulo: "Mystery Skulls Animated - Ghost - MysteryBen27", status: "em-breve",
-    detalhe: "4 min", patrocinadoPor: "Wally" },
-  { titulo: "Mystery Skulls Animated - Freaking Out - MysteryBen27", status: "em-breve",
-    detalhe: "4 min", patrocinadoPor: "Wally" },
-  { titulo: "Mystery Skulls Animated - Hellbent - MysteryBen27", status: "em-breve",
-    detalhe: "4 min", patrocinadoPor: "Wally" },
-  { titulo: "Mystery Skulls Animated - The Future - MysteryBen27", status: "em-breve",
-    detalhe: "6 min", patrocinadoPor: "Wally" },
-  { titulo: "Mystery Skulls Animated - When I'm With You - MysteryBen27", status: "em-breve",
-    detalhe: "12 min", patrocinadoPor: "Wally" },
-  { titulo: "MEOVV (미야오) - ‘띠로리 (DDI RO RI)’ PERFORMANCE VIDEO", status: "em-breve",
-    detalhe: "3 min", patrocinadoPor: "Psyche", observacao: "Pediu um salve!" },
-  { titulo: "AS MITAGENS MAIS MARCANTES DA HISTÓRIA DOS ANIMES - Konoha Br", status: "em-breve",
-    detalhe: "20 min", patrocinadoPor: "Forger" }
+  { titulo: "Hamilton - Musical Completo Animação/Animatic (Legendado PT-BR)", status: "em-breve", detalhe: "02:27:10", patrocinadoPor: "Wallyandeve" },
+  { titulo: "Maki (Jujutsu Kaisen) - Não sou Zenin | Ky", status: "em-breve", detalhe: "03:45", patrocinadoPor: "Leandro Observador" },
+  { titulo: "BRAT DISRESPECTS Crownless Hologram", status: "em-breve", detalhe: "05:15", patrocinadoPor: "Daniel" },
+  { titulo: "https://www.youtube.com/watch?v=onMGtiOlBEk", status: "em-breve", detalhe: "16:56", patrocinadoPor: "Lil_Raffs" },
+  { titulo: "Casca Vazia - Akira Mukawa (Caminho para o Nada) | Aquiles RAP", status: "em-breve", detalhe: "02:53", patrocinadoPor: "Rubens" },
+  { titulo: "Harry Potter e a Pedra Filosofal | Clipe do banquete de início do ano letivo | HBO Max", status: "em-breve", detalhe: "01:29", resgatadoPor: "SantoryuGustavo" },
+  { titulo: "https://x.com/WW_BR_Official_/status/2119263652511613002", status: "em-breve", detalhe: "01:49", patrocinadoPor: "David" },
+  { titulo: "https://www.youtube.com/watch?v=hSSIe5SbksE", status: "em-breve", detalhe: "03:16", patrocinadoPor: "David" },
+  { titulo: "https://x.com/WW_BR_Official_/status/2120343252742410396", status: "em-breve", detalhe: "02:47", patrocinadoPor: "David" },
+  { titulo: "DENJI (Chainsaw Man) - O QUE VOCÊ FEZ COMIGO | R3", status: "em-breve", detalhe: "02:56", patrocinadoPor: "R3" },
+  { titulo: "Bachira & Charles -- OS MLK É LISO", status: "em-breve", detalhe: "02:17", patrocinadoPor: "Mimiii" },
+  { titulo: "Akemy adestrou o chat com ASMR e fomos a loucura - Cortes do Jumentossauro", status: "em-breve", detalhe: "17:00", patrocinadoPor: "Zard" },
+  { titulo: "The Vampair Series – 1ª Temporada Completa (Legendas em Português)", status: "em-breve", detalhe: "23:21", patrocinadoPor: "Wally" },
+  { titulo: "Mystery Skulls Animated - Ghost - MysteryBen27", status: "em-breve", detalhe: "04:36", patrocinadoPor: "Wally" },
+  { titulo: "Mystery Skulls Animated - Freaking Out - MysteryBen27", status: "em-breve", detalhe: "04:06", patrocinadoPor: "Wally" },
+  { titulo: "Mystery Skulls Animated - Hellbent - MysteryBen27", status: "em-breve", detalhe: "05:15", patrocinadoPor: "Wally" },
+  { titulo: "Mystery Skulls Animated - The Future - MysteryBen27", status: "em-breve", detalhe: "05:47", patrocinadoPor: "Wally" },
+  { titulo: "Mystery Skulls Animated - When I'm With You - MysteryBen27", status: "em-breve", detalhe: "11:30", patrocinadoPor: "Wally" },
+  { titulo: "MEOVV(미야오) - ‘띠로리 (DDI RO RI)’ M/V", status: "em-breve", detalhe: "03:19", patrocinadoPor: "Psyche" },
+  { titulo: "AS MITAGENS MAIS MARCANTES DA HISTÓRIA DOS ANIMES - Konoha Br", status: "em-breve", detalhe: "19:48", patrocinadoPor: "Forger" },
+  { titulo: "THIRD - เตือนแล้วนะ (Love Warning) [2026] | OFFICIAL MV", status: "em-breve", detalhe: "03:27", patrocinadoPor: "Ninguem pode saber que escuto isso" },
+  { titulo: "x.com/WW_BR_Official_/status/2122886762720813257", status: "em-breve", detalhe: "01:43", patrocinadoPor: "David" },
+  { titulo: "ANOMALIA - Animal Hospital (Roblox)  Zenin Musics", status: "em-breve", detalhe: "03:13", patrocinadoPor: "Zenin" },
+  { titulo: "♪ Pequeno Pesadelo (Little Nightmares) | FellTY", status: "em-breve", detalhe: "03:14", patrocinadoPor: "Wz" },
+  { titulo: "Trailer de Aeon ★ Aha: \"Que os Dados Voem\" | Honkai: Star Rail", status: "em-breve", detalhe: "03:09", patrocinadoPor: "Famousbbb01" },
+  { titulo: "Curta Animado: \"Um Funeral Alegre Sob a Lua\" | Honkai: Star Rail", status: "em-breve", detalhe: "06:14", patrocinadoPor: "Famousbbb01" },
+  { titulo: "Wuthering Waves: Embers of the Everbright - Official Gameplay Reveal", status: "em-breve", detalhe: "03:38", patrocinadoPor: "David" },
+  { titulo: "WLO - Boxeador Perfeito [ The Boxer / YU ]", status: "em-breve", detalhe: "04:44", patrocinadoPor: "Carlos Roberto" },
+  { titulo: "(REMIX) PmxJulia, FlashBeats e MayaRaps - Atleta", status: "em-breve", detalhe: "03:16", patrocinadoPor: "PmxJulia" },
+  { titulo: "A CANÇÃO DO PECADØ 🐉💜 | Meliodas x Elizabeth - Hz", status: "em-breve", detalhe: "03:27", patrocinadoPor: "Of_Silva" },
+  { titulo: "Vibe Meliodas 🐉 (Nanatsu no Taizai) | Style Trap | Prod. Sidney Scaccio | MHRAP", status: "em-breve", detalhe: "03:17", patrocinadoPor: "Of_Silva" },
+  { titulo: "Joguei com o deck do Kaiba até vencer 1 partida no Master Duel - Esnoob TV", status: "em-breve", detalhe: "35;20", patrocinadoPor: "Iurin_xp" }
 ];
 
 

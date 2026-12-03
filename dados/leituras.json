@@ -4,38 +4,38 @@
       "titulo": "Tower of God",
       "capa": "capas/tower-of-god.jpg",
       "formato": "Manhwa",
-      "status": "incompleto",
-      "cinefy": "https://cinefy.gg/watch/4hzcjs2we8AOt",
-      "adiantado": true,
+      "status": "em-breve",
       "detalhe": "Cap 143 – Cap 206",
+      "adiantado": true,
       "patrocinadoPor": "Bteve",
+      "cinefy": "https://cinefy.gg/watch/4hzcjs2we8AOt",
       "sinopse": "Bam entra na misteriosa Torre atrás de Rachel, a única amiga que teve."
     },
     {
       "titulo": "Solo Leveling",
       "capa": "capas/solo-leveling.jpg",
       "formato": "Manhwa",
-      "status": "incompleto",
-      "cinefy": "https://cinefy.gg/watch/AAxtKRKw2Ii6t",
-      "adiantado": true,
+      "status": "em-breve",
       "detalhe": "Cap 101 – Cap 138",
+      "adiantado": true,
       "patrocinadoPor": "CanalReapers",
+      "cinefy": "https://cinefy.gg/watch/AAxtKRKw2Ii6t",
       "sinopse": "O caçador mais fraco do mundo ganha um sistema que o deixa subir de nível sem limites."
     },
     {
       "titulo": "Yongsaga Dol Awassd",
       "formato": "Manhwa",
       "status": "em-breve",
-      "adiantado": true,
-      "detalhe": "Cap 01 – Cap 10"
+      "detalhe": "Cap 01 – Cap 10",
+      "adiantado": true
     },
     {
       "titulo": "Gal Gohan",
       "capa": "capas/gal-gohan.jpg",
       "formato": "Mangá",
       "status": "em-breve",
-      "adiantado": true,
       "detalhe": "Cap 01 – Cap 68",
+      "adiantado": true,
       "patrocinadoPor": "Kuro",
       "sinopse": "Uma gyaru de notas baixas entra no clube de culinária e aprende a cozinhar com o professor responsável."
     },
@@ -44,9 +44,9 @@
       "capa": "capas/a-returner-s-magic-should-be-special.jpg",
       "formato": "Manhwa",
       "status": "incompleto",
-      "cinefy": "https://cinefy.gg/watch/GmeW46Sx2FKyM",
-      "adiantado": true,
       "detalhe": "Cap 01 – Cap 10",
+      "adiantado": true,
+      "cinefy": "https://cinefy.gg/watch/GmeW46Sx2FKyM",
       "sinopse": "Um mago volta no tempo, para antes do fim do mundo, para mudar o destino dos amigos."
     },
     {
@@ -54,10 +54,10 @@
       "capa": "capas/the-beginning-after-the-end.jpg",
       "formato": "Manhwa",
       "status": "incompleto",
-      "cinefy": "https://cinefy.gg/watch/QGYEWZxHtobHj",
-      "adiantado": true,
       "detalhe": "Cap 175.2 – Cap 182",
+      "adiantado": true,
       "patrocinadoPor": "PedroMotta",
+      "cinefy": "https://cinefy.gg/watch/QGYEWZxHtobHj",
       "sinopse": "Um rei renasce num mundo de magia e recomeça a vida como Arthur Leywin."
     },
     {
@@ -65,8 +65,8 @@
       "capa": "capas/the-boxer.jpg",
       "formato": "Manhwa",
       "status": "em-breve",
-      "adiantado": true,
       "detalhe": "Cap 01 – Cap 10",
+      "adiantado": true,
       "patrocinadoPor": "Carlos Roberto",
       "sinopse": "Um garoto apático com talento absurdo para o boxe é descoberto por um treinador lendário."
     },
@@ -75,8 +75,8 @@
       "capa": "capas/mulher-maravilha-absolute.jpg",
       "formato": "HQ",
       "status": "em-breve",
-      "adiantado": true,
       "detalhe": "Cap 01",
+      "adiantado": true,
       "patrocinadoPor": "Iurin",
       "sinopse": "Uma nova versão da Mulher-Maravilha, criada no submundo, na linha Absolute da DC."
     },
@@ -85,8 +85,8 @@
       "capa": "capas/batman-absolute.webp",
       "formato": "HQ",
       "status": "em-breve",
-      "adiantado": true,
       "detalhe": "Cap 01 – Cap 21",
+      "adiantado": true,
       "patrocinadoPor": "Iurin",
       "sinopse": "Um Bruce Wayne sem fortuna se torna o Batman na linha Absolute da DC."
     },
@@ -95,8 +95,8 @@
       "capa": "capas/shotgun-boy.jpg",
       "formato": "Manhwa",
       "status": "em-breve",
-      "adiantado": true,
-      "detalhe": "Cap 01 – Cap 05"
+      "detalhe": "Cap 01 – Cap 05",
+      "adiantado": true
     },
     {
       "titulo": "Pick Me Up",
@@ -120,24 +120,24 @@
       "capa": "capas/the-evolution-begins-with-a-big-tree.jpg",
       "formato": "Manhua",
       "status": "incompleto",
-      "cinefy": "https://cinefy.gg/watch/aiBkOPWxXS9sm",
-      "detalhe": "Cap 02 – Cap 29"
+      "detalhe": "Cap 02 – Cap 29",
+      "cinefy": "https://cinefy.gg/watch/aiBkOPWxXS9sm"
     },
     {
       "titulo": "My Wife is a Demon Queen",
       "capa": "capas/my-wife-is-a-demon-queen.jpg",
       "formato": "Manhua",
       "status": "incompleto",
-      "cinefy": "https://cinefy.gg/watch/s4GdMWTU1maPz",
       "detalhe": "Cap 02 – Cap 135",
-      "patrocinadoPor": "Iurin"
+      "patrocinadoPor": "Iurin",
+      "cinefy": "https://cinefy.gg/watch/s4GdMWTU1maPz"
     },
     {
       "titulo": "Killer Peter",
       "capa": "capas/killer-peter.jpg",
       "formato": "Manhwa",
       "status": "em-breve",
-      "detalhe": "Cap 01 e Cap 02"
+      "detalhe": "Cap 01 - Cap 02"
     },
     {
       "titulo": "Latna Saga",
@@ -151,9 +151,9 @@
       "capa": "capas/how-to-fight-formato.jpg",
       "formato": "Manhwa",
       "status": "incompleto",
-      "cinefy": "https://cinefy.gg/watch/I1yoyb0SChuC5",
       "detalhe": "Cap 102 – Cap 136",
       "patrocinadoPor": "Anônimo",
+      "cinefy": "https://cinefy.gg/watch/I1yoyb0SChuC5",
       "sinopse": "Um estudante que sofre bullying descobre que pode aprender a lutar assistindo a vídeos."
     },
     {
@@ -185,8 +185,8 @@
       "capa": "capas/player.jpg",
       "formato": "Manhwa",
       "status": "incompleto",
-      "cinefy": "https://cinefy.gg/watch/u2O7k5UqbblDt",
-      "detalhe": "Cap 11"
+      "detalhe": "Cap 11",
+      "cinefy": "https://cinefy.gg/watch/u2O7k5UqbblDt"
     },
     {
       "titulo": "Ichi the Witch",

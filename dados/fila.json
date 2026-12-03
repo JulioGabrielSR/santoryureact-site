@@ -5,9 +5,9 @@
       "capa": "capas/your-lie-in-april.jpg",
       "tipo": "anime",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2014,
-      "detalhe": "1ª temporada completa",
+      "detalhe": "1ª Temporada Completa",
+      "adiantado": true,
       "patrocinadoPor": "???",
       "adiantadoPor": "Kuro",
       "sinopse": "Um pianista prodígio que deixou de ouvir a própria música reencontra a paixão ao conhecer uma violinista cheia de vida."
@@ -17,9 +17,9 @@
       "capa": "capas/undead-unluck.jpg",
       "tipo": "anime",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2023,
-      "detalhe": "Ep 02 – Ep 24",
+      "detalhe": "Episódio 02 - Episodio 24",
+      "adiantado": true,
       "patrocinadoPor": "Joseph",
       "adiantadoPor": "Kuro",
       "sinopse": "Uma garota que traz azar a quem toca encontra um homem imortal que quer, finalmente, morrer."
@@ -29,8 +29,8 @@
       "capa": "capas/bugonia.jpg",
       "tipo": "filme",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2025,
+      "adiantado": true,
       "patrocinadoPor": "Harley",
       "sinopse": "Dois conspiracionistas sequestram a executiva de uma grande empresa convencidos de que ela é uma alienígena."
     },
@@ -39,8 +39,8 @@
       "capa": "capas/cronicas-de-natal-2.jpg",
       "tipo": "filme",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2020,
+      "adiantado": true,
       "patrocinadoPor": "SantoryuGustavoPeixe",
       "sinopse": "Kate volta a se encontrar com o Papai Noel e precisa salvar o Polo Norte e o próprio Natal."
     },
@@ -49,9 +49,9 @@
       "capa": "capas/a-lenda-de-korra.jpg",
       "tipo": "serie",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2012,
       "detalhe": "Temporadas 2, 3 e 4",
+      "adiantado": true,
       "patrocinadoPor": "Viny",
       "sinopse": "A nova Avatar, Korra, enfrenta ameaças políticas e espirituais na moderna Cidade República."
     },
@@ -60,9 +60,9 @@
       "capa": "capas/uma-musume-cinderella-gray.jpg",
       "tipo": "anime",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2025,
-      "detalhe": "1ª temporada",
+      "detalhe": "1ª Temporada Completa",
+      "adiantado": true,
       "patrocinadoPor": "Kazuma & Rataazana",
       "sinopse": "Oguri Cap, uma corredora do interior, chega às grandes pistas e desafia as melhores do país."
     },
@@ -71,9 +71,9 @@
       "capa": "capas/sense8.jpg",
       "tipo": "serie",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2015,
-      "detalhe": "1ª temporada",
+      "detalhe": "1ª Temporada Completa",
+      "adiantado": true,
       "patrocinadoPor": "Cleivison",
       "sinopse": "Oito desconhecidos de diferentes partes do mundo passam a compartilhar pensamentos, sentimentos e habilidades."
     },
@@ -98,8 +98,8 @@
       "capa": "capas/os-cavaleiros-do-zodiaco-a-lenda-do-santuario.jpg",
       "tipo": "filme",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2014,
+      "adiantado": true,
       "resgatadoPor": "Ranaru",
       "sinopse": "Seiya e os Cavaleiros de Bronze sobem as doze casas do Santuário para proteger Atena."
     },
@@ -108,9 +108,9 @@
       "capa": "capas/familia-soprano.jpg",
       "tipo": "serie",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 1999,
       "detalhe": "1ª temporada • Ep 01",
+      "adiantado": true,
       "patrocinadoPor": "Odeio segunda e adora lasanha",
       "sinopse": "Tony Soprano tenta equilibrar a família, a máfia e as sessões de terapia."
     },
@@ -119,9 +119,9 @@
       "capa": "capas/caes-de-caca.jpg",
       "tipo": "serie",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2023,
       "detalhe": "2ª temporada • Ep 01",
+      "adiantado": true,
       "patrocinadoPor": "HellFrost",
       "sinopse": "Dois jovens boxeadores enfrentam uma rede de agiotas implacável em Seul."
     },
@@ -130,9 +130,9 @@
       "capa": "capas/cobra-kai.jpg",
       "tipo": "serie",
       "status": "em-breve",
-      "adiantado": true,
       "ano": 2018,
       "detalhe": "5ª temporada (Ep 01 adiantado)",
+      "adiantado": true,
       "patrocinadoPor": "SantoryuGustavoPeixe",
       "sinopse": "Décadas depois do torneio de 1984, Johnny Lawrence reabre o dojô Cobra Kai e reacende a rivalidade com Daniel LaRusso."
     },
@@ -158,7 +158,7 @@
       "tipo": "anime",
       "status": "em-breve",
       "ano": 2023,
-      "detalhe": "1ª temporada completa",
+      "detalhe": "1ª Temporada Completa",
       "sinopse": "Rentarou está destinado a ter 100 almas gêmeas e precisa fazer todas felizes, ou elas morrem."
     },
     {
@@ -176,7 +176,7 @@
       "tipo": "anime",
       "status": "em-breve",
       "ano": 2021,
-      "detalhe": "1ª temporada completa",
+      "detalhe": "1ª Temporada Completa",
       "patrocinadoPor": "Escalasi3",
       "sinopse": "Um homem renasce num mundo de magia e decide viver a nova vida sem desperdiçá-la."
     },
@@ -186,7 +186,7 @@
       "tipo": "anime",
       "status": "em-breve",
       "ano": 2021,
-      "detalhe": "1ª temporada completa",
+      "detalhe": "1ª Temporada Completa",
       "resgatadoPor": "PedroMotta",
       "sinopse": "Uma androide cantora recebe a missão de impedir uma guerra entre humanos e IAs que acontecerá em cem anos."
     },
@@ -196,7 +196,7 @@
       "tipo": "serie",
       "status": "em-breve",
       "ano": 2024,
-      "detalhe": "1ª temporada completa",
+      "detalhe": "1ª Temporada Completa",
       "patrocinadoPor": "Caio Procaci",
       "sinopse": "A princesa do Inferno abre um hotel para tentar reabilitar pecadores e levá-los ao Paraíso."
     },
@@ -741,7 +741,7 @@
       "status": "em-breve",
       "ano": 2026,
       "para": "Julio",
-      "detalhe": "1ª temporada completa",
+      "detalhe": "1ª Temporada Completa",
       "patrocinadoPor": "Panda",
       "sinopse": "Gêmeos de uma vila isolada descobrem um segredo que os coloca no meio de uma guerra sobrenatural."
     },
@@ -822,7 +822,7 @@
       "status": "em-breve",
       "ano": 2026,
       "para": "Flávia",
-      "detalhe": "1ª temporada completa",
+      "detalhe": "1ª Temporada Completa",
       "patrocinadoPor": "Kuro"
     },
     {
@@ -832,7 +832,7 @@
       "status": "em-breve",
       "ano": 2026,
       "para": "Flávia",
-      "detalhe": "1ª temporada completa",
+      "detalhe": "1ª Temporada Completa",
       "patrocinadoPor": "Kuro",
       "sinopse": "Uma jovem nobre de saúde frágil acaba prometida em casamento a um misterioso assassino."
     },
