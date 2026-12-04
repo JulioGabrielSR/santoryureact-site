@@ -114,7 +114,7 @@ h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; margin: 0; letter-sp
 /* Menu com muitos itens: a barra de cima é um pouco mais larga que o resto da página,
    o logo nunca encolhe e, em telas médias, o menu fica mais apertado para caber tudo. */
 .logo { flex-shrink: 0; }
-.topo .container { width: min(1340px, 100% - 32px); }
+.topo .container { width: 100%; padding-inline: 24px; }   /* logo encostado na esquerda, Twitch na direita */
 @media (min-width: 1181px) and (max-width: 1440px) { .menu { gap: 0; } .menu a { padding: 8px 7px; font-size: .84rem; } .logo img { height: 54px; } }
 /* entre 1181 e 1279px não cabe: vira o menu ☰ (igual ao do celular) */
 @media (min-width: 1181px) and (max-width: 1279px) {
