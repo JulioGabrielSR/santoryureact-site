@@ -99,12 +99,14 @@ const PLANILHA_VIDEOS = "";   // desligada: o site usa a lista VIDEOS abaixo
 const VIDEOS = [
   { titulo: "Maki (Jujutsu Kaisen) - Não sou Zenin | Ky", link: "https://www.youtube.com/watch?v=cdBiU-Weons", status: "em-breve", detalhe: "03:45", patrocinadoPor: "Leandro Observador" },
   { titulo: "BRAT DISRESPECTS Crownless Hologram", link: "https://www.youtube.com/watch?v=j0yS_x764Uk", status: "em-breve", detalhe: "05:15", patrocinadoPor: "Daniel" },
-  { titulo: "https://www.youtube.com/watch?v=onMGtiOlBEk", link: "https://www.youtube.com/watch?v=onMGtiOlBEk", status: "em-breve", detalhe: "16:56", patrocinadoPor: "Lil_Raffs" },
+  { titulo: "Every CGI Animation in 2024 | Naruto Mobile", link: "https://www.youtube.com/watch?v=onMGtiOlBEk", status: "em-breve", detalhe: "16:56", patrocinadoPor: "Lil_Raffs" },
   { titulo: "Casca Vazia - Akira Mukawa (Caminho para o Nada) | Aquiles RAP", link: "https://www.youtube.com/watch?v=6JiAdtBFjGo", status: "em-breve", detalhe: "02:53", patrocinadoPor: "Rubens" },
   { titulo: "Harry Potter e a Pedra Filosofal | Clipe do banquete de início do ano letivo | HBO Max", link: "https://www.youtube.com/watch?v=NFMLFo6HXOo", status: "em-breve", detalhe: "01:29", resgatadoPor: "SantoryuGustavo" },
   { titulo: "https://x.com/WW_BR_Official_/status/2119263652511613002", status: "em-breve", detalhe: "01:49", patrocinadoPor: "David" },
-  { titulo: "https://www.youtube.com/watch?v=hSSIe5SbksE", link: "https://www.youtube.com/watch?v=hSSIe5SbksE", status: "em-breve", detalhe: "03:16", patrocinadoPor: "David" },
+  { titulo: "Wuthering Waves EP3.8 — Lily - \"Lily Grace\"", link: "https://www.youtube.com/watch?v=hSSIe5SbksE", status: "em-breve", detalhe: "03:16", patrocinadoPor: "David" },
   { titulo: "https://x.com/WW_BR_Official_/status/2120343252742410396", status: "em-breve", detalhe: "02:47", patrocinadoPor: "David" },
+  { titulo: "x.com/WW_BR_Official_/status/2122886762720813257", status: "em-breve", detalhe: "01:43", patrocinadoPor: "David" },
+  { titulo: "Wuthering Waves: Embers of the Everbright - Official Gameplay Reveal", link: "https://www.youtube.com/watch?v=k8X8Gt5KhKI", status: "em-breve", detalhe: "03:38", patrocinadoPor: "David" },
   { titulo: "DENJI (Chainsaw Man) - O QUE VOCÊ FEZ COMIGO | R3", link: "https://www.youtube.com/watch?v=gqpy7SxAAh8", status: "em-breve", detalhe: "02:56", patrocinadoPor: "R3" },
   { titulo: "Bachira & Charles -- OS MLK É LISO", link: "https://www.youtube.com/watch?v=EERl8rO4x1Y", status: "em-breve", detalhe: "02:17", patrocinadoPor: "Mimiii" },
   { titulo: "Akemy adestrou o chat com ASMR e fomos a loucura - Cortes do Jumentossauro", link: "https://www.youtube.com/watch?v=gZRUPM93OzY", status: "em-breve", detalhe: "17:00", patrocinadoPor: "Zard" },
@@ -117,17 +119,17 @@ const VIDEOS = [
   { titulo: "MEOVV(미야오) - ‘띠로리 (DDI RO RI)’ M/V", link: "https://www.youtube.com/watch?v=aHM2RKeMaeM", status: "em-breve", detalhe: "03:19", patrocinadoPor: "Psyche" },
   { titulo: "AS MITAGENS MAIS MARCANTES DA HISTÓRIA DOS ANIMES - Konoha Br", link: "https://www.youtube.com/watch?v=uADFdAWQ6JI", status: "em-breve", detalhe: "19:48", patrocinadoPor: "Forger" },
   { titulo: "THIRD - เตือนแล้วนะ (Love Warning) [2026] | OFFICIAL MV", link: "https://www.youtube.com/watch?v=vYJL_SOWhMg", status: "em-breve", detalhe: "03:27", patrocinadoPor: "Ninguem pode saber que escuto isso" },
-  { titulo: "x.com/WW_BR_Official_/status/2122886762720813257", status: "em-breve", detalhe: "01:43", patrocinadoPor: "David" },
   { titulo: "ANOMALIA - Animal Hospital (Roblox)  Zenin Musics", link: "https://www.youtube.com/watch?v=dn6jCwNxXbY", status: "em-breve", detalhe: "03:13", patrocinadoPor: "Zenin" },
   { titulo: "♪ Pequeno Pesadelo (Little Nightmares) | FellTY", link: "https://www.youtube.com/watch?v=KV2zVGef9N4", status: "em-breve", detalhe: "03:14", patrocinadoPor: "Wz" },
   { titulo: "Trailer de Aeon ★ Aha: \"Que os Dados Voem\" | Honkai: Star Rail", link: "https://www.youtube.com/watch?v=rMcFUTECbMQ", status: "em-breve", detalhe: "03:09", patrocinadoPor: "Famousbbb01" },
   { titulo: "Curta Animado: \"Um Funeral Alegre Sob a Lua\" | Honkai: Star Rail", link: "https://www.youtube.com/watch?v=i2NcADoqM5U", status: "em-breve", detalhe: "06:14", patrocinadoPor: "Famousbbb01" },
-  { titulo: "Wuthering Waves: Embers of the Everbright - Official Gameplay Reveal", link: "https://www.youtube.com/watch?v=k8X8Gt5KhKI", status: "em-breve", detalhe: "03:38", patrocinadoPor: "David" },
   { titulo: "WLO - Boxeador Perfeito [ The Boxer / YU ]", link: "https://www.youtube.com/watch?v=DxZNS-jkndg", status: "em-breve", detalhe: "04:44", patrocinadoPor: "Carlos Roberto" },
   { titulo: "(REMIX) PmxJulia, FlashBeats e MayaRaps - Atleta", link: "https://www.youtube.com/watch?v=UB817pHT5vw", status: "em-breve", detalhe: "03:16", patrocinadoPor: "PmxJulia" },
   { titulo: "A CANÇÃO DO PECADØ 🐉💜 | Meliodas x Elizabeth - Hz", link: "https://www.youtube.com/watch?v=S6UPERkSf5Q", status: "em-breve", detalhe: "03:27", patrocinadoPor: "Of_Silva" },
   { titulo: "Vibe Meliodas 🐉 (Nanatsu no Taizai) | Style Trap | Prod. Sidney Scaccio | MHRAP", link: "https://www.youtube.com/watch?v=zt_rO_o9oD8", status: "em-breve", detalhe: "03:17", patrocinadoPor: "Of_Silva" },
-  { titulo: "Joguei com o deck do Kaiba até vencer 1 partida no Master Duel - Esnoob TV", link: "https://www.youtube.com/watch?v=KZC3y_d4uHQ", status: "em-breve", detalhe: "35;20", patrocinadoPor: "Iurin_xp" }
+  { titulo: "Joguei com o deck do Kaiba até vencer 1 partida no Master Duel - Esnoob TV", link: "https://www.youtube.com/watch?v=KZC3y_d4uHQ", status: "em-breve", detalhe: "35:20", patrocinadoPor: "Iurin_xp" },
+  { titulo: "Trevas e Devaneios - JowSanth MV", link: "https://www.youtube.com/watch?v=kZiMj1lxc8Y", status: "em-breve", detalhe: "03:09", patrocinadoPor: "Leandro Observador" },
+  { titulo: "Wander Song (Shadow of The Colossus) | COMO UM COLOSSO | Ishida", link: "https://www.youtube.com/watch?v=eq7nrjaGK4U", status: "em-breve", detalhe: "04:39", patrocinadoPor: "Leandro Observador" }
 ];
 
 
