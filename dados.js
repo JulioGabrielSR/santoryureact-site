@@ -97,7 +97,6 @@ const FOLGAS = {};
 const PLANILHA_VIDEOS = "";   // desligada: o site usa a lista VIDEOS abaixo
 
 const VIDEOS = [
-  { titulo: "Hamilton - Musical Completo Animação/Animatic (Legendado PT-BR)", status: "em-breve", detalhe: "02:27:10", patrocinadoPor: "Wallyandeve" },
   { titulo: "Maki (Jujutsu Kaisen) - Não sou Zenin | Ky", status: "em-breve", detalhe: "03:45", patrocinadoPor: "Leandro Observador" },
   { titulo: "BRAT DISRESPECTS Crownless Hologram", status: "em-breve", detalhe: "05:15", patrocinadoPor: "Daniel" },
   { titulo: "https://www.youtube.com/watch?v=onMGtiOlBEk", status: "em-breve", detalhe: "16:56", patrocinadoPor: "Lil_Raffs" },
