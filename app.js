@@ -13,6 +13,7 @@ const PAGINAS = [
   ["videos.html", "videos", "Vídeos"],
   ["marvel.html", "marvel", "Marvel"],
   ["apoiadores.html", "apoiadores", "Apoiadores"],
+  ["colecao.html", "colecao", "Coleção"],
   ["redes.html", "redes", "Redes"],
   ["quem-somos.html", "quem-somos", "Quem somos"]
 ];

@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="tema-noite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coleção • SantoryuReact</title>
+<meta name="description" content="Abra pacotes com os pontos da live e complete o seu álbum de cartas.">
+<meta name="theme-color" content="#081B40">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<!-- visual do site (topo, rodapé, cores, fontes). Os estilos da coleção vêm depois. -->
+<link rel="stylesheet" href="estilo.css">
+<!--
+  COLEÇÃO SANTORYU (login da Twitch + Supabase). Usa o topo, rodapé e cores do site (estilo.css + app.js).
+  As classes que tinham o mesmo nome no site ganharam "cc-" na frente (ex.: .cc-hero) e o card virou ".carta".
+  - Cards, pacotes, preços e chances ficam no Supabase (Table Editor).
+  - O sorteio e o desconto dos pontos acontecem na função "abrir-pacote" (supabase/2-abrir-pacote.ts).
+  - Guia: supabase/PASSO-A-PASSO.txt
+-->
+<style>
+  /* zera margens SÓ dentro da coleção (o topo e o rodapé do site ficam como estão) */
+  :where(.colecao, .abertura, .detalhe) * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --azul: #081B40; --creme: #FBE8CF; --dourado: #FDAC2F; }
+  .colecao { padding-top: 10px; padding-bottom: 20px; }
+  .faixa-teste { background: #ff5b5b; color: #fff; text-align: center; font-weight: 800; padding: 8px; letter-spacing: 1px; }
+
+  /* (estilos antigos ".cc-topo" e ".passo" removidos: ".cc-topo" é o nome da barra do site) */
+
+  /* Caixas */
+  .caixa { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 24px; margin-top: 24px; }
+  .caixa h2 { font-size: 24px; margin-bottom: 14px; padding-left: 12px; border-left: 4px solid var(--dourado); }
+  .linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .colecao input[type=text] { flex: 1; min-width: 200px; padding: 12px 16px; border-radius: 12px; border: 2px solid rgba(253,172,47,.4); background: rgba(0,0,0,.25); color: var(--creme); font-size: 16px; }
+  :where(.colecao, .abertura, .detalhe) button { padding: 12px 20px; border-radius: 999px; border: 0; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+  /* botões iguais aos do site (.btn-cheio / .btn-vazio) */
+  .btn-ouro { background: var(--marrom); color: var(--bege); border: 2px solid var(--marrom) !important; transition: transform .2s, box-shadow .25s; }
+  .btn-ouro:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(253,172,47,.25); }
+  .btn-fraco { background: transparent; color: var(--marrom); border: 2px solid var(--marrom) !important; }
+  .cc-dica { font-size: 13px; opacity: .65; margin-top: 10px; }
+  .chances { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  /* Raridades */
+  .pill { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; text-transform: uppercase; }
+  .r-comum    { --cor: #c9c3b8; }
+  .r-raro     { --cor: #4aa3ff; }
+  .r-epico    { --cor: #b26bff; }   /* épico = roxo */
+  .r-lendario { --cor: #FDAC2F; }   /* lendário = dourado */
+  .pill { background: var(--cor); color: var(--azul); }
+  .r-lendario.pill { background: repeating-linear-gradient(90deg, #8a5200 0, #FDAC2F 50px, #fff3c4 100px, #FDAC2F 150px, #8a5200 200px); animation: ouro 3s linear infinite; background-size: 200px 100%; }
+
+  /* Card */
+  .carta {
+    position: relative; width: 170px; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden;
+    border: 4px solid var(--cor); background: #0d2656;
+    box-shadow: 0 10px 24px rgba(0,0,0,.45); transition: transform .2s;
+  }
+  .carta:hover { transform: translateY(-6px) rotate(-1deg); }
+  .carta img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .carta .info { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 10px 10px; background: linear-gradient(transparent, rgba(5,15,40,.95)); }
+  .carta .nome { font-weight: 800; font-size: 14px; line-height: 1.2; }
+  .carta .num { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 800; background: rgba(8,27,64,.85); padding: 2px 8px; border-radius: 10px; }
+  .carta .qtd { position: absolute; top: 8px; right: 8px; font-size: 12px; font-weight: 900; background: var(--dourado); color: var(--azul); padding: 2px 8px; border-radius: 10px; }
+  .carta .info .pill { display: inline-block; margin-top: 5px; font-size: 10px; }
+  /* Brilho holográfico nos raros pra cima */
+  .carta.r-raro::after, .carta.r-epico::after, .carta.r-lendario::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 45%, transparent 60%);
+    background-size: 250% 100%; animation: holo 4s linear infinite;
+  }
+  .carta.r-epico { box-shadow: 0 0 22px rgba(178,107,255,.65), 0 10px 24px rgba(0,0,0,.45); }
+  /* Lendário: borda RGB girando (igual ao 1º lugar do ranking) */
+  .carta.r-lendario { border-color: transparent; background-clip: padding-box; }
+  .carta.r-lendario::before {
+    content: ""; position: absolute; inset: -4px; z-index: -1; border-radius: 16px;
+    background: repeating-linear-gradient(90deg, #8a5200 0, #FDAC2F 50px, #fff3c4 100px, #FDAC2F 150px, #8a5200 200px);
+    animation: ouro 3s linear infinite; background-size: 200px 100%;
+  }
+  /* Lendário: moldura dourada com brilho correndo em volta */
+  .moldura-lend { position: relative; padding: 4px; border-radius: 16px; background: repeating-linear-gradient(90deg, #8a5200 0, #FDAC2F 50px, #fff3c4 100px, #FDAC2F 150px, #8a5200 200px); animation: ouro 3s linear infinite; background-size: 200px 100%; box-shadow: 0 0 26px rgba(253,172,47,.55); }
+  .moldura-lend .carta { border: 0; }
+  /* o desenho dourado tem 200px e anda exatamente 200px por volta: emenda perfeita */
+  @keyframes ouro { from { background-position: 0 0; } to { background-position: 200px 0; } }
+  /* Card que a pessoa ainda não tem: silhueta */
+  .carta.falta { border: 3px dashed rgba(255,255,255,.2); background: rgba(255,255,255,.03); box-shadow: none; }
+  /* Carta que a pessoa ainda não tem: "sombra" do personagem.
+     As imagens não têm fundo transparente, então em vez de recorte preto
+     a foto fica escura, desfocada e sem cor (dá para adivinhar quem é, mas não ver). */
+  .carta.falta img { filter: grayscale(1) brightness(.28) contrast(1.4) blur(3px); transform: scale(1.08); }
+  .carta.falta::before { display: none; }
+  .carta.falta .moldura { border-color: rgba(255,255,255,.08); }
+  .carta.falta .info { background: linear-gradient(transparent, rgba(6,15,38,.9)); }
+  .carta.falta .nome { opacity: .4; }
+  .carta.falta::after, .carta.falta::before { display: none; }
+
+  @keyframes rgb { to { filter: hue-rotate(360deg); } }
+  @keyframes rgb-volta { to { filter: hue-rotate(-360deg); } }
+  @keyframes holo { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+
+  /* Álbum */
+  .album-topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 18px 0; }
+  .album-topo h3 { font-size: 28px; }
+  .album-topo h3 small { font-size: 15px; opacity: .7; font-weight: 600; }
+  .barra { height: 12px; width: 280px; border-radius: 10px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .barra i { display: block; height: 100%; background: linear-gradient(90deg, #FDAC2F, #ffd27a); }
+  .cc-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px; justify-items: center; }
+  .cc-vazio { opacity: .7; padding: 20px 0; }
+
+  /* Ranking e últimos */
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .lista li { list-style: none; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+  .lista li:hover { background: rgba(255,255,255,.06); }
+  .lista .pos { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.1); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+  .lista li:first-child .pos { background: var(--dourado); color: var(--azul); }
+  .lista .cc-quem { flex: 1; font-weight: 700; }
+  .lista .cc-quem small { display: block; font-weight: 400; opacity: .65; font-size: 13px; }
+  .mini { width: 34px; height: 50px; border-radius: 5px; object-fit: cover; border: 2px solid var(--cor); }
+
+  /* Abertura do pacote */
+  .abertura { position: fixed; inset: 0; background: rgba(3,10,28,.88); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 20px; z-index: 50; perspective: 1200px; overflow-y: auto; padding: 30px 0; }
+  .abertura.ativo { display: flex; }
+  .virar { width: 240px; aspect-ratio: 2/3; position: relative; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.2,.8,.2,1); cursor: pointer; }
+  .virar.cc-aberto { transform: rotateY(180deg); }
+  .verso, .frente { position: absolute; inset: 0; backface-visibility: hidden; }
+  .frente { transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; }
+  .frente .carta, .frente .moldura-lend .carta { width: 240px; }
+  .verso { border-radius: 16px; border: 4px solid var(--dourado); background: radial-gradient(circle, #163a80, var(--azul)); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 40px rgba(253,172,47,.5); animation: treme 1s ease-in-out infinite; }
+  .verso img { width: 80%; }
+  @keyframes treme { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  .abertura .msg { font-size: 22px; font-weight: 800; text-align: center; min-height: 30px; }
+  .mesa { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 1100px; padding: 0 10px; }
+  .mesa.varios .virar, .mesa.varios .frente .carta { width: 180px; }
+  .mesa { position: relative; z-index: 2; }
+
+  /* ---------- EFEITO DO LENDÁRIO ----------
+     1) suspense: o verso treme forte e brilha em cores antes de virar
+     2) vira devagar e cresce um pouco
+     3) raios de luz coloridos girando atrás + faíscas subindo + "LENDÁRIO!" */
+  .virar { transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+  .virar.suspense .verso { border-color: #fff; animation: tremeforte .09s linear infinite, aura 1s linear infinite; }
+  .virar.lend-aberto { transition-duration: 1.4s; transform: rotateY(180deg) scale(1.12); z-index: 3; }
+  @keyframes tremeforte { 0% { transform: translate(-3px,0) rotate(-2deg); } 50% { transform: translate(3px,1px) rotate(2deg); } 100% { transform: translate(-3px,-1px) rotate(-1deg); } }
+  @keyframes aura {
+    0%,100% { box-shadow: 0 0 24px 4px #FDAC2F, 0 0 60px 8px rgba(253,172,47,.5); }
+    50%     { box-shadow: 0 0 36px 8px #fff3c4, 0 0 90px 16px rgba(253,172,47,.75); }
+  }
+  .raios { position: fixed; z-index: 1; pointer-events: none; border-radius: 50%; opacity: 0; transform: translate(-50%,-50%);
+    background: repeating-conic-gradient(from 0deg, rgba(253,172,47,.4) 0 6deg, transparent 6deg 18deg, rgba(255,243,196,.3) 18deg 24deg, transparent 24deg 36deg);
+    -webkit-mask: radial-gradient(circle, #000 15%, transparent 68%); mask: radial-gradient(circle, #000 15%, transparent 68%);
+    animation: raiosEntra .8s ease-out forwards, gira 14s linear infinite; }
+  @keyframes raiosEntra { to { opacity: 1; } }
+  @keyframes gira { to { rotate: 360deg; } }
+  .faisca { position: fixed; z-index: 4; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; }
+  .grito { position: fixed; z-index: 5; transform: translate(-50%,-50%); pointer-events: none; white-space: nowrap;
+    font-size: 34px; font-weight: 900; letter-spacing: 4px; color: #fff;
+    color: #fff3c4; text-shadow: 0 0 12px #FDAC2F, 0 0 26px #FDAC2F, 0 2px 0 #8a5200; animation: gritoEntra .6s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes gritoEntra { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+
+  /* Lojinha: os 3 pacotes */
+  .loja { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  .pacote { position: relative; border-radius: 18px; padding: 20px; text-align: center; background: rgba(0,0,0,.2); border: 2px solid rgba(255,255,255,.12); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .pacote .ico { font-size: 44px; }
+  .pacote h3 { font-size: 20px; }
+  .pacote p { font-size: 14px; opacity: .8; min-height: 40px; }
+  .pacote .preco { font-size: 22px; font-weight: 900; color: var(--dourado); }
+  .pacote button { width: 100%; margin-top: auto; }
+  .pacote button:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(1); }
+  .pacote.gratis { border-color: #5bff9c; }
+  .pacote.gratis .preco { color: #5bff9c; }
+  .pacote.mega { border-color: var(--dourado); box-shadow: 0 0 24px rgba(253,172,47,.25); }
+  .pacote .tag { position: absolute; top: -12px; right: 14px; background: var(--dourado); color: var(--azul); font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 20px; }
+  .espera { font-size: 13px; color: #5bff9c; min-height: 18px; }
+  @media (max-width: 760px) { .loja { grid-template-columns: 1fr; } }
+
+  @media (max-width: 760px) { .passos, .duas { grid-template-columns: 1fr; } .cc-topo h1 { font-size: 36px; } }
+</style>
+<style>
+  /* Barra de login */
+  .conta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .conta img { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--dourado); }
+  .conta .pontos { color: var(--dourado); font-weight: 800; }
+  .cc-btn-twitch { background: #9146FF; color: #fff; border: 0; border-radius: 12px; padding: 14px 24px; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 8px 24px rgba(145,70,255,.4); }
+  .cc-btn-twitch:hover { filter: brightness(1.1); }
+  .cc-aviso { text-align: center; padding: 10px; border-radius: 10px; background: rgba(255,91,91,.15); border: 1px solid #ff5b5b; margin-top: 10px; display: none; }
+  /* no suspense do lendário, o tremor forte ganha */
+  .virar.suspense[data-r] .verso { animation: tremeforte .09s linear infinite, aura 1s linear infinite; }
+</style>
+<style>
+/* =====================================================================
+   VISUAL 2.0 — por cima do estilo base (acima)
+   ===================================================================== */
+  :root { --tema: #7b4dff; }   /* cor da temporada (Jujutsu Kaisen = roxo) */
+
+  /* (o fundo agora é o do site) */
+  .faixa-teste { background: var(--marrom); color: var(--bege); font-size: 13px; padding: 6px; border-radius: 10px; margin-top: 14px; }
+
+  /* ---------- Topo (hero) ---------- */
+  .cc-hero { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 20px; min-height: 380px; padding-top: 20px; }
+  .hero-texto { text-align: left; }
+  .cc-hero .cc-selo { display: inline-block; padding: 6px 16px; border-radius: 30px; font-weight: 800; font-size: 13px; letter-spacing: 2px;
+    background: rgba(253,172,47,.12); border: 1px solid rgba(253,172,47,.6); color: var(--marrom); }
+  .cc-hero h1 { font-size: 64px; line-height: 1; font-weight: 900; margin-top: 16px; letter-spacing: -1px; }
+  .cc-hero h1 em { font-style: normal; background: linear-gradient(90deg, #FDAC2F, #ffd27a, #FDAC2F); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cc-hero p { opacity: .8; margin-top: 12px; font-size: 18px; max-width: 460px; }
+  .cc-contagem { display: inline-flex; gap: 8px; align-items: center; margin-top: 16px; font-weight: 700; font-size: 14px; color: var(--suave); }
+  .cc-contagem b { color: #fff; font-size: 18px; }
+  .conta { justify-content: flex-start; margin-top: 20px; }
+  .conta .cc-chip { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); padding: 6px 14px 6px 6px; border-radius: 40px; }
+  .conta .pontos { background: rgba(253,172,47,.15); border: 1px solid rgba(253,172,47,.5); padding: 6px 14px; border-radius: 40px; }
+
+  /* Vitrine das lendárias (cards em leque flutuando) */
+  .vitrine { position: relative; height: 340px; }
+  .vitrine::before { content: ""; position: absolute; inset: 10% 15%; border-radius: 50%; background: radial-gradient(circle, rgba(253,172,47,.3), transparent 70%); filter: blur(24px); }
+  .v-item { position: absolute; left: 50%; top: 50%; animation: flutua 4s ease-in-out infinite; }
+  .v-item:nth-child(1) { --t: translate(-140%, -48%) rotate(-14deg); animation-delay: -1s; }
+  .v-item:nth-child(2) { --t: translate(-50%, -56%) scale(1.1); z-index: 2; }
+  .v-item:nth-child(3) { --t: translate(40%, -48%) rotate(14deg); animation-delay: -2s; }
+  .v-item { transform: var(--t); }
+  @keyframes flutua { 0%,100% { transform: var(--t) translateY(0); } 50% { transform: var(--t) translateY(-10px); } }
+  .vitrine .carta { width: 160px; }
+  .vitrine-tag { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 12px; letter-spacing: 3px; font-weight: 800; color: var(--suave); opacity: .8; }
+
+  /* ---------- Caixas ---------- */
+  /* caixas iguais aos cartões do site */
+  .caixa { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 28px; box-shadow: var(--sombra); }
+  .caixa h2 { border-left: 0; padding-left: 0; display: flex; align-items: center; gap: 12px; font-size: 22px; }
+  .caixa h2 .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+    background: rgba(253,172,47,.12); border: 1px solid rgba(253,172,47,.35); }
+
+  /* ---------- Card 2.0 ---------- */
+  .carta { width: 170px; border-width: 3px; border-radius: 14px; background: #0b1d45; }
+  /* Inclinação 3D: vai no card OU na moldura (lendário/especial), nunca nos dois */
+  .carta, .moldura-lend, .moldura-esp { transition: transform .45s ease, box-shadow .3s; }
+  .carta:hover { transform: none; }
+  .tilt { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px) !important; transition: transform .12s ease-out; }
+  .carta img { transition: transform .4s; }
+  .tilt img { transform: scale(1.05); }
+  /* moldura interna fininha */
+  .carta .moldura { position: absolute; inset: 6px; border-radius: 9px; border: 1px solid rgba(255,255,255,.18); pointer-events: none; z-index: 2; }
+  /* estrelas da raridade */
+  .carta .estrelas { position: absolute; top: 8px; right: 8px; z-index: 3; font-size: 11px; letter-spacing: 1px; color: var(--cor);
+    text-shadow: 0 0 6px var(--cor), 0 1px 2px #000; }
+  .carta .qtd { top: auto; bottom: 52px; right: 8px; z-index: 3; }
+  .carta .num { z-index: 3; background: rgba(6,15,38,.8); border: 1px solid rgba(255,255,255,.15); }
+  /* placa do nome */
+  .carta .info { z-index: 3; padding: 34px 10px 10px; background: linear-gradient(transparent, rgba(6,15,38,.75) 40%, rgba(6,15,38,.98)); text-align: center; }
+  .carta .nome { font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; }
+  .carta .info::before { content: ""; display: block; height: 2px; width: 50%; margin: 0 auto 7px; background: linear-gradient(90deg, transparent, var(--cor), transparent); }
+  /* brilho que segue o mouse */
+  .carta .brilho { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.45), transparent 45%); mix-blend-mode: overlay; }
+  .tilt .brilho { opacity: 1; }
+  /* arco-íris holográfico (raro pra cima) */
+  .carta.r-raro .brilho, .carta.r-epico .brilho, .carta.r-lendario .brilho {
+    background:
+      radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.5), transparent 40%),
+      linear-gradient(115deg, transparent 20%, rgba(255,91,214,.35) 35%, rgba(91,255,156,.3) 45%, rgba(74,163,255,.35) 55%, transparent 70%) var(--mx, 50%) var(--my, 50%) / 250% 250%;
+    mix-blend-mode: color-dodge; }
+  .carta.r-raro { box-shadow: 0 0 16px rgba(74,163,255,.45), 0 10px 24px rgba(0,0,0,.45); }
+  .carta.falta { transform: none; }
+  .carta.falta .estrelas { color: rgba(255,255,255,.25); text-shadow: none; }
+
+  /* ---------- Lojinha: embalagens de pacote ---------- */
+  .pacote { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.2)); border: 1px solid rgba(255,255,255,.1); padding: 24px 20px 20px; border-radius: 22px; transition: transform .3s, border-color .3s; }
+  .pacote:hover { transform: translateY(-4px); border-color: rgba(255,255,255,.25); }
+  .pacote.gratis { border-color: rgba(91,255,156,.5); }
+  .pacote.mega { border-color: rgba(253,172,47,.6); box-shadow: 0 0 40px rgba(253,172,47,.15); }
+  .pacote .ico { display: none; }
+  .booster { --b1: #2e6ee6; --b2: #0d2656; position: relative; width: 120px; height: 170px; margin: 4px auto 10px; transition: transform .35s; animation: boia 3s ease-in-out infinite; }
+  .pacote:nth-child(2) .booster { animation-delay: -1s; }
+  .pacote:nth-child(3) .booster { animation-delay: -2s; }
+  @keyframes boia { 0%,100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+  .pacote:hover .booster { transform: rotate(-5deg) scale(1.06); }
+  .b-gratis { --b1: #1fbf7f; --b2: #0a4a38; }
+  .b-simples { --b1: #3d7dff; --b2: #12275e; }
+  .b-mega { --b1: #c25bff; --b2: #b86a00; }
+  .booster .tampa, .booster .corpo { position: absolute; left: 0; right: 0; background: linear-gradient(160deg, var(--b1), var(--b2)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); transition: transform .6s cubic-bezier(.3,1.4,.5,1), opacity .6s; }
+  .booster .tampa { top: 0; height: 17%; border-radius: 10px 10px 3px 3px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 3px, transparent 3px 7px), linear-gradient(160deg, var(--b1), var(--b2)); }
+  .booster .corpo { top: 16%; bottom: 0; border-radius: 3px 3px 10px 10px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.15), 0 14px 30px rgba(0,0,0,.5); }
+  .booster .corpo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 3px, transparent 3px 7px); }
+  .booster img { width: 72%; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+  .booster .rotulo { font-size: 11px; font-weight: 900; letter-spacing: 2px; background: rgba(0,0,0,.35); padding: 3px 10px; border-radius: 20px; }
+  /* listra de luz no pacote: mesma faixa dos cards (entra, atravessa, sai e espera escondida) */
+  .booster .luz { position: absolute; top: -20%; bottom: -20%; left: -90%; width: 40%; pointer-events: none; z-index: 2;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.08) 30%, rgba(255,255,255,.4) 50%, rgba(255,255,255,.08) 70%, transparent);
+    transform: skewX(-20deg); animation: listra 4s ease-in-out infinite; }
+  .pacote:nth-child(2) .booster .luz { animation-delay: -1.3s; }
+  .pacote:nth-child(3) .booster .luz { animation-delay: -2.6s; }
+  .booster.grande { width: 220px; height: 312px; cursor: pointer; animation: boia 2s ease-in-out infinite, tremidinha 2.5s ease-in-out infinite; }
+  .booster.grande .rotulo { font-size: 15px; }
+  @keyframes tremidinha { 0%,85%,100% { rotate: 0deg; } 88% { rotate: -3deg; } 91% { rotate: 3deg; } 94% { rotate: -2deg; } 97% { rotate: 2deg; } }
+  .booster.rasgado { animation: none; }
+  .booster.rasgado .tampa { transform: translate(40px, -160px) rotate(25deg); opacity: 0; }
+  .booster.rasgado .corpo { transform: translateY(140px) scale(.85); opacity: 0; }
+  .pacote .espera { color: var(--suave); }
+  .pacote .espera.gratis-espera { color: #5bff9c; }
+
+  /* ---------- Abertura ---------- */
+  .abertura { background: radial-gradient(circle at 50% 45%, rgba(253,172,47,.16), rgba(3,8,22,.95) 60%); backdrop-filter: blur(4px); }
+  .virar.entra { animation: distribui .55s cubic-bezier(.2,1.3,.4,1) backwards; animation-delay: calc(var(--i) * .12s); }
+  @keyframes distribui { from { opacity: 0; transform: translateY(120px) scale(.5) rotate(var(--giro, 0deg)); } }
+  /* dica da raridade no verso (brilho da cor) */
+  .verso { border-color: rgba(255,255,255,.6); box-shadow: 0 0 24px rgba(255,255,255,.15); background: radial-gradient(circle, #2a1d66, #0a1638); }
+  .virar[data-r="raro"] .verso { border-color: #4aa3ff; box-shadow: 0 0 34px rgba(74,163,255,.75); }
+  .virar[data-r="epico"] .verso { border-color: #b26bff; box-shadow: 0 0 40px rgba(178,107,255,.85); }
+  .virar[data-r="lendario"] .verso { border-color: #FDAC2F; animation: treme 1s ease-in-out infinite, aura 2s linear infinite; }
+
+  /* ---------- Álbum ---------- */
+  .album-topo h3 { font-size: 26px; display: flex; align-items: center; gap: 12px; }
+  .por-rar { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 20px; }
+  .por-rar .item { flex: 1; min-width: 130px; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px 12px; }
+  .por-rar .item span { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--cor); }
+  .por-rar .item b { float: right; font-size: 14px; }
+  .por-rar .mini-barra { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); margin-top: 8px; overflow: hidden; }
+  .por-rar .mini-barra i { display: block; height: 100%; background: var(--cor); }
+  .por-rar .r-lendario .mini-barra i { background: repeating-linear-gradient(90deg, #8a5200 0, #FDAC2F 50px, #fff3c4 100px, #FDAC2F 150px, #8a5200 200px); animation: ouro 3s linear infinite; background-size: 200px 100%; }
+  .barra { height: 14px; width: 300px; }
+  .barra i { background: linear-gradient(90deg, #b8730a, #FDAC2F, #ffe08a); }
+
+  /* ---------- Pódio do ranking ---------- */
+  .cc-podio { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 10px; margin-bottom: 14px; }
+  .degrau { text-align: center; cursor: pointer; }
+  .degrau .medalha { font-size: 30px; }
+  .degrau .nick { font-weight: 800; font-size: 14px; margin: 4px 0; word-break: break-all; }
+  .degrau .bloco { border-radius: 12px 12px 4px 4px; padding: 10px 4px; font-size: 12px; font-weight: 700; background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.12); }
+  .degrau.p1 .bloco { height: 90px; background: linear-gradient(180deg, rgba(253,172,47,.45), rgba(253,172,47,.05)); border-color: rgba(253,172,47,.7); }
+  .degrau.p2 .bloco { height: 66px; background: linear-gradient(180deg, rgba(201,195,184,.35), rgba(201,195,184,.04)); }
+  .degrau.p3 .bloco { height: 50px; background: linear-gradient(180deg, rgba(205,127,50,.4), rgba(205,127,50,.04)); }
+  .degrau:hover .nick { color: var(--dourado); }
+
+
+  /* =========== ESPECIAL (1 por temporada, mais rara que a lendária) — tudo em RGB =========== */
+  .r-especial { --cor: #ff5bd6; }
+  .r-especial.pill { background: linear-gradient(90deg, #ff5b5b, #FDAC2F, #5bff9c, #4aa3ff, #c25bff); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); animation: rgb 3s linear infinite; }
+  .moldura-esp { position: relative; padding: 5px; border-radius: 17px; background: conic-gradient(#ff5b5b, #FDAC2F, #5bff9c, #4aa3ff, #c25bff, #ff5b5b); animation: rgb 2.5s linear infinite; box-shadow: 0 0 30px rgba(255,91,214,.6); }
+  .moldura-esp .carta { border: 0; animation: rgb-volta 2.5s linear infinite; }
+  .carta.r-especial .estrelas { animation: rgb 2.5s linear infinite; }
+  .carta.r-especial .brilho {
+    background:
+      radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.55), transparent 40%),
+      linear-gradient(115deg, rgba(255,91,91,.35), rgba(253,172,47,.35), rgba(91,255,156,.35), rgba(74,163,255,.35), rgba(194,91,255,.35)) var(--mx, 50%) var(--my, 50%) / 300% 300%;
+    mix-blend-mode: color-dodge; opacity: .55; }
+  .carta.r-especial::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.4) 45%, transparent 60%); background-size: 250% 100%; animation: holo 3s linear infinite; }
+  .por-rar .r-especial .mini-barra i { background: linear-gradient(90deg, #ff5b5b, #FDAC2F, #5bff9c, #4aa3ff, #c25bff); }
+  @keyframes auraRgb {
+    0%   { box-shadow: 0 0 30px 6px #ff5b5b, 0 0 80px 10px #ff5bd6; }
+    33%  { box-shadow: 0 0 30px 6px #5bff9c, 0 0 80px 10px #4aa3ff; }
+    66%  { box-shadow: 0 0 30px 6px #c25bff, 0 0 80px 10px #FDAC2F; }
+    100% { box-shadow: 0 0 30px 6px #ff5b5b, 0 0 80px 10px #ff5bd6; }
+  }
+  .virar[data-r="especial"] .verso { border-color: #fff; animation: treme 1s ease-in-out infinite, auraRgb 2s linear infinite; }
+  .virar.suspense[data-r="especial"] .verso { animation: tremeforte .09s linear infinite, auraRgb .8s linear infinite; }
+  .raios.rgb { background: repeating-conic-gradient(from 0deg, rgba(255,91,214,.4) 0 6deg, transparent 6deg 18deg, rgba(74,163,255,.4) 18deg 24deg, transparent 24deg 36deg, rgba(91,255,156,.35) 36deg 42deg, transparent 42deg 54deg); }
+  .grito.rgb { color: #fff; text-shadow: 0 0 12px #ff5bd6, 0 0 24px #4aa3ff; animation: gritoEntra .6s cubic-bezier(.2,1.6,.4,1) forwards, rgb 2s linear infinite; }
+
+  /* ---------- Listra de luz passando nos cards (raro pra cima) ----------
+     Antes era um fundo animado que ficava ATRÁS do nome (sumia no meio do caminho)
+     e o loop dava salto. Agora é uma faixa própria, por cima de tudo, que atravessa
+     o card e espera um pouco fora dele antes de passar de novo. */
+  .carta.r-raro::after, .carta.r-epico::after, .carta.r-lendario::after, .carta.r-especial::after { display: none; }
+  .carta .listra { display: none; }
+  .carta.r-raro .listra, .carta.r-epico .listra, .carta.r-lendario .listra, .carta.r-especial .listra {
+    display: block; position: absolute; top: -20%; bottom: -20%; left: -90%; width: 40%; z-index: 5; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.08) 30%, rgba(255,255,255,.4) 50%, rgba(255,255,255,.08) 70%, transparent);
+    transform: skewX(-20deg); animation: listra 4.5s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -0.7s); }
+  .carta.r-lendario .listra { background: linear-gradient(90deg, transparent, rgba(255,243,196,.1) 30%, rgba(255,243,196,.5) 50%, rgba(255,243,196,.1) 70%, transparent); animation-duration: 3.5s; }
+  .carta.r-especial .listra { animation-duration: 3s; }
+  @keyframes listra {
+    0%        { transform: translateX(0) skewX(-20deg); }
+    45%, 100% { transform: translateX(600%) skewX(-20deg); }   /* atravessa em 45% do tempo, depois espera escondida */
+  }
+  .carta.falta .listra { display: none !important; }
+  /* "?" grande no meio da carta que falta, com a cor da raridade */
+  .carta.falta .brilho { opacity: 1; mix-blend-mode: normal; display: grid; place-items: center; background: none;
+    font-size: 56px; font-weight: 900; color: var(--cor); opacity: .45; text-shadow: 0 0 18px var(--cor); }
+  .carta.falta .brilho::after { content: "?"; }
+  .carta.falta { border-color: color-mix(in srgb, var(--cor) 45%, transparent); }
+
+  /* ---------- Tema de Natal (card com tema = 'natal', ex.: Yuji de Natal, a Especial da T1) ---------- */
+  .carta.tm-natal .info { background: linear-gradient(transparent, rgba(90,12,20,.8) 40%, rgba(60,6,12,.98)); }
+  .carta.tm-natal .info::before { background: linear-gradient(90deg, transparent, #fff, transparent); }
+  /* neve caindo (o desenho se repete a cada 120px e anda 120px: sem emenda) */
+  .carta .cc-neve { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: .85;
+    background-image:
+      radial-gradient(2px 2px at 15px 20px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 60px 70px, #fff, transparent),
+      radial-gradient(2.5px 2.5px at 100px 40px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 40px 105px, #fff, transparent),
+      radial-gradient(2px 2px at 85px 95px, #fff, transparent);
+    background-size: 120px 120px; animation: neve 6s linear infinite; }
+  @keyframes neve { from { background-position: 0 0; } to { background-position: 20px 120px; } }
+  /* guirlanda de bolinhas no topo */
+  .carta .guirlanda { position: absolute; top: 0; left: 0; right: 0; height: 16px; z-index: 5; pointer-events: none;
+    background:
+      radial-gradient(circle at 10px 9px, #ff3b3b 4px, transparent 5px) 0 0 / 60px 16px repeat-x,
+      radial-gradient(circle at 30px 11px, #2ecc71 4px, transparent 5px) 0 0 / 60px 16px repeat-x,
+      radial-gradient(circle at 50px 9px, #FDAC2F 4px, transparent 5px) 0 0 / 60px 16px repeat-x,
+      linear-gradient(#1d6b3a, #1d6b3a) 0 3px / 100% 3px no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  .carta.tm-natal .num { top: 20px; }
+  .carta.tm-natal .estrelas { top: 20px; }
+  /* montinho de neve embaixo */
+  .carta .monte { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; z-index: 5; pointer-events: none;
+    background: radial-gradient(ellipse 18px 10px at 9px 12px, #fff 98%, transparent) 0 0 / 18px 12px repeat-x; opacity: .95; }
+  .carta .natal-tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 1px; margin-bottom: 4px;
+    padding: 2px 8px; border-radius: 10px; background: #c8102e; color: #fff; border: 1px solid rgba(255,255,255,.6); }
+
+  /* ---------- Perfil + vitrine de 3 cartas ---------- */
+  .perfil { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin: 20px 0 10px; padding: 20px;
+    border-radius: 20px; background: var(--rosa-claro); border: 1px solid var(--borda); }
+  .perfil .foto { width: 84px; height: 84px; border-radius: 50%; border: 3px solid var(--dourado); object-fit: cover; background: #0b1d45; }
+  .perfil .dados { flex: 1; min-width: 200px; }
+  .perfil .dados h3 { font-size: 26px; }
+  .perfil .dados small { opacity: .7; font-weight: 600; }
+  .perfil .dados .barra { margin-top: 8px; }
+  .perfil-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .vitrine-perfil { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; padding: 18px 0 8px; }
+  .vitrine-perfil .carta { width: 180px; }
+  .vitrine-titulo { text-align: center; font-size: 12px; letter-spacing: 3px; font-weight: 800; color: var(--suave); opacity: .85; margin-top: 6px; }
+  .slot-vazio { width: 180px; aspect-ratio: 2/3; border-radius: 14px; border: 2px dashed rgba(255,255,255,.2); display: grid; place-items: center;
+    text-align: center; padding: 14px; font-size: 13px; opacity: .6; background: rgba(255,255,255,.03); }
+  .dica-editar { text-align: center; color: #ffd27a; font-weight: 700; margin: 6px 0 14px; }
+  .cc-grade .slot-card { position: relative; }
+  .cc-grade.editando .slot-card.tenho { cursor: pointer; }
+  .cc-grade.editando .slot-card:not(.tenho) { opacity: .35; }
+  .cc-grade.editando .slot-card.tenho:hover { transform: translateY(-4px); transition: transform .2s; }
+  .slot-card .escolhido { position: absolute; top: -10px; left: 50%; translate: -50% 0; z-index: 9; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; font-weight: 900; background: var(--dourado); color: var(--azul); border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.5); }
+  .slot-card.sel .carta { outline: 3px solid var(--dourado); outline-offset: 4px; }
+  .degrau .foto-mini { width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(255,255,255,.4); object-fit: cover; display: block; margin: 4px auto 0; }
+  .degrau.p1 .foto-mini { border-color: var(--dourado); width: 54px; height: 54px; }
+
+  /* ---------- ABAS ----------
+     --altura-topo = altura da barra fixa do site (76px). Aqui no teste não tem barra, então 0. */
+  :root { --altura-topo: 76px; }   /* altura da barra do site */
+  .abas { position: sticky; top: var(--altura-topo); z-index: 19; display: flex; gap: 6px; justify-content: center;
+    margin: 26px 0 4px; padding: 8px; border-radius: 18px;
+    background: rgba(8,20,50,.85); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+  .abas a { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 12px; text-decoration: none;
+    color: var(--creme); font-weight: 800; font-size: 15px; opacity: .7; transition: background .2s, opacity .2s; }
+  .abas a:hover { opacity: 1; background: rgba(255,255,255,.07); }
+  .abas a.ativa { opacity: 1; background: var(--marrom); color: var(--bege); box-shadow: none; }
+  .aba { display: none; }
+  .aba.ativa { display: block; animation: abaEntra .3s ease-out; }
+  @keyframes abaEntra { from { opacity: 0; transform: translateY(8px); } }
+  /* topo compacto fora da Lojinha */
+  body:not(.na-loja) .cc-hero { grid-template-columns: 1fr; min-height: 0; padding-top: 10px; }
+  body:not(.na-loja) .vitrine, body:not(.na-loja) .cc-hero p { display: none; }
+  body:not(.na-loja) .cc-hero h1 { font-size: 38px; }
+  body:not(.na-loja) .cc-hero h1 br { display: none; }
+  .voltar { margin-bottom: 6px; }
+  /* Como funciona */
+  .como-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .como-item { background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 18px; }
+  .como-item h3 { font-size: 17px; margin-bottom: 8px; }
+  .como-item p, .como-item li { font-size: 14px; opacity: .85; line-height: 1.5; }
+  .como-item ul { padding-left: 18px; }
+  .tabela-rar { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .tabela-rar td { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.06); white-space: nowrap; }
+  .tabela-rar td:nth-child(2) { opacity: .75; font-size: 13px; }
+  /* selo de raridade nunca quebra em duas linhas (o dourado/RGB ficava picotado) */
+  .pill { display: inline-block; white-space: nowrap; }
+  .tabela-rar td:last-child { text-align: right; font-weight: 800; }
+  /* ---------- Pacote de evento ---------- */
+  .pacote.cc-evento { border-color: #ff5bd6; box-shadow: 0 0 40px rgba(255,91,214,.3); animation: eventoPulsa 2s ease-in-out infinite alternate; }
+  @keyframes eventoPulsa { to { box-shadow: 0 0 60px rgba(255,91,214,.55); } }
+  .pacote.cc-evento .preco { color: #5bff9c; }
+  .tag-evento { background: linear-gradient(90deg, #ff5bd6, #c25bff) !important; color: #fff !important; }
+  .b-evento { --b1: #ff5bd6; --b2: #4a0d6b; }
+  .pacote .tag-evento { left: 14px; right: auto; }   /* fica à esquerda; o "RARO GARANTIDO" fica à direita */
+
+  /* ---------- Insígnias + perfil dourado (completou o álbum) ---------- */
+  .insignias { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 14px; }
+  .insig { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 12px; font-weight: 800;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); cursor: default; }
+  .insig b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: rgba(0,0,0,.3); }
+  .insig.apagada { opacity: .35; filter: grayscale(1); }
+  .perfil { position: relative; }
+  .perfil.completo { border: 2px solid transparent; background:
+      linear-gradient(135deg, rgba(60,40,10,.9), rgba(30,22,60,.9)) padding-box,
+      repeating-linear-gradient(90deg, #8a5200 0, #FDAC2F 50px, #fff3c4 100px, #FDAC2F 150px, #8a5200 200px) border-box;
+    background-size: 100% 100%, 200px 100%; animation: ouroBorda 3s linear infinite; box-shadow: 0 0 30px rgba(253,172,47,.3); }
+  @keyframes ouroBorda { from { background-position: 0 0, 0 0; } to { background-position: 0 0, 200px 0; } }
+  .perfil.completo .foto { box-shadow: 0 0 18px rgba(253,172,47,.8); }
+  .selo-completo { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 14px; border-radius: 20px;
+    font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #3a2200; background: linear-gradient(90deg, #FDAC2F, #fff3c4, #FDAC2F); box-shadow: 0 3px 10px rgba(0,0,0,.5); }
+  .trofeu { font-size: 11px; font-weight: 900; padding: 1px 8px; border-radius: 10px; color: #3a2200; background: var(--dourado); margin-left: 4px; }
+
+  /* ---------- Janela de uma carta ---------- */
+  .carta:not(.falta) { cursor: pointer; }
+  .detalhe { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 20px;
+    background: rgba(3,8,22,.82); backdrop-filter: blur(6px); }
+  .detalhe.cc-aberto { display: grid; animation: abaEntra .25s ease-out; }
+  .detalhe-caixa { position: relative; display: flex; gap: 40px; align-items: center; flex-wrap: wrap; justify-content: center;
+    max-width: 760px; padding: 30px; border-radius: 24px; background: var(--cartao);
+    border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .detalhe-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255,255,255,.1); color: #fff; font-size: 16px;
+    padding: 0; margin: 0; display: grid; place-items: center; line-height: 1; z-index: 2; }
+  .detalhe-x:hover { background: rgba(255,255,255,.2); }
+  .detalhe-carta { zoom: 1.55; perspective: 900px; }
+  /* entra dando uma volta e depois fica balançando devagar */
+  .detalhe.cc-aberto .detalhe-carta > * { animation: giraEntra .9s cubic-bezier(.2,.8,.3,1), balanca 5s ease-in-out .9s infinite; }
+  @keyframes giraEntra { from { transform: rotateY(-360deg) scale(.6); } to { transform: rotateY(0) scale(1); } }
+  @keyframes balanca { 0%, 100% { transform: rotateY(-12deg) rotateX(3deg); } 50% { transform: rotateY(12deg) rotateX(-3deg); } }
+  .detalhe-info { min-width: 240px; max-width: 300px; }
+  .detalhe-info h3 { font-size: 30px; margin: 10px 0 2px; text-transform: uppercase; letter-spacing: 1px; }
+  .detalhe-sub { opacity: .7; font-weight: 600; font-size: 14px; }
+  .detalhe-dados { display: flex; gap: 10px; margin: 18px 0 12px; flex-wrap: wrap; }
+  .detalhe-dados div { flex: 1; min-width: 80px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.08); text-align: center; }
+  .detalhe-dados b { display: block; font-size: 22px; }
+  .detalhe-dados small { font-size: 11px; opacity: .7; }
+  .detalhe-frase { font-weight: 800; color: #ffd27a; }
+  @media (max-width: 600px) { .detalhe-carta { zoom: 1.2; } .detalhe-caixa { gap: 16px; padding: 24px 16px; } .detalhe-info { text-align: center; } .detalhe-dados { justify-content: center; } }
+  /* Botões das temporadas no álbum */
+  .temps { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+  .temp-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 16px; border-radius: 12px; cursor: pointer;
+    font: inherit; font-weight: 800; font-size: 14px; color: var(--creme); background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); transition: background .2s; }
+  .temp-btn small { font-size: 11px; font-weight: 600; opacity: .7; }
+  .temp-btn:hover:not(:disabled) { background: rgba(255,255,255,.1); }
+  .temp-btn.ativa { background: var(--marrom); color: var(--bege); border-color: var(--marrom); }
+  .temp-btn.breve { opacity: .45; cursor: default; border-style: dashed; }
+  /* a caixa das raridades ocupa 2 colunas em tela larga (a tabela não cabia e vazava) */
+  @media (min-width: 900px) { .como-item:has(.tabela-rar) { grid-column: span 2; } }
+  .como-item:has(.tabela-rar) { overflow-x: auto; }
+  /* Celular: as abas viram uma barra embaixo da tela */
+  @media (max-width: 760px) {
+    .abas { position: fixed; top: auto; bottom: 0; left: 0; right: 0; margin: 0; border-radius: 18px 18px 0 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; gap: 2px; }
+    .abas a { flex-direction: column; gap: 2px; padding: 6px 4px; font-size: 11px; flex: 1; justify-content: center; text-align: center; }
+    .abas a span { font-size: 20px; }
+    body { padding-bottom: 80px; }
+  }
+  /* =====================================================================
+     MOLDURA 3.0 — a foto vira uma "janela" dentro de uma moldura com textura
+     por raridade, cantos ornamentados, placa do nome e selo da temporada.
+     ===================================================================== */
+  /* Fundo (textura) de cada raridade */
+  .carta.r-comum {      /* papel granulado */
+    background: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.6px) 0 0 / 6px 6px,
+                linear-gradient(160deg, #47423a, #24211c 60%, #34302a); }
+  .carta.r-raro {       /* metal azul escovado */
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+                linear-gradient(160deg, #2a66b0, #0c2550 55%, #1a4a8a); }
+  .carta.r-epico {      /* cristal roxo */
+    background: repeating-conic-gradient(from 15deg at 50% 38%, rgba(255,255,255,.07) 0 8deg, transparent 8deg 24deg),
+                linear-gradient(160deg, #6a2fc0, #220b46 55%, #4c1a8e); }
+  .carta.r-lendario {   /* folha de ouro (vai e volta: sem emenda) */
+    background: radial-gradient(rgba(255,255,255,.25) 1px, transparent 1.6px) 0 0 / 7px 7px,
+                linear-gradient(115deg, #6b3d00, #d48a12 25%, #ffe08a 40%, #c47a0a 55%, #6b3d00 80%, #b8730a) 0 0 / 250% 250%;
+    animation: folha 5s ease-in-out infinite alternate; }
+  .carta.r-especial {   /* holográfico RGB escurecido */
+    background: linear-gradient(rgba(12,6,30,.4), rgba(12,6,30,.4)),
+                linear-gradient(135deg, #ff5b5b, #FDAC2F, #5bff9c, #4aa3ff, #c25bff, #ff5b5b) 0 0 / 300% 300%;
+    animation: folha 6s ease-in-out infinite alternate; }
+  .carta.tm-natal {   /* veludo vermelho com bolinhas douradas */
+    background: radial-gradient(rgba(253,172,47,.35) 1px, transparent 1.8px) 0 0 / 9px 9px,
+                linear-gradient(160deg, #a3122a, #4a0710 60%, #7a0d1d); animation: none; }
+  /* dentro da moldura RGB o card gira a cor ao contrário (senão a foto fica colorida) */
+  .moldura-esp .carta.r-especial { animation: rgb-volta 2.5s linear infinite, folha 6s ease-in-out infinite alternate; }
+  .moldura-esp .carta.tm-natal { animation: rgb-volta 2.5s linear infinite; }
+  @keyframes folha { from { background-position: 0 0, 0% 0%; } to { background-position: 0 0, 100% 100%; } }
+
+  /* Foil holográfico na moldura (raro pra cima): muda de cor com a posição do mouse */
+  .carta::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; }
+  .carta.r-raro::before, .carta.r-epico::before, .carta.r-lendario::before, .carta.r-especial::before {
+    opacity: .35; mix-blend-mode: color-dodge;
+    background: linear-gradient(115deg, transparent 15%, #ff5bd6 30%, #5bff9c 45%, #4aa3ff 60%, transparent 80%)
+                var(--mx, 50%) var(--my, 50%) / 300% 300%; transition: opacity .3s; }
+  .tilt .carta::before, .carta.tilt::before { opacity: .6; }
+
+  /* Janela da foto */
+  .carta .janela { position: absolute; top: 9px; left: 9px; right: 9px; bottom: 54px; z-index: 1; overflow: hidden;
+    border-radius: 8px; background: #050b1c; }
+  .carta .janela img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.06);
+    transition: transform .4s; }
+  .tilt .janela img { transform: scale(1.12) translate(var(--px, 0), var(--py, 0)); transition: transform .12s ease-out; }
+
+  /* Borda da janela + cantos ornamentados (cantoneiras na cor da raridade) */
+  .carta .moldura { inset: 9px 9px 54px 9px; border-radius: 8px; border: 2px solid color-mix(in srgb, var(--cor) 70%, #000);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.15), inset 0 0 22px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.6);
+    --c: var(--cor);
+    background:
+      linear-gradient(var(--c), var(--c)) 3px 3px / 14px 2px no-repeat,
+      linear-gradient(var(--c), var(--c)) 3px 3px / 2px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) calc(100% - 3px) 3px / 14px 2px no-repeat,
+      linear-gradient(var(--c), var(--c)) calc(100% - 3px) 3px / 2px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) 3px calc(100% - 3px) / 14px 2px no-repeat,
+      linear-gradient(var(--c), var(--c)) 3px calc(100% - 3px) / 2px 14px no-repeat,
+      linear-gradient(var(--c), var(--c)) calc(100% - 3px) calc(100% - 3px) / 14px 2px no-repeat,
+      linear-gradient(var(--c), var(--c)) calc(100% - 3px) calc(100% - 3px) / 2px 14px no-repeat; }
+  .carta.r-especial .moldura { --c: #fff; border-color: #fff; }
+  .carta.tm-natal .moldura { --c: #FDAC2F; border-color: #FDAC2F; }
+
+  /* Número e estrelas dentro da janela */
+  .carta .num { top: 14px; left: 14px; font-size: 10px; padding: 1px 7px; }
+  .carta .estrelas { top: 14px; right: 14px; }
+  .carta .qtd { bottom: 64px; right: 14px; }
+  .carta.tm-natal .num, .carta.tm-natal .estrelas { top: 22px; }
+
+  /* Selo da temporada: medalhão entre a foto e a placa */
+  .carta .temp { position: absolute; left: 50%; bottom: 54px; transform: translate(-50%, 50%); z-index: 3;
+    width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 11px; font-weight: 900; letter-spacing: .5px; color: #fff;
+    /* fundo escuro + borda na cor da raridade: aparece em qualquer moldura */
+    background: radial-gradient(circle at 35% 30%, #1c2b55, #060d22);
+    border: 2px solid var(--cor); box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 10px var(--cor), 0 3px 6px rgba(0,0,0,.7);
+    text-shadow: 0 0 6px var(--cor), 0 1px 2px #000; }
+  .carta.r-especial .temp { border-color: #fff; }
+  .carta.tm-natal .temp { border-color: #FDAC2F; box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 0 10px #FDAC2F, 0 3px 6px rgba(0,0,0,.7); }
+  .carta.falta .temp { opacity: .5; }
+
+  /* Placa do nome (embaixo, sobre a textura) */
+  .carta .info, .carta.tm-natal .info { left: 9px; right: 9px; bottom: 7px; height: 42px; padding: 0 6px;
+    border-radius: 7px; background: linear-gradient(rgba(4,10,28,.72), rgba(4,10,28,.9));
+    border: 1px solid color-mix(in srgb, var(--cor) 55%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .carta.tm-natal .info { background: linear-gradient(rgba(60,4,12,.75), rgba(40,2,8,.92)); border-color: rgba(253,172,47,.6); }
+  .carta .info::before { display: none; }
+  .carta .nome { font-size: 12px; letter-spacing: 1.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .carta .info .pill { margin-top: 0; font-size: 8.5px; padding: 1px 7px; letter-spacing: .5px; }
+  /* etiqueta de Natal fica em cima da foto */
+  .carta .natal-tag { position: absolute; left: 50%; bottom: calc(100% + 18px); transform: translateX(-50%); white-space: nowrap; margin: 0; font-size: 9px; }
+  .carta .monte { bottom: 0; height: 8px; }
+
+  @media (max-width: 860px) {
+    .cc-hero { grid-template-columns: 1fr; text-align: center; }
+    .hero-texto { text-align: center; } .cc-hero p { margin-left: auto; margin-right: auto; } .conta { justify-content: center; }
+    .cc-hero h1 { font-size: 46px; }
+    .vitrine { height: 300px; } .vitrine .carta { width: 130px; }
+    .barra { width: 100%; }
+  }
+</style>
+</head>
+<body data-pagina="colecao">
+<header class="topo" id="topo"></header>
+<main id="conteudo">
+<div class="container colecao">
+
+  <div class="cc-hero">
+    <div class="hero-texto">
+      <span class="cc-selo" id="seloTemporada">TEMPORADA</span>
+      <h1>Coleção<br><em>Santoryu</em></h1>
+      <p>Entre com a Twitch, abra pacotes com seus pontos da live e complete o seu álbum.</p>
+      <div class="cc-contagem" id="contagem"></div>
+      <div class="conta" id="conta"></div>
+    </div>
+    <div class="vitrine" id="vitrine"></div>
+  </div>
+
+  <!-- Menu de abas (PC: gruda embaixo da barra do site / celular: barra embaixo da tela) -->
+  <nav class="abas" id="abas">
+    <a href="#loja" data-aba="loja"><span>🛒</span>Lojinha</a>
+    <a href="#album" data-aba="album"><span>📖</span>Álbum</a>
+    <a href="#colecionadores" data-aba="colecionadores"><span>🏆</span>Colecionadores</a>
+    <a href="#como" data-aba="como"><span>❓</span>Como funciona</a>
+  </nav>
+
+  <!-- ABA: Lojinha -->
+  <section class="aba" data-aba="loja">
+    <div class="caixa">
+      <h2><span class="ic">🛒</span> Lojinha</h2>
+      <div class="loja" id="loja"></div>
+      <div class="chances" id="chances"></div>
+      <div class="cc-aviso" id="aviso"></div>
+      <p class="cc-dica">Os pontos são os mesmos do StreamElements que você ganha assistindo à live.</p>
+    </div>
+  </section>
+
+  <!-- ABA: Álbum (o seu, ou o de quem você clicou) -->
+  <section class="aba" data-aba="album">
+    <div class="caixa">
+      <h2><span class="ic">📖</span> <span id="tituloAlbum">Meu álbum</span></h2>
+      <div id="tempsAlbum" class="temps"></div>
+      <div id="voltarMeu"></div>
+      <div id="album"><p class="cc-vazio">Entre com a Twitch para ver o seu álbum.</p></div>
+    </div>
+  </section>
+
+  <!-- ABA: Colecionadores -->
+  <section class="aba" data-aba="colecionadores">
+    <div class="caixa">
+      <h2><span class="ic">🔍</span> Procurar colecionador</h2>
+      <div class="linha">
+        <input type="text" id="busca" list="nomes" placeholder="Nome da Twitch...">
+        <datalist id="nomes"></datalist>
+        <button class="btn-ouro" id="btnBuscar">Ver álbum</button>
+      </div>
+    </div>
+    <div class="duas">
+      <div class="caixa">
+        <h2><span class="ic">🏆</span> Maiores colecionadores</h2>
+        <div class="cc-podio" id="podio"></div>
+        <ul class="lista" id="ranking"></ul>
+      </div>
+      <div class="caixa">
+        <h2><span class="ic">✨</span> Últimos pacotes</h2>
+        <ul class="lista" id="ultimos"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA: Como funciona -->
+  <section class="aba" data-aba="como">
+    <div class="caixa" id="comoFunciona"></div>
+  </section>
+</div>
+</main>
+<footer class="rodape" id="rodape"></footer>
+
+<!-- Tela de abrir o pacote -->
+<!-- Janela de uma carta (abre ao clicar numa carta) -->
+<div class="detalhe" id="detalhe">
+  <div class="detalhe-caixa">
+    <button class="detalhe-x" id="detalheX" title="Fechar">✕</button>
+    <div class="detalhe-carta" id="detalheCarta"></div>
+    <div class="detalhe-info" id="detalheInfo"></div>
+  </div>
+</div>
+
+<div class="abertura" id="abertura">
+  <div class="mesa" id="mesa"></div>
+  <div class="msg" id="msgAbertura"></div>
+  <div class="linha">
+    <button class="btn-ouro" id="btnVirarTodos" style="display:none">Virar todos</button>
+    <button class="btn-fraco" id="btnFechar" style="display:none">Fechar</button>
+  </div>
+</div>
+
+<script src="dados.js"></script>
+<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {   // tudo da coleção fica aqui dentro (separado do app.js do site)
+"use strict";
+/* =====================================================================
+   CONFIGURAÇÃO (chave publishable é PÚBLICA. NUNCA coloque a secret aqui.)
+   ===================================================================== */
+const SUPABASE_URL   = "https://pjzpqulhoinqqybdtmwe.supabase.co";
+const SUPABASE_CHAVE = "sb_publishable_cu-0MFvhWVB4BKuynK-kag_FuRhLi3k";
+const LOGO = "img/logo-topo.png";
+
+/* ---------- Ajudantes ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const nomeLimpo = s => String(s || "").trim().replace(/^@/, "").toLowerCase();
+function avisar(texto) { const a = $("#aviso"); a.textContent = texto; a.style.display = texto ? "block" : "none"; }
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE);
+
+/* ---------- Dados (vêm do banco) ---------- */
+let RARIDADES = {}, CARDS = [], porId = {}, PACOTES = [], TEMPORADA = null;
+let TEMPORADAS = [], TODOS_CARDS = [];   // todas as temporadas que já começaram + os cards de todas elas
+let eu = null;            // { id, nick, nome, foto } quando logado
+let meusPontos = null;    // pontos do StreamElements
+let ultimoGratis = 0;     // hora do último pacote grátis (ms)
+let usadosHoje = {};
+let pegouEvento = false;  // já pegou o pacote do evento que está acontecendo?      // quantos de cada pacote a pessoa já abriu hoje
+let ilimitado = false;    // conta de teste sem limites (segredo ILIMITADOS no Supabase)
+const ESTRELAS = { comum: 1, raro: 2, epico: 3, lendario: 4, especial: 5 };
+
+// Começo do dia de hoje no horário de Brasília (meia-noite = 03:00 UTC)
+function inicioDoDia() {
+  const agora = new Date();
+  const inicio = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), agora.getUTCDate(), 3));
+  if (inicio > agora) inicio.setUTCDate(inicio.getUTCDate() - 1);
+  return inicio;
+}
+
+async function carregarBase() {
+  const [r, t, p, ts, tc] = await Promise.all([
+    sb.from("raridades").select("*").order("ordem"),
+    sb.from("temporadas").select("*").eq("ativa", true).maybeSingle(),
+    sb.from("pacotes").select("*").eq("ativo", true).order("ordem"),
+    sb.from("temporadas").select("*").order("id"),
+    sb.from("cards").select("*").order("ordem")
+  ]);
+  (r.data || []).forEach(x => RARIDADES[x.id] = x);
+  TEMPORADA = t.data;
+  // pacote de evento só aparece enquanto o evento está acontecendo
+  const agoraMs = Date.now();
+  PACOTES = (p.data || []).filter(x => !x.evento_inicio ||
+    (new Date(x.evento_inicio).getTime() <= agoraMs && (!x.evento_fim || new Date(x.evento_fim).getTime() > agoraMs)));
+  TODOS_CARDS = tc.data || [];
+  // só aparecem no álbum as temporadas que já começaram (as futuras ficam escondidas)
+  const hoje = new Date().toISOString().slice(0, 10);
+  TEMPORADAS = (ts.data || []).filter(x => x.ativa || (x.inicio && x.inicio <= hoje));
+  if (TEMPORADA) albumTemp = TEMPORADA.id;
+  if (TEMPORADA) {
+    CARDS = TODOS_CARDS.filter(c => c.temporada === TEMPORADA.id);
+    $("#seloTemporada").textContent = `TEMPORADA ${TEMPORADA.id} · ${TEMPORADA.nome.toUpperCase()}`;
+    // contagem até o fim da temporada
+    if (TEMPORADA.fim) {
+      const dias = Math.ceil((new Date(TEMPORADA.fim + "T23:59:59-03:00") - Date.now()) / 86400000);
+      $("#contagem").innerHTML = dias > 0 ? `⏳ A temporada acaba em <b>${dias} ${dias === 1 ? "dia" : "dias"}</b>` : `⌛ Temporada encerrada`;
+    }
+  }
+  porId = Object.fromEntries(TODOS_CARDS.map(c => [c.id, c]));
+  $("#chances").innerHTML = Object.entries(RARIDADES).map(([k, v]) => `<span class="pill r-${k}">${"★".repeat(ESTRELAS[k] || 1)} ${esc(v.nome)} ${Number(v.chance).toLocaleString("pt-BR")}%</span>`).join("");
+  // vitrine: as lendárias da temporada
+  const lends = CARDS.filter(c => c.raridade === "lendario").slice(0, 3);
+  $("#vitrine").innerHTML = lends.map(c => `<div class="v-item">${cardHTML(c, 0, false)}</div>`).join("")
+    + (lends.length ? `<div class="vitrine-tag">LENDÁRIAS DESTA TEMPORADA</div>` : "");
+}
+
+/* ---------- Login com a Twitch ---------- */
+async function entrar() {
+  await sb.auth.signInWithOAuth({ provider: "twitch", options: { redirectTo: location.origin + location.pathname } });
+}
+async function sair() { await sb.auth.signOut(); location.reload(); }
+
+async function lerConta() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { eu = null; desenharConta(); return; }
+  const m = session.user.user_metadata || {};
+  eu = { id: session.user.id, nick: nomeLimpo(m.name || m.full_name || m.nickname), nome: m.nickname || m.name, foto: m.avatar_url || m.picture };
+  desenharConta();
+  // cria/atualiza o perfil público (nome e foto da Twitch); a vitrine não é mexida aqui
+  sb.from("perfis").upsert({ user_id: eu.id, nick: eu.nick, nome: eu.nome, foto: eu.foto }, { onConflict: "user_id" }).then(() => {});
+  const evAtivo = PACOTES.find(x => x.evento_inicio);
+  const [pts, g, hoje, ev] = await Promise.all([
+    sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } }),
+    sb.from("gratis").select("ultimo").eq("user_id", eu.id).maybeSingle(),
+    sb.from("coleta").select("pacote, quando").eq("user_id", eu.id).gte("quando", inicioDoDia().toISOString()),
+    evAtivo ? sb.from("coleta").select("id", { count: "exact", head: true }).eq("user_id", eu.id).eq("pacote", evAtivo.id).gte("quando", evAtivo.evento_inicio) : { count: 0 }
+  ]);
+  pegouEvento = (ev.count || 0) > 0;
+  usadosHoje = {};
+  (hoje.data || []).forEach(r => usadosHoje[r.pacote] = (usadosHoje[r.pacote] || 0) + 1);
+  PACOTES.forEach(p => { if (usadosHoje[p.id]) usadosHoje[p.id] = Math.round(usadosHoje[p.id] / p.cards); });
+  if (pts.error) { const msg = await pts.error.context?.json?.().catch(() => null); avisar(msg?.erro || ""); }
+  meusPontos = pts.data?.pontos ?? null;
+  ilimitado = !!pts.data?.ilimitado;
+  ultimoGratis = g.data ? new Date(g.data.ultimo).getTime() : 0;
+  desenharConta(); desenharLoja();
+}
+
+function desenharConta() {
+  if (!eu) {
+    $("#conta").innerHTML = `<button class="cc-btn-twitch" id="btnEntrar">🟣 Entrar com a Twitch</button>`;
+    $("#btnEntrar").onclick = entrar;
+    return;
+  }
+  $("#conta").innerHTML = `
+    <span class="cc-chip">${eu.foto ? `<img src="${esc(eu.foto)}" alt="">` : ""}<b>@${esc(eu.nome)}</b></span>
+    <span class="pontos">🪙 ${meusPontos == null ? "…" : meusPontos.toLocaleString("pt-BR")} pontos</span>
+    <button class="btn-fraco" id="btnSair">Sair</button>`;
+  $("#btnSair").onclick = sair;
+}
+
+/* ---------- Cards ---------- */
+function cardHTML(c, qtd, falta) {
+  const natal = c.tema === "natal" && !falta;
+  const card = `<div class="carta r-${c.raridade}${falta ? " falta" : ""}${c.tema ? " tm-" + esc(c.tema) : ""}" data-id="${esc(c.id)}" style="--n:${c.ordem || 0}">
+      <span class="janela"><img src="${esc(c.img)}" alt="" loading="lazy"></span>
+      <span class="moldura"></span>      <span class="num">#${String(c.ordem).padStart(2, "0")}</span>
+      <span class="estrelas">${"★".repeat(ESTRELAS[c.raridade] || 1)}</span>
+      ${qtd > 1 ? `<span class="qtd">x${qtd}</span>` : ""}
+      ${natal ? `<span class="cc-neve"></span><span class="guirlanda"></span>` : ""}
+      <div class="info">${natal ? `<span class="natal-tag">🎄 EDIÇÃO DE NATAL</span>` : ""}<div class="nome">${falta ? "???" : esc(c.nome)}</div>
+      ${falta ? "" : `<span class="pill r-${c.raridade}">${esc(RARIDADES[c.raridade]?.nome)}</span>`}</div>
+      ${natal ? `<span class="monte"></span>` : ""}
+      <span class="listra"></span>
+      <span class="brilho"></span>
+    </div>`;
+  if (falta) return card;
+  if (c.raridade === "especial") return `<div class="moldura-esp">${card}</div>`;
+  if (c.raridade === "lendario") return `<div class="moldura-lend">${card}</div>`;
+  return card;
+}
+
+// Card inclina e brilha seguindo o mouse (não funciona no toque, nem na tela de abrir).
+// A área do card é medida UMA vez, antes de inclinar. Antes ela era medida a cada
+// movimento: o card inclinado mudava de tamanho, o mouse "saía" dele e ele tremia.
+let alvoTilt = null, caixaTilt = null;
+function soltarTilt() {
+  if (!alvoTilt) return;
+  alvoTilt.classList.remove("tilt");
+  ["--rx", "--ry", "--px", "--py"].forEach(v => alvoTilt.style.removeProperty(v));
+  alvoTilt = caixaTilt = null;
+}
+document.addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse") return;
+  if (alvoTilt) {
+    const fora = e.clientX < caixaTilt.left || e.clientX > caixaTilt.right || e.clientY < caixaTilt.top || e.clientY > caixaTilt.bottom;
+    if (fora) soltarTilt();
+  }
+  if (!alvoTilt) {
+    const c = e.target.closest?.(".carta:not(.falta)");
+    if (!c || c.closest(".abertura")) return;
+    alvoTilt = c.closest(".moldura-lend, .moldura-esp") || c;  // lendário/especial: inclina a moldura junto
+    caixaTilt = alvoTilt.getBoundingClientRect();
+    alvoTilt.classList.add("tilt");
+  }
+  const x = Math.min(1, Math.max(0, (e.clientX - caixaTilt.left) / caixaTilt.width));
+  const y = Math.min(1, Math.max(0, (e.clientY - caixaTilt.top) / caixaTilt.height));
+  alvoTilt.style.setProperty("--rx", ((.5 - y) * 16).toFixed(1) + "deg");
+  alvoTilt.style.setProperty("--ry", ((x - .5) * 18).toFixed(1) + "deg");
+  alvoTilt.style.setProperty("--mx", (x * 100).toFixed(0) + "%");
+  alvoTilt.style.setProperty("--my", (y * 100).toFixed(0) + "%");
+  // paralaxe: a foto anda um pouquinho ao contrário da inclinação (dá profundidade)
+  alvoTilt.style.setProperty("--px", ((.5 - x) * 8).toFixed(1) + "px");
+  alvoTilt.style.setProperty("--py", ((.5 - y) * 8).toFixed(1) + "px");
+});
+document.documentElement.addEventListener("pointerleave", soltarTilt);
+window.addEventListener("scroll", soltarTilt, { passive: true });
+
+/* ---------- Álbum + perfil ---------- */
+let albumAtual = null;     // { nick, conta, total, perfil, ehMeu }
+let editando = false, escolha = [];
+let albumTemp = null, albumNick = null;   // temporada e pessoa que o álbum está mostrando
+
+// Botões das temporadas em cima do álbum: (Temporada 1) (Temporada 2) ... + a próxima "em breve"
+function desenharTemps() {
+  const prox = Math.max(0, ...TEMPORADAS.map(t => t.id)) + 1;
+  $("#tempsAlbum").innerHTML = TEMPORADAS.map(t =>
+    `<button class="temp-btn${t.id === albumTemp ? " ativa" : ""}" data-temp="${t.id}">Temporada ${t.id}<small>${esc(t.nome)}</small></button>`).join("")
+    + `<button class="temp-btn breve" disabled>Temporada ${prox}<small>🔒 Em breve</small></button>`;
+  document.querySelectorAll("#tempsAlbum [data-temp]").forEach(b => b.onclick = () => {
+    albumTemp = Number(b.dataset.temp);
+    if (albumNick) mostrarAlbum(albumNick); else desenharTemps();
+  });
+}
+
+async function mostrarAlbum(nick) {
+  nick = nomeLimpo(nick);
+  if (!nick || !TEMPORADA) return;
+  albumNick = nick;
+  desenharTemps();
+  $("#album").innerHTML = `<p class="cc-vazio">Carregando...</p>`;
+  const [col, pf, qtd] = await Promise.all([
+    sb.from("coleta").select("card_id, temporada").eq("nick", nick).limit(10000),
+    sb.from("perfis").select("nick, nome, foto, destaques").eq("nick", nick).maybeSingle(),
+    // total de cartas ganhas (contado no banco: a lista acima vem no máximo com 1.000 linhas)
+    sb.from("coleta").select("id", { count: "exact", head: true }).eq("nick", nick)
+  ]);
+  const todas = col.data || [];                                  // todas as temporadas (para as insígnias)
+  const meus = todas.filter(r => r.temporada === albumTemp);     // só a temporada escolhida
+  if (!meus.length && !pf.data) { $("#album").innerHTML = `<p class="cc-vazio">@${esc(nick)} ainda não tem cards nesta temporada.</p>`; return; }
+  const conta = {}; meus.forEach(r => conta[r.card_id] = (conta[r.card_id] || 0) + 1);
+  albumAtual = { nick, conta, total: meus.length, perfil: pf.data, ehMeu: !!eu && eu.nick === nick,
+                 cards: TODOS_CARDS.filter(c => c.temporada === albumTemp), insig: insignias(todas, qtd.count ?? todas.length) };
+  editando = false;
+  desenharAlbum();
+}
+
+// Insígnias (conquistas) da pessoa, calculadas a partir de TODAS as cartas que ela já ganhou.
+// Só aparecem as que a pessoa conquistou (tem = true).
+function insignias(todas, totalGanhas) {
+  const ids = new Set(todas.map(r => r.card_id));
+  const lista = [
+    { ico: "🎟️", nome: "Fundador", dica: "Tem carta da Temporada 1", tem: todas.some(r => r.temporada === 1) },
+    // insígnias por quantidade de cartas ganhas (somando todas as temporadas)
+    ...[[100, "📦"], [500, "🔥"], [1000, "💎"], [5000, "🚀"], [10000, "👑"]].map(([n, ico]) =>
+      ({ ico, nome: n.toLocaleString("pt-BR") + "+ cartas", dica: "Ganhou " + n.toLocaleString("pt-BR") + " cartas", tem: totalGanhas >= n })),
+  ];
+  // uma insígnia de "completou" para cada temporada que já existe
+  const completas = [];
+  TEMPORADAS.forEach(t => {
+    const daTemp = TODOS_CARDS.filter(c => c.temporada === t.id);
+    const ok = daTemp.length > 0 && daTemp.every(c => ids.has(c.id));
+    if (ok) completas.push(t.id);
+    lista.push({ ico: "🏆", nome: "Completou a T" + t.id, dica: "Juntou todas as cartas de " + t.nome, tem: ok });
+  });
+  return { lista, completas };
+}
+
+// Ordem do álbum: a carta Especial vem PRIMEIRO, depois o resto na ordem normal (#01, #02...)
+function ordemAlbum(lista) {
+  return lista.filter(c => c.raridade === "especial").concat(lista.filter(c => c.raridade !== "especial"));
+}
+
+function desenharAlbum() {
+  const { nick, conta, total, perfil, ehMeu, cards, insig } = albumAtual;
+  const completo = insig.completas.length > 0;   // completou alguma temporada → perfil dourado
+  const tem = cards.filter(c => conta[c.id]).length;
+  const pct = Math.round(tem / (cards.length || 1) * 100);
+  const nome = perfil?.nome || nick;
+  // vitrine: as 3 cartas escolhidas (podem ser de qualquer temporada; o banco só aceita cartas que a pessoa tem)
+  const dest = editando ? escolha : (perfil?.destaques || []).filter(id => porId[id]);
+  const slots = [0, 1, 2].map(i => dest[i] ? cardHTML(porId[dest[i]], 0, false)
+    : `<div class="slot-vazio">${ehMeu ? "Clique em ✏️ Editar vitrine para escolher" : "—"}</div>`).join("");
+  const botoes = !ehMeu ? "" : editando
+    ? `<button class="btn-ouro" id="btnSalvarVitrine">💾 Salvar vitrine</button><button class="btn-fraco" id="btnCancelarVitrine">Cancelar</button>`
+    : `<button class="btn-ouro" id="btnEditarVitrine">✏️ Editar vitrine</button>`;
+  // progresso de cada raridade
+  const porRar = Object.keys(RARIDADES).map(k => {
+    const totalK = cards.filter(c => c.raridade === k).length;
+    const meusK = cards.filter(c => c.raridade === k && conta[c.id]).length;
+    return totalK ? `<div class="item r-${k}"><span>${"★".repeat(ESTRELAS[k] || 1)} ${esc(RARIDADES[k].nome)}</span><b>${meusK}/${totalK}</b><div class="mini-barra"><i style="width:${Math.round(meusK / totalK * 100)}%"></i></div></div>` : "";
+  }).join("");
+  $("#album").innerHTML = `
+    <div class="perfil${completo ? " completo" : ""}">
+      ${completo ? `<span class="selo-completo">🏆 ÁLBUM COMPLETO · ${insig.completas.map(t => "T" + t).join(" · ")}</span>` : ""}
+      ${perfil?.foto ? `<img class="foto" src="${esc(perfil.foto)}" alt="">` : `<div class="foto"></div>`}
+      <div class="dados">
+        <h3>@${esc(nome)} <small>· ${total} cards ganhos</small></h3>
+        <div><b>${tem}/${cards.length}</b> cards (${pct}%)<div class="barra"><i style="width:${pct}%"></i></div></div>
+      </div>
+      <div class="perfil-btns">${botoes}</div>
+    </div>
+    <div class="insignias">${insig.lista.filter(i => i.tem).map(i =>
+      `<span class="insig${i.tem ? "" : " apagada"}" title="${esc(i.dica)}"><b>${i.ico}</b>${esc(i.nome)}</span>`).join("")}</div>
+    <div class="vitrine-titulo">✦ VITRINE ✦</div>
+    <div class="vitrine-perfil">${slots}</div>
+    ${editando ? `<p class="dica-editar">Clique em até 3 cartas que você tem. Clique de novo para tirar.</p>` : ""}
+    <div class="por-rar">${porRar}</div>
+    <div class="cc-grade${editando ? " editando" : ""}">${ordemAlbum(cards).map(c => {
+      const pos = editando ? escolha.indexOf(c.id) : -1;
+      return `<div class="slot-card${conta[c.id] ? " tenho" : ""}${pos >= 0 ? " sel" : ""}" data-card="${esc(c.id)}">
+        ${pos >= 0 ? `<span class="escolhido">${pos + 1}</span>` : ""}${cardHTML(c, conta[c.id] || 0, !conta[c.id])}</div>`;
+    }).join("")}</div>`;
+
+  if (!ehMeu) return;
+  if (!editando) {
+    $("#btnEditarVitrine").onclick = () => { editando = true; escolha = dest.slice(); desenharAlbum(); };
+    return;
+  }
+  $("#btnCancelarVitrine").onclick = () => { editando = false; desenharAlbum(); };
+  $("#btnSalvarVitrine").onclick = salvarVitrine;
+  document.querySelectorAll(".cc-grade.editando .slot-card.tenho").forEach(el => el.onclick = () => {
+    const id = el.dataset.card, i = escolha.indexOf(id);
+    if (i >= 0) escolha.splice(i, 1);          // já estava: tira
+    else if (escolha.length < 3) escolha.push(id);
+    else { escolha.shift(); escolha.push(id); } // cheio: troca a mais antiga
+    desenharAlbum();
+  });
+}
+
+async function salvarVitrine() {
+  const b = $("#btnSalvarVitrine"); b.disabled = true; b.textContent = "Salvando...";
+  const { error } = await sb.from("perfis").upsert(
+    { user_id: eu.id, nick: eu.nick, nome: eu.nome, foto: eu.foto, destaques: escolha }, { onConflict: "user_id" });
+  if (error) { alert("Não deu para salvar: " + error.message); b.disabled = false; b.textContent = "💾 Salvar vitrine"; return; }
+  albumAtual.perfil = { ...(albumAtual.perfil || {}), nome: eu.nome, foto: eu.foto, destaques: escolha.slice() };
+  editando = false;
+  desenharAlbum();
+}
+
+/* ---------- Ranking (pódio) e últimos ---------- */
+async function atualizarListas() {
+  const [rk, ul] = await Promise.all([
+    sb.from("ranking").select("*").limit(10),
+    TEMPORADA ? sb.from("ultimos").select("nick, card_id, quando").eq("temporada", TEMPORADA.id).order("quando", { ascending: false }).limit(8) : { data: [] }
+  ]);
+  const lista = rk.data || [];
+  const medalhas = ["🥇", "🥈", "🥉"];
+  // fotos do pódio (vêm dos perfis)
+  const fotos = {};
+  if (lista.length) {
+    const { data: pfs } = await sb.from("perfis").select("nick, foto").in("nick", lista.slice(0, 3).map(p => p.nick));
+    (pfs || []).forEach(p => fotos[p.nick] = p.foto);
+  }
+  // pódio na ordem 2º, 1º, 3º
+  $("#podio").innerHTML = [1, 0, 2].map(i => lista[i] ? `
+    <div class="degrau p${i + 1}" data-nick="${esc(lista[i].nick)}">
+      <div class="medalha">${medalhas[i]}</div>
+      ${fotos[lista[i].nick] ? `<img class="foto-mini" src="${esc(fotos[lista[i].nick])}" alt="">` : ""}
+      <div class="nick">@${esc(lista[i].nick)}${lista[i].unicos >= CARDS.length ? " 🏆" : ""}</div>
+      <div class="bloco">${lista[i].unicos}/${CARDS.length}</div>
+    </div>` : `<div></div>`).join("");
+  $("#podio").style.display = lista.length ? "" : "none";
+  $("#ranking").innerHTML = lista.slice(3).map((p, i) =>
+    `<li data-nick="${esc(p.nick)}"><span class="pos">${i + 4}</span><span class="cc-quem">@${esc(p.nick)}${p.unicos >= CARDS.length ? ` <span class="trofeu">🏆 Completo</span>` : ""}<small>${p.unicos}/${CARDS.length} cards · ${p.total} ganhos</small></span></li>`).join("")
+    || (lista.length ? "" : `<li class="cc-vazio">Ninguém abriu pacotes ainda. Seja o primeiro!</li>`);
+  $("#ultimos").innerHTML = (ul.data || []).map(r => {
+    const c = porId[r.card_id]; if (!c) return "";
+    return `<li data-nick="${esc(r.nick)}"><img class="mini r-${c.raridade}" src="${esc(c.img)}" alt=""><span class="cc-quem">@${esc(r.nick)} tirou <b>${esc(c.nome)}</b><small>${new Date(r.quando).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span><span class="pill r-${c.raridade}">${esc(RARIDADES[c.raridade]?.nome)}</span></li>`;
+  }).join("");
+  $("#nomes").innerHTML = lista.map(p => `<option value="${esc(p.nick)}">`).join("");
+  document.querySelectorAll("[data-nick]").forEach(el => el.onclick = () => irPara("album", el.dataset.nick));
+}
+
+/* ---------- Lojinha ---------- */
+function boosterHTML(p, grande) {
+  return `<div class="booster b-${esc(p.id)}${grande ? " grande" : ""}">
+      <div class="tampa"></div>
+      <div class="corpo"><img src="${LOGO}" alt=""><span class="rotulo">${p.cards} ${p.cards > 1 ? "CARDS" : "CARD"}</span><span class="luz"></span></div>
+    </div>`;
+}
+function falta(p) {
+  if (!p.espera_horas || !eu || ilimitado) return 0;
+  return Math.max(0, ultimoGratis + p.espera_horas * 3600 * 1000 - Date.now());
+}
+function tempoTexto(ms) {
+  const s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), seg = s % 60;
+  return `${h}h ${String(m).padStart(2, "0")}min ${String(seg).padStart(2, "0")}s`;
+}
+let abrindo = false;
+function desenharLoja() {
+  $("#loja").innerHTML = PACOTES.map(p => {
+    const f = falta(p);
+    const preco = p.preco === 0 ? "GRÁTIS" : p.preco == null ? "Em breve" : "🪙 " + p.preco.toLocaleString("pt-BR");
+    const semPontos = p.preco > 0 && meusPontos != null && meusPontos < p.preco;
+    const usados = usadosHoje[p.id] || 0;
+    const noLimite = eu && !ilimitado && p.limite_dia && usados >= p.limite_dia;
+    const ev = !!p.evento_inicio, jaPegou = ev && pegouEvento && !ilimitado;
+    const travado = !eu || f || p.preco == null || semPontos || noLimite || jaPegou || abrindo;
+    const textoBtn = !eu ? "Entre para resgatar" : f ? "Aguarde" : p.preco == null ? "Em breve" : jaPegou ? "Você já pegou ✔" : noLimite ? "Limite de hoje atingido" : semPontos ? "Pontos insuficientes" : abrindo ? "Abrindo..." : "Resgatar";
+    const limiteTxt = ilimitado ? "♾️ Sem limite (teste)" : ev ? (p.evento_fim ? "⏰ Acaba às " + new Date(p.evento_fim).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "1 por pessoa")
+      : eu && p.limite_dia ? `Hoje: ${usados}/${p.limite_dia}` : "";
+    return `<div class="pacote ${esc(p.id)}${ev ? " cc-evento" : ""}">
+        ${ev ? `<span class="tag tag-evento">🎉 EVENTO</span>` : ""}
+        ${p.garante_raro ? `<span class="tag">RARO GARANTIDO</span>` : ""}
+        ${boosterHTML(p, false)}
+        <h3>${esc(p.nome)}</h3><p>${esc(p.texto)}</p>
+        <div class="preco">${preco}</div>
+        <div class="espera${f ? " gratis-espera" : ""}" data-espera="${esc(p.id)}">${f ? "⏳ Liberado em " + tempoTexto(f) : limiteTxt}</div>
+        <button class="btn-ouro" data-pacote="${esc(p.id)}" ${travado ? "disabled" : ""}>${textoBtn}</button>
+      </div>`;
+  }).join("");
+  document.querySelectorAll("[data-pacote]").forEach(b => b.onclick = () => abrirPacote(PACOTES.find(p => p.id === b.dataset.pacote)));
+}
+// A cada segundo, atualiza SÓ o texto do contador (redesenhar a lojinha inteira
+// reiniciava as animações dos pacotes e eles "travavam" a cada segundo).
+let esperando = new Set();
+setInterval(() => {
+  PACOTES.forEach(p => {
+    const f = falta(p), el = document.querySelector(`[data-espera="${p.id}"]`);
+    if (f && el) { el.textContent = "⏳ Liberado em " + tempoTexto(f); esperando.add(p.id); }
+    else if (!f && esperando.has(p.id)) { esperando.delete(p.id); desenharLoja(); } // liberou: redesenha 1 vez
+  });
+}, 1000);
+
+/* ---------- Abrir pacote (o sorteio acontece no servidor) ---------- */
+let sorteados = [];
+async function abrirPacote(p) {
+  if (!eu || abrindo) return;
+  abrindo = true; avisar(""); desenharLoja();
+  const { data, error } = await sb.functions.invoke("abrir-pacote", { body: { acao: "abrir", pacote: p.id } });
+  abrindo = false;
+  if (error) {
+    const msg = await error.context?.json?.().catch(() => null);
+    avisar(msg?.erro || "Não deu para abrir agora. Tente de novo.");
+    desenharLoja(); return;
+  }
+  if (p.espera_horas) ultimoGratis = Date.now();
+  usadosHoje[p.id] = (usadosHoje[p.id] || 0) + 1;
+  if (p.evento_inicio) pegouEvento = true;
+  if (data.pontos != null) meusPontos = data.pontos;
+  desenharConta(); desenharLoja();
+  sorteados = data.cards.map(id => porId[id]).filter(Boolean);
+
+  // 1º: mostra o pacote fechado. Clique para rasgar.
+  $("#mesa").className = "mesa";
+  $("#mesa").innerHTML = boosterHTML(p, true);
+  $("#msgAbertura").textContent = "Clique no pacote para abrir!";
+  $("#btnVirarTodos").style.display = "none";
+  $("#btnFechar").style.display = "none";
+  $("#abertura").classList.add("ativo");
+  const b = $("#mesa .booster");
+  b.onclick = () => {
+    b.onclick = null;
+    b.classList.add("rasgado");
+    $("#msgAbertura").textContent = "";
+    setTimeout(mostrarCards, 650);
+  };
+}
+
+// 2º: os cards saem do pacote virados para baixo (o verso brilha na cor da raridade)
+function mostrarCards() {
+  $("#mesa").className = "mesa" + (sorteados.length > 1 ? " varios" : "");
+  $("#mesa").innerHTML = sorteados.map((c, i) => `
+    <div class="virar entra" data-i="${i}" data-r="${c.raridade}" style="--i:${i};--giro:${(i - (sorteados.length - 1) / 2) * 12}deg">
+      <div class="verso"><img src="${LOGO}" alt=""></div>
+      <div class="frente">${cardHTML(c, 0, false)}</div>
+    </div>`).join("");
+  document.querySelectorAll(".mesa .virar").forEach(v => v.onclick = () => virar(v));
+  $("#msgAbertura").textContent = sorteados.length > 1 ? "Clique nos cards para virar!" : "Clique no card para virar!";
+  $("#btnVirarTodos").style.display = sorteados.length > 1 ? "" : "none";
+}
+
+function virar(v) {
+  if (v.classList.contains("cc-aberto") || v.classList.contains("suspense")) return;
+  v.classList.remove("entra");
+  const c = sorteados[v.dataset.i];
+  if (c.raridade !== "lendario" && c.raridade !== "especial") { v.classList.add("cc-aberto"); fimVirada(); return; }
+  // LENDÁRIO / ESPECIAL: suspense, depois vira devagar com os efeitos
+  v.classList.add("suspense");
+  $("#msgAbertura").textContent = "Tem algo especial vindo aí...";
+  setTimeout(() => {
+    v.classList.remove("suspense");
+    v.classList.add("cc-aberto", "lend-aberto");
+    setTimeout(() => efeitoLendario(v, c.raridade === "especial"), 600);
+    setTimeout(fimVirada, 1400);
+  }, c.raridade === "especial" ? 1800 : 1300);
+}
+
+// Raios girando atrás, faíscas coloridas subindo e o texto "LENDÁRIO!"
+function efeitoLendario(v, especial) {
+  const r = v.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const raios = document.createElement("div");
+  raios.className = "raios efeito" + (especial ? " rgb" : "");
+  const tam = r.width * 3;
+  Object.assign(raios.style, { left: x + "px", top: y + "px", width: tam + "px", height: tam + "px" });
+  $("#abertura").appendChild(raios);
+  const grito = document.createElement("div");
+  grito.className = "grito efeito" + (especial ? " rgb" : "");
+  grito.textContent = especial ? "✦ ESPECIAL! ✦" : "✦ LENDÁRIO! ✦";
+  Object.assign(grito.style, { left: x + "px", top: Math.max(30, r.top - 20) + "px" });
+  $("#abertura").appendChild(grito);
+  const cores = especial
+    ? ["#ff5b5b", "#FDAC2F", "#5bff9c", "#4aa3ff", "#c25bff", "#ff5bd6", "#fff"]   // faíscas RGB
+    : ["#FDAC2F", "#ffd27a", "#fff3c4", "#ffbf47", "#fff"];                        // faíscas douradas
+  for (let i = 0; i < (especial ? 80 : 45); i++) {
+    const f = document.createElement("span");
+    f.className = "faisca efeito";
+    const cor = cores[i % cores.length];
+    Object.assign(f.style, { left: x + "px", top: y + "px", background: cor, boxShadow: `0 0 8px ${cor}` });
+    $("#abertura").appendChild(f);
+    const dx = (Math.random() - .5) * r.width * 2.4, dy = -(r.height * .4 + Math.random() * r.height);
+    f.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }],
+      { duration: 1500 + Math.random() * 1200, delay: Math.random() * 300, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" }).onfinish = () => f.remove();
+  }
+}
+
+const ordemRar = c => RARIDADES[c.raridade]?.ordem || 0;
+function fimVirada() {
+  if (document.querySelectorAll(".mesa .virar:not(.cc-aberto)").length) return;
+  const melhor = sorteados.slice().sort((a, b) => ordemRar(b) - ordemRar(a))[0];
+  $("#msgAbertura").innerHTML = `Você tirou ${sorteados.length > 1 ? "de melhor" : ""} <b style="color:#FDAC2F">${esc(melhor.nome)}</b>! <span class="pill r-${melhor.raridade}">${esc(RARIDADES[melhor.raridade]?.nome)}</span>`;
+  $("#btnFechar").style.display = ""; $("#btnVirarTodos").style.display = "none";
+}
+$("#btnVirarTodos").onclick = () => document.querySelectorAll(".mesa .virar:not(.cc-aberto)").forEach((v, i) => setTimeout(() => virar(v), i * 250));
+$("#btnFechar").onclick = () => {
+  document.querySelectorAll(".efeito").forEach(e => e.remove());
+  $("#abertura").classList.remove("ativo");
+  atualizarListas(); mostrarAlbum(eu.nick);
+};
+$("#btnBuscar").onclick = () => { const n = nomeLimpo($("#busca").value); if (n) irPara("album", n); };
+$("#busca").onkeydown = e => { if (e.key === "Enter") $("#btnBuscar").onclick(); };
+
+/* ---------- Abas ----------
+   Cada aba tem link: #loja, #album, #colecionadores, #como
+   Álbum de outra pessoa: #album/nick */
+const ABAS = ["loja", "album", "colecionadores", "como"];
+function irPara(aba, nick) {
+  nick = nomeLimpo(nick);
+  location.hash = aba === "album" && nick && (!eu || nick !== eu.nick) ? "album/" + encodeURIComponent(nick) : aba;
+}
+function abrirAbaDoLink() {
+  const [aba0, quem0] = location.hash.replace("#", "").split("/");
+  const aba = ABAS.includes(aba0) ? aba0 : "loja";
+  document.querySelectorAll(".aba").forEach(el => el.classList.toggle("ativa", el.dataset.aba === aba));
+  document.querySelectorAll(".abas a").forEach(el => el.classList.toggle("ativa", el.dataset.aba === aba));
+  document.body.classList.toggle("na-loja", aba === "loja");
+  // se rolou a página para baixo, volta para o começo do conteúdo
+  const abas = $("#abas");
+  if (window.innerWidth > 760 && abas.getBoundingClientRect().top < 0) window.scrollTo({ top: abas.offsetTop - 10, behavior: "smooth" });
+
+  if (aba === "album") {
+    const quem = quem0 ? nomeLimpo(decodeURIComponent(quem0)) : "";
+    const outro = quem && (!eu || quem !== eu.nick);
+    const nick = outro ? quem : eu?.nick;
+    $("#tituloAlbum").textContent = outro ? "Álbum de @" + quem : "Meu álbum";
+    $("#voltarMeu").innerHTML = outro && eu ? `<button class="btn-fraco voltar" id="btnVoltarMeu">← Voltar para o meu álbum</button>` : "";
+    if ($("#btnVoltarMeu")) $("#btnVoltarMeu").onclick = () => irPara("album");
+    if (!nick) $("#album").innerHTML = `<p class="cc-vazio">Entre com a Twitch (lá em cima) para ver o seu álbum.</p>`;
+    else if (!albumAtual || albumAtual.nick !== nick) mostrarAlbum(nick);
+  }
+  if (aba === "como") desenharComo();
+}
+window.addEventListener("hashchange", abrirAbaDoLink);
+
+/* ---------- Aba "Como funciona" (montada com os dados do banco) ---------- */
+function desenharComo() {
+  const linhasRar = Object.entries(RARIDADES).map(([k, v]) => {
+    const qtd = CARDS.filter(c => c.raridade === k).length;
+    return `<tr><td><span class="pill r-${k}">${"★".repeat(ESTRELAS[k] || 1)} ${esc(v.nome)}</span></td><td>${qtd} ${qtd === 1 ? "carta" : "cartas"}</td><td>${Number(v.chance).toLocaleString("pt-BR")}%</td></tr>`;
+  }).join("");
+  const pacotes = PACOTES.map(p => {
+    const preco = p.preco === 0 ? "grátis" : p.preco == null ? "em breve" : p.preco.toLocaleString("pt-BR") + " pontos";
+    const extras = [
+      `${p.cards} ${p.cards > 1 ? "cartas" : "carta"}`, preco,
+      p.espera_horas ? `1 a cada ${p.espera_horas} horas` : "",
+      p.limite_dia ? `até ${p.limite_dia} por dia` : "",
+      p.garante_raro ? "1 Raro ou melhor garantido" : ""
+    ].filter(Boolean).join(" · ");
+    return `<li><b>${esc(p.ico)} ${esc(p.nome)}:</b> ${esc(extras)}</li>`;
+  }).join("");
+  const fim = TEMPORADA?.fim ? new Date(TEMPORADA.fim + "T12:00:00").toLocaleDateString("pt-BR") : "";
+  const esp = RARIDADES.especial ? Number(RARIDADES.especial.chance).toLocaleString("pt-BR") + "%" : "";
+  $("#comoFunciona").innerHTML = `
+    <h2><span class="ic">❓</span> Como funciona</h2>
+    <div class="como-grade">
+      <div class="como-item"><h3>🎮 Pontos</h3>
+        <p>Assistindo à live na Twitch você ganha pontos do StreamElements. Entre aqui com a <b>mesma conta da Twitch</b> e use esses pontos para abrir pacotes.</p></div>
+      <div class="como-item"><h3>📦 Pacotes</h3><ul>${pacotes}</ul>
+        <p style="margin-top:8px">O dia vira à meia-noite (horário de Brasília).</p></div>
+      <div class="como-item"><h3>✨ Raridades</h3>
+        <table class="tabela-rar">${linhasRar}</table>
+        <p style="margin-top:8px">A chance vale para cada carta do pacote, sorteada separadamente.</p></div>
+      <div class="como-item"><h3>🗓️ Temporadas</h3>
+        <p>Cada temporada dura cerca de 2 meses e tem um anime diferente.${TEMPORADA ? ` Agora: <b>${esc(TEMPORADA.nome)}</b>${fim ? `, até <b>${fim}</b>` : ""}.` : ""}
+        Quando ela acaba, as cartas saem dos pacotes, mas as suas continuam guardadas.</p></div>
+      ${esp ? `<div class="como-item"><h3>🌈 Carta Especial</h3>
+        <p>Toda temporada tem <b>1 carta Especial</b>, ainda mais rara que as Lendárias (${esp} por carta). Ela tem moldura RGB e um visual único.</p></div>` : ""}
+      <div class="como-item"><h3>🖼️ Vitrine</h3>
+        <p>No seu álbum, clique em <b>✏️ Editar vitrine</b> e escolha 3 cartas para mostrar no seu perfil. Todo mundo pode ver o álbum e a vitrine de todo mundo.</p></div>
+    </div>`;
+}
+
+/* ---------- Janela de uma carta ----------
+   Clicou numa carta (álbum, vitrine, topo)? Abre ela grande, girando,
+   com a raridade, a chance e quantas pessoas têm. */
+async function abrirCarta(id) {
+  const c = porId[id]; if (!c) return;
+  const temp = TEMPORADAS.find(t => t.id === c.temporada);
+  const rar = RARIDADES[c.raridade];
+  const iguais = TODOS_CARDS.filter(x => x.temporada === c.temporada && x.raridade === c.raridade).length || 1;
+  const chance = rar ? (Number(rar.chance) / iguais) : null;
+  const minha = albumAtual && albumAtual.ehMeu ? albumAtual.conta[id] || 0 : 0;
+  $("#detalheCarta").innerHTML = cardHTML(c, 0, false);
+  $("#detalheInfo").innerHTML = `
+    <span class="pill r-${c.raridade}">${"★".repeat(ESTRELAS[c.raridade] || 1)} ${esc(rar?.nome || c.raridade)}</span>
+    <h3>${esc(c.nome)}</h3>
+    <p class="detalhe-sub">#${String(c.ordem).padStart(2, "0")} · Temporada ${c.temporada}${temp ? " · " + esc(temp.nome) : ""}</p>
+    <div class="detalhe-dados">
+      <div><b id="detalheQuem">...</b><small>colecionadores têm</small></div>
+      ${chance != null ? `<div><b>${chance.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</b><small>chance por carta</small></div>` : ""}
+      ${minha ? `<div><b>x${minha}</b><small>você tem</small></div>` : ""}
+    </div>
+    <p class="detalhe-frase" id="detalheFrase"></p>`;
+  const caixa = $("#detalhe");
+  caixa.classList.remove("cc-aberto"); void caixa.offsetWidth; caixa.classList.add("cc-aberto"); // reinicia o giro
+  // quantas pessoas diferentes têm (sem as contas de teste escondidas)
+  const { data } = await sb.from("ultimos").select("nick").eq("card_id", id).limit(5000);
+  const n = new Set((data || []).map(r => r.nick)).size;
+  $("#detalheQuem").textContent = n;
+  $("#detalheFrase").textContent = n === 0 ? "Ninguém tem essa ainda! Seja o primeiro 👀"
+    : n === 1 ? "Só 1 pessoa tem essa!" : n <= 5 ? `Só ${n} pessoas têm essa!` : `${n} pessoas têm essa.`;
+}
+function fecharCarta() { $("#detalhe").classList.remove("cc-aberto"); }
+$("#detalheX").onclick = fecharCarta;
+$("#detalhe").onclick = e => { if (e.target.id === "detalhe") fecharCarta(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") fecharCarta(); });
+// clique em qualquer carta da página (menos: abrindo pacote, escolhendo a vitrine, cartas que faltam)
+document.addEventListener("click", e => {
+  const el = e.target.closest(".carta:not(.falta)");
+  if (!el || el.closest(".abertura, .cc-grade.editando, .detalhe")) return;
+  const slot = el.closest("[data-card]");
+  const id = slot ? slot.dataset.card : el.dataset.id;
+  if (id) abrirCarta(id);
+});
+
+/* ---------- Início ---------- */
+(async () => {
+  await carregarBase();
+  desenharConta(); desenharLoja();
+  await lerConta();
+  atualizarListas();
+  abrirAbaDoLink();
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !eu) lerConta().then(abrirAbaDoLink); });
+})();
+})();
+</script>
+</body>
+</html>
