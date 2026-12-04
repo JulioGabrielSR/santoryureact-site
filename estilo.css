@@ -115,15 +115,26 @@ h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; margin: 0; letter-sp
    o logo nunca encolhe e, em telas médias, o menu fica mais apertado para caber tudo. */
 .logo { flex-shrink: 0; }
 .topo .container { width: 100%; padding-inline: 24px; }   /* logo encostado na esquerda, Twitch na direita */
-@media (min-width: 1181px) and (max-width: 1440px) { .menu { gap: 0; } .menu a { padding: 8px 7px; font-size: .84rem; } .logo img { height: 54px; } }
-/* entre 1181 e 1279px não cabe: vira o menu ☰ (igual ao do celular) */
-@media (min-width: 1181px) and (max-width: 1279px) {
-  .btn-menu { display: block; }
-  .btn-twitch { display: none; }
-  .menu { display: none; position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; background: var(--fundo); border-bottom: 1px solid var(--borda); padding: 12px 16px 18px; box-shadow: var(--sombra); }
-  .menu.aberto { display: flex; }
-  .menu a { padding: 12px 14px; font-size: 1rem; }
-}
+/* menu no meio da barra (espaço igual dos dois lados) */
+@media (min-width: 1366px) { .menu { margin-inline: auto; } }
+@media (min-width: 1366px) and (max-width: 1440px) { .menu { gap: 0; } .menu a { padding: 8px 6px; font-size: .84rem; } .logo img { height: 54px; } }
+/* Login com a Twitch na barra de cima (botão "Entrar" ou a foto da pessoa) */
+.conta-topo { position: relative; margin-left: 8px; flex-shrink: 0; }
+.btn-entrar { padding: 8px 14px; border-radius: 999px; border: 2px solid var(--marrom); background: transparent; color: var(--marrom);
+  font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; white-space: nowrap; }
+.btn-entrar:hover { background: var(--marrom); color: var(--bege); }
+.avatar { width: 40px; height: 40px; border-radius: 50%; padding: 0; overflow: hidden; cursor: pointer; display: grid; place-items: center;
+  border: 2px solid var(--marrom); background: var(--cartao); color: var(--texto); font: inherit; font-weight: 800; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.conta-menu { position: absolute; right: 0; top: calc(100% + 12px); min-width: 220px; z-index: 30; display: flex; flex-direction: column; gap: 2px;
+  padding: 8px; background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px; box-shadow: var(--sombra); }
+.conta-menu[hidden] { display: none; }
+.conta-quem { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--borda); }
+.conta-quem small { color: var(--suave); }
+.conta-menu a, .conta-menu .sair { display: block; text-align: left; padding: 9px 10px; border-radius: 10px; text-decoration: none;
+  color: var(--texto); font: inherit; font-weight: 600; background: none; border: 0; cursor: pointer; }
+.conta-menu a:hover, .conta-menu .sair:hover { background: var(--rosa-claro); }
+.conta-menu .sair { color: var(--suave); }
 .menu .externo::after { content: " ↗"; font-size: .8em; }
 .btn-menu { display: none; margin-left: auto; background: none; border: 1px solid var(--borda); border-radius: 10px; width: 42px; height: 42px; font-size: 1.2rem; color: var(--texto); cursor: pointer; }
 
@@ -440,6 +451,14 @@ dialog.modal::backdrop { background: rgba(58,26,20,.55); backdrop-filter: blur(3
 .rodape a:hover { color: var(--marrom); }
 
 /* ---------- Celular ---------- */
+/* entre 1181 e 1365px não cabe: vira o menu ☰ (igual ao do celular) */
+@media (min-width: 1181px) and (max-width: 1365px) {
+  .btn-menu { display: block; }
+  .btn-twitch { display: none; }
+  .menu { display: none; position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; background: var(--fundo); border-bottom: 1px solid var(--borda); padding: 12px 16px 18px; box-shadow: var(--sombra); }
+  .menu.aberto { display: flex; }
+  .menu a { padding: 12px 14px; font-size: 1rem; }
+}
 @media (max-width: 1180px) {
   .btn-menu { display: block; }
   .btn-twitch { display: none; }

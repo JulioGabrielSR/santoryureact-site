@@ -363,6 +363,7 @@ function montarTopo() {
       <button class="btn-menu" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">☰</button>
       <ul class="menu" id="menu">${links.join("")}</ul>
       <a class="btn btn-cheio btn-twitch" href="${linkTwitch()}" target="_blank" rel="noopener">Twitch</a>
+      <div class="conta-topo" id="contaTopo"></div>
     </div>`;
   const botao = $(".btn-menu"), menu = $("#menu");
   botao.addEventListener("click", () => {
@@ -371,6 +372,60 @@ function montarTopo() {
     botao.textContent = aberto ? "✕" : "☰";
     botao.setAttribute("aria-label", aberto ? "Fechar menu" : "Abrir menu");
   });
+}
+
+/* ---------- Login com a Twitch (o mesmo da Coleção, vale para o site todo) ----------
+   Mostra "Entrar" na barra de cima. Depois de entrar, aparece a foto da pessoa;
+   clicando nela abre um menuzinho com os pontos, o álbum e o botão de sair.
+   A chave abaixo é PÚBLICA (pode ficar aqui). Nunca coloque a chave secreta. */
+const SUPA_URL = "https://pjzpqulhoinqqybdtmwe.supabase.co";
+const SUPA_CHAVE = "sb_publishable_cu-0MFvhWVB4BKuynK-kag_FuRhLi3k";
+function carregarSupabase() {
+  if (window.supabase) return Promise.resolve();   // a página da Coleção já carrega
+  return new Promise((ok, erro) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    s.onload = ok; s.onerror = erro;
+    document.head.appendChild(s);
+  });
+}
+async function montarConta() {
+  const caixa = $("#contaTopo");
+  if (!caixa) return;
+  try { await carregarSupabase(); } catch (e) { return; }   // sem internet para o Supabase: só não mostra
+  const sb = window.supabase.createClient(SUPA_URL, SUPA_CHAVE);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    caixa.innerHTML = `<button class="btn-entrar" type="button">Entrar</button>`;
+    caixa.querySelector("button").onclick = () =>
+      sb.auth.signInWithOAuth({ provider: "twitch", options: { redirectTo: location.origin + location.pathname } });
+    return;
+  }
+  const m = session.user.user_metadata || {};
+  const nome = m.nickname || m.name || m.full_name || "?";
+  const foto = m.avatar_url || m.picture;
+  caixa.innerHTML = `
+    <button class="avatar" type="button" aria-expanded="false" aria-label="Minha conta">${foto ? `<img src="${esc(foto)}" alt="">` : esc(nome[0])}</button>
+    <div class="conta-menu" hidden>
+      <div class="conta-quem"><b>@${esc(nome)}</b><small class="conta-pontos">🪙 carregando...</small></div>
+      <a href="colecao.html#album">📖 Meu álbum</a>
+      <a href="colecao.html#loja">🛒 Lojinha</a>
+      <button class="sair" type="button">Sair</button>
+    </div>`;
+  const botao = $(".avatar", caixa), menu = $(".conta-menu", caixa);
+  let pontosLidos = false;
+  botao.onclick = async e => {
+    e.stopPropagation();
+    menu.hidden = !menu.hidden;
+    botao.setAttribute("aria-expanded", !menu.hidden);
+    if (menu.hidden || pontosLidos) return;
+    pontosLidos = true;   // os pontos só são buscados na 1ª vez que abre o menu
+    const { data } = await sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } });
+    $(".conta-pontos", caixa).textContent = data?.pontos != null ? `🪙 ${Number(data.pontos).toLocaleString("pt-BR")} pontos` : "🪙 pontos indisponíveis";
+  };
+  menu.onclick = e => e.stopPropagation();
+  document.addEventListener("click", () => { menu.hidden = true; botao.setAttribute("aria-expanded", "false"); });
+  $(".sair", caixa).onclick = async () => { await sb.auth.signOut(); location.reload(); };
 }
 
 function montarRodape() {
@@ -1168,6 +1223,7 @@ function temaNatal() {
     carregarAviso(), carregarCronograma(), PAGINA === "marvel" ? carregarMarvel() : null]);
   prepararDados(videos, obras, leituras);
   montarTopo();
+  montarConta();
   mostrarAviso(aviso);
   montarRodape();
   if (PAGINA === "inicio") paginaInicio();
