@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="tema-noite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resgates • SantoryuReact</title>
+<meta name="description" content="Troque os pontos da live do SantoryuReact por reacts, episódios, filmes e benefícios.">
+<meta name="theme-color" content="#081B40">
+<meta property="og:title" content="Resgates • SantoryuReact">
+<meta property="og:description" content="Troque os pontos da live por reacts, episódios, filmes e benefícios.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-pagina="loja">
+<header class="topo" id="topo"></header>
+<main id="conteudo"><div class="container lj">
+
+  <div class="lj-cab">
+    <div>
+      <span class="lj-rotulo">Pontos da live</span>
+      <h1>Resgates</h1>
+      <p>Troque os pontos que você ganha assistindo às lives por conteúdos e benefícios no canal.</p>
+    </div>
+    <div class="lj-saldo" id="saldo"><span class="lj-rotulo">Seu saldo</span><strong>...</strong></div>
+  </div>
+
+  <div class="lj-passos">
+    <div><b>01</b><span>Entre com a sua conta da Twitch</span></div>
+    <div><b>02</b><span>Escolha o item e diga o que você quer</span></div>
+    <div><b>03</b><span>Os pontos são descontados e o pedido vai para a fila</span></div>
+  </div>
+
+  <div id="itens"><p class="lj-vazio">Carregando os itens...</p></div>
+</div></main>
+
+<!-- Janela de confirmação -->
+<div class="lj-fundo" id="janela" hidden>
+  <div class="lj-janela" role="dialog" aria-modal="true" aria-labelledby="jTitulo">
+    <header><span class="lj-rotulo">Confirmar resgate</span><h3 id="jTitulo"></h3></header>
+    <div class="corpo">
+      <label for="jPedido" id="jPergunta"></label>
+      <input id="jPedido" maxlength="200" autocomplete="off">
+      <div class="lj-conta">
+        <span>Seu saldo</span><span id="jSaldo"></span>
+        <span>Custo</span><span id="jCusto"></span>
+        <span class="total">Saldo depois</span><span class="total" id="jDepois"></span>
+      </div>
+      <p class="lj-erro" id="jErro" hidden></p>
+    </div>
+    <footer><button class="lj-botao linha" type="button" id="jCancelar">Cancelar</button><button class="lj-botao" type="button" id="jConfirmar">Confirmar</button></footer>
+  </div>
+</div>
+<div class="lj-aviso" id="aviso" hidden></div>
+
+<footer class="rodape" id="rodape"></footer>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+  /* LOJA DE PONTOS
+     Os itens (nome, descrição, preço, estoque) vêm da loja do StreamElements:
+     para mudar um item, mude lá. O resgate passa pela função "loja" do Supabase. */
+  const sb = window.supabase.createClient(SUPA_URL, SUPA_CHAVE);
+  const fmt = n => n == null || isNaN(n) ? "–" : Number(n).toLocaleString("pt-BR");
+  const el = id => document.getElementById(id);
+  let itens = [], pontos = null, logado = false, escolhido = null;
+
+  // Categoria (letrinha em cima do nome), grupo e pergunta de cada item, pelo nome dele
+  function tipoDo(nome) {
+    const n = nome.toLowerCase();
+    if (/discord/.test(n)) return { rotulo: "Discord", grupo: "b", pergunta: "Qual nome você quer no cargo?" };
+    if (/vip/.test(n))     return { rotulo: "Twitch",  grupo: "b", pergunta: "Algum recado? (opcional)", opcional: true };
+    if (/mang|manhwa|cap[ií]tulo/.test(n)) return { rotulo: "Leitura", grupo: "c", pergunta: "Qual capítulo você quer? (nome ou link)" };
+    if (/anime/.test(n))   return { rotulo: "Anime",  grupo: "c", pergunta: "Qual episódio você quer? (nome ou link)" };
+    if (/s[eé]rie/.test(n)) return { rotulo: "Série", grupo: "c", pergunta: "Qual episódio você quer? (nome ou link)" };
+    if (/filme/.test(n))   return { rotulo: "Filme",  grupo: "c", pergunta: "Qual filme você quer? (nome ou link)" };
+    if (/react|youtube|v[ií]deo/.test(n)) return { rotulo: "React", grupo: "c", pergunta: "Qual vídeo você quer? (link do YouTube)" };
+    return { rotulo: "Item", grupo: "c", pergunta: "O que você quer? (nome ou link)" };
+  }
+
+  function desenharSaldo() {
+    const caixa = el("saldo");
+    if (!logado) {
+      caixa.innerHTML = `<span class="lj-rotulo">Seu saldo</span><span style="display:block;margin-top:6px">Entre para ver seus pontos</span>
+        <button class="lj-botao" type="button" id="entrar">Entrar com a Twitch</button>`;
+      el("entrar").onclick = entrar;
+      return;
+    }
+    caixa.innerHTML = `<span class="lj-rotulo">Seu saldo</span><strong>${pontos == null ? "–" : fmt(pontos)}</strong>
+      <span>@${esc(window.__nickLoja || "")}</span>`;
+  }
+
+  function cardHTML(it) {
+    const t = tipoDo(it.nome);
+    const esgotado = it.restam !== null && it.restam <= 0;
+    const falta = logado && pontos != null ? it.preco - pontos : 0;
+    let botao;
+    if (esgotado) botao = `<button class="lj-botao" disabled>Esgotado</button>`;
+    else if (!logado) botao = `<button class="lj-botao" data-item="${esc(it.id)}">Resgatar</button>`;
+    else if (falta > 0) botao = `<button class="lj-botao" disabled>Faltam ${fmt(falta)}</button>`;
+    else botao = `<button class="lj-botao" data-item="${esc(it.id)}">Resgatar</button>`;
+    return `<div class="lj-item">
+      <span class="lj-rotulo">${t.rotulo}</span>
+      <h3>${esc(it.nome)}</h3>
+      ${it.descricao ? `<p class="lj-desc">${esc(it.descricao)}</p>` : ""}
+      ${it.restam !== null ? `<div class="lj-estoque${esgotado ? " zero" : ""}"><i></i>${esgotado ? "Esgotado" : `${it.restam} ${it.restam === 1 ? "disponível" : "disponíveis"}`}</div>` : ""}
+      <div class="lj-rodape-item"><span class="lj-preco">${fmt(it.preco)}<small>pts</small></span>${botao}</div>
+    </div>`;
+  }
+
+  function desenharItens() {
+    const caixa = el("itens");
+    if (!itens.length) { caixa.innerHTML = `<p class="lj-vazio">Nenhum item para resgatar agora.</p>`; return; }
+    const grupo = (titulo, lista) => lista.length
+      ? `<section class="lj-grupo"><h2>${titulo}</h2><div class="lj-grade">${lista.map(cardHTML).join("")}</div></section>` : "";
+    caixa.innerHTML = grupo("Conteúdo para a live", itens.filter(i => tipoDo(i.nome).grupo === "c"))
+                    + grupo("Benefícios", itens.filter(i => tipoDo(i.nome).grupo === "b"));
+  }
+
+  function entrar() {
+    sb.auth.signInWithOAuth({ provider: "twitch", options: { redirectTo: location.origin + location.pathname } });
+  }
+
+  // ----- Janela de confirmação -----
+  function abrir(id) {
+    if (!logado) return entrar();
+    escolhido = itens.find(i => i.id === id);
+    if (!escolhido) return;
+    const t = tipoDo(escolhido.nome);
+    el("jTitulo").textContent = escolhido.nome;
+    el("jPergunta").textContent = t.pergunta;
+    el("jPedido").value = "";
+    el("jSaldo").textContent = fmt(pontos);
+    el("jCusto").textContent = "− " + fmt(escolhido.preco);
+    el("jDepois").textContent = fmt(pontos == null ? null : pontos - escolhido.preco);
+    el("jErro").hidden = true;
+    el("jConfirmar").disabled = false;
+    el("jConfirmar").textContent = "Confirmar";
+    el("janela").hidden = false;
+    el("jPedido").focus();
+  }
+  function fechar() { el("janela").hidden = true; escolhido = null; }
+  function erro(txt) { el("jErro").textContent = txt; el("jErro").hidden = false; }
+
+  async function confirmar() {
+    if (!escolhido) return;
+    const pedido = el("jPedido").value.trim();
+    if (!pedido && !tipoDo(escolhido.nome).opcional) return erro("Escreva o que você quer.");
+    const b = el("jConfirmar");
+    b.disabled = true; b.textContent = "Resgatando...";
+    const { data, error } = await sb.functions.invoke("loja", { body: { acao: "resgatar", item: escolhido.id, pedido } });
+    let msg = data?.erro;
+    if (error && !msg) { try { msg = (await error.context.json()).erro; } catch (e) {} }
+    if (error || !data?.ok) { b.disabled = false; b.textContent = "Confirmar"; return erro(msg || "Não deu certo. Tente de novo."); }
+    const nome = escolhido.nome;
+    if (data.pontos != null) pontos = data.pontos;
+    fechar();
+    avisar(`Resgate feito: ${nome}. Seu pedido foi para a fila!`);
+    await carregarItens();   // atualiza o estoque
+    desenharSaldo();
+  }
+
+  function avisar(txt) {
+    const a = el("aviso");
+    a.textContent = txt; a.hidden = false;
+    clearTimeout(avisar.t); avisar.t = setTimeout(() => a.hidden = true, 5000);
+  }
+
+  async function carregarItens() {
+    const { data } = await sb.functions.invoke("loja", { body: { acao: "itens" } });
+    if (!data?.itens) { el("itens").innerHTML = `<p class="lj-vazio">Não consegui carregar os itens agora. Tente de novo em instantes.</p>`; return; }
+    itens = data.itens;
+    desenharItens();
+  }
+
+  el("itens").addEventListener("click", e => { const b = e.target.closest("[data-item]"); if (b) abrir(b.dataset.item); });
+  el("jCancelar").onclick = fechar;
+  el("jConfirmar").onclick = confirmar;
+  el("jPedido").addEventListener("keydown", e => { if (e.key === "Enter") confirmar(); });
+  el("janela").addEventListener("click", e => { if (e.target === el("janela")) fechar(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !el("janela").hidden) fechar(); });
+
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    logado = !!session;
+    if (logado) {
+      const { data } = await sb.functions.invoke("loja", { body: { acao: "pontos" } });
+      pontos = data?.pontos ?? null;
+      window.__nickLoja = data?.nick || "";
+    }
+    desenharSaldo();
+    await carregarItens();
+  })();
+})();
+</script>
+</body>
+</html>

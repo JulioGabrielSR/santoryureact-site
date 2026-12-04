@@ -117,8 +117,8 @@ h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; margin: 0; letter-sp
 .logo { flex-shrink: 0; }
 .topo .container { width: 100%; padding-inline: 24px; }   /* logo encostado na esquerda, Twitch na direita */
 /* menu no meio da barra (espaço igual dos dois lados) */
-@media (min-width: 1366px) { .menu { margin-inline: auto; } }
-@media (min-width: 1366px) and (max-width: 1440px) { .menu { gap: 0; } .menu a { padding: 8px 6px; font-size: .84rem; } .logo img { height: 54px; } }
+@media (min-width: 1480px) { .menu { margin-inline: auto; } }
+@media (min-width: 1480px) and (max-width: 1600px) { .menu { gap: 0; } .menu a { padding: 8px 6px; font-size: .84rem; } .logo img { height: 54px; } }
 /* Login com a Twitch na barra de cima (botão "Entrar" ou a foto da pessoa) */
 .conta-topo { position: relative; margin-left: 8px; flex-shrink: 0; }
 .btn-entrar { padding: 8px 14px; border-radius: 999px; border: 2px solid var(--marrom); background: transparent; color: var(--marrom);
@@ -452,8 +452,8 @@ dialog.modal::backdrop { background: rgba(58,26,20,.55); backdrop-filter: blur(3
 .rodape a:hover { color: var(--marrom); }
 
 /* ---------- Celular ---------- */
-/* entre 1181 e 1365px não cabe: vira o menu ☰ (igual ao do celular) */
-@media (min-width: 1181px) and (max-width: 1365px) {
+/* entre 1181 e 1479px não cabe: vira o menu ☰ (igual ao do celular) */
+@media (min-width: 1181px) and (max-width: 1479px) {
   .btn-menu { display: block; }
   .btn-twitch { display: none; }
   .menu { display: none; position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; background: var(--fundo); border-bottom: 1px solid var(--borda); padding: 12px 16px 18px; box-shadow: var(--sombra); }
@@ -1053,3 +1053,89 @@ html.tema-noite body::before {
   background: var(--ouro, #FDAC2F); color: #081B40; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .card-lanc:hover .card-capa .lanc-poster { transform: none; filter: none; }
 .card-lanc.com-temporada:hover .card-capa .lanc-fundo { filter: blur(14px) brightness(.4); transform: scale(1.25); }
+
+/* ================= LOJA DE PONTOS (loja.html) e RESGATES (resgates.html) ================= */
+.lj { padding: 48px 0 72px; max-width: 1080px; }
+.lj-rotulo { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); font-weight: 600; }
+.lj-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+  padding-bottom: 28px; border-bottom: 1px solid var(--borda); margin-bottom: 32px; flex-wrap: wrap; }
+.lj-cab h1 { font-family: var(--titulo); font-size: 2.4rem; margin: 6px 0 8px; line-height: 1.1; }
+.lj-cab p { color: var(--suave); margin: 0; max-width: 460px; }
+.lj-saldo { background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px; padding: 16px 22px; min-width: 220px; }
+.lj-saldo strong { display: block; font-size: 1.9rem; font-variant-numeric: tabular-nums; color: var(--marrom); margin-top: 4px; }
+.lj-saldo span { font-size: .8rem; color: var(--suave); }
+.lj-saldo .lj-botao { margin-top: 10px; }
+.lj-passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--borda);
+  border: 1px solid var(--borda); border-radius: 14px; overflow: hidden; margin-bottom: 44px; }
+.lj-passos div { background: var(--cartao); padding: 16px 20px; }
+.lj-passos b { display: block; color: var(--marrom); font-size: .78rem; letter-spacing: .1em; margin-bottom: 4px; }
+.lj-passos span { font-size: .9rem; color: var(--suave); }
+.lj-grupo { margin-bottom: 40px; }
+.lj-grupo h2 { font-family: var(--titulo); font-size: 1.3rem; margin: 0 0 16px; }
+.lj-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.lj-item { background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px; padding: 20px;
+  display: flex; flex-direction: column; min-height: 170px; transition: border-color .2s, transform .2s; }
+.lj-item:hover { border-color: var(--marrom); transform: translateY(-2px); }
+.lj-item h3 { margin: 6px 0 0; font-size: 1.02rem; font-weight: 600; line-height: 1.35; }
+.lj-desc { margin: 8px 0 0; font-size: .85rem; color: var(--suave); line-height: 1.45; }
+.lj-estoque { font-size: .75rem; color: var(--suave); margin-top: 8px; }
+.lj-estoque i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #3fbf7f; margin-right: 6px; vertical-align: middle; }
+.lj-estoque.zero i { background: #d9534f; }
+.lj-rodape-item { margin-top: auto; padding-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.lj-preco { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.05rem; }
+.lj-preco small { font-weight: 400; color: var(--suave); font-size: .75rem; margin-left: 3px; }
+.lj-botao { border: 0; background: var(--marrom); color: #14182b; font-weight: 700; font-size: .85rem; font-family: inherit;
+  padding: 9px 16px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.lj-botao:hover { filter: brightness(1.08); }
+.lj-botao:disabled, .lj-botao.fraco { background: transparent; color: var(--suave); border: 1px solid var(--borda); cursor: default; filter: none; }
+.lj-botao.linha { background: transparent; color: inherit; border: 1px solid var(--borda); }
+.lj-vazio { color: var(--suave); padding: 30px 0; }
+/* janela de confirmação (por cima da página) */
+.lj-fundo { position: fixed; inset: 0; z-index: 200; background: rgba(2,8,22,.72); display: grid; place-items: center; padding: 20px; }
+.lj-fundo[hidden] { display: none; }
+.lj-janela { width: 100%; max-width: 440px; background: var(--cartao); border: 1px solid var(--borda);
+  border-radius: 16px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+.lj-janela header { padding: 18px 22px; border-bottom: 1px solid var(--borda); }
+.lj-janela header h3 { margin: 4px 0 0; font-size: 1.1rem; }
+.lj-janela .corpo { padding: 18px 22px; }
+.lj-janela label { font-size: .85rem; color: var(--suave); }
+.lj-janela input { width: 100%; margin: 6px 0 16px; border-radius: 8px; border: 1px solid var(--borda);
+  background: rgba(0,0,0,.25); color: inherit; padding: 10px 12px; font: inherit; }
+.lj-conta { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.lj-conta span:nth-child(even) { text-align: right; }
+.lj-conta .total { border-top: 1px solid var(--borda); padding-top: 8px; margin-top: 4px; font-weight: 700; }
+.lj-erro { color: #ff8a80; font-size: .85rem; margin: 12px 0 0; }
+.lj-janela footer { padding: 14px 22px; display: flex; justify-content: flex-end; gap: 10px; background: rgba(0,0,0,.15); }
+.lj-aviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 210; background: #2e7d4f; color: #fff;
+  padding: 12px 20px; border-radius: 10px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.4); max-width: calc(100vw - 40px); }
+.lj-aviso[hidden] { display: none; }
+/* painel de resgates */
+.lj-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+.lj-resumo div { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; padding: 14px 18px; }
+.lj-resumo strong { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.lj-abas { display: flex; gap: 4px; border-bottom: 1px solid var(--borda); overflow-x: auto; }
+.lj-abas button { padding: 10px 16px; font: inherit; font-size: .9rem; color: var(--suave); background: none; border: 0;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+.lj-abas button.on { color: inherit; border-color: var(--marrom); font-weight: 600; }
+.lj-tabela-caixa { overflow-x: auto; }
+.lj-tabela { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 720px; }
+.lj-tabela th { text-align: left; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--suave);
+  font-weight: 600; padding: 14px 12px; border-bottom: 1px solid var(--borda); }
+.lj-tabela td { padding: 14px 12px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+.lj-tabela .num { font-variant-numeric: tabular-nums; text-align: right; }
+.lj-tabela small { display: block; color: var(--suave); font-size: .78rem; margin-top: 2px; }
+.lj-pedido { color: var(--suave); max-width: 280px; word-break: break-word; }
+.lj-pedido a { color: var(--marrom); }
+.lj-status { display: inline-block; font-size: .75rem; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+.lj-status.pendente { background: rgba(253,172,47,.15); color: var(--marrom); }
+.lj-status.feito { background: rgba(63,191,127,.15); color: #3fbf7f; }
+.lj-status.devolvido { background: rgba(217,83,79,.15); color: #ff8a80; }
+.lj-acoes { display: flex; gap: 6px; justify-content: flex-end; }
+.lj-acoes button { font: inherit; font-size: .8rem; padding: 6px 12px; border-radius: 7px; cursor: pointer; border: 1px solid var(--borda); background: transparent; color: inherit; white-space: nowrap; }
+.lj-acoes .ok { background: var(--marrom); border-color: var(--marrom); color: #14182b; font-weight: 700; }
+.lj-acoes button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 760px) {
+  .lj-passos, .lj-resumo { grid-template-columns: 1fr; }
+  .lj-cab h1 { font-size: 2rem; }
+  .lj-saldo { width: 100%; }
+}

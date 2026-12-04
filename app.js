@@ -14,6 +14,7 @@ const PAGINAS = [
   ["marvel.html", "marvel", "Marvel"],
   ["apoiadores.html", "apoiadores", "Apoiadores"],
   ["colecao.html", "colecao", "Coleção"],
+  ["loja.html", "loja", "Resgates"],
   ["redes.html", "redes", "Redes"],
   ["quem-somos.html", "quem-somos", "Quem somos"]
 ];
@@ -380,6 +381,7 @@ function montarTopo() {
    A chave abaixo é PÚBLICA (pode ficar aqui). Nunca coloque a chave secreta. */
 const SUPA_URL = "https://pjzpqulhoinqqybdtmwe.supabase.co";
 const SUPA_CHAVE = "sb_publishable_cu-0MFvhWVB4BKuynK-kag_FuRhLi3k";
+const CONTAS_CANAL = ["santoryureact"];   // nicks que veem o link "Painel de Resgates" no menu da conta
 function carregarSupabase() {
   if (window.supabase) return Promise.resolve();   // a página da Coleção já carrega
   return new Promise((ok, erro) => {
@@ -404,12 +406,18 @@ async function montarConta() {
   const m = session.user.user_metadata || {};
   const nome = m.nickname || m.name || m.full_name || "?";
   const foto = m.avatar_url || m.picture;
+  // a conta do canal ganha o link para o painel de Resgates
+  // (só esconde o link; quem protege os dados de verdade é a função "loja" no Supabase)
+  const twitch = (session.user.identities || []).find(i => i.provider === "twitch");
+  const ehCanal = CONTAS_CANAL.includes(String(twitch?.identity_data?.name || "").toLowerCase());
   caixa.innerHTML = `
     <button class="avatar" type="button" aria-expanded="false" aria-label="Minha conta">${foto ? `<img src="${esc(foto)}" alt="">` : esc(nome[0])}</button>
     <div class="conta-menu" hidden>
       <div class="conta-quem"><b>@${esc(nome)}</b><small class="conta-pontos">🪙 carregando...</small></div>
       <a href="colecao.html#album">📖 Meu álbum</a>
-      <a href="colecao.html#loja">🛒 Lojinha</a>
+      <a href="colecao.html#loja">🃏 Pacotes da coleção</a>
+      <a href="loja.html">🛒 Resgates</a>
+      ${ehCanal ? `<a href="resgates.html">📋 Painel de Resgates</a>` : ""}
       <button class="sair" type="button">Sair</button>
     </div>`;
   const botao = $(".avatar", caixa), menu = $(".conta-menu", caixa);

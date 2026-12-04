@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="tema-noite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Resgates • SantoryuReact</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#081B40">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-pagina="resgates">
+<header class="topo" id="topo"></header>
+<main id="conteudo"><div class="container lj">
+
+  <div class="lj-cab" style="margin-bottom:24px">
+    <div><span class="lj-rotulo">Painel</span><h1>Painel de Resgates</h1>
+      <p>Pedidos feitos pela página Resgates do site. Só a conta do canal vê esta página.</p></div>
+  </div>
+
+  <div id="painel"><p class="lj-vazio">Carregando...</p></div>
+</div></main>
+<footer class="rodape" id="rodape"></footer>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+  /* PAINEL DE RESGATES (só para a conta do canal)
+     Quem decide se pode ver é a função "loja" no Supabase (segredo ADMINS),
+     então mesmo quem descobrir este endereço não vê nada. */
+  const sb = window.supabase.createClient(SUPA_URL, SUPA_CHAVE);
+  const fmt = n => Number(n).toLocaleString("pt-BR");
+  const painel = document.getElementById("painel");
+  let aba = "pendente";
+  const ABAS = [["pendente", "Pendentes"], ["feito", "Feitos"], ["devolvido", "Devolvidos"], ["", "Todos"]];
+  const NOME_STATUS = { pendente: "Pendente", feito: "Feito", devolvido: "Devolvido" };
+
+  function quando(iso) {
+    const d = new Date(iso), hoje = new Date(), ontem = new Date(Date.now() - 864e5);
+    const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (d.toDateString() === hoje.toDateString()) return "Hoje, " + hora;
+    if (d.toDateString() === ontem.toDateString()) return "Ontem, " + hora;
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + ", " + hora;
+  }
+  // links que a pessoa mandou viram clicáveis
+  function pedidoHTML(txt) {
+    if (!txt) return "—";
+    return esc(txt).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+  }
+
+  async function chamar(corpo) {
+    const { data, error } = await sb.functions.invoke("loja", { body: corpo });
+    if (error) { let m; try { m = (await error.context.json()).erro; } catch (e) {} return { erro: m || "Não deu certo." }; }
+    return data;
+  }
+
+  async function carregar() {
+    const d = await chamar({ acao: "listar", status: aba });
+    if (d.erro) { painel.innerHTML = `<p class="lj-vazio">${esc(d.erro)}</p>`; return; }
+    const r = d.resumo;
+    painel.innerHTML = `
+      <div class="lj-resumo">
+        <div><span class="lj-rotulo">Pendentes</span><strong>${fmt(r.pendentes)}</strong></div>
+        <div><span class="lj-rotulo">Feitos este mês</span><strong>${fmt(r.feitosMes)}</strong></div>
+        <div><span class="lj-rotulo">Pontos resgatados este mês</span><strong>${fmt(r.pontosMes)}</strong></div>
+      </div>
+      <div class="lj-abas">${ABAS.map(([id, nome]) => `<button type="button" data-aba="${id}" class="${id === aba ? "on" : ""}">${nome}</button>`).join("")}</div>
+      ${d.resgates.length ? `<div class="lj-tabela-caixa"><table class="lj-tabela">
+        <thead><tr><th>Viewer</th><th>Item</th><th>Pedido</th><th class="num">Pontos</th><th>Status</th><th></th></tr></thead>
+        <tbody>${d.resgates.map(x => `<tr>
+          <td><b>${esc(x.nick)}</b><small>${quando(x.criado)}</small></td>
+          <td>${esc(x.item_nome)}</td>
+          <td class="lj-pedido">${pedidoHTML(x.pedido)}</td>
+          <td class="num">${fmt(x.custo)}</td>
+          <td><span class="lj-status ${x.status}">${NOME_STATUS[x.status]}</span></td>
+          <td>${x.status === "pendente" ? `<div class="lj-acoes">
+            <button class="ok" data-acao="feito" data-id="${x.id}">Marcar feito</button>
+            <button data-acao="devolver" data-id="${x.id}">Devolver</button></div>` : ""}</td>
+        </tr>`).join("")}</tbody></table></div>`
+      : `<p class="lj-vazio">Nada aqui.</p>`}`;
+  }
+
+  painel.addEventListener("click", async e => {
+    const a = e.target.closest("[data-aba]");
+    if (a) { aba = a.dataset.aba; return carregar(); }
+    const b = e.target.closest("[data-acao]");
+    if (!b) return;
+    const linha = b.closest("tr");
+    const quem = linha.querySelector("b").textContent;
+    if (b.dataset.acao === "devolver" && !confirm(`Devolver os pontos para ${quem}?`)) return;
+    linha.querySelectorAll("button").forEach(x => x.disabled = true);
+    const d = await chamar({ acao: b.dataset.acao, id: Number(b.dataset.id) });
+    if (d.erro) alert(d.erro);
+    carregar();
+  });
+
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      painel.innerHTML = `<p class="lj-vazio">Entre com a conta do canal para ver os resgates.</p>
+        <button class="lj-botao" type="button" id="entrar">Entrar com a Twitch</button>`;
+      document.getElementById("entrar").onclick = () =>
+        sb.auth.signInWithOAuth({ provider: "twitch", options: { redirectTo: location.origin + location.pathname } });
+      return;
+    }
+    carregar();
+  })();
+})();
+</script>
+</body>
+</html>
