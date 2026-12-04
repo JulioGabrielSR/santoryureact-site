@@ -80,8 +80,9 @@ html { scroll-behavior: smooth; }
    mas os efeitos de passar o mouse continuam, só que mais rápidos. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; }
-  * { transition-duration: .15s !important; }
+  /* a página da Coleção fica de fora: as animações das cartas e pacotes fazem parte da brincadeira */
+  body:not([data-pagina="colecao"]) *, body:not([data-pagina="colecao"]) *::before, body:not([data-pagina="colecao"]) *::after { animation: none !important; }
+  body:not([data-pagina="colecao"]) * { transition-duration: .15s !important; }
   .podio-lugar .nome-rgb, .coroa-rgb, .podio .lugar-1::before { animation: rgb-anda 3s linear infinite !important; }   /* o RGB do 1º lugar gira sempre */
 }
 body {
