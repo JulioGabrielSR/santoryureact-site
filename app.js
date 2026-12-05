@@ -125,6 +125,7 @@ const ICONES = {
   ajuda:      '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.2" r=".6"/>',
   pessoa:     '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   bandeira:   '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  presente:   '<rect x="4" y="9" width="16" height="12" rx="1.5"/><path d="M3 9h18v-2.5H3zM12 6.5V21"/><path d="M12 6.5C10 3 6.5 3.5 8 6.5M12 6.5c2-3.5 5.5-3 4 0"/>',
   twitch:     '<path d="M5 3.5L3.5 7v12.5h4.5V22l2.5-2.5h3.5l5-5V3.5z"/><path d="M11 8v4.5M15.5 8v4.5"/>'
 };
 function icone(nome, classe = "") {
@@ -818,7 +819,8 @@ async function carregarLancamentos() {
       </div></section>`;
     // sem setinhas: a fileira anda com o mouse na borda (rolarPeloMouse)
     rolarPeloMouse($(".fileira-box", box));
-    $$("[data-serie]", box).forEach(capaDaTemporada);
+    // capa da temporada DESLIGADA (fica a imagem larga inteira). Para religar, tire as // da linha abaixo:
+    // $$("[data-serie]", box).forEach(capaDaTemporada);
   } catch (e) {
     box.remove();   // sem Cinefy, sem fileira (o resto da página continua normal)
   }
@@ -1257,17 +1259,158 @@ function natalAtivo(hoje = new Date()) {
 function temaNatal() {
   if (!natalAtivo()) return;
   document.documentElement.classList.add("tema-natal");
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;   // quem pede menos movimento não vê neve
-  const neve = document.createElement("div");
-  neve.className = "neve";
-  neve.setAttribute("aria-hidden", "true");
-  // 36 flocos com posição, tamanho e velocidade variados (sempre os mesmos valores, sem sorteio)
-  for (let i = 0; i < 36; i++) {
-    const f = document.createElement("i");
-    f.style.cssText = `left:${(i * 37) % 100}%;--t:${3 + (i * 7) % 5}px;--d:${9 + (i * 5) % 9}s;--a:-${(i * 3) % 14}s;--x:${(i % 2 ? 1 : -1) * (10 + (i * 11) % 30)}px`;
-    neve.appendChild(f);
+  natalNeve();
+  natalEnfeites();
+  // luzinhas e faixa entram depois que o topo é montado (ver iniciar)
+}
+
+// 1) NEVE: flocos redondos e flocos "estrela" caindo e balançando (desenhados num <canvas>)
+function natalNeve() {
+  const cv = document.createElement("canvas");
+  cv.className = "neve";
+  cv.setAttribute("aria-hidden", "true");
+  document.body.appendChild(cv);
+  const ctx = cv.getContext("2d");
+  let W, H, flocos = [], vento = 0;
+  const novo = (topo) => ({ x: Math.random() * W, y: topo ? -10 : Math.random() * H, r: 1.2 + Math.random() * 3.2,
+    v: .4 + Math.random() * 1.1, fase: Math.random() * 6.28, giro: Math.random() * 6.28, estrela: Math.random() < .28 });
+  function medir() {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    flocos = Array.from({ length: Math.round(Math.min(140, W * H / 11000)) }, () => novo(false));
   }
-  document.body.appendChild(neve);
+  // o mouse "sopra" a neve de leve para o lado
+  addEventListener("mousemove", e => { vento = (e.clientX / W - .5) * 1.2; });
+  function estrela(f) {
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.giro);
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1.1; ctx.beginPath();
+    for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.moveTo(0, 0); ctx.lineTo(0, f.r * 2.4); ctx.moveTo(0, f.r * 1.4); ctx.lineTo(f.r * .7, f.r * 1.9); }
+    ctx.stroke(); ctx.restore();
+  }
+  function quadro() {
+    ctx.clearRect(0, 0, W, H);
+    for (const f of flocos) {
+      f.fase += .015; f.giro += .01;
+      f.y += f.v; f.x += Math.sin(f.fase) * .6 + vento * f.v;
+      if (f.y > H + 10) Object.assign(f, novo(true));
+      if (f.x > W + 10) f.x = -10; else if (f.x < -10) f.x = W + 10;
+      if (f.estrela) estrela(f);
+      else { ctx.beginPath(); ctx.fillStyle = `rgba(255,250,240,${.45 + f.r / 8})`; ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill(); }
+    }
+    requestAnimationFrame(quadro);
+  }
+  medir(); addEventListener("resize", medir); quadro();
+}
+
+// 2) LUZINHAS de pisca-pisca penduradas embaixo da barra do topo
+function natalLuzes() {
+  const topo = $("#topo");
+  if (!topo) return;
+  const fio = document.createElement("div");
+  fio.className = "luzes";
+  fio.setAttribute("aria-hidden", "true");
+  const montar = () => { fio.innerHTML = Array.from({ length: Math.ceil(innerWidth / 44) + 1 }, (_, i) => `<i style="--n:${i}"></i>`).join(""); };
+  montar(); addEventListener("resize", montar);
+  topo.appendChild(fio);
+}
+
+// 3) FAIXA embaixo do topo: "Faltam X dias para o Natal" (depois do dia 25: Feliz Natal / Feliz Ano Novo)
+function natalFaixa() {
+  const topo = $("#topo");
+  if (!topo) return;
+  const hoje = new Date(), ano = hoje.getMonth() === 0 ? hoje.getFullYear() - 1 : hoje.getFullYear();
+  const natal = new Date(ano, 11, 25);
+  const dias = Math.ceil((natal - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 86400000);
+  const txt = hoje.getMonth() === 0 ? "Feliz Ano Novo! Obrigado por assistir com a gente em " + ano
+    : dias > 1 ? `Faltam <b>${dias} dias</b> para o Natal` : dias === 1 ? "<b>Amanhã</b> é Natal!" : "<b>Feliz Natal!</b> Obrigado por estar com a gente";
+  const faixa = document.createElement("div");
+  faixa.className = "natal-faixa";
+  faixa.innerHTML = `<span class="natal-estrela">✦</span>${icone("arvore")} ${txt} ${icone("presente")}<span class="natal-estrela">✦</span>`;
+  topo.after(faixa);
+}
+
+// 4) ENFEITES nos cantos: boneco de neve (esquerda) e presentes (direita).
+//    Clique nos presentes = chuva de confete!
+function natalEnfeites() {
+  const boneco = document.createElement("div");
+  boneco.className = "natal-boneco";
+  boneco.setAttribute("aria-hidden", "true");
+  boneco.innerHTML = `<svg viewBox="0 0 80 110"><ellipse cx="40" cy="104" rx="30" ry="5" fill="rgba(0,0,0,.25)"/>
+    <circle cx="40" cy="78" r="26" fill="#f4f7ff"/><circle cx="40" cy="40" r="18" fill="#f4f7ff"/>
+    <path d="M24 52q16 9 32 0l2 6q-18 9-36 0z" fill="#C8102E"/><path d="M50 56l6 18 6-3-5-16z" fill="#C8102E"/>
+    <rect x="25" y="14" width="30" height="5" rx="2" fill="#1b1b2b"/><rect x="30" y="-2" width="20" height="18" rx="3" fill="#1b1b2b"/><rect x="30" y="10" width="20" height="4" fill="#C8102E"/>
+    <circle cx="34" cy="37" r="2.2" fill="#1b1b2b"/><circle cx="46" cy="37" r="2.2" fill="#1b1b2b"/><path d="M40 42l12 3-12 2z" fill="#FD8A2F"/>
+    <circle cx="40" cy="70" r="2.4" fill="#1b1b2b"/><circle cx="40" cy="80" r="2.4" fill="#1b1b2b"/><circle cx="40" cy="90" r="2.4" fill="#1b1b2b"/>
+    <path class="braco" d="M16 72L2 60M5 63l-4 1" stroke="#7a4a22" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M64 72l14-12M75 63l4 1" stroke="#7a4a22" stroke-width="3" stroke-linecap="round" fill="none"/></svg>`;
+  const presentes = document.createElement("button");
+  presentes.type = "button";
+  presentes.className = "natal-presentes";
+  presentes.title = "Abra o presente!";
+  presentes.setAttribute("aria-label", "Presente surpresa");
+  presentes.innerHTML = `<svg viewBox="0 0 110 90"><ellipse cx="55" cy="86" rx="48" ry="4" fill="rgba(0,0,0,.25)"/>
+    <rect x="8" y="44" width="46" height="40" rx="3" fill="#C8102E"/><rect x="27" y="44" width="8" height="40" fill="#FDAC2F"/><rect x="5" y="36" width="52" height="11" rx="2" fill="#e01e3c"/><rect x="27" y="36" width="8" height="11" fill="#FDAC2F"/>
+    <path d="M31 36c-10-12-20-6-12 0zM31 36c10-12 20-6 12 0z" fill="none" stroke="#FDAC2F" stroke-width="4"/>
+    <rect x="58" y="56" width="44" height="28" rx="3" fill="#1E7B3C"/><rect x="76" y="56" width="7" height="28" fill="#fff3c4"/><rect x="55" y="49" width="50" height="10" rx="2" fill="#27924a"/><rect x="76" y="49" width="7" height="10" fill="#fff3c4"/>
+    <rect x="40" y="18" width="28" height="22" rx="2" fill="#2b5fd9" transform="rotate(-8 54 29)"/><rect x="51" y="17" width="6" height="24" fill="#fff" transform="rotate(-8 54 29)"/></svg>`;
+  presentes.onclick = () => { confete(presentes); cartaoNatal(); };
+  document.body.append(boneco, presentes);
+}
+
+/* Piadas sem graça do cartão de Natal (uma sorteada a cada clique no presente).
+   Para adicionar: coloque mais uma linha ["pergunta", "resposta"], no mesmo formato. */
+const PIADAS_NATAL = [
+  ["Por que o Papai Noel não usa celular?", "Porque ele prefere ficar no ho-ho-hotspot."],
+  ["Qual é o doce preferido do Papai Noel?", "Pa-pai-nhá."],
+  ["O que a rena falou pro Papai Noel?", "Rena-da, não."],
+  ["Por que a árvore de Natal não sabe costurar?", "Porque ela só tem agulha e não tem linha."],
+  ["Como o boneco de neve chega no trabalho?", "De bici-gelo."],
+  ["Qual é o animal mais natalino?", "O peru… mas ele não acha a mesma coisa."],
+  ["O que o Papai Noel faz quando fica triste?", "Ele vai pro Pólo… e se anima."],
+  ["Por que o Papai Noel só desce pela chaminé?", "Porque a porta tá sempre com a chave do Grinch."],
+  ["O que o panetone falou pro chocotone?", "Você tá se achando só porque tem chocolate."],
+  ["Qual é a fruta que o Papai Noel mais odeia?", "A uva-passa. Igual todo mundo."],
+  ["Por que o Rudolph não vai bem na escola?", "Porque ele vive com o nariz vermelho de vergonha."],
+  ["O que é um pinheiro na academia?", "Um pinheiro bombado de bolinhas."],
+  ["Qual é o cúmulo do amigo secreto?", "Tirar você mesmo e ainda ficar decepcionado com o presente."],
+  ["Por que o boneco de neve foi ao médico?", "Ele estava se sentindo meio derretido."]
+];
+let piadaAnterior = -1;   // para não repetir a mesma piada duas vezes seguidas
+
+// Cartão animado no meio da tela: "Feliz Natal da família Santoryu!" + piada. Fecha no X.
+function cartaoNatal() {
+  if ($(".natal-cartao-fundo")) return;   // já está aberto
+  let i;
+  do { i = Math.floor(Math.random() * PIADAS_NATAL.length); } while (i === piadaAnterior && PIADAS_NATAL.length > 1);
+  piadaAnterior = i;
+  const [pergunta, resposta] = PIADAS_NATAL[i];
+  const fundo = document.createElement("div");
+  fundo.className = "natal-cartao-fundo";
+  fundo.innerHTML = `<div class="natal-cartao" role="dialog" aria-label="Cartão de Natal">
+      <button type="button" class="natal-cartao-x" aria-label="Fechar">×</button>
+      <div class="natal-cartao-estrela">★</div>
+      <h2>Feliz Natal da<br><em>Família Santoryu!</em></h2>
+      <p class="natal-piada-p">${esc(pergunta)}</p>
+      <p class="natal-piada-r">${esc(resposta)}</p>
+      <small>(desculpa pela piada)</small>
+    </div>`;
+  document.body.append(fundo);
+  const fechar = () => { fundo.classList.add("saindo"); setTimeout(() => fundo.remove(), 300); };
+  $(".natal-cartao-x", fundo).onclick = fechar;
+  $(".natal-cartao-x", fundo).focus();
+}
+// chuva de confete saindo de um elemento
+function confete(origem) {
+  const r = origem.getBoundingClientRect(), cores = ["#C8102E", "#FDAC2F", "#1E7B3C", "#ffffff", "#2b5fd9", "#ff5bd6"];
+  origem.classList.remove("pulou"); void origem.offsetWidth; origem.classList.add("pulou");
+  for (let i = 0; i < 90; i++) {
+    const p = document.createElement("i");
+    p.className = "confete";
+    const ang = -Math.PI / 2 + (Math.random() - .5) * 2.2, forca = 160 + Math.random() * 260;
+    p.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 3}px;background:${cores[i % cores.length]};
+      --dx:${Math.cos(ang) * forca}px;--dy:${Math.sin(ang) * forca}px;--giro:${(Math.random() - .5) * 1080}deg;animation-duration:${1.1 + Math.random() * .9}s`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 2200);
+  }
 }
 
 /* ---------- Início ---------- */
@@ -1279,6 +1422,7 @@ function temaNatal() {
     carregarAviso(), carregarCronograma(), PAGINA === "marvel" ? carregarMarvel() : null]);
   prepararDados(videos, obras, leituras);
   montarTopo();
+  if (natalAtivo()) { natalLuzes(); natalFaixa(); }   // Natal: luzinhas e faixa no topo
   montarConta();
   mostrarAviso(aviso);
   montarRodape();

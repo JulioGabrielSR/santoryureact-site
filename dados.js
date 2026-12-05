@@ -15,9 +15,9 @@ const CONFIG = {
 
   leituraFechada: true,                // true = mostra "Lista de leitura fechada" | false = aberta
 
-  // TEMA DE NATAL (neve, gorrinho na logo e cores de Natal).
+  // TEMA DE NATAL (neve, luzinhas, boneco de neve, presentes e contagem para o Natal).
   // Liga sozinho entre as datas (dia/mês) e volta ao normal depois. natal: false = desligado.
-  natal: false,                        // desligado (para ligar: natal: { inicio: "01/12", fim: "06/01" },)
+  natal: { inicio: "01/12", fim: "06/01" },   // para desligar: natal: false,
 
   // Links extras no menu. Deixe "" (vazio) para esconder.
   linkVods: "https://cinefy.gg/santoryureact",
