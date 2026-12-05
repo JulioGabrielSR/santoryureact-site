@@ -129,7 +129,18 @@ const VIDEOS = [
   { titulo: "Vibe Meliodas 🐉 (Nanatsu no Taizai) | Style Trap | Prod. Sidney Scaccio | MHRAP", link: "https://www.youtube.com/watch?v=zt_rO_o9oD8", status: "em-breve", detalhe: "03:17", patrocinadoPor: "Of_Silva" },
   { titulo: "Joguei com o deck do Kaiba até vencer 1 partida no Master Duel - Esnoob TV", link: "https://www.youtube.com/watch?v=KZC3y_d4uHQ", status: "em-breve", detalhe: "35:20", patrocinadoPor: "Iurin_xp" },
   { titulo: "Trevas e Devaneios - JowSanth MV", link: "https://www.youtube.com/watch?v=kZiMj1lxc8Y", status: "em-breve", detalhe: "03:09", patrocinadoPor: "Leandro Observador" },
-  { titulo: "Wander Song (Shadow of The Colossus) | COMO UM COLOSSO | Ishida", link: "https://www.youtube.com/watch?v=eq7nrjaGK4U", status: "em-breve", detalhe: "04:39", patrocinadoPor: "Leandro Observador" }
+  { titulo: "Wander Song (Shadow of The Colossus) | COMO UM COLOSSO | Ishida", link: "https://www.youtube.com/watch?v=eq7nrjaGK4U", status: "em-breve", detalhe: "04:39", patrocinadoPor: "Leandro Observador" },
+  { titulo: "RWBY \"Red\" Trailer | Rooster Teeth", link: "https://www.youtube.com/watch?v=pYW2GmHB5xs", status: "em-breve", detalhe: "03:29", patrocinadoPor: "Wally" },
+  { titulo: "RWBY \"White\" Trailer | Rooster Teeth", link: "https://www.youtube.com/watch?v=Vt9vl8iAN5Q", status: "em-breve", detalhe: "03:47", patrocinadoPor: "Wally" },
+  { titulo: "RWBY \"Black\" Trailer | Rooster Teeth", link: "https://www.youtube.com/watch?v=ImKCt7BD4U4", status: "em-breve", detalhe: "05:18", patrocinadoPor: "Wally" },
+  { titulo: "RWBY \"Yellow\" Trailer | Rooster Teeth", link: "https://www.youtube.com/watch?v=QCw_aAS7vWI", status: "em-breve", detalhe: "05:44", patrocinadoPor: "Wally" },
+  { titulo: "Por que GOSTAM desse desenho RUIM? (e você provavelmente vai também)", link: "https://www.youtube.com/watch?v=vmWQb_Fz4Po", status: "em-breve", detalhe: "22:56", patrocinadoPor: "Wally" },
+  { titulo: "Klein Moretti (Lord of the Mysteries) O Louco | Oshadow", link: "https://www.youtube.com/watch?v=r4fN6SFkTDs", status: "em-breve", detalhe: "03:31", patrocinadoPor: "Wally" },
+  { titulo: "永遠甚だしい / Self Cover  MV", link: "https://www.youtube.com/watch?v=oykg2y1KHGg", status: "em-breve", detalhe: "03:45", patrocinadoPor: "Wally" },
+  { titulo: "痛いの痛いの飛んでいけ / TOOBOE", link: "https://www.youtube.com/watch?v=6NsBztSGbOw", status: "em-breve", detalhe: "03:39", patrocinadoPor: "Wally" },
+  { titulo: "錠剤 / TOOBOE", link: "https://www.youtube.com/watch?v=cRFSbeHXFwk", status: "em-breve", detalhe: "03:29", patrocinadoPor: "Wally" },
+  { titulo: "心臓 / TOOBOE", link: "https://www.youtube.com/watch?v=pjkOB8rXs6E", status: "em-breve", detalhe: "03:58", patrocinadoPor: "Wally" },
+  { titulo: "All RWBY Openings (Volumes 1-9, Chibi, Ice Queendom)", link: "https://www.youtube.com/watch?v=c79oJA7M9ZI", status: "em-breve", detalhe: "14:31", patrocinadoPor: "Wally" }
 ];
 
 
