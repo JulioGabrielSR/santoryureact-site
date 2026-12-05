@@ -300,7 +300,14 @@ h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; margin: 0; letter-sp
 
 /* Boneco de neve (canto esquerdo) e presentes (canto direito) */
 .natal-boneco, .natal-presentes { position: fixed; bottom: 6px; z-index: 14; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
-.natal-boneco { left: 10px; width: 74px; pointer-events: none; animation: boneco 4s ease-in-out infinite; transform-origin: 50% 100%; }
+.natal-boneco { left: 10px; width: 74px; padding: 0; border: 0; background: none; cursor: pointer;
+  animation: boneco 4s ease-in-out infinite; transform-origin: 50% 100%; }
+/* bola de neve que o boneco joga + mancha (splash) e respingos */
+.bola-neve { position: fixed; left: 0; top: 0; z-index: 65; width: 22px; height: 22px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff 0, #e9f0ff 55%, #b9c9ea 100%); box-shadow: 0 4px 10px rgba(0,0,0,.35); }
+.splash-neve { position: fixed; z-index: 65; width: 130px; pointer-events: none; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+.splash-neve svg { display: block; width: 100%; height: auto; }
+.respingo-neve { position: fixed; z-index: 65; width: 8px; height: 8px; border-radius: 50%; background: #f4f7ff; pointer-events: none; }
 .natal-boneco svg, .natal-presentes svg { display: block; width: 100%; height: auto; }
 .natal-boneco .braco { transform-origin: 16px 72px; animation: tchau 1.6s ease-in-out infinite; }
 @keyframes boneco { 50% { transform: rotate(-3deg) translateY(-2px); } }

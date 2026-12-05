@@ -1331,9 +1331,12 @@ function natalFaixa() {
 // 4) ENFEITES nos cantos: boneco de neve (esquerda) e presentes (direita).
 //    Clique nos presentes = chuva de confete!
 function natalEnfeites() {
-  const boneco = document.createElement("div");
+  const boneco = document.createElement("button");   // clicar = ele joga uma bola de neve na tela
+  boneco.type = "button";
   boneco.className = "natal-boneco";
-  boneco.setAttribute("aria-hidden", "true");
+  boneco.title = "Guerra de bola de neve!";
+  boneco.setAttribute("aria-label", "Boneco de neve: jogar bola de neve");
+  boneco.onclick = () => jogarBolaDeNeve(boneco);
   boneco.innerHTML = `<svg viewBox="0 0 80 110"><ellipse cx="40" cy="104" rx="30" ry="5" fill="rgba(0,0,0,.25)"/>
     <circle cx="40" cy="78" r="26" fill="#f4f7ff"/><circle cx="40" cy="40" r="18" fill="#f4f7ff"/>
     <path d="M24 52q16 9 32 0l2 6q-18 9-36 0z" fill="#C8102E"/><path d="M50 56l6 18 6-3-5-16z" fill="#C8102E"/>
@@ -1354,6 +1357,65 @@ function natalEnfeites() {
     <rect x="40" y="18" width="28" height="22" rx="2" fill="#2b5fd9" transform="rotate(-8 54 29)"/><rect x="51" y="17" width="6" height="24" fill="#fff" transform="rotate(-8 54 29)"/></svg>`;
   presentes.onclick = () => { confete(presentes); cartaoNatal(); };
   document.body.append(boneco, presentes);
+}
+
+/* Bola de neve: sai da mão do boneco, voa em arco até um ponto do meio da tela,
+   "splasha" (mancha branca + respingos) e depois derrete escorrendo.
+   Usa element.animate (do próprio JS), então funciona mesmo com "menos movimento" no sistema. */
+function jogarBolaDeNeve(boneco) {
+  boneco.animate([{ transform: "rotate(0)" }, { transform: "rotate(-14deg)" }, { transform: "rotate(6deg)" }, { transform: "rotate(0)" }],
+    { duration: 450, easing: "ease-out" });   // o boneco "arremessa"
+  const r = boneco.getBoundingClientRect();
+  const x0 = r.right - 8, y0 = r.top + r.height * 0.5;   // ponto de saída: a mão direita
+  // alvo sorteado no meio da tela
+  const x1 = innerWidth * (0.3 + Math.random() * 0.5), y1 = innerHeight * (0.25 + Math.random() * 0.4);
+  const altura = Math.min(260, y0 - 40);   // quanto o arco sobe
+  const bola = document.createElement("div");
+  bola.className = "bola-neve";
+  document.body.append(bola);
+  const passos = [];
+  for (let i = 0; i <= 20; i++) {
+    const t = i / 20;
+    const x = x0 + (x1 - x0) * t;
+    const y = y0 + (y1 - y0) * t - altura * 4 * t * (1 - t);   // parábola
+    passos.push({ transform: `translate(${x - 11}px, ${y - 11}px) rotate(${t * 540}deg) scale(${1 + t * 0.35})` });
+  }
+  bola.animate(passos, { duration: 650, easing: "linear", fill: "forwards" }).onfinish = () => {
+    bola.remove();
+    splashNeve(x1, y1);
+  };
+}
+
+function splashNeve(x, y) {
+  const s = document.createElement("div");
+  s.className = "splash-neve";
+  s.style.left = x + "px"; s.style.top = y + "px";
+  const giro = Math.floor(Math.random() * 360);   // cada mancha cai virada para um lado
+  s.innerHTML = `<svg viewBox="-60 -60 120 120"><path fill="#f4f7ff" d="M0-34c9 0 12-14 20-12s4 14 10 20 20 2 20 11-13 8-14 16 12 15 6 21-15-3-22 2-5 20-14 21-9-15-17-15-16 10-22 4 4-15-1-22-20-3-21-12 15-8 16-16-13-14-6-20 16 4 22-1 1-21 11-21 9 14 12 14z"/>
+    <circle cx="-44" cy="-30" r="5" fill="#f4f7ff"/><circle cx="46" cy="-36" r="4" fill="#f4f7ff"/><circle cx="50" cy="38" r="5" fill="#f4f7ff"/><circle cx="-48" cy="40" r="3.5" fill="#f4f7ff"/></svg>`;
+  document.body.append(s);
+  // pancada: a mancha "estoura" do pequeno para o grande
+  s.animate([{ transform: `translate(-50%,-50%) rotate(${giro}deg) scale(.2)`, opacity: .4 },
+             { transform: `translate(-50%,-50%) rotate(${giro}deg) scale(1.15)`, opacity: 1, offset: .6 },
+             { transform: `translate(-50%,-50%) rotate(${giro}deg) scale(1)`, opacity: 1 }],
+            { duration: 220, easing: "ease-out", fill: "forwards" });
+  // respingos voando para os lados
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement("span");
+    p.className = "respingo-neve";
+    p.style.left = x + "px"; p.style.top = y + "px";
+    document.body.append(p);
+    const ang = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 70;
+    p.animate([{ transform: "translate(-50%,-50%)", opacity: 1 },
+               { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist + 40}px)) scale(.4)`, opacity: 0 }],
+              { duration: 600 + Math.random() * 300, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" }).onfinish = () => p.remove();
+  }
+  // depois de um tempinho, derrete: escorre para baixo e some
+  setTimeout(() => {
+    s.animate([{ transform: `translate(-50%,-50%) rotate(${giro}deg) scale(1)`, opacity: 1, filter: "blur(0)" },
+               { transform: `translate(-50%,-30%) rotate(${giro}deg) scale(.85,1.3)`, opacity: 0, filter: "blur(3px)" }],
+              { duration: 1800, easing: "ease-in", fill: "forwards" }).onfinish = () => s.remove();
+  }, 1400);
 }
 
 /* Piadas sem graça do cartão de Natal (uma sorteada a cada clique no presente).
