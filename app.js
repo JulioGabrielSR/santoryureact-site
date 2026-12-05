@@ -1359,17 +1359,16 @@ function natalEnfeites() {
   document.body.append(boneco, presentes);
 }
 
-/* Bola de neve: sai da mão do boneco, voa em arco até um ponto do meio da tela,
-   "splasha" (mancha branca + respingos) e depois derrete escorrendo.
-   Usa element.animate (do próprio JS), então funciona mesmo com "menos movimento" no sistema. */
+/* Bola de neve: sai da mão do boneco e vem VOANDO NA DIREÇÃO DE QUEM ESTÁ VENDO (vai crescendo),
+   bate na "tela" (ploft!), achata como se tivesse batido num vidro e depois some.
+   Usa element.animate (JS), então funciona mesmo com "menos movimento". */
 function jogarBolaDeNeve(boneco) {
-  boneco.animate([{ transform: "rotate(0)" }, { transform: "rotate(-14deg)" }, { transform: "rotate(6deg)" }, { transform: "rotate(0)" }],
+  boneco.animate([{ transform: "rotate(0)" }, { transform: "rotate(-16deg)" }, { transform: "rotate(8deg)" }, { transform: "rotate(0)" }],
     { duration: 450, easing: "ease-out" });   // o boneco "arremessa"
   const r = boneco.getBoundingClientRect();
   const x0 = r.right - 8, y0 = r.top + r.height * 0.5;   // ponto de saída: a mão direita
   // alvo sorteado no meio da tela
-  const x1 = innerWidth * (0.3 + Math.random() * 0.5), y1 = innerHeight * (0.25 + Math.random() * 0.4);
-  const altura = Math.min(260, y0 - 40);   // quanto o arco sobe
+  const x1 = innerWidth * (0.45 + Math.random() * 0.1), y1 = innerHeight * (0.42 + Math.random() * 0.1);   // bem no meio da tela
   const bola = document.createElement("div");
   bola.className = "bola-neve";
   document.body.append(bola);
@@ -1377,45 +1376,70 @@ function jogarBolaDeNeve(boneco) {
   for (let i = 0; i <= 20; i++) {
     const t = i / 20;
     const x = x0 + (x1 - x0) * t;
-    const y = y0 + (y1 - y0) * t - altura * 4 * t * (1 - t);   // parábola
-    passos.push({ transform: `translate(${x - 11}px, ${y - 11}px) rotate(${t * 540}deg) scale(${1 + t * 0.35})` });
+    const y = y0 + (y1 - y0) * t - 120 * Math.sin(t * Math.PI) * (1 - t);   // arco pequeno
+    const esc = 0.6 + (tamanhoSplash() * 0.55 / 22) * t * t * t;   // cresce cada vez mais rápido: está vindo para cima de você!
+    passos.push({ transform: `translate(${x - 11}px, ${y - 11}px) rotate(${t * 360}deg) scale(${esc})` });
   }
-  bola.animate(passos, { duration: 650, easing: "linear", fill: "forwards" }).onfinish = () => {
+  bola.animate(passos, { duration: 600, easing: "ease-in", fill: "forwards" }).onfinish = () => {
     bola.remove();
     splashNeve(x1, y1);
   };
 }
 
+/* tamanho da mancha: quase a tela toda (88% do lado menor da tela) */
+const tamanhoSplash = () => Math.min(innerWidth, innerHeight) * 0.88;
+
 function splashNeve(x, y) {
   const s = document.createElement("div");
   s.className = "splash-neve";
+  const T = tamanhoSplash(), R = T * 0.37;   // tamanho da mancha e o raio da bola
+  s.style.width = T + "px";
   s.style.left = x + "px"; s.style.top = y + "px";
-  const giro = Math.floor(Math.random() * 360);   // cada mancha cai virada para um lado
-  s.innerHTML = `<svg viewBox="-60 -60 120 120"><path fill="#f4f7ff" d="M0-34c9 0 12-14 20-12s4 14 10 20 20 2 20 11-13 8-14 16 12 15 6 21-15-3-22 2-5 20-14 21-9-15-17-15-16 10-22 4 4-15-1-22-20-3-21-12 15-8 16-16-13-14-6-20 16 4 22-1 1-21 11-21 9 14 12 14z"/>
-    <circle cx="-44" cy="-30" r="5" fill="#f4f7ff"/><circle cx="46" cy="-36" r="4" fill="#f4f7ff"/><circle cx="50" cy="38" r="5" fill="#f4f7ff"/><circle cx="-48" cy="40" r="3.5" fill="#f4f7ff"/></svg>`;
+  // contorno de bola de neve: redonda, mas com a borda meio "embolotada" (cada uma sai diferente)
+  const pts = [];
+  for (let i = 0; i < 28; i++) {
+    const a = i / 28 * Math.PI * 2, raio = 42 + Math.random() * 5;
+    pts.push([Math.cos(a) * raio, Math.sin(a) * raio * 0.94]);   // levemente achatada (bateu no vidro)
+  }
+  const meio = (p, q) => [((p[0] + q[0]) / 2).toFixed(1), ((p[1] + q[1]) / 2).toFixed(1)];
+  let d = "M" + meio(pts[27], pts[0]);
+  pts.forEach((p, i) => { d += ` Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${meio(p, pts[(i + 1) % 28])}`; });
+  // pedacinhos de neve que soltaram na batida
+  let pedacos = "";
+  for (let i = 0; i < 7; i++) {
+    const a = Math.random() * Math.PI * 2, dist = 48 + Math.random() * 9;
+    pedacos += `<circle cx="${(Math.cos(a) * dist).toFixed(1)}" cy="${(Math.sin(a) * dist).toFixed(1)}" r="${(2.5 + Math.random() * 3.5).toFixed(1)}" fill="url(#gNeve)"/>`;
+  }
+  s.innerHTML = `<svg viewBox="-60 -60 120 120"><defs>
+      <radialGradient id="gNeve" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#eef3ff"/><stop offset="1" stop-color="#b8c8ea"/></radialGradient></defs>
+    <path d="${d}Z" fill="url(#gNeve)"/>${pedacos}
+    <circle cx="-14" cy="6" r="3" fill="#d4def5"/><circle cx="10" cy="16" r="2.2" fill="#d4def5"/><circle cx="18" cy="-8" r="2.6" fill="#d4def5"/><circle cx="-4" cy="24" r="1.8" fill="#d4def5"/>
+    <ellipse cx="-16" cy="-18" rx="11" ry="6" fill="#fff" opacity=".95" transform="rotate(-30 -16 -18)"/></svg>`;   // textura + brilho
   document.body.append(s);
-  // pancada: a mancha "estoura" do pequeno para o grande
-  s.animate([{ transform: `translate(-50%,-50%) rotate(${giro}deg) scale(.2)`, opacity: .4 },
-             { transform: `translate(-50%,-50%) rotate(${giro}deg) scale(1.15)`, opacity: 1, offset: .6 },
-             { transform: `translate(-50%,-50%) rotate(${giro}deg) scale(1)`, opacity: 1 }],
-            { duration: 220, easing: "ease-out", fill: "forwards" });
-  // respingos voando para os lados
-  for (let i = 0; i < 14; i++) {
+  // pancada: estoura grande e achata no vidro
+  s.animate([{ transform: "translate(-50%,-50%) scale(1.6)", opacity: .5 },
+             { transform: "translate(-50%,-50%) scale(.9,1.1)", opacity: 1, offset: .5 },
+             { transform: "translate(-50%,-50%) scale(1.05,.95)", opacity: 1, offset: .75 },
+             { transform: "translate(-50%,-50%) scale(1)", opacity: 1 }],
+            { duration: 320, easing: "ease-out", fill: "forwards" });
+  // respingos grudando em volta
+  for (let i = 0; i < 10; i++) {
     const p = document.createElement("span");
     p.className = "respingo-neve";
     p.style.left = x + "px"; p.style.top = y + "px";
     document.body.append(p);
-    const ang = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 70;
-    p.animate([{ transform: "translate(-50%,-50%)", opacity: 1 },
-               { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist + 40}px)) scale(.4)`, opacity: 0 }],
-              { duration: 600 + Math.random() * 300, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" }).onfinish = () => p.remove();
+    const ang = Math.random() * Math.PI * 2, dist = R * (1.1 + Math.random() * 0.35), tam = 1 + Math.random() * 1.5;
+    p.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 1 },
+               { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist}px)) scale(${tam})`, opacity: 1 }],
+              { duration: 250, easing: "ease-out", fill: "forwards" });
+    // o respingo escorre um pouquinho e some
+    setTimeout(() => p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, fill: "forwards" }).onfinish = () => p.remove(), 1600 + Math.random() * 800);
   }
-  // depois de um tempinho, derrete: escorre para baixo e some
+  // no fim, tudo vai sumindo
   setTimeout(() => {
-    s.animate([{ transform: `translate(-50%,-50%) rotate(${giro}deg) scale(1)`, opacity: 1, filter: "blur(0)" },
-               { transform: `translate(-50%,-30%) rotate(${giro}deg) scale(.85,1.3)`, opacity: 0, filter: "blur(3px)" }],
-              { duration: 1800, easing: "ease-in", fill: "forwards" }).onfinish = () => s.remove();
-  }, 1400);
+    s.animate([{ opacity: 1, filter: "blur(0)" }, { opacity: 0, filter: "blur(2px)" }],
+      { duration: 1200, fill: "forwards" }).onfinish = () => s.remove();
+  }, 4200);
 }
 
 /* Piadas sem graça do cartão de Natal (uma sorteada a cada clique no presente).
@@ -1434,7 +1458,29 @@ const PIADAS_NATAL = [
   ["Por que o Rudolph não vai bem na escola?", "Porque ele vive com o nariz vermelho de vergonha."],
   ["O que é um pinheiro na academia?", "Um pinheiro bombado de bolinhas."],
   ["Qual é o cúmulo do amigo secreto?", "Tirar você mesmo e ainda ficar decepcionado com o presente."],
-  ["Por que o boneco de neve foi ao médico?", "Ele estava se sentindo meio derretido."]
+  ["Por que o boneco de neve foi ao médico?", "Ele estava se sentindo meio derretido."],
+  ["Qual é o nome do primo brasileiro do Papai Noel?", "Papai Noé, o que vem de barco."],
+  ["O que o Papai Noel disse quando caiu da chaminé?", "Ho-ho-hospital, por favor."],
+  ["Por que o Papai Noel tem jardim?", "Porque ele gosta de plantar ho-ho-hortaliças."],
+  ["Qual é o estado do Brasil preferido do Papai Noel?", "Natal. Só não gosta do calor de 35 graus de roupa de lã."],
+  ["Como se chama uma rena sem olhos?", "Não faço i-rena."],
+  ["E uma rena sem olhos e sem pernas?", "Continuo sem i-rena."],
+  ["Por que a bolinha de Natal foi ao psicólogo?", "Porque vivia pendurada nos outros."],
+  ["O que o pisca-pisca falou pro outro?", "Para de me deixar ligado nas suas indiretas."],
+  ["Qual é o duende mais estudioso?", "O duende-u-dez."],
+  ["Por que o peru não foi convidado pra ceia?", "Porque ele já estava no prato."],
+  ["O que o Papai Noel come no café da manhã?", "Ho-ho-hovos mexidos."],
+  ["Por que o boneco de neve não briga com ninguém?", "Porque ele é muito de boa… e de gelo."],
+  ["Qual é o cúmulo do Natal?", "Ganhar meia de presente e ela vir sem o par."],
+  ["Como a árvore de Natal pede desculpas?", "Foi mal, eu tava meio pinheira."],
+  ["O que é um Papai Noel no deserto?", "Um Papai Sol."],
+  ["Por que a mamãe Noel não usa Uber?", "Porque o marido dela trabalha de trenó por aplicativo."],
+  ["Qual é a comida que a rena mais gosta na ceia?", "Farofa de rena-scimento."],
+  ["Por que o Grinch não gosta de matemática?", "Porque ele odeia quando as coisas se somam no Natal."],
+  ["Qual é o presente mais fácil de embrulhar?", "Uma caixa. Inclusive essa piada veio numa."],
+  ["O que o uva-passa disse pro arroz?", "Ninguém me quer aqui, né?"],
+  ["Por que o Papai Noel é bom de futebol?", "Porque ele vive dando presentes… de bandeja."],
+  ["Qual é a música favorita do boneco de neve?", "Let It Go… mas ele morre de medo do sol."]
 ];
 let piadaAnterior = -1;   // para não repetir a mesma piada duas vezes seguidas
 
