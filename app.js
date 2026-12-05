@@ -86,6 +86,54 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const PAGINA = document.body.dataset.pagina;
 
+/* ---------- ÍCONES DO SITE (desenhados em linha, no lugar dos emojis) ----------
+   Uso: icone("moeda") → devolve o desenho. A cor é a do texto em volta.
+   Para criar um ícone novo: copie uma linha e desenhe com <path>, <circle>... (grade de 24x24). */
+const ICONES = {
+  moeda:      '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5.5"/><path d="M12 9.5v5"/>',
+  livro:      '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  livroFechado: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/>',
+  carrinho:   '<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/>',
+  prancheta:  '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+  cartas:     '<rect x="3" y="6" width="11" height="15" rx="1.5" transform="rotate(-8 8 13)"/><rect x="10" y="3" width="11" height="15" rx="1.5"/>',
+  coroa:      '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/>',
+  medalha:    '<path d="M8 3l2.5 6M16 3l-2.5 6"/><circle cx="12" cy="15" r="6"/><path d="M12 12.5l.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>',
+  trofeu:     '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>',
+  coracao:    '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  filme:      '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>',
+  ingresso:   '<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 0 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+  fogo:       '<path d="M12 21c-4 0-6.5-2.6-6.5-6 0-3.5 3-5.5 3.5-9 2 1.5 3 3.5 3 5 1-1 1.5-2.2 1.5-3.5 2.5 2 5 4.6 5 7.5 0 3.4-2.5 6-6.5 6z"/>',
+  pessoas:    '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .8 3.2 2.6 3.6 5.2"/>',
+  cadeado:    '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  lapis:      '<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/>',
+  disquete:   '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8 3v5h7V3M8 21v-6h8v6"/>',
+  lupa:       '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  brilho:     '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  caixa:      '<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
+  ampulheta:  '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+  relogio:    '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  diamante:   '<path d="M6 4h12l3.5 5L12 21 2.5 9z"/><path d="M2.5 9h19M9 4l3 17M15 4l-3 17"/>',
+  foguete:    '<path d="M12 3c3.5 2 5 5.5 5 9.5l-2.5 3h-5L7 12.5C7 8.5 8.5 5 12 3z"/><circle cx="12" cy="10" r="1.6"/><path d="M9.5 15.5L7 20l3-1.5M14.5 15.5L17 20l-3-1.5"/>',
+  arvore:     '<path d="M12 3l5 6h-3l4 5h-3l4 5H5l4-5H6l4-5H7z"/><path d="M12 19v2.5"/>',
+  festa:      '<path d="M4 20l4-12 8 8z"/><path d="M14 4v2M18 6l-1.5 1.5M20 10h-2M11 6.5c.5-1 .3-2-.5-2.5M17.5 13c1-.5 2-.3 2.5.5"/>',
+  infinito:   '<path d="M8 15.5a3.5 3.5 0 1 1 0-7c2.5 0 5.5 7 8 7a3.5 3.5 0 1 0 0-7c-2.5 0-5.5 7-8 7z"/>',
+  controle:   '<path d="M7 7h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.5a2.6 2.6 0 0 1-4.4 1.1L14 15.5h-4l-1.9 1.9a2.6 2.6 0 0 1-4.4-1.1l-1-3.5A4.5 4.5 0 0 1 7 7z"/><path d="M8 10v3M6.5 11.5h3"/><circle cx="16" cy="11" r=".6"/><circle cx="17.5" cy="12.8" r=".6"/>',
+  calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  arcoiris:   '<path d="M3 18a9 9 0 0 1 18 0"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0"/><path d="M10 18a2 2 0 0 1 4 0"/>',
+  imagem:     '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="M20.5 15.5l-5-5-9 9"/>',
+  olhos:      '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  ajuda:      '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.2" r=".6"/>',
+  pessoa:     '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  bandeira:   '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  twitch:     '<path d="M5 3.5L3.5 7v12.5h4.5V22l2.5-2.5h3.5l5-5V3.5z"/><path d="M11 8v4.5M15.5 8v4.5"/>'
+};
+function icone(nome, classe = "") {
+  return `<svg class="icone${classe ? " " + classe : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome] || ""}</svg>`;
+}
+// no HTML fixo das páginas: <span data-icone="carrinho"></span> vira o desenho
+function preencherIcones() { document.querySelectorAll("[data-icone]:empty").forEach(el => el.innerHTML = icone(el.dataset.icone)); }
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", preencherIcones); else preencherIcones();
+
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function semAcento(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
 function slug(s) { return semAcento(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item"; }
@@ -413,11 +461,11 @@ async function montarConta() {
   caixa.innerHTML = `
     <button class="avatar" type="button" aria-expanded="false" aria-label="Minha conta">${foto ? `<img src="${esc(foto)}" alt="">` : esc(nome[0])}</button>
     <div class="conta-menu" hidden>
-      <div class="conta-quem"><b>@${esc(nome)}</b><small class="conta-pontos">🪙 carregando...</small></div>
-      <a href="colecao.html#album">📖 Meu álbum</a>
-      <a href="colecao.html#loja">🃏 Pacotes da coleção</a>
-      <a href="loja.html">🛒 Resgates</a>
-      ${ehCanal ? `<a href="resgates.html">📋 Painel de Resgates</a>` : ""}
+      <div class="conta-quem"><b>@${esc(nome)}</b><small class="conta-pontos">${icone("moeda")} carregando...</small></div>
+      <a href="colecao.html#album">${icone("livro")} Meu álbum</a>
+      <a href="colecao.html#loja">${icone("cartas")} Pacotes da coleção</a>
+      <a href="loja.html">${icone("carrinho")} Resgates</a>
+      ${ehCanal ? `<a href="resgates.html">${icone("prancheta")} Painel de Resgates</a>` : ""}
       <button class="sair" type="button">Sair</button>
     </div>`;
   const botao = $(".avatar", caixa), menu = $(".conta-menu", caixa);
@@ -429,7 +477,7 @@ async function montarConta() {
     if (menu.hidden || pontosLidos) return;
     pontosLidos = true;   // os pontos só são buscados na 1ª vez que abre o menu
     const { data } = await sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } });
-    $(".conta-pontos", caixa).textContent = data?.pontos != null ? `🪙 ${Number(data.pontos).toLocaleString("pt-BR")} pontos` : "🪙 pontos indisponíveis";
+    $(".conta-pontos", caixa).innerHTML = icone("moeda") + (data?.pontos != null ? ` ${Number(data.pontos).toLocaleString("pt-BR")} pontos` : " pontos indisponíveis");
   };
   menu.onclick = e => e.stopPropagation();
   document.addEventListener("click", () => { menu.hidden = true; botao.setAttribute("aria-expanded", "false"); });
@@ -639,13 +687,13 @@ function apoiosTexto(p) {
     p.adiantou && plural(p.adiantou, "adiantamento", "adiantamentos"),
     p.resgatou && plural(p.resgatou, "resgate", "resgates")].filter(Boolean).join(" • ");
 }
-const MEDALHAS = ["🥇", "🥈", "🥉"];
+const MEDALHAS = [icone("medalha", "ouro"), icone("medalha", "prata"), icone("medalha", "bronze")];   // 1º, 2º e 3º lugar
 function podioHTML(lista) {
   return `<div class="podio">${lista.slice(0, 3).map((p, i) => `
     <div class="podio-lugar lugar-${i + 1}">
       <span class="podio-medalha" aria-hidden="true">${MEDALHAS[i]}</span>
       <strong${i === 0 ? ' class="nome-rgb"' : ""}>${esc(p.nome)}</strong>
-      ${i === 0 ? `<span class="podio-titulo">${esc(TITULO_PRIMEIRO).replace("👑", '<span class="coroa-rgb">👑</span>')}</span>` : ""}
+      ${i === 0 ? `<span class="podio-titulo">${esc(TITULO_PRIMEIRO).replace("👑", '<span class="coroa-rgb">' + icone("coroa") + '</span>')}</span>` : ""}
       <span class="podio-pontos">${plural(p.pontos, "ponto", "pontos")}</span>
       <small>${apoiosTexto(p)}</small>
     </div>`).join("")}</div>`;
@@ -666,7 +714,7 @@ function topoHTML(selo, titulo, texto, capas = []) {
 function paginaApoiadores() {
   const lista = rankingApoiadores().slice(0, RANKING_MAXIMO);
   $("#conteudo").innerHTML = `<div class="container">
-    ${topoHTML("Ranking da comunidade", "Nossos <em>apoiadores</em>", "Quem mais apoiou as lives patrocinando, adiantando e resgatando obras. Obrigado! 💛")}
+    ${topoHTML("Ranking da comunidade", "Nossos <em>apoiadores</em>", "Quem mais apoiou as lives patrocinando, adiantando e resgatando obras. Obrigado! " + icone("coracao", "ouro"))}
     ${lista.length ? podioHTML(lista) : "<p>Ainda não tem ninguém aqui.</p>"}
     ${lista.length > 3 ? `<ol class="ranking" start="4">${lista.slice(3).map(p => `
       <li><strong>${esc(p.nome)}</strong><small>${apoiosTexto(p)}</small><b class="ranking-pontos">${plural(p.pontos, "pt", "pts")}</b></li>`).join("")}</ol>` : ""}
@@ -674,11 +722,11 @@ function paginaApoiadores() {
       <h2>Como funcionam os pontos?</h2>
       <p>Cada apoio que você faz para as lives vale pontos. Quanto mais você apoia, mais alto fica no ranking!</p>
       <ul>
-        <li>🎬 Patrocinar um <b>filme, série ou anime</b>: <b>${plural(PONTOS.patrocinioObra, "ponto", "pontos")}</b></li>
+        <li>${icone("filme")} Patrocinar um <b>filme, série ou anime</b>: <b>${plural(PONTOS.patrocinioObra, "ponto", "pontos")}</b></li>
         <li>⏩ <b>Adiantar</b> uma obra na fila: <b>${plural(PONTOS.adiantar, "ponto", "pontos")}</b></li>
-        <li>📖 Patrocinar uma <b>leitura</b>: <b>${plural(PONTOS.patrocinioLeitura, "ponto", "pontos")}</b></li>
+        <li>${icone("livro")} Patrocinar uma <b>leitura</b>: <b>${plural(PONTOS.patrocinioLeitura, "ponto", "pontos")}</b></li>
         <li>▶️ Patrocinar um <b>vídeo do YouTube</b>: <b>${plural(PONTOS.patrocinioVideo, "ponto", "pontos")}</b></li>
-        <li>🎟️ <b>Resgatar</b> uma obra: <b>${plural(PONTOS.resgatar, "ponto", "pontos")}</b></li>
+        <li>${icone("ingresso")} <b>Resgatar</b> uma obra: <b>${plural(PONTOS.resgatar, "ponto", "pontos")}</b></li>
       </ul>
       <p>Se um apoio foi feito por mais de uma pessoa, cada uma ganha os pontos completos.
         Em caso de empate, fica na frente quem patrocinou mais vezes.
@@ -826,7 +874,7 @@ async function verificarAoVivo() {
    Vem da aba "Marvel" da planilha (colunas Filme, Júlio, Flávia, Catálogo).
    Se a planilha não estiver ligada, usa o arquivo dados/marvel.json.
    "Catálogo" = nome do filme igual ao do catálogo do site, para puxar a capa e o link da Cinefy.
-   A ordem das linhas é a ordem cronológica. Nota acima de 10 ganha destaque 🔥. */
+   A ordem das linhas é a ordem cronológica. Nota acima de 10 ganha destaque (ícone de fogo). */
 async function carregarMarvel() {
   const lista = (await lerAba("marvel")) || (await carregarJSON("marvel"));
   return lista.filter(f => f.titulo);
@@ -842,7 +890,7 @@ function notaTexto(n) {
 function notaHTML(n) {
   if (n === null) return `<span class="nota nota-vazia">–</span>`;
   const faixa = n > 10 ? "alem" : n >= 9 ? "9" : n >= 8 ? "8" : n >= 7 ? "7" : "0";
-  return `<span class="nota nota-${faixa}">${notaTexto(n)}${n > 10 ? " 🔥" : ""}</span>`;
+  return `<span class="nota nota-${faixa}">${notaTexto(n)}${n > 10 ? " " + icone("fogo") : ""}</span>`;
 }
 function paginaMarvel(lista) {
   lista = (lista || []).map((f, i) => {
@@ -881,7 +929,7 @@ function paginaMarvel(lista) {
       <div class="mv-hero-texto">
         <span class="mv-selo">MCU em ordem cronológica</span>
         <h1>Notas da Saga <em>Marvel</em></h1>
-        <p>As notas de Julio &amp; Flávia para cada filme. Acima de 10? O filme quebrou a escala! 🔥</p>
+        <p>As notas de Julio &amp; Flávia para cada filme. Acima de 10? O filme quebrou a escala! ${icone("fogo")}</p>
         <div class="mv-numeros">
           <div><strong>${comNota.length}</strong><small>filmes vistos</small></div>
           <div><strong>${notaTexto(mediaDe("j"))}</strong><small>média do Julio</small></div>
@@ -959,7 +1007,7 @@ const LISTAS = {
     titulo: "Nossa Lista", selo: "A fila das lives", tituloHTML: "Nossa <em>Lista</em>", texto: "A fila do que vamos assistir e ler nas lives, na ordem.",
     base: () => ITENS.filter(t => t.tipo !== "video" && t.status === "em-breve"),
     chips: [["todos", "Todos"], ["adiantado", "✓ Adiantados"], ["anime", "Animes"], ["serie", "Séries"], ["filme", "Filmes"], ["leitura", "Leituras"],
-            ["juntos", "👥 Juntos"], ["julio", "Apenas Julio"], ["flavia", "Apenas Flávia"]],   // estes 3 ficam no canto direito
+            ["juntos", icone("pessoas") + " Juntos"], ["julio", "Apenas Julio"], ["flavia", "Apenas Flávia"]],   // estes 3 ficam no canto direito
     filtra: (t, f) => f === "todos" || (f === "adiantado" ? t.adiantado
       : f === "juntos" ? !t.para                                   // sem "para" = os dois juntos
       : f === "julio" || f === "flavia" ? semAcento(t.para || "") === f
@@ -1065,7 +1113,7 @@ function paginaLista(cfg) {
         <option value="recentes">${cfg.ordemFila ? "Ordem da fila" : "Mais recentes"}</option><option value="az">A–Z</option>
         ${cfg.videos ? "" : '<option value="ano">Ano (novos primeiro)</option>'}</select></label>
     </div>
-    ${cfg.avisoLeitura && CONFIG.leituraFechada ? '<p class="aviso">📕 <b>Lista de leitura fechada!</b> Novos pedidos de leitura estão pausados por enquanto.</p>' : ""}
+    ${cfg.avisoLeitura && CONFIG.leituraFechada ? '<p class="aviso">' + icone("livroFechado") + ' <b>Lista de leitura fechada!</b> Novos pedidos de leitura estão pausados por enquanto.</p>' : ""}
     <p class="contador" aria-live="polite"></p>
     <div class="grade${cfg.videos ? " videos" : ""}"></div>
   </div>`;

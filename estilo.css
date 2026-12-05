@@ -1139,3 +1139,11 @@ html.tema-noite body::before {
   .lj-cab h1 { font-size: 2rem; }
   .lj-saldo { width: 100%; }
 }
+
+/* ===== ÍCONES EM LINHA (no lugar dos emojis) — criados pela função icone() do app.js ===== */
+.icone { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icone.ouro { stroke: #FDAC2F; }
+.icone.prata { stroke: #d7d3cc; }
+.icone.bronze { stroke: #d08a4a; }
+.coroa-rgb .icone { stroke: #ff4d4d; }   /* a coroa do 1º lugar troca de cor (o RGB gira a partir do vermelho) */

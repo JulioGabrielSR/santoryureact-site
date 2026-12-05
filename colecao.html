@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <!-- visual do site (topo, rodapé, cores, fontes). Os estilos da coleção vêm depois. -->
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=20261205">
 <!--
   COLEÇÃO SANTORYU (login da Twitch + Supabase). Usa o topo, rodapé e cores do site (estilo.css + app.js).
   As classes que tinham o mesmo nome no site ganharam "cc-" na frente (ex.: .cc-hero) e o card virou ".carta".
@@ -641,6 +641,225 @@
     .barra { width: 100%; }
   }
 </style>
+<style>
+/* =====================================================================
+   ANIMAÇÕES DA PÁGINA (fundo, topo, abas, entradas, barras, pódio)
+   Tudo só visual.
+   ===================================================================== */
+  /* Fundo: partículas subindo (desenhadas pelo script, no <canvas id="ccFundo">) */
+  #ccFundo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  #conteudo, .rodape { position: relative; z-index: 1; }
+  /* brilho roxo atrás do topo */
+  .cc-hero { position: relative; }
+  .cc-hero::before { content: ""; position: absolute; z-index: -1; left: -10%; top: -30%; width: 70%; height: 140%;
+    background: radial-gradient(closest-side, rgba(123,77,255,.22), transparent); animation: respira 6s ease-in-out infinite; pointer-events: none; }
+  @keyframes respira { 50% { opacity: .5; transform: scale(1.08); } }
+
+  /* Topo: textos entram um de cada vez + brilho correndo no "Santoryu" */
+  .hero-texto > * { animation: sobe .7s cubic-bezier(.2,.8,.3,1) both; }
+  .hero-texto > :nth-child(2) { animation-delay: .1s; }
+  .hero-texto > :nth-child(3) { animation-delay: .2s; }
+  .hero-texto > :nth-child(4) { animation-delay: .3s; }
+  .hero-texto > :nth-child(5) { animation-delay: .4s; }
+  .cc-hero h1 em { background-size: 250% 100%; background-image: linear-gradient(100deg, #FDAC2F 0%, #FDAC2F 40%, #fff6dc 50%, #FDAC2F 60%, #FDAC2F 100%);
+    animation: brilhoTexto 4s ease-in-out infinite; }
+  @keyframes brilhoTexto { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+  .cc-hero .cc-selo { animation: sobe .7s both, seloPulsa 2.5s ease-in-out .7s infinite; }
+  @keyframes seloPulsa { 50% { box-shadow: 0 0 18px rgba(253,172,47,.45); } }
+  .conta .pontos.subiu { animation: pontosPulam .6s; }
+  @keyframes pontosPulam { 40% { transform: scale(1.12); box-shadow: 0 0 20px rgba(253,172,47,.6); } }
+
+  /* Abas: uma "pílula" desliza até a aba escolhida */
+  /* visual mais limpo: fundo dourado bem suave + linha dourada brilhando embaixo */
+  .abas .abas-luz { position: absolute; top: 0; left: 0; height: 0; border-radius: 12px;
+    background: linear-gradient(180deg, rgba(253,172,47,.04), rgba(253,172,47,.14)); border: 1px solid rgba(253,172,47,.22);
+    transition: transform .45s cubic-bezier(.3,1.2,.5,1), width .45s cubic-bezier(.3,1.2,.5,1); z-index: 0; }
+  .abas .abas-luz::after { content: ""; position: absolute; left: 22%; right: 22%; bottom: -1px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #FDAC2F, #ffe08a, #FDAC2F, transparent); box-shadow: 0 0 10px rgba(253,172,47,.8); }
+  .abas a { position: relative; z-index: 1; font-weight: 700; letter-spacing: .3px; }
+  .abas.com-luz a.ativa { background: transparent; color: #ffd27a; }
+  .abas a span { display: inline-flex; transition: transform .3s; }
+  .abas a svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 760px) { .abas a svg { width: 22px; height: 22px; } }
+  /* nomes curtos das abas no celular (6 abas não cabiam) */
+  .abas a b { font-weight: inherit; }
+  .abas .so-cel { display: none; }
+  @media (max-width: 760px) { .abas .so-pc { display: none; } .abas .so-cel { display: inline; } }
+  .abas a:hover span { transform: translateY(-2px) rotate(-8deg) scale(1.15); }
+  .abas a.ativa span { animation: iconePula .5s; }
+  @keyframes iconePula { 40% { transform: translateY(-5px) scale(1.25); } }
+
+  /* Caixas: borda acende ao passar o mouse; ícone do título flutua */
+  .caixa { transition: border-color .3s, box-shadow .3s; }
+  .caixa:hover { border-color: rgba(253,172,47,.3); box-shadow: var(--sombra), 0 0 30px rgba(123,77,255,.12); }
+  .caixa h2 .ic { animation: flutuaIc 3s ease-in-out infinite; }
+  @keyframes flutuaIc { 50% { transform: translateY(-3px); } }
+
+  /* Entradas em sequência (o script põe o número --i em cada item) */
+  .aba.ativa .entra-seq { animation: sobe .5s cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(min(var(--i, 0), 14) * 45ms); }
+  .aba.ativa #ultimos .entra-seq { animation-name: daDireita; }
+  @keyframes sobe { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes daDireita { from { opacity: 0; transform: translateX(30px); } }
+
+  /* Barras de progresso enchem ao aparecer */
+  .aba.ativa .barra i, .aba.ativa .mini-barra i { animation: enche 1.3s cubic-bezier(.2,.8,.3,1) .2s both; }
+  .aba.ativa .por-rar .r-lendario .mini-barra i { animation: enche 1.3s cubic-bezier(.2,.8,.3,1) .2s both, ouro 3s linear infinite; }
+  @keyframes enche { from { width: 0; } }
+  .barra { position: relative; }
+  .barra::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    transform: translateX(-100%); animation: reflexo 3s ease-in-out 1.5s infinite; }
+  @keyframes reflexo { 60%, 100% { transform: translateX(100%); } }
+
+  /* Pódio: degraus crescem do chão, medalhas caem quicando, 1º lugar brilha */
+  .aba.ativa .degrau .bloco { transform-origin: bottom; animation: cresce .7s cubic-bezier(.2,1.2,.4,1) both; }
+  .aba.ativa .degrau.p1 .bloco { animation-delay: .15s; }
+  .aba.ativa .degrau.p3 .bloco { animation-delay: .3s; }
+  @keyframes cresce { from { transform: scaleY(0); } }
+  .aba.ativa .degrau .medalha { animation: quica .8s cubic-bezier(.3,1.6,.5,1) .5s both; }
+  @keyframes quica { from { opacity: 0; transform: translateY(-30px) scale(.5); } }
+  .degrau.p1 .bloco { position: relative; overflow: hidden; }
+  .degrau.p1 .bloco::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.4) 50%, transparent 70%);
+    transform: translateX(-100%); animation: reflexo 2.5s ease-in-out 1s infinite; }
+  .degrau { transition: transform .25s; }
+  .degrau:hover { transform: translateY(-4px); }
+
+  /* Listas: item desliza um pouco ao passar o mouse */
+  .lista li { transition: background .2s, transform .2s; }
+  .lista li:hover { transform: translateX(4px); }
+
+  /* ---------- Pacotinhos com cara de booster de verdade ----------
+     papel metalizado "estufado", bordas serrilhadas (seladas), faixa de rasgar e brilho de foil */
+  .booster { filter: drop-shadow(0 14px 16px rgba(0,0,0,.55)); }
+  .booster:not(.grande) { width: 140px; height: 200px; }
+  .booster .tampa, .booster .corpo {
+    background:
+      linear-gradient(115deg, transparent 15%, rgba(255,255,255,.28) 32%, transparent 48%, rgba(255,255,255,.12) 70%, transparent 85%),  /* reflexo do foil */
+      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 11px),                                            /* vincos do plástico */
+      linear-gradient(160deg, var(--b1), var(--b2));
+    box-shadow: inset 12px 0 14px -8px rgba(0,0,0,.5), inset -12px 0 14px -8px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.12); }
+  /* parte de cima (selada): serrilhado no topo + listras do selo + linha "rasgue aqui" */
+  .booster .tampa { height: 14%; border-radius: 0;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 2px, rgba(0,0,0,.12) 2px 4px),
+      linear-gradient(160deg, var(--b1), var(--b2));
+    -webkit-mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 8px 100%;
+            mask: conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / 8px 100%; }
+  .booster .tampa::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: 0; border-bottom: 1.5px dashed rgba(255,255,255,.55); }
+  /* corpo: serrilhado embaixo, brilho atrás do logo */
+  .booster .corpo { top: 13.5%; border-radius: 0; gap: 6px;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 8px 100%;
+            mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 8px 100%; }
+  .booster .corpo { display: block; }
+  /* raios de energia girando devagar atrás de tudo */
+  .booster .raios { position: absolute; left: 50%; top: 58%; width: 190%; aspect-ratio: 1; translate: -50% -50%; z-index: 0;
+    background: repeating-conic-gradient(rgba(255,255,255,.13) 0 7deg, transparent 7deg 20deg);
+    -webkit-mask: radial-gradient(closest-side, #000 10%, transparent 75%); mask: radial-gradient(closest-side, #000 10%, transparent 75%);
+    animation: giraRaios 18s linear infinite; }
+  @keyframes giraRaios { to { rotate: 360deg; } }
+  /* leque de 3 cartas viradas (verso), no meio do pacote */
+  .booster .leque { position: absolute; left: 50%; top: 60%; width: 38%; aspect-ratio: 2 / 3; translate: -50% -50%; z-index: 1; }
+  .booster .leque i { position: absolute; inset: 0; border-radius: 6%; transform-origin: 50% 110%;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(253,172,47,.9) 0 9%, transparent 10%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 3px, transparent 3px 7px),
+      linear-gradient(160deg, #1a2f6b, #081536);
+    border: 2px solid #FDAC2F; box-shadow: 0 4px 10px rgba(0,0,0,.6), inset 0 0 0 2px rgba(0,0,0,.4); }
+  .booster .leque i:nth-child(1) { transform: rotate(-18deg); }
+  .booster .leque i:nth-child(3) { transform: rotate(18deg); }
+  .booster .leque i:nth-child(2) { z-index: 1; }
+  .pacote:hover .booster .leque i:nth-child(1) { transform: rotate(-26deg); }
+  .pacote:hover .booster .leque i:nth-child(3) { transform: rotate(26deg); }
+  .booster .leque i { transition: transform .4s cubic-bezier(.3,1.4,.5,1); }
+  /* laterais escuras (plástico estufado) + brilho em cima */
+  .booster .corpo::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.5), transparent 16%, transparent 84%, rgba(0,0,0,.5)),
+      linear-gradient(180deg, rgba(255,255,255,.12), transparent 30%); }
+  /* foil holográfico (arco-íris passando) */
+  .booster .holo { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: color-dodge; opacity: .16;
+    background: linear-gradient(125deg, #ff4fd8, #ffd84f 20%, #4fffb0 40%, #4fb8ff 60%, #b44fff 80%, #ff4fd8) 0 0 / 300% 300%;
+    animation: holoAnda 6s linear infinite; }
+  @keyframes holoAnda { to { background-position: 300% 300%; } }
+  /* logo no alto */
+  .booster .faixa-cima { position: absolute; top: 5%; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; }
+  .booster .faixa-cima img { width: 78%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+  /* serrilhado de baixo */
+  .booster .corpo::after { height: 9%; z-index: 3; background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 2px, rgba(0,0,0,.15) 2px 4px), var(--b2); }
+  .booster .luz { z-index: 4; }
+
+  /* ícone desenhado (SVG) no título da caixa, igual ao da aba */
+  .caixa h2 .ic-svg svg { width: 22px; height: 22px; fill: none; stroke: #FDAC2F; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* frase ao lado do nome + "cartas ganhas" discreto embaixo da barra */
+  .perfil .dados h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+  .frase-perfil { font-size: 15px; font-style: italic; font-weight: 700; color: #ffd27a; opacity: .9; letter-spacing: .2px; }
+  .cards-ganhos { display: block; margin-top: 6px; font-size: 12px; opacity: .45; }
+  /* @ da Twitch embaixo do nome */
+  .arroba-twitch { display: block; font-size: 13px; font-weight: 700; color: #b48cff; opacity: .85; margin: 0 0 6px; }
+  /* Editar perfil: campo do nome */
+  .nome-edit { display: flex; flex-direction: column; gap: 6px; max-width: 420px; margin: 4px auto 16px; text-align: left; }
+  .nome-edit label { font-weight: 800; font-size: 14px; }
+  .nome-edit input { font: inherit; font-size: 16px; padding: 10px 14px; border-radius: 12px; color: #fff;
+    background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.18); }
+  .nome-edit input:focus { outline: none; border-color: #FDAC2F; box-shadow: 0 0 0 3px rgba(253,172,47,.2); }
+  .nome-edit small { font-size: 12px; opacity: .6; }
+  /* foto de perfil de personagem: mostra o rosto (parte de cima da imagem da carta) */
+  .perfil .foto.personagem, .degrau .foto-mini { object-fit: cover; object-position: 50% 12%; }
+  /* Editar perfil: escolher a foto */
+  .fotos-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 10px; margin: 4px 0 16px; }
+  .foto-op { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 12px; cursor: pointer;
+    font: inherit; color: var(--creme); background: transparent; border: 1px solid transparent; transition: transform .2s, background .2s, border-color .2s; }
+  .foto-op img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; object-position: 50% 12%;
+    border: 2px solid rgba(255,255,255,.2); background: #0b1d45; }
+  .foto-op small { font-size: 11px; font-weight: 700; opacity: .75; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .foto-op:hover { transform: translateY(-2px); background: rgba(255,255,255,.05); }
+  .foto-op.sel { background: rgba(253,172,47,.15); border-color: rgba(253,172,47,.6); }
+  .foto-op.sel img { border-color: #FDAC2F; box-shadow: 0 0 14px rgba(253,172,47,.6); }
+  .foto-op.sel small { color: #ffd27a; opacity: 1; }
+  /* Editar perfil: lista de frases */
+  .frases-lista { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 14px; }
+  .frase-op { font: inherit; font-size: 13px; font-weight: 700; padding: 7px 14px; border-radius: 20px; cursor: pointer; color: var(--creme);
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); transition: transform .2s, border-color .2s, background .2s; }
+  button.frase-op { font-style: italic; }
+  button.frase-op:hover { transform: translateY(-2px); border-color: rgba(253,172,47,.5); }
+  .frase-op.sel { background: rgba(253,172,47,.2); border-color: #FDAC2F; color: #ffd27a; box-shadow: 0 0 12px rgba(253,172,47,.35); }
+  .frase-op.bloqueada { cursor: default; opacity: .4; font-weight: 600; border-style: dashed; }
+
+  /* ---------- Aba Missões ---------- */
+  .missoes-resumo { margin: 14px 0 4px; font-weight: 700; color: var(--suave); }
+  .missoes-resumo b { color: #ffd27a; font-size: 20px; }
+  .missoes-grupo { margin: 22px 0 10px; font-size: 18px; }
+  .missoes-grupo small { font-size: 13px; font-weight: 600; opacity: .55; margin-left: 6px; }
+  .missoes-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .missao { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 16px;
+    background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.08); transition: transform .3s, border-color .3s; }
+  .missao:hover { transform: translateY(-3px); border-color: rgba(123,77,255,.45); }
+  .missao-selo { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 16px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.15); }
+  .missao-info { flex: 1; min-width: 0; }
+  .missao-info > small { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; opacity: .5; }
+  .missao-info h3 { font-size: 16px; margin: 2px 0 4px; }
+  .missao-info p { font-size: 13px; opacity: .8; }
+  .missao-info p b { color: #ffd27a; }
+  .missao-barra { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 10px; }
+  .missao-barra i { display: block; height: 100%; background: linear-gradient(90deg, #7b4dff, #b48cff); }
+  .aba.ativa .missao-barra i { animation: enche 1.2s cubic-bezier(.2,.8,.3,1) .3s both; }
+  .missao-num { display: block; font-size: 11px; opacity: .6; margin-top: 4px; text-align: right; }
+  /* missão cumprida: borda e selo dourados */
+  .missao.feita { border-color: rgba(253,172,47,.45); background: linear-gradient(135deg, rgba(253,172,47,.1), rgba(0,0,0,.2)); }
+  .missao.feita .missao-selo { background: #FDAC2F; color: #3a2200; border-color: #FDAC2F; font-weight: 900; box-shadow: 0 0 14px rgba(253,172,47,.5); }
+  .missao.feita .missao-barra i { background: linear-gradient(90deg, #b8730a, #FDAC2F, #ffe08a); }
+
+  /* Editar perfil: títulos que dá para escolher */
+  .insig.escolhivel { cursor: pointer; transition: transform .2s, border-color .2s, background .2s; }
+  .insig.escolhivel:hover { transform: translateY(-2px); border-color: rgba(253,172,47,.5); }
+  .insig.escolhivel.sel { background: rgba(253,172,47,.2); border-color: #FDAC2F; box-shadow: 0 0 12px rgba(253,172,47,.35); }
+  .insig.escolhivel.sel::after { content: "✓"; margin-left: 2px; color: #FDAC2F; }
+
+  /* Como funciona: cartões sobem e acendem ao passar o mouse */
+  .como-item { transition: transform .3s, border-color .3s, box-shadow .3s; }
+  .como-item:hover { transform: translateY(-4px); border-color: rgba(123,77,255,.5); box-shadow: 0 10px 30px rgba(0,0,0,.3), 0 0 20px rgba(123,77,255,.15); }
+
+</style>
 </head>
 <body data-pagina="colecao">
 <header class="topo" id="topo"></header>
@@ -660,16 +879,19 @@
 
   <!-- Menu de abas (PC: gruda embaixo da barra do site / celular: barra embaixo da tela) -->
   <nav class="abas" id="abas">
-    <a href="#loja" data-aba="loja"><span>🛒</span>Lojinha</a>
-    <a href="#album" data-aba="album"><span>📖</span>Álbum</a>
-    <a href="#colecionadores" data-aba="colecionadores"><span>🏆</span>Colecionadores</a>
-    <a href="#como" data-aba="como"><span>❓</span>Como funciona</a>
+    <!-- ícones desenhados em linha (SVG) no lugar dos emojis -->
+    <a href="#loja" data-aba="loja"><span><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span>Lojinha</a>
+    <a href="#perfil" data-aba="perfil"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Perfil</a>
+    <a href="#album" data-aba="album"><span><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></span>Álbum</a>
+    <a href="#missoes" data-aba="missoes"><span><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>Missões</a>
+    <a href="#colecionadores" data-aba="colecionadores"><span><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg></span><b class="so-pc">Colecionadores</b><b class="so-cel">Ranking</b></a>
+    <a href="#como" data-aba="como"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.2" r=".6"/></svg></span><b class="so-pc">Como funciona</b><b class="so-cel">Ajuda</b></a>
   </nav>
 
   <!-- ABA: Lojinha -->
   <section class="aba" data-aba="loja">
     <div class="caixa">
-      <h2><span class="ic">🛒</span> Lojinha</h2>
+      <h2><span class="ic ic-svg" data-icone="carrinho"></span> Lojinha</h2>
       <div class="loja" id="loja"></div>
       <div class="chances" id="chances"></div>
       <div class="cc-aviso" id="aviso"></div>
@@ -677,20 +899,38 @@
     </div>
   </section>
 
+  <!-- ABA: Perfil (cartão, insígnias e vitrine — o seu, ou o de quem você clicou) -->
+  <section class="aba" data-aba="perfil">
+    <div class="caixa">
+      <h2><span class="ic ic-svg"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span> <span id="tituloPerfil">Meu perfil</span></h2>
+      <div id="voltarMeuPerfil"></div>
+      <div id="perfil"><p class="cc-vazio">Entre com a Twitch para ver o seu perfil.</p></div>
+    </div>
+  </section>
+
   <!-- ABA: Álbum (o seu, ou o de quem você clicou) -->
   <section class="aba" data-aba="album">
     <div class="caixa">
-      <h2><span class="ic">📖</span> <span id="tituloAlbum">Meu álbum</span></h2>
+      <h2><span class="ic ic-svg" data-icone="livro"></span> <span id="tituloAlbum">Meu álbum</span></h2>
       <div id="tempsAlbum" class="temps"></div>
       <div id="voltarMeu"></div>
       <div id="album"><p class="cc-vazio">Entre com a Twitch para ver o seu álbum.</p></div>
     </div>
   </section>
 
+  <!-- ABA: Missões (frases e títulos que dá para ganhar) -->
+  <section class="aba" data-aba="missoes">
+    <div class="caixa">
+      <h2><span class="ic ic-svg"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span> Missões</h2>
+      <p class="cc-dica" style="margin-top:6px">Cumpra as missões para liberar <b>frases</b> e <b>títulos</b>. Depois é só ir em <b>Perfil → Editar perfil</b> e escolher o que mostrar.</p>
+      <div id="missoes"><p class="cc-vazio">Carregando...</p></div>
+    </div>
+  </section>
+
   <!-- ABA: Colecionadores -->
   <section class="aba" data-aba="colecionadores">
     <div class="caixa">
-      <h2><span class="ic">🔍</span> Procurar colecionador</h2>
+      <h2><span class="ic ic-svg" data-icone="lupa"></span> Procurar colecionador</h2>
       <div class="linha">
         <input type="text" id="busca" list="nomes" placeholder="Nome da Twitch...">
         <datalist id="nomes"></datalist>
@@ -699,12 +939,12 @@
     </div>
     <div class="duas">
       <div class="caixa">
-        <h2><span class="ic">🏆</span> Maiores colecionadores</h2>
+        <h2><span class="ic ic-svg" data-icone="trofeu"></span> Maiores colecionadores</h2>
         <div class="cc-podio" id="podio"></div>
         <ul class="lista" id="ranking"></ul>
       </div>
       <div class="caixa">
-        <h2><span class="ic">✨</span> Últimos pacotes</h2>
+        <h2><span class="ic ic-svg" data-icone="brilho"></span> Últimos pacotes</h2>
         <ul class="lista" id="ultimos"></ul>
       </div>
     </div>
@@ -738,7 +978,7 @@
 </div>
 
 <script src="dados.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=20261205"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {   // tudo da coleção fica aqui dentro (separado do app.js do site)
@@ -802,7 +1042,7 @@ async function carregarBase() {
     // contagem até o fim da temporada
     if (TEMPORADA.fim) {
       const dias = Math.ceil((new Date(TEMPORADA.fim + "T23:59:59-03:00") - Date.now()) / 86400000);
-      $("#contagem").innerHTML = dias > 0 ? `⏳ A temporada acaba em <b>${dias} ${dias === 1 ? "dia" : "dias"}</b>` : `⌛ Temporada encerrada`;
+      $("#contagem").innerHTML = dias > 0 ? `${icone("ampulheta")} A temporada acaba em <b>${dias} ${dias === 1 ? "dia" : "dias"}</b>` : `${icone("ampulheta")} Temporada encerrada`;
     }
   }
   porId = Object.fromEntries(TODOS_CARDS.map(c => [c.id, c]));
@@ -847,13 +1087,13 @@ async function lerConta() {
 
 function desenharConta() {
   if (!eu) {
-    $("#conta").innerHTML = `<button class="cc-btn-twitch" id="btnEntrar">🟣 Entrar com a Twitch</button>`;
+    $("#conta").innerHTML = `<button class="cc-btn-twitch" id="btnEntrar">${icone("twitch")} Entrar com a Twitch</button>`;
     $("#btnEntrar").onclick = entrar;
     return;
   }
   $("#conta").innerHTML = `
     <span class="cc-chip">${eu.foto ? `<img src="${esc(eu.foto)}" alt="">` : ""}<b>@${esc(eu.nome)}</b></span>
-    <span class="pontos">🪙 ${meusPontos == null ? "…" : meusPontos.toLocaleString("pt-BR")} pontos</span>
+    <span class="pontos">${icone("moeda")} <b class="n">${meusPontos == null ? "…" : meusPontos.toLocaleString("pt-BR")}</b> pontos</span>
     <button class="btn-fraco" id="btnSair">Sair</button>`;
   $("#btnSair").onclick = sair;
 }
@@ -867,7 +1107,7 @@ function cardHTML(c, qtd, falta) {
       <span class="estrelas">${"★".repeat(ESTRELAS[c.raridade] || 1)}</span>
       ${qtd > 1 ? `<span class="qtd">x${qtd}</span>` : ""}
       ${natal ? `<span class="cc-neve"></span><span class="guirlanda"></span>` : ""}
-      <div class="info">${natal ? `<span class="natal-tag">🎄 EDIÇÃO DE NATAL</span>` : ""}<div class="nome">${falta ? "???" : esc(c.nome)}</div>
+      <div class="info">${natal ? `<span class="natal-tag">${icone("arvore")} EDIÇÃO DE NATAL</span>` : ""}<div class="nome">${falta ? "???" : esc(c.nome)}</div>
       ${falta ? "" : `<span class="pill r-${c.raridade}">${esc(RARIDADES[c.raridade]?.nome)}</span>`}</div>
       ${natal ? `<span class="monte"></span>` : ""}
       <span class="listra"></span>
@@ -917,7 +1157,12 @@ window.addEventListener("scroll", soltarTilt, { passive: true });
 
 /* ---------- Álbum + perfil ---------- */
 let albumAtual = null;     // { nick, conta, total, perfil, ehMeu }
-let editando = false, escolha = [];
+let editando = false, escolha = [], escolhaTit = [], escolhaFrase = "", escolhaAvatar = "", escolhaApelido = "";   // vitrine, títulos, frase, foto e nome sendo escolhidos
+// foto que aparece no perfil/pódio: a do personagem escolhido (imagem da carta) ou a da Twitch
+function fotoDoPerfil(p) {
+  const c = p?.avatar && TODOS_CARDS.find(c => c.id === p.avatar);
+  return c ? c.img : (p?.foto || "");
+}
 let albumTemp = null, albumNick = null;   // temporada e pessoa que o álbum está mostrando
 
 // Botões das temporadas em cima do álbum: (Temporada 1) (Temporada 2) ... + a próxima "em breve"
@@ -925,7 +1170,7 @@ function desenharTemps() {
   const prox = Math.max(0, ...TEMPORADAS.map(t => t.id)) + 1;
   $("#tempsAlbum").innerHTML = TEMPORADAS.map(t =>
     `<button class="temp-btn${t.id === albumTemp ? " ativa" : ""}" data-temp="${t.id}">Temporada ${t.id}<small>${esc(t.nome)}</small></button>`).join("")
-    + `<button class="temp-btn breve" disabled>Temporada ${prox}<small>🔒 Em breve</small></button>`;
+    + `<button class="temp-btn breve" disabled>Temporada ${prox}<small>${icone("cadeado")} Em breve</small></button>`;
   document.querySelectorAll("#tempsAlbum [data-temp]").forEach(b => b.onclick = () => {
     albumTemp = Number(b.dataset.temp);
     if (albumNick) mostrarAlbum(albumNick); else desenharTemps();
@@ -937,19 +1182,20 @@ async function mostrarAlbum(nick) {
   if (!nick || !TEMPORADA) return;
   albumNick = nick;
   desenharTemps();
-  $("#album").innerHTML = `<p class="cc-vazio">Carregando...</p>`;
+  $("#album").innerHTML = $("#perfil").innerHTML = `<p class="cc-vazio">Carregando...</p>`;
   const [col, pf, qtd] = await Promise.all([
     sb.from("coleta").select("card_id, temporada").eq("nick", nick).limit(10000),
-    sb.from("perfis").select("nick, nome, foto, destaques").eq("nick", nick).maybeSingle(),
+    sb.from("perfis").select("*").eq("nick", nick).maybeSingle(),   // * = inclui "titulos"
     // total de cartas ganhas (contado no banco: a lista acima vem no máximo com 1.000 linhas)
     sb.from("coleta").select("id", { count: "exact", head: true }).eq("nick", nick)
   ]);
   const todas = col.data || [];                                  // todas as temporadas (para as insígnias)
   const meus = todas.filter(r => r.temporada === albumTemp);     // só a temporada escolhida
-  if (!meus.length && !pf.data) { $("#album").innerHTML = `<p class="cc-vazio">@${esc(nick)} ainda não tem cards nesta temporada.</p>`; return; }
+  if (!meus.length && !pf.data) { $("#album").innerHTML = $("#perfil").innerHTML = `<p class="cc-vazio">@${esc(nick)} ainda não tem cards nesta temporada.</p>`; return; }
   const conta = {}; meus.forEach(r => conta[r.card_id] = (conta[r.card_id] || 0) + 1);
   albumAtual = { nick, conta, total: meus.length, perfil: pf.data, ehMeu: !!eu && eu.nick === nick,
-                 cards: TODOS_CARDS.filter(c => c.temporada === albumTemp), insig: insignias(todas, qtd.count ?? todas.length) };
+                 cards: TODOS_CARDS.filter(c => c.temporada === albumTemp), insig: insignias(todas, qtd.count ?? todas.length),
+                 frases: frasesDa(todas, qtd.count ?? todas.length), totalGeral: qtd.count ?? todas.length };
   editando = false;
   desenharAlbum();
 }
@@ -959,10 +1205,10 @@ async function mostrarAlbum(nick) {
 function insignias(todas, totalGanhas) {
   const ids = new Set(todas.map(r => r.card_id));
   const lista = [
-    { ico: "🎟️", nome: "Fundador", dica: "Tem carta da Temporada 1", tem: todas.some(r => r.temporada === 1) },
+    { id: "fundador", ico: icone("ingresso"), nome: "Fundador", dica: "Tem carta da Temporada 1", tem: todas.some(r => r.temporada === 1) },
     // insígnias por quantidade de cartas ganhas (somando todas as temporadas)
-    ...[[100, "📦"], [500, "🔥"], [1000, "💎"], [5000, "🚀"], [10000, "👑"]].map(([n, ico]) =>
-      ({ ico, nome: n.toLocaleString("pt-BR") + "+ cartas", dica: "Ganhou " + n.toLocaleString("pt-BR") + " cartas", tem: totalGanhas >= n })),
+    ...[[100, "caixa"], [500, "fogo"], [1000, "diamante"], [5000, "foguete"], [10000, "coroa"]].map(([n, ico]) =>
+      ({ id: "c" + n, ico: icone(ico), nome: n.toLocaleString("pt-BR") + "+ cartas", dica: "Ganhou " + n.toLocaleString("pt-BR") + " cartas", tem: totalGanhas >= n })),
   ];
   // uma insígnia de "completou" para cada temporada que já existe
   const completas = [];
@@ -970,9 +1216,46 @@ function insignias(todas, totalGanhas) {
     const daTemp = TODOS_CARDS.filter(c => c.temporada === t.id);
     const ok = daTemp.length > 0 && daTemp.every(c => ids.has(c.id));
     if (ok) completas.push(t.id);
-    lista.push({ ico: "🏆", nome: "Completou a T" + t.id, dica: "Juntou todas as cartas de " + t.nome, tem: ok });
+    lista.push({ id: "t" + t.id, ico: icone("trofeu"), nome: "Completou a T" + t.id, dica: "Juntou todas as cartas de " + t.nome, tem: ok });
   });
   return { lista, completas };
+}
+
+/* FRASES MARCANTES (aparecem ao lado do nome no perfil)
+   Cada frase é ganha ao cumprir uma MISSÃO. Para criar mais, copie uma linha e mude:
+     temp   = temporada da frase
+     frase  = o texto que aparece no perfil
+     missao = o que a pessoa precisa fazer (texto que aparece no "Editar perfil")
+     e UMA das regras: carta: "nome-da-carta" (com qtd: 2 = precisa de 2 cópias) | raridade: "lendario", qtd: 3 | total: 100 (cartas ganhas) | completa: true */
+const FRASES = [
+  { id: "j-forte",   temp: 1, frase: "Eu sou o mais forte.",            missao: "Consiga a carta do Gojo",          carta: "gojo" },
+  { id: "j-lugar",   temp: 1, frase: "Saiba o seu lugar.",              missao: "Consiga a carta do Sukuna",        carta: "sukuna" },
+  { id: "j-extra",   temp: 1, frase: "Isso já é hora extra.",           missao: "Consiga a carta do Nanami",        carta: "nanami" },
+  { id: "j-tipo",    temp: 1, frase: "Qual é o seu tipo de garota?",    missao: "Consiga a carta do Todo",          carta: "todo" },
+  { id: "j-jackpot", temp: 1, frase: "JACKPOT!",                        missao: "Consiga a carta do Hakari",        carta: "hakari" },
+  { id: "j-voce",    temp: 1, frase: "Eu sou você, e você sou eu.",     missao: "Consiga a Carta Especial do Itadori",   carta: "yuji-natal" },
+  { id: "j-jennifer",temp: 1, frase: "Gosto de garotas como Jennifer Lawrence.", missao: "Consiga 2 Cartas Especiais do Itadori", carta: "yuji-natal", qtd: 2 },
+  { id: "j-dominio", temp: 1, frase: "Expansão de Domínio.",            missao: "Junte as 3 cartas Lendárias",      raridade: "lendario", qtd: 3 },
+  { id: "j-cem",     temp: 1, frase: "Energia amaldiçoada no máximo.",  missao: "Ganhe 100 cartas",                 total: 100 },
+  { id: "j-honra",   temp: 1, frase: "Só eu sou digno de honra.",       missao: "Complete o álbum da Temporada 1",  completa: true },
+];
+// confere quais frases a pessoa já ganhou (a partir de todas as cartas dela)
+function frasesDa(todas, totalGanhas) {
+  const ids = new Set(todas.map(r => r.card_id));
+  return FRASES.filter(f => TEMPORADAS.some(t => t.id === f.temp)).map(f => {
+    const daTemp = TODOS_CARDS.filter(c => c.temporada === f.temp);
+    // atual/meta = progresso da missão (para a barrinha da aba Missões)
+    let atual = 0, meta = 1;
+    if (f.carta) {
+      const c = daTemp.find(c => c.id === f.carta) || daTemp.find(c => (c.img || "").includes("/" + f.carta + "."));
+      meta = f.qtd || 1;   // quantas cópias da carta precisa ter
+      atual = c ? todas.filter(r => r.card_id === c.id).length : 0;
+    } else if (f.raridade) { meta = f.qtd; atual = daTemp.filter(c => c.raridade === f.raridade && ids.has(c.id)).length; }
+    else if (f.total) { meta = f.total; atual = totalGanhas; }
+    else if (f.completa) { meta = daTemp.length || 1; atual = daTemp.filter(c => ids.has(c.id)).length; }
+    atual = Math.min(atual, meta);
+    return { ...f, atual, meta, tem: atual >= meta };
+  });
 }
 
 // Ordem do álbum: a carta Especial vem PRIMEIRO, depois o resto na ordem normal (#01, #02...)
@@ -985,47 +1268,111 @@ function desenharAlbum() {
   const completo = insig.completas.length > 0;   // completou alguma temporada → perfil dourado
   const tem = cards.filter(c => conta[c.id]).length;
   const pct = Math.round(tem / (cards.length || 1) * 100);
-  const nome = perfil?.nome || nick;
+  // nome que aparece: o apelido que a pessoa escolheu ou, se não escolheu, o nome da Twitch. Embaixo fica sempre o @ da Twitch.
+  const nome = (editando ? escolhaApelido : perfil?.apelido) || perfil?.nome || nick;
   // vitrine: as 3 cartas escolhidas (podem ser de qualquer temporada; o banco só aceita cartas que a pessoa tem)
   const dest = editando ? escolha : (perfil?.destaques || []).filter(id => porId[id]);
   const slots = [0, 1, 2].map(i => dest[i] ? cardHTML(porId[dest[i]], 0, false)
-    : `<div class="slot-vazio">${ehMeu ? "Clique em ✏️ Editar vitrine para escolher" : "—"}</div>`).join("");
+    : `<div class="slot-vazio">${ehMeu ? "Clique em " + icone("lapis") + " Editar perfil para escolher" : "—"}</div>`).join("");
   const botoes = !ehMeu ? "" : editando
-    ? `<button class="btn-ouro" id="btnSalvarVitrine">💾 Salvar vitrine</button><button class="btn-fraco" id="btnCancelarVitrine">Cancelar</button>`
-    : `<button class="btn-ouro" id="btnEditarVitrine">✏️ Editar vitrine</button>`;
+    ? `<button class="btn-ouro" id="btnSalvarVitrine">${icone("disquete")} Salvar perfil</button><button class="btn-fraco" id="btnCancelarVitrine">Cancelar</button>`
+    : `<button class="btn-ouro" id="btnEditarVitrine">${icone("lapis")} Editar perfil</button>`;
+  // títulos (insígnias): a pessoa escolhe até 3 dos que já ganhou.
+  // Se nunca escolheu (titulos vazio no banco), mostra todos os que ganhou.
+  const ganhos = insig.lista.filter(i => i.tem);
+  const salvos = Array.isArray(perfil?.titulos) ? perfil.titulos : null;
+  const mostrados = salvos ? salvos.map(id => ganhos.find(i => i.id === id)).filter(Boolean) : ganhos;
+  const insigHTML = (i, extra = "") => `<span class="insig${extra}" data-tit="${i.id}" title="${esc(i.dica)}"><b>${i.ico}</b>${esc(i.nome)}</span>`;
+  const titulosHTML = editando
+    ? `<p class="dica-editar">Títulos: clique para mostrar ou esconder (até 3). Os apagados você ainda não conquistou.</p>
+       <div class="insignias editando">${insig.lista.map(i => insigHTML(i,
+          !i.tem ? " apagada" : escolhaTit.includes(i.id) ? " escolhivel sel" : " escolhivel")).join("")}</div>`
+    : `<div class="insignias">${mostrados.map(i => insigHTML(i)).join("")}</div>`;
+  // foto de perfil: a foto de um personagem (imagem da carta, sem moldura) ou, se não escolheu, a da Twitch
+  const avatarId = editando ? escolhaAvatar : perfil?.avatar;
+  const fotoSrc = fotoDoPerfil({ ...perfil, avatar: avatarId });
+  const fotosPersonagens = [];   // uma opção por imagem (a Especial do Yuji usa a mesma imagem do Yuji)
+  TODOS_CARDS.filter(c => c.temporada === 1).forEach(c => { if (!fotosPersonagens.some(o => o.img === c.img)) fotosPersonagens.push(c); });
+  const fotosHTML = !editando ? "" : `
+    <div class="nome-edit">
+      <label for="inpApelido">Nome no perfil</label>
+      <input id="inpApelido" maxlength="24" autocomplete="off" placeholder="${esc(perfil?.nome || nick)}" value="${esc(escolhaApelido)}">
+      <small>Até 24 letras. Deixe vazio para usar o nome da Twitch. O @ da Twitch continua aparecendo embaixo.</small>
+    </div>
+    <p class="dica-editar">Foto de perfil: escolha um personagem da Temporada 1 (ou fique com a da Twitch).</p>
+    <div class="fotos-lista">
+      <button type="button" class="foto-op${!escolhaAvatar ? " sel" : ""}" data-avatar="" title="Foto da Twitch">
+        ${perfil?.foto || eu?.foto ? `<img src="${esc(perfil?.foto || eu.foto)}" alt="">` : ""}<small>Twitch</small></button>
+      ${fotosPersonagens.map(c => `<button type="button" class="foto-op${escolhaAvatar === c.id ? " sel" : ""}" data-avatar="${esc(c.id)}" title="${esc(c.nome)}">
+        <img src="${esc(c.img)}" alt=""><small>${esc(c.nome)}</small></button>`).join("")}
+    </div>`;
+  // frase marcante ao lado do nome (só as que a pessoa já liberou com as missões)
+  const frases = albumAtual.frases || [];
+  const fraseId = editando ? escolhaFrase : perfil?.frase;
+  const fraseObj = frases.find(f => f.id === fraseId && f.tem);
+  const frasesHTML = !editando ? "" : `
+    <p class="dica-editar">Frase: escolha uma para aparecer ao lado do seu nome. Cumpra as missões para liberar as outras.</p>
+    <div class="frases-lista">
+      <button type="button" class="frase-op${!escolhaFrase ? " sel" : ""}" data-frase="">Nenhuma</button>
+      ${frases.map(f => f.tem
+        ? `<button type="button" class="frase-op${escolhaFrase === f.id ? " sel" : ""}" data-frase="${f.id}">“${esc(f.frase)}”</button>`
+        : `<span class="frase-op bloqueada" title="Missão: ${esc(f.missao)}">${icone("cadeado")} ${esc(f.missao)}</span>`).join("")}
+    </div>`;
   // progresso de cada raridade
   const porRar = Object.keys(RARIDADES).map(k => {
     const totalK = cards.filter(c => c.raridade === k).length;
     const meusK = cards.filter(c => c.raridade === k && conta[c.id]).length;
     return totalK ? `<div class="item r-${k}"><span>${"★".repeat(ESTRELAS[k] || 1)} ${esc(RARIDADES[k].nome)}</span><b>${meusK}/${totalK}</b><div class="mini-barra"><i style="width:${Math.round(meusK / totalK * 100)}%"></i></div></div>` : "";
   }).join("");
-  $("#album").innerHTML = `
-    <div class="perfil${completo ? " completo" : ""}">
-      ${completo ? `<span class="selo-completo">🏆 ÁLBUM COMPLETO · ${insig.completas.map(t => "T" + t).join(" · ")}</span>` : ""}
-      ${perfil?.foto ? `<img class="foto" src="${esc(perfil.foto)}" alt="">` : `<div class="foto"></div>`}
-      <div class="dados">
-        <h3>@${esc(nome)} <small>· ${total} cards ganhos</small></h3>
-        <div><b>${tem}/${cards.length}</b> cards (${pct}%)<div class="barra"><i style="width:${pct}%"></i></div></div>
-      </div>
-      <div class="perfil-btns">${botoes}</div>
-    </div>
-    <div class="insignias">${insig.lista.filter(i => i.tem).map(i =>
-      `<span class="insig${i.tem ? "" : " apagada"}" title="${esc(i.dica)}"><b>${i.ico}</b>${esc(i.nome)}</span>`).join("")}</div>
-    <div class="vitrine-titulo">✦ VITRINE ✦</div>
-    <div class="vitrine-perfil">${slots}</div>
-    ${editando ? `<p class="dica-editar">Clique em até 3 cartas que você tem. Clique de novo para tirar.</p>` : ""}
-    <div class="por-rar">${porRar}</div>
-    <div class="cc-grade${editando ? " editando" : ""}">${ordemAlbum(cards).map(c => {
-      const pos = editando ? escolha.indexOf(c.id) : -1;
+  // grade com todas as cartas da temporada (no Perfil ela só aparece para escolher a vitrine)
+  const grade = ed => `<div class="cc-grade${ed ? " editando" : ""}">${ordemAlbum(cards).map(c => {
+      const pos = ed ? escolha.indexOf(c.id) : -1;
       return `<div class="slot-card${conta[c.id] ? " tenho" : ""}${pos >= 0 ? " sel" : ""}" data-card="${esc(c.id)}">
         ${pos >= 0 ? `<span class="escolhido">${pos + 1}</span>` : ""}${cardHTML(c, conta[c.id] || 0, !conta[c.id])}</div>`;
     }).join("")}</div>`;
+  // ABA PERFIL: cartão da pessoa, insígnias e vitrine
+  $("#perfil").innerHTML = `
+    <div class="perfil${completo ? " completo" : ""}">
+      ${completo ? `<span class="selo-completo">${icone("trofeu")} ÁLBUM COMPLETO · ${insig.completas.map(t => "T" + t).join(" · ")}</span>` : ""}
+      ${fotoSrc ? `<img class="foto${avatarId ? " personagem" : ""}" src="${esc(fotoSrc)}" alt="">` : `<div class="foto"></div>`}
+      <div class="dados">
+        <h3><span id="nomePerfil">${esc(nome)}</span>${fraseObj ? ` <span class="frase-perfil">“${esc(fraseObj.frase)}”</span>` : ""}</h3>
+        <span class="arroba-twitch">@${esc(nick)}</span>
+        <div><b>${tem}/${cards.length}</b> cards (${pct}%)<div class="barra"><i style="width:${pct}%"></i></div></div>
+        <span class="cards-ganhos">${total.toLocaleString("pt-BR")} cartas ganhas nesta temporada</span>
+      </div>
+      <div class="perfil-btns">${botoes}</div>
+    </div>
+    ${fotosHTML}
+    ${frasesHTML}
+    ${titulosHTML}
+    <div class="vitrine-titulo">✦ VITRINE ✦</div>
+    <div class="vitrine-perfil">${slots}</div>
+    ${editando ? `<p class="dica-editar">Vitrine: clique em até 3 cartas que você tem. Clique de novo para tirar.</p>${grade(true)}` : ""}`;
+  // ABA ÁLBUM: progresso por raridade + todas as cartas
+  $("#album").innerHTML = `<div class="por-rar">${porRar}</div>${grade(false)}`;
 
   if (!ehMeu) return;
   if (!editando) {
-    $("#btnEditarVitrine").onclick = () => { editando = true; escolha = dest.slice(); desenharAlbum(); };
+    $("#btnEditarVitrine").onclick = () => { editando = true; escolha = dest.slice(); escolhaTit = mostrados.map(i => i.id).slice(0, 3); escolhaFrase = fraseObj ? fraseObj.id : ""; escolhaAvatar = perfil?.avatar || ""; escolhaApelido = perfil?.apelido || ""; desenharAlbum(); };
     return;
   }
+  // nome: guarda o que a pessoa digita (sem redesenhar tudo, para não perder o cursor) e mostra no cartão na hora
+  $("#inpApelido").oninput = e => {
+    escolhaApelido = e.target.value;
+    $("#nomePerfil").textContent = escolhaApelido.trim() || perfil?.nome || nick;
+  };
+  // escolher a foto de perfil (só uma)
+  document.querySelectorAll(".fotos-lista button[data-avatar]").forEach(el => el.onclick = () => { escolhaAvatar = el.dataset.avatar; desenharAlbum(); });
+  // escolher a frase (só uma)
+  document.querySelectorAll(".frases-lista button[data-frase]").forEach(el => el.onclick = () => { escolhaFrase = el.dataset.frase; desenharAlbum(); });
+  // clicar num título liga/desliga (no máximo 3: o mais antigo sai)
+  document.querySelectorAll(".insignias.editando .escolhivel").forEach(el => el.onclick = () => {
+    const id = el.dataset.tit, i = escolhaTit.indexOf(id);
+    if (i >= 0) escolhaTit.splice(i, 1);
+    else { if (escolhaTit.length >= 3) escolhaTit.shift(); escolhaTit.push(id); }
+    desenharAlbum();
+  });
   $("#btnCancelarVitrine").onclick = () => { editando = false; desenharAlbum(); };
   $("#btnSalvarVitrine").onclick = salvarVitrine;
   document.querySelectorAll(".cc-grade.editando .slot-card.tenho").forEach(el => el.onclick = () => {
@@ -1040,9 +1387,9 @@ function desenharAlbum() {
 async function salvarVitrine() {
   const b = $("#btnSalvarVitrine"); b.disabled = true; b.textContent = "Salvando...";
   const { error } = await sb.from("perfis").upsert(
-    { user_id: eu.id, nick: eu.nick, nome: eu.nome, foto: eu.foto, destaques: escolha }, { onConflict: "user_id" });
-  if (error) { alert("Não deu para salvar: " + error.message); b.disabled = false; b.textContent = "💾 Salvar vitrine"; return; }
-  albumAtual.perfil = { ...(albumAtual.perfil || {}), nome: eu.nome, foto: eu.foto, destaques: escolha.slice() };
+    { user_id: eu.id, nick: eu.nick, nome: eu.nome, foto: eu.foto, destaques: escolha, titulos: escolhaTit, frase: escolhaFrase || null, avatar: escolhaAvatar || null, apelido: escolhaApelido.trim().slice(0, 24) || null }, { onConflict: "user_id" });
+  if (error) { alert("Não deu para salvar: " + error.message); b.disabled = false; b.innerHTML = icone("disquete") + " Salvar perfil"; return; }
+  albumAtual.perfil = { ...(albumAtual.perfil || {}), nome: eu.nome, foto: eu.foto, destaques: escolha.slice(), titulos: escolhaTit.slice(), frase: escolhaFrase || null, avatar: escolhaAvatar || null, apelido: escolhaApelido.trim().slice(0, 24) || null };
   editando = false;
   desenharAlbum();
 }
@@ -1054,38 +1401,43 @@ async function atualizarListas() {
     TEMPORADA ? sb.from("ultimos").select("nick, card_id, quando").eq("temporada", TEMPORADA.id).order("quando", { ascending: false }).limit(8) : { data: [] }
   ]);
   const lista = rk.data || [];
-  const medalhas = ["🥇", "🥈", "🥉"];
+  const medalhas = [icone("medalha", "ouro"), icone("medalha", "prata"), icone("medalha", "bronze")];
   // fotos do pódio (vêm dos perfis)
   const fotos = {};
   if (lista.length) {
-    const { data: pfs } = await sb.from("perfis").select("nick, foto").in("nick", lista.slice(0, 3).map(p => p.nick));
-    (pfs || []).forEach(p => fotos[p.nick] = p.foto);
+    const { data: pfs } = await sb.from("perfis").select("*").in("nick", lista.slice(0, 3).map(p => p.nick));
+    (pfs || []).forEach(p => fotos[p.nick] = fotoDoPerfil(p));   // personagem escolhido ou foto da Twitch
   }
   // pódio na ordem 2º, 1º, 3º
   $("#podio").innerHTML = [1, 0, 2].map(i => lista[i] ? `
     <div class="degrau p${i + 1}" data-nick="${esc(lista[i].nick)}">
       <div class="medalha">${medalhas[i]}</div>
       ${fotos[lista[i].nick] ? `<img class="foto-mini" src="${esc(fotos[lista[i].nick])}" alt="">` : ""}
-      <div class="nick">@${esc(lista[i].nick)}${lista[i].unicos >= CARDS.length ? " 🏆" : ""}</div>
+      <div class="nick">@${esc(lista[i].nick)}${lista[i].unicos >= CARDS.length ? " " + icone("trofeu", "ouro") : ""}</div>
       <div class="bloco">${lista[i].unicos}/${CARDS.length}</div>
     </div>` : `<div></div>`).join("");
   $("#podio").style.display = lista.length ? "" : "none";
   $("#ranking").innerHTML = lista.slice(3).map((p, i) =>
-    `<li data-nick="${esc(p.nick)}"><span class="pos">${i + 4}</span><span class="cc-quem">@${esc(p.nick)}${p.unicos >= CARDS.length ? ` <span class="trofeu">🏆 Completo</span>` : ""}<small>${p.unicos}/${CARDS.length} cards · ${p.total} ganhos</small></span></li>`).join("")
+    `<li data-nick="${esc(p.nick)}"><span class="pos">${i + 4}</span><span class="cc-quem">@${esc(p.nick)}${p.unicos >= CARDS.length ? ` <span class="trofeu">${icone("trofeu")} Completo</span>` : ""}<small>${p.unicos}/${CARDS.length} cards · ${p.total} ganhos</small></span></li>`).join("")
     || (lista.length ? "" : `<li class="cc-vazio">Ninguém abriu pacotes ainda. Seja o primeiro!</li>`);
   $("#ultimos").innerHTML = (ul.data || []).map(r => {
     const c = porId[r.card_id]; if (!c) return "";
     return `<li data-nick="${esc(r.nick)}"><img class="mini r-${c.raridade}" src="${esc(c.img)}" alt=""><span class="cc-quem">@${esc(r.nick)} tirou <b>${esc(c.nome)}</b><small>${new Date(r.quando).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span><span class="pill r-${c.raridade}">${esc(RARIDADES[c.raridade]?.nome)}</span></li>`;
   }).join("");
   $("#nomes").innerHTML = lista.map(p => `<option value="${esc(p.nick)}">`).join("");
-  document.querySelectorAll("[data-nick]").forEach(el => el.onclick = () => irPara("album", el.dataset.nick));
+  document.querySelectorAll("[data-nick]").forEach(el => el.onclick = () => irPara("perfil", el.dataset.nick));
 }
 
 /* ---------- Lojinha ---------- */
+// frente do pacote: raios girando + leque de cartas viradas + logo (sem personagem)
 function boosterHTML(p, grande) {
   return `<div class="booster b-${esc(p.id)}${grande ? " grande" : ""}">
       <div class="tampa"></div>
-      <div class="corpo"><img src="${LOGO}" alt=""><span class="rotulo">${p.cards} ${p.cards > 1 ? "CARDS" : "CARD"}</span><span class="luz"></span></div>
+      <div class="corpo">
+        <span class="raios"></span><span class="leque"><i></i><i></i><i></i></span><span class="holo"></span>
+        <div class="faixa-cima"><img src="${LOGO}" alt=""></div>
+        <span class="luz"></span>
+      </div>
     </div>`;
 }
 function falta(p) {
@@ -1100,22 +1452,22 @@ let abrindo = false;
 function desenharLoja() {
   $("#loja").innerHTML = PACOTES.map(p => {
     const f = falta(p);
-    const preco = p.preco === 0 ? "GRÁTIS" : p.preco == null ? "Em breve" : "🪙 " + p.preco.toLocaleString("pt-BR");
+    const preco = p.preco === 0 ? "GRÁTIS" : p.preco == null ? "Em breve" : icone("moeda") + " " + p.preco.toLocaleString("pt-BR");
     const semPontos = p.preco > 0 && meusPontos != null && meusPontos < p.preco;
     const usados = usadosHoje[p.id] || 0;
     const noLimite = eu && !ilimitado && p.limite_dia && usados >= p.limite_dia;
     const ev = !!p.evento_inicio, jaPegou = ev && pegouEvento && !ilimitado;
     const travado = !eu || f || p.preco == null || semPontos || noLimite || jaPegou || abrindo;
     const textoBtn = !eu ? "Entre para resgatar" : f ? "Aguarde" : p.preco == null ? "Em breve" : jaPegou ? "Você já pegou ✔" : noLimite ? "Limite de hoje atingido" : semPontos ? "Pontos insuficientes" : abrindo ? "Abrindo..." : "Resgatar";
-    const limiteTxt = ilimitado ? "♾️ Sem limite (teste)" : ev ? (p.evento_fim ? "⏰ Acaba às " + new Date(p.evento_fim).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "1 por pessoa")
+    const limiteTxt = ilimitado ? icone("infinito") + " Sem limite (teste)" : ev ? (p.evento_fim ? icone("relogio") + " Acaba às " + new Date(p.evento_fim).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "1 por pessoa")
       : eu && p.limite_dia ? `Hoje: ${usados}/${p.limite_dia}` : "";
     return `<div class="pacote ${esc(p.id)}${ev ? " cc-evento" : ""}">
-        ${ev ? `<span class="tag tag-evento">🎉 EVENTO</span>` : ""}
+        ${ev ? `<span class="tag tag-evento">${icone("festa")} EVENTO</span>` : ""}
         ${p.garante_raro ? `<span class="tag">RARO GARANTIDO</span>` : ""}
         ${boosterHTML(p, false)}
         <h3>${esc(p.nome)}</h3><p>${esc(p.texto)}</p>
         <div class="preco">${preco}</div>
-        <div class="espera${f ? " gratis-espera" : ""}" data-espera="${esc(p.id)}">${f ? "⏳ Liberado em " + tempoTexto(f) : limiteTxt}</div>
+        <div class="espera${f ? " gratis-espera" : ""}" data-espera="${esc(p.id)}">${f ? icone("ampulheta") + " Liberado em " + tempoTexto(f) : limiteTxt}</div>
         <button class="btn-ouro" data-pacote="${esc(p.id)}" ${travado ? "disabled" : ""}>${textoBtn}</button>
       </div>`;
   }).join("");
@@ -1127,7 +1479,7 @@ let esperando = new Set();
 setInterval(() => {
   PACOTES.forEach(p => {
     const f = falta(p), el = document.querySelector(`[data-espera="${p.id}"]`);
-    if (f && el) { el.textContent = "⏳ Liberado em " + tempoTexto(f); esperando.add(p.id); }
+    if (f && el) { el.innerHTML = icone("ampulheta") + " Liberado em " + tempoTexto(f); esperando.add(p.id); }
     else if (!f && esperando.has(p.id)) { esperando.delete(p.id); desenharLoja(); } // liberou: redesenha 1 vez
   });
 }, 1000);
@@ -1238,16 +1590,17 @@ $("#btnFechar").onclick = () => {
   $("#abertura").classList.remove("ativo");
   atualizarListas(); mostrarAlbum(eu.nick);
 };
-$("#btnBuscar").onclick = () => { const n = nomeLimpo($("#busca").value); if (n) irPara("album", n); };
+$("#btnBuscar").onclick = () => { const n = nomeLimpo($("#busca").value); if (n) irPara("perfil", n); };
 $("#busca").onkeydown = e => { if (e.key === "Enter") $("#btnBuscar").onclick(); };
 
 /* ---------- Abas ----------
-   Cada aba tem link: #loja, #album, #colecionadores, #como
-   Álbum de outra pessoa: #album/nick */
-const ABAS = ["loja", "album", "colecionadores", "como"];
+   Cada aba tem link: #loja, #perfil, #album, #colecionadores, #como
+   Perfil/álbum de outra pessoa: #perfil/nick e #album/nick */
+const ABAS = ["loja", "perfil", "album", "missoes", "colecionadores", "como"];
 function irPara(aba, nick) {
   nick = nomeLimpo(nick);
-  location.hash = aba === "album" && nick && (!eu || nick !== eu.nick) ? "album/" + encodeURIComponent(nick) : aba;
+  const daPessoa = aba === "album" || aba === "perfil";
+  location.hash = daPessoa && nick && (!eu || nick !== eu.nick) ? aba + "/" + encodeURIComponent(nick) : aba;
 }
 function abrirAbaDoLink() {
   const [aba0, quem0] = location.hash.replace("#", "").split("/");
@@ -1259,17 +1612,62 @@ function abrirAbaDoLink() {
   const abas = $("#abas");
   if (window.innerWidth > 760 && abas.getBoundingClientRect().top < 0) window.scrollTo({ top: abas.offsetTop - 10, behavior: "smooth" });
 
-  if (aba === "album") {
-    const quem = quem0 ? nomeLimpo(decodeURIComponent(quem0)) : "";
-    const outro = quem && (!eu || quem !== eu.nick);
+  // Perfil e Álbum mostram a mesma pessoa (a sua, ou a de quem você clicou)
+  const quem = (aba === "album" || aba === "perfil") && quem0 ? nomeLimpo(decodeURIComponent(quem0)) : "";
+  const outro = quem && (!eu || quem !== eu.nick);
+  // os links das abas Perfil/Álbum continuam na mesma pessoa
+  document.querySelector('.abas a[data-aba="perfil"]').href = outro ? "#perfil/" + encodeURIComponent(quem) : "#perfil";
+  document.querySelector('.abas a[data-aba="album"]').href = outro ? "#album/" + encodeURIComponent(quem) : "#album";
+  if (aba === "album" || aba === "perfil") {
     const nick = outro ? quem : eu?.nick;
     $("#tituloAlbum").textContent = outro ? "Álbum de @" + quem : "Meu álbum";
-    $("#voltarMeu").innerHTML = outro && eu ? `<button class="btn-fraco voltar" id="btnVoltarMeu">← Voltar para o meu álbum</button>` : "";
+    $("#tituloPerfil").textContent = outro ? "Perfil de @" + quem : "Meu perfil";
+    const voltar = id => outro && eu ? `<button class="btn-fraco voltar" id="${id}">← Voltar para o meu ${aba === "album" ? "álbum" : "perfil"}</button>` : "";
+    $("#voltarMeu").innerHTML = voltar("btnVoltarMeu");
+    $("#voltarMeuPerfil").innerHTML = voltar("btnVoltarMeuPerfil");
     if ($("#btnVoltarMeu")) $("#btnVoltarMeu").onclick = () => irPara("album");
-    if (!nick) $("#album").innerHTML = `<p class="cc-vazio">Entre com a Twitch (lá em cima) para ver o seu álbum.</p>`;
+    if ($("#btnVoltarMeuPerfil")) $("#btnVoltarMeuPerfil").onclick = () => irPara("perfil");
+    if (!nick) {
+      $("#album").innerHTML = `<p class="cc-vazio">Entre com a Twitch (lá em cima) para ver o seu álbum.</p>`;
+      $("#perfil").innerHTML = `<p class="cc-vazio">Entre com a Twitch (lá em cima) para ver o seu perfil.</p>`;
+    }
     else if (!albumAtual || albumAtual.nick !== nick) mostrarAlbum(nick);
   }
   if (aba === "como") desenharComo();
+  if (aba === "missoes") desenharMissoes();
+}
+
+/* ---------- Aba "Missões": frases e títulos que dá para ganhar, com o progresso de quem está logado ---------- */
+async function desenharMissoes() {
+  let todas = [], total = 0;
+  if (eu) {
+    const [col, qtd] = await Promise.all([
+      sb.from("coleta").select("card_id, temporada").eq("nick", eu.nick).limit(10000),
+      sb.from("coleta").select("id", { count: "exact", head: true }).eq("nick", eu.nick)
+    ]);
+    todas = col.data || []; total = qtd.count ?? todas.length;
+  }
+  const frases = frasesDa(todas, total);
+  const titulos = insignias(todas, total).lista;
+  const feitas = frases.filter(f => f.tem).length + titulos.filter(t => t.tem).length;
+  const cartao = (tem, topo, missao, premio, atual, meta) => `
+    <div class="missao${tem ? " feita" : ""}">
+      <span class="missao-selo">${tem ? "✓" : icone("cadeado")}</span>
+      <div class="missao-info">
+        <small>${topo}</small>
+        <h3>${missao}</h3>
+        <p>${premio}</p>
+        ${eu && meta > 1 ? `<div class="missao-barra"><i style="width:${Math.round(atual / meta * 100)}%"></i></div><small class="missao-num">${atual.toLocaleString("pt-BR")}/${meta.toLocaleString("pt-BR")}</small>` : ""}
+      </div>
+    </div>`;
+  $("#missoes").innerHTML = `
+    ${eu ? `<div class="missoes-resumo"><b>${feitas}</b> de ${frases.length + titulos.length} missões cumpridas</div>`
+         : `<p class="cc-vazio">Entre com a Twitch (lá em cima) para ver o seu progresso.</p>`}
+    <h3 class="missoes-grupo">Frases marcantes <small>aparecem ao lado do seu nome</small></h3>
+    <div class="missoes-grade">${frases.map(f => cartao(f.tem, "Temporada " + f.temp, esc(f.missao), `Libera a frase <b>“${esc(f.frase)}”</b>`, f.atual, f.meta)).join("")}</div>
+    <h3 class="missoes-grupo">Títulos <small>aparecem embaixo do seu perfil</small></h3>
+    <div class="missoes-grade">${titulos.map(t => cartao(t.tem, "Título", esc(t.dica), `Libera o título <b>${t.ico} ${esc(t.nome)}</b>`,
+      ...(t.id.startsWith("c") ? [Math.min(total, +t.id.slice(1)), +t.id.slice(1)] : [0, 1]))).join("")}</div>`;   // títulos "100+ cartas" etc. mostram o progresso
 }
 window.addEventListener("hashchange", abrirAbaDoLink);
 
@@ -1292,22 +1690,22 @@ function desenharComo() {
   const fim = TEMPORADA?.fim ? new Date(TEMPORADA.fim + "T12:00:00").toLocaleDateString("pt-BR") : "";
   const esp = RARIDADES.especial ? Number(RARIDADES.especial.chance).toLocaleString("pt-BR") + "%" : "";
   $("#comoFunciona").innerHTML = `
-    <h2><span class="ic">❓</span> Como funciona</h2>
+    <h2><span class="ic ic-svg">${icone("ajuda")}</span> Como funciona</h2>
     <div class="como-grade">
-      <div class="como-item"><h3>🎮 Pontos</h3>
+      <div class="como-item"><h3>${icone("controle")} Pontos</h3>
         <p>Assistindo à live na Twitch você ganha pontos do StreamElements. Entre aqui com a <b>mesma conta da Twitch</b> e use esses pontos para abrir pacotes.</p></div>
-      <div class="como-item"><h3>📦 Pacotes</h3><ul>${pacotes}</ul>
+      <div class="como-item"><h3>${icone("caixa")} Pacotes</h3><ul>${pacotes}</ul>
         <p style="margin-top:8px">O dia vira à meia-noite (horário de Brasília).</p></div>
-      <div class="como-item"><h3>✨ Raridades</h3>
+      <div class="como-item"><h3>${icone("brilho")} Raridades</h3>
         <table class="tabela-rar">${linhasRar}</table>
         <p style="margin-top:8px">A chance vale para cada carta do pacote, sorteada separadamente.</p></div>
-      <div class="como-item"><h3>🗓️ Temporadas</h3>
+      <div class="como-item"><h3>${icone("calendario")} Temporadas</h3>
         <p>Cada temporada dura cerca de 2 meses e tem um anime diferente.${TEMPORADA ? ` Agora: <b>${esc(TEMPORADA.nome)}</b>${fim ? `, até <b>${fim}</b>` : ""}.` : ""}
         Quando ela acaba, as cartas saem dos pacotes, mas as suas continuam guardadas.</p></div>
-      ${esp ? `<div class="como-item"><h3>🌈 Carta Especial</h3>
+      ${esp ? `<div class="como-item"><h3>${icone("arcoiris")} Carta Especial</h3>
         <p>Toda temporada tem <b>1 carta Especial</b>, ainda mais rara que as Lendárias (${esp} por carta). Ela tem moldura RGB e um visual único.</p></div>` : ""}
-      <div class="como-item"><h3>🖼️ Vitrine</h3>
-        <p>No seu álbum, clique em <b>✏️ Editar vitrine</b> e escolha 3 cartas para mostrar no seu perfil. Todo mundo pode ver o álbum e a vitrine de todo mundo.</p></div>
+      <div class="como-item"><h3>${icone("imagem")} Perfil e vitrine</h3>
+        <p>Na aba Perfil, clique em <b>${icone("lapis")} Editar perfil</b> e escolha até 3 cartas para a vitrine e até 3 títulos para mostrar. Todo mundo pode ver o perfil e o álbum de todo mundo.</p></div>
     </div>`;
 }
 
@@ -1338,7 +1736,7 @@ async function abrirCarta(id) {
   const { data } = await sb.from("ultimos").select("nick").eq("card_id", id).limit(5000);
   const n = new Set((data || []).map(r => r.nick)).size;
   $("#detalheQuem").textContent = n;
-  $("#detalheFrase").textContent = n === 0 ? "Ninguém tem essa ainda! Seja o primeiro 👀"
+  $("#detalheFrase").textContent = n === 0 ? "Ninguém tem essa ainda! Seja o primeiro!"
     : n === 1 ? "Só 1 pessoa tem essa!" : n <= 5 ? `Só ${n} pessoas têm essa!` : `${n} pessoas têm essa.`;
 }
 function fecharCarta() { $("#detalhe").classList.remove("cc-aberto"); }
@@ -1363,6 +1761,92 @@ document.addEventListener("click", e => {
   abrirAbaDoLink();
   sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !eu) lerConta().then(abrirAbaDoLink); });
 })();
+
+/* =====================================================================
+   ANIMAÇÕES DA PÁGINA (só visual; o estilo delas está no último <style>)
+   ===================================================================== */
+const semMovimento = false;   // (as outras animações da página também não desligam)
+
+// 1) Pílula que desliza até a aba ativa
+const abasNav = $("#abas");
+const luz = document.createElement("span");
+luz.className = "abas-luz";
+abasNav.prepend(luz);
+abasNav.classList.add("com-luz");
+function moverLuz() {
+  const a = abasNav.querySelector("a.ativa");
+  if (!a) return;
+  luz.style.width = a.offsetWidth + "px";
+  luz.style.height = a.offsetHeight + "px";
+  luz.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+}
+window.addEventListener("hashchange", () => requestAnimationFrame(moverLuz));
+window.addEventListener("resize", moverLuz);
+new MutationObserver(moverLuz).observe(abasNav, { subtree: true, attributes: true, attributeFilter: ["class"] });
+
+// 2) Itens entram em sequência: numera cada item novo (--i) quando a lista é desenhada
+const SEQ = ".pacote, .missao, .lista li, .como-item, .slot-card, .por-rar .item, .insig, .vitrine-perfil > *";
+function numerar() {
+  const grupos = new Map();
+  document.querySelectorAll(".aba " + SEQ.split(", ").join(", .aba ")).forEach(el => {
+    const pai = el.parentElement;
+    const n = grupos.get(pai) || 0;
+    grupos.set(pai, n + 1);
+    if (!el.classList.contains("entra-seq")) { el.classList.add("entra-seq"); el.style.setProperty("--i", n); }
+  });
+}
+if (!semMovimento) { numerar(); new MutationObserver(numerar).observe($("#conteudo"), { childList: true, subtree: true }); }
+
+// 3) Saldo de pontos: quando muda, o número conta até o valor novo
+let pontosAntes = null;
+new MutationObserver(() => {
+  const el = $("#conta .pontos");
+  if (!el || el.dataset.contando) return;
+  const novo = parseInt(el.textContent.replace(/\D/g, ""), 10);
+  if (isNaN(novo)) return;
+  const de = pontosAntes ?? 0;
+  pontosAntes = novo;
+  if (semMovimento || de === novo) return;
+  el.dataset.contando = "1";
+  el.classList.add("subiu");
+  const t0 = performance.now(), dur = 900;
+  (function passo(t) {
+    const p = Math.min(1, (t - t0) / dur), v = Math.round(de + (novo - de) * (1 - Math.pow(1 - p, 3)));
+    el.querySelector(".n").textContent = v.toLocaleString("pt-BR");
+    if (p < 1) requestAnimationFrame(passo);
+  })(t0);
+}).observe($("#conta"), { childList: true });
+
+// 4) Fundo com partículas de "energia" subindo devagar (roxo e dourado)
+if (!semMovimento) {
+  const cv = document.createElement("canvas");
+  cv.id = "ccFundo";
+  document.body.prepend(cv);
+  const ctx = cv.getContext("2d");
+  let W, H, pts = [];
+  function medir() {
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    const qtd = Math.round(Math.min(70, W * H / 22000));
+    pts = Array.from({ length: qtd }, () => nova(true));
+  }
+  function nova(qualquerAltura) {
+    return { x: Math.random() * W, y: qualquerAltura ? Math.random() * H : H + 10, r: 1 + Math.random() * 2.2,
+      v: .15 + Math.random() * .45, onda: Math.random() * 6.28, cor: Math.random() < .7 ? "150,110,255" : "253,190,90", a: .25 + Math.random() * .5 };
+  }
+  function desenhar() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pts) {
+      p.y -= p.v; p.onda += .01;
+      const x = p.x + Math.sin(p.onda) * 12;
+      if (p.y < -10) Object.assign(p, nova(false));
+      const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, p.r * 4);
+      g.addColorStop(0, `rgba(${p.cor},${p.a})`); g.addColorStop(1, `rgba(${p.cor},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, p.y, p.r * 4, 0, 6.28); ctx.fill();
+    }
+    requestAnimationFrame(desenhar);
+  }
+  medir(); addEventListener("resize", medir); desenhar();
+}
 })();
 </script>
 </body>
