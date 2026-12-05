@@ -302,6 +302,9 @@ h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; margin: 0; letter-sp
 .natal-boneco, .natal-presentes { position: fixed; bottom: 6px; z-index: 14; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
 .natal-boneco { left: 10px; width: 74px; padding: 0; border: 0; background: none; cursor: pointer;
   animation: boneco 4s ease-in-out infinite; transform-origin: 50% 100%; }
+/* área de toque invisível maior em volta do boneco e dos presentes (no celular o dedo errava e abria o post de trás) */
+.natal-boneco::before, .natal-presentes::before { content: ""; position: absolute; inset: -16px -12px -6px; }
+.natal-boneco, .natal-presentes { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* bola de neve que o boneco joga + mancha (splash) e respingos */
 .bola-neve { position: fixed; left: 0; top: 0; z-index: 65; width: 22px; height: 22px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle at 35% 30%, #fff 0, #e9f0ff 55%, #b9c9ea 100%); box-shadow: 0 4px 10px rgba(0,0,0,.35); }
@@ -346,7 +349,7 @@ h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; margin: 0; letter-sp
 @keyframes piadaResposta { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 /* no celular os enfeites ficam menores e não cobrem as abas de baixo da Coleção */
 @media (max-width: 760px) {
-  .natal-boneco { width: 48px; }
+  .natal-boneco { width: 56px; }
   .natal-presentes { width: 64px; }
   body[data-pagina="colecao"] .natal-boneco, body[data-pagina="colecao"] .natal-presentes { bottom: 84px; }
 }
