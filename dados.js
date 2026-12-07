@@ -96,7 +96,6 @@ const FOLGAS = {};
 const PLANILHA_VIDEOS = "";   // desligada: o site usa a lista VIDEOS abaixo
 
 const VIDEOS = [
-  { titulo: "Bachira & Charles -- OS MLK É LISO", link: "https://www.youtube.com/watch?v=EERl8rO4x1Y", status: "em-breve", detalhe: "02:17", patrocinadoPor: "Mimiii" },
   { titulo: "Akemy adestrou o chat com ASMR e fomos a loucura - Cortes do Jumentossauro", link: "https://www.youtube.com/watch?v=gZRUPM93OzY", status: "em-breve", detalhe: "17:00", patrocinadoPor: "Zard" },
   { titulo: "The Vampair Series – 1ª Temporada Completa (Legendas em Português)", link: "https://www.youtube.com/watch?v=TvlFOcTQbYA", status: "em-breve", detalhe: "23:21", patrocinadoPor: "Wally" },
   { titulo: "Mystery Skulls Animated - Ghost - MysteryBen27", link: "https://www.youtube.com/watch?v=YlEb3L1PIco", status: "em-breve", detalhe: "04:36", patrocinadoPor: "Wally" },
