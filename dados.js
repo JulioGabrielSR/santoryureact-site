@@ -96,7 +96,6 @@ const FOLGAS = {};
 const PLANILHA_VIDEOS = "";   // desligada: o site usa a lista VIDEOS abaixo
 
 const VIDEOS = [
-  { titulo: "DENJI (Chainsaw Man) - O QUE VOCÊ FEZ COMIGO | R3", link: "https://www.youtube.com/watch?v=gqpy7SxAAh8", status: "em-breve", detalhe: "02:56", patrocinadoPor: "R3" },
   { titulo: "Bachira & Charles -- OS MLK É LISO", link: "https://www.youtube.com/watch?v=EERl8rO4x1Y", status: "em-breve", detalhe: "02:17", patrocinadoPor: "Mimiii" },
   { titulo: "Akemy adestrou o chat com ASMR e fomos a loucura - Cortes do Jumentossauro", link: "https://www.youtube.com/watch?v=gZRUPM93OzY", status: "em-breve", detalhe: "17:00", patrocinadoPor: "Zard" },
   { titulo: "The Vampair Series – 1ª Temporada Completa (Legendas em Português)", link: "https://www.youtube.com/watch?v=TvlFOcTQbYA", status: "em-breve", detalhe: "23:21", patrocinadoPor: "Wally" },
