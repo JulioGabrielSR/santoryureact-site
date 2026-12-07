@@ -96,8 +96,6 @@ const FOLGAS = {};
 const PLANILHA_VIDEOS = "";   // desligada: o site usa a lista VIDEOS abaixo
 
 const VIDEOS = [
-  { titulo: "Maki (Jujutsu Kaisen) - Não sou Zenin | Ky", link: "https://www.youtube.com/watch?v=cdBiU-Weons", status: "em-breve", detalhe: "03:45", patrocinadoPor: "Leandro Observador" },
-  { titulo: "BRAT DISRESPECTS Crownless Hologram", link: "https://www.youtube.com/watch?v=j0yS_x764Uk", status: "em-breve", detalhe: "05:15", patrocinadoPor: "Daniel" },
   { titulo: "Every CGI Animation in 2024 | Naruto Mobile", link: "https://www.youtube.com/watch?v=onMGtiOlBEk", status: "em-breve", detalhe: "16:56", patrocinadoPor: "Lil_Raffs" },
   { titulo: "Casca Vazia - Akira Mukawa (Caminho para o Nada) | Aquiles RAP", link: "https://www.youtube.com/watch?v=6JiAdtBFjGo", status: "em-breve", detalhe: "02:53", patrocinadoPor: "Rubens" },
   { titulo: "Harry Potter e a Pedra Filosofal | Clipe do banquete de início do ano letivo | HBO Max", link: "https://www.youtube.com/watch?v=NFMLFo6HXOo", status: "em-breve", detalhe: "01:29", resgatadoPor: "SantoryuGustavo" },
