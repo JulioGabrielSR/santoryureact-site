@@ -96,8 +96,6 @@ const FOLGAS = {};
 const PLANILHA_VIDEOS = "";   // desligada: o site usa a lista VIDEOS abaixo
 
 const VIDEOS = [
-  { titulo: "Every CGI Animation in 2024 | Naruto Mobile", link: "https://www.youtube.com/watch?v=onMGtiOlBEk", status: "em-breve", detalhe: "16:56", patrocinadoPor: "Lil_Raffs" },
-  { titulo: "Casca Vazia - Akira Mukawa (Caminho para o Nada) | Aquiles RAP", link: "https://www.youtube.com/watch?v=6JiAdtBFjGo", status: "em-breve", detalhe: "02:53", patrocinadoPor: "Rubens" },
   { titulo: "Harry Potter e a Pedra Filosofal | Clipe do banquete de início do ano letivo | HBO Max", link: "https://www.youtube.com/watch?v=NFMLFo6HXOo", status: "em-breve", detalhe: "01:29", resgatadoPor: "SantoryuGustavo" },
   { titulo: "https://x.com/WW_BR_Official_/status/2119263652511613002", status: "em-breve", detalhe: "01:49", patrocinadoPor: "David" },
   { titulo: "Wuthering Waves EP3.8 — Lily - \"Lily Grace\"", link: "https://www.youtube.com/watch?v=hSSIe5SbksE", status: "em-breve", detalhe: "03:16", patrocinadoPor: "David" },
