@@ -58,20 +58,19 @@ const PLANILHA = {
    Dia sem live: deixe []  */
 const CRONOGRAMA = {
   segunda: [
-    { inicio: "11:30", fim: "16:30", titulo: "Invencível", tipo: "Animação", detalhe: "2 Temporada Episódio 06 até Episódio 08 + Especial Eve", patrocinadoPor: "Meta", capa: "capas/invencivel.jpg" }
+    { inicio: "11:30", fim: "16:30", titulo: "Reacts Patrocinados", tipo: "video", detalhe: "Vídeos da fila de patrocínios" }
   ],
   terca: [
-    { inicio: "11:30", fim: "16:30", titulo: "Gameplay Wuthering Waves", tipo: "jogo" },
-    { inicio: "11:30", fim: "16:30", titulo: "Gameplay GTA 6", tipo: "jogo" }
+    { inicio: "11:30", fim: "16:30", titulo: "Your Lie in April", tipo: "anime", detalhe: "Episódio 01 até Episódio 08", capa: "capas/your-lie-in-april.jpg" }
   ],
   quarta: [
-    { inicio: "11:30", fim: "16:30", titulo: "Gameplay GTA 6", tipo: "jogo" }
+    { inicio: "11:30", fim: "16:30", titulo: "Your Lie in April", tipo: "anime", detalhe: "Episódio 09 até Episódio 15", capa: "capas/your-lie-in-april.jpg" }
   ],
   quinta: [
-    { inicio: "11:30", fim: "16:30", titulo: "Gameplay GTA 6", tipo: "jogo" }
+    { inicio: "11:30", fim: "16:30", titulo: "Your Lie in April", tipo: "anime", detalhe: "Episódio 16 até Episódio 22", capa: "capas/your-lie-in-april.jpg" }
   ],
   sexta: [
-    { inicio: "11:30", fim: "16:30", titulo: "Reacts Patrocinados", tipo: "video", detalhe: "Vídeos da fila de patrocínios" }
+    { inicio: "11:30", fim: "16:30", titulo: "Gameplay GTA VI", tipo: "jogo" }
   ],
   sabado: [],
   domingo: []
