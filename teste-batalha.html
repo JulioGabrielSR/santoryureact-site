@@ -6,577 +6,1861 @@
 <meta name="robots" content="noindex, nofollow">   <!-- página de teste escondida: não aparece no Google -->
 <title>TESTE • Batalha de Cards • SantoryuReact</title>
 <!--
-  PÁGINA DE TESTE DA BATALHA 1v1 (5 cartas). Não usa o Supabase: a coleção é SIMULADA.
-  Tudo fica neste arquivo:
-    CARTAS   → atributos (atq, def, vida) e habilidade de cada carta
-    COMBOS   → bônus quando certas cartas estão no mesmo time
-    batalhar → as regras da luta (gera a lista de "passos" que a animação mostra)
-  Regras: nível = nº de cópias (máx. 10), +4% por nível; no nível 5 a habilidade fica mais forte.
+  PÁGINA DE TESTE DA BATALHA (5 cartas, POR TURNOS). Não usa o Supabase: a coleção é SIMULADA.
+  Onde mexer:
+    CARTAS  → atributos (atq, def, vida, vel), descrição, PASSIVA, TÉCNICA e ULTIMATE de cada carta
+    COMBOS  → bônus quando certas cartas estão no mesmo time
+    criarJogo → as regras da luta
+  Regras: a cada turno você escolhe: Golpe, Técnica (tem recarga), Ultimate (precisa de 100 de energia),
+          Defender (leva metade do dano e ganha energia) ou Trocar de carta.
+          Nível = nº de cópias (máx. 10), +0,5% por nível. No Nv 5 a passiva fica 15% mais forte.
           A 1ª carta do time é a da frente (tanque): +10% de defesa.
+  Este mesmo arquivo serve para teste-colecao/ (no PC) e para o site (teste-batalha.html).
 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --azul: #081B40; --creme: #FBE8CF; --dourado: #FDAC2F; --verde: #3ddc84; --vermelho: #ff4d5e; }
+  /* =====================================================================
+     VISUAL "JOGO PROFISSIONAL"
+     Fontes: Russo One (títulos) + Rajdhani (textos). Cores da marca: azul e dourado.
+     ===================================================================== */
+  :root {
+    --azul: #081B40; --fundo: #050b1f; --creme: #FBE8CF; --dourado: #FDAC2F; --dourado2: #ffd27a;
+    --verde: #3ddc84; --vermelho: #ff4d5e; --roxo: #9b6bff; --ciano: #4ad8ff;
+    --vidro: linear-gradient(160deg, rgba(22,40,92,.78), rgba(8,14,40,.88));
+    --borda: rgba(140,170,255,.18);
+    --titulo: "Russo One", "Segoe UI", sans-serif;
+    --texto: "Rajdhani", system-ui, "Segoe UI", sans-serif;
+  }
   * { box-sizing: border-box; margin: 0; }
-  body { font-family: system-ui, "Segoe UI", sans-serif; background: radial-gradient(ellipse at top, #12306b, var(--azul) 60%); color: var(--creme); min-height: 100vh; }
-  header { padding: 18px 20px; text-align: center; }
-  header h1 { font-size: 28px; } header h1 b { color: var(--dourado); }
-  header p { opacity: .75; font-size: 14px; margin-top: 4px; }
-  main { max-width: 1100px; margin: 0 auto; padding: 0 14px 60px; }
-  .caixa { background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-  .caixa h2 { font-size: 19px; margin-bottom: 12px; padding-left: 10px; border-left: 4px solid var(--dourado); }
-  .dica { font-size: 13px; opacity: .7; margin: -6px 0 12px; }
-  button { font: inherit; cursor: pointer; }
-  .btn { background: var(--dourado); color: var(--azul); border: 0; border-radius: 12px; padding: 12px 22px; font-weight: 900; font-size: 16px; }
-  .btn:disabled { opacity: .4; cursor: not-allowed; }
-  .btn.fraco { background: transparent; color: var(--creme); border: 2px solid rgba(255,255,255,.3); }
+  html { scrollbar-color: #2b3f7a #050b1f; }
+  body { overflow-x: hidden; font-family: var(--texto); font-weight: 600; font-size: 15px; background: var(--fundo); color: var(--creme); min-height: 100vh; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  b, strong { font-weight: 700; }
 
-  /* raridades */
-  .r-comum { --cor: #c9c3b8; } .r-raro { --cor: #4aa3ff; } .r-epico { --cor: #b26bff; } .r-lendario { --cor: #FDAC2F; }
-  .r-especial { --cor: #ff5fa2; }
+  /* ---------- FUNDO ANIMADO ---------- */
+  .fundo { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(ellipse at 50% -10%, #173b8a 0%, #0a1a45 35%, #050b1f 70%); }
+  .fundo .grade-fundo { position: absolute; inset: -50%; opacity: .5;
+    background-image: linear-gradient(rgba(90,130,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(90,130,255,.07) 1px, transparent 1px);
+    background-size: 46px 46px; transform: perspective(600px) rotateX(55deg) translateY(10%); animation: gradeAnda 14s linear infinite;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 70%); }
+  @keyframes gradeAnda { to { background-position: 0 46px; } }
+  .fundo .brilho { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .45; animation: flutua 16s ease-in-out infinite alternate; }
+  .fundo .b1 { width: 520px; height: 520px; left: -140px; top: 20%; background: #2a52d8; }
+  .fundo .b2 { width: 460px; height: 460px; right: -120px; top: 45%; background: #7a2bd8; animation-delay: -6s; }
+  .fundo .b3 { width: 380px; height: 380px; left: 40%; top: -160px; background: #fdac2f; opacity: .18; animation-delay: -3s; }
+  @keyframes flutua { to { transform: translate(60px, -40px) scale(1.15); } }
 
-  /* mini carta (coleção e time) */
-  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-  .mini { position: relative; aspect-ratio: 2/3; border-radius: 10px; overflow: hidden; border: 3px solid var(--cor); background: #0b1d45; cursor: pointer; transition: transform .15s; }
-  .mini:hover { transform: translateY(-3px); }
+  /* ---------- TOPO ---------- */
+  header.topo { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 22px;
+    background: linear-gradient(180deg, rgba(5,11,31,.95), rgba(5,11,31,.75)); backdrop-filter: blur(10px); border-bottom: 1px solid var(--borda);
+    box-shadow: 0 8px 30px rgba(0,0,0,.35); }
+  header.topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--dourado), transparent); opacity: .6; }
+  .marca { display: flex; align-items: center; gap: 12px; }
+  .emblema { width: 46px; height: 46px; display: grid; place-items: center; font-size: 22px; color: var(--azul);
+    background: linear-gradient(135deg, var(--dourado2), var(--dourado) 50%, #c26b00); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    filter: drop-shadow(0 0 10px rgba(253,172,47,.6)); }
+  .marca h1 { font-family: var(--titulo); font-weight: 400; font-size: 22px; letter-spacing: 1px; line-height: 1; }
+  .marca h1 span { color: var(--dourado); }
+  .marca small { display: block; font-size: 12px; letter-spacing: 2px; opacity: .6; text-transform: uppercase; margin-top: 3px; }
+  .perfil { display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; border: 1px solid var(--borda); border-radius: 40px; background: rgba(255,255,255,.04); }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; background: linear-gradient(135deg, #2a52d8, #7a2bd8); border: 2px solid var(--dourado); flex-shrink: 0; }
+  .perfil b { display: block; font-size: 15px; line-height: 1.1; }
+  .perfil span { font-size: 12px; color: var(--dourado); letter-spacing: 1px; text-transform: uppercase; }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 16px 70px; }
+
+  /* ---------- PAINÉIS COM CANTOS DE HUD ---------- */
+  .painel-jogo { position: relative; background: var(--vidro); border: 1px solid var(--borda); border-radius: 10px; padding: 18px; margin-bottom: 18px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); backdrop-filter: blur(8px); }
+  .painel-jogo::before, .painel-jogo::after { content: ""; position: absolute; width: 22px; height: 22px; pointer-events: none; border: 2px solid var(--dourado); }
+  .painel-jogo::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+  .painel-jogo::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
+  .cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .cab h2 { font-family: var(--titulo); font-weight: 400; font-size: 19px; letter-spacing: 1.5px; display: flex; align-items: center; gap: 10px; }
+  .cab h2 i { font-style: normal; font-size: 12px; color: var(--azul); background: var(--dourado); padding: 3px 7px; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+  .cab h2 small { font-family: var(--texto); font-size: 13px; opacity: .55; letter-spacing: 0; }
+
+  /* ---------- BOTÕES ---------- */
+  .btn { position: relative; overflow: hidden; border: 0; padding: 13px 26px; font-family: var(--titulo); font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--azul); background: linear-gradient(180deg, #ffd27a, var(--dourado) 55%, #e08a10);
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); transition: transform .15s, filter .2s; }
+  .btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); transition: left .5s; }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1) drop-shadow(0 6px 14px rgba(253,172,47,.45)); }
+  .btn:hover:not(:disabled)::after { left: 120%; }
+  .btn:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+  .btn:disabled { filter: grayscale(.8) brightness(.6); cursor: not-allowed; }
+  .btn.fraco { color: var(--creme); background: linear-gradient(180deg, rgba(80,110,200,.35), rgba(30,50,110,.5)); }
+  .btn.fraco:hover:not(:disabled) { filter: brightness(1.25); }
+  .btn.grande-btn { font-size: 20px; padding: 16px 40px; }
+  .btn-principal:not(:disabled) { animation: chamaBtn 2s ease-in-out infinite; }
+  @keyframes chamaBtn { 50% { filter: brightness(1.15) drop-shadow(0 0 14px rgba(253,172,47,.7)); } }
+
+  /* ---------- RARIDADES ---------- */
+  .r-comum { --cor: #b9c0cc; --cor2: #6c7385; } .r-raro { --cor: #4aa3ff; --cor2: #1d5bb8; } .r-epico { --cor: #b26bff; --cor2: #6a2bd1; }
+  .r-lendario { --cor: #FDAC2F; --cor2: #b86a00; } .r-especial { --cor: #ff5fa2; --cor2: #b8236a; }
+  .tag-rar { display: inline-block; background: var(--cor); color: var(--azul); font-family: var(--titulo); font-size: 11px; padding: 3px 10px; letter-spacing: 1px; text-transform: uppercase;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+
+  /* ---------- MINI CARTA ---------- */
+  .mini { position: relative; aspect-ratio: 2/3; border-radius: 10px; overflow: hidden; cursor: pointer; background: #0b1d45;
+    border: 3px solid var(--cor); box-shadow: 0 6px 16px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.15);
+    transition: transform .22s cubic-bezier(.2,1.3,.5,1), box-shadow .22s, filter .2s; }
+  .mini::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: 7px;
+    background: linear-gradient(135deg, rgba(255,255,255,.22), transparent 35%, transparent 70%, rgba(255,255,255,.08)); }
+  .grade .mini:hover, .time .mini:hover { transform: translateY(-6px) perspective(500px) rotateX(6deg) scale(1.04); box-shadow: 0 14px 30px color-mix(in srgb, var(--cor) 45%, transparent), 0 0 0 1px var(--cor); }
+  .mini.sel { box-shadow: 0 0 0 3px #fff, 0 0 26px color-mix(in srgb, var(--cor) 80%, transparent); transform: translateY(-4px); }
   .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .mini .nm { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 5px 5px; font-size: 11px; font-weight: 800; background: linear-gradient(transparent, rgba(5,15,40,.95)); }
-  .mini .nv { position: absolute; top: 4px; right: 4px; font-size: 10px; font-weight: 900; background: var(--cor); color: var(--azul); padding: 1px 6px; border-radius: 8px; }
-  .mini.no-time { opacity: .35; }
-  .mini.no-time::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: var(--dourado); }
-  .r-especial.mini { border-image: linear-gradient(45deg, #ff5fa2, #ffd84a, #4affb4, #4aa3ff) 1; }
+  .mini .nm { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 22px 6px 6px; font-size: 13px; font-weight: 700; line-height: 1.05;
+    background: linear-gradient(transparent, rgba(4,10,30,.75) 40%, rgba(4,10,30,.97)); text-shadow: 0 1px 3px #000; }
+  .mini .estrelas { display: block; font-size: 9px; letter-spacing: 1px; color: var(--cor); margin-bottom: 1px; }
+  .mini .nv { position: absolute; top: 5px; right: 5px; z-index: 3; font-family: var(--titulo); font-size: 10px; color: var(--azul); background: var(--cor); padding: 2px 6px;
+    clip-path: polygon(4px 0, 100% 0, 100% 100%, 0 100%, 0 4px); }
+  .mini .no { position: absolute; top: 5px; left: 5px; z-index: 3; font-family: var(--titulo); font-size: 11px; background: var(--dourado); color: var(--azul); width: 22px; height: 22px;
+    display: grid; place-items: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .mini.no-time img { filter: brightness(.45) saturate(.6); }
+  .mini.no-time::after { content: "NO DECK"; position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-12deg); z-index: 3; font-family: var(--titulo); font-size: 11px;
+    letter-spacing: 1px; color: var(--azul); background: var(--dourado); padding: 2px 8px; }
+  .mini.r-especial { animation: rgb 3s linear infinite; }
+  .mini.r-lendario { box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 14px rgba(253,172,47,.35); }
+  @keyframes rgb { 0% { border-color: #ff5fa2; } 33% { border-color: #ffd84a; } 66% { border-color: #4affb4; } 100% { border-color: #ff5fa2; } }
 
-  /* time (5 lugares) */
-  .time { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 620px; }
-  .slot { aspect-ratio: 2/3; border: 2px dashed rgba(255,255,255,.25); border-radius: 10px; display: grid; place-items: center; font-size: 13px; opacity: .8; position: relative; }
-  .slot .mini { width: 100%; height: 100%; }
-  .slot .pos { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: var(--azul); border: 1px solid rgba(255,255,255,.3); border-radius: 8px; font-size: 10px; padding: 0 6px; z-index: 2; white-space: nowrap; }
-  .combos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .combo { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: rgba(255,255,255,.08); opacity: .5; }
-  .combo.on { background: var(--dourado); color: var(--azul); opacity: 1; font-weight: 800; }
-  .info-carta { margin-top: 12px; font-size: 13px; min-height: 36px; opacity: .9; }
-  .info-carta b { color: var(--dourado); }
+  /* ================= MONTAR O DECK ================= */
+  .deck-corpo { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: start; }
+  .time { display: grid; grid-template-columns: repeat(5, 118px); gap: 14px; padding: 12px 0 18px; }
+  .slot { position: relative; aspect-ratio: 2/3; border-radius: 10px; display: grid; place-items: center; text-align: center;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 10px, transparent 10px 20px), rgba(0,0,0,.25);
+    border: 2px dashed rgba(140,170,255,.28); color: rgba(255,255,255,.35); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; transition: border-color .2s; }
+  .slot:has(.mini) { border-style: solid; border-color: transparent; }
+  .slot .vazio-ic { font-size: 28px; display: block; opacity: .5; margin-bottom: 2px; }
+  .slot .pos { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); z-index: 4; white-space: nowrap; font-family: var(--titulo); font-size: 10px; letter-spacing: 1px;
+    color: var(--creme); background: #0e1e4d; border: 1px solid var(--borda); padding: 2px 8px; }
+  .slot:first-child .pos { background: var(--dourado); color: var(--azul); border-color: var(--dourado); }
+  .slot .mini { position: absolute; inset: 0; }
+  .slot .ctrl { position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; z-index: 4; opacity: 0; transition: opacity .2s; }
+  .slot:hover .ctrl, .slot:focus-within .ctrl { opacity: 1; }
+  .slot .ctrl button { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--borda); background: #0d1f4a; font-size: 11px; padding: 0; }
+  .slot .ctrl button:hover { background: var(--dourado); color: var(--azul); }
+  .slot .ctrl button[data-rm]:hover { background: var(--vermelho); color: #fff; }
+  .deck-info { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .poder { background: rgba(0,0,0,.25); border: 1px solid var(--borda); border-radius: 8px; padding: 10px 14px; }
+  .poder .linha { display: flex; justify-content: space-between; align-items: baseline; }
+  .poder span { font-size: 12px; letter-spacing: 2px; opacity: .7; }
+  .poder b { font-family: var(--titulo); font-size: 28px; color: var(--dourado); text-shadow: 0 0 16px rgba(253,172,47,.5); }
+  .poder-barra { height: 8px; background: rgba(0,0,0,.5); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .poder-barra i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff6b4a, var(--dourado), #fff3a0); transition: width .5s cubic-bezier(.2,1,.3,1); box-shadow: 0 0 10px var(--dourado); }
+  .regra-raras { display: flex; gap: 8px; flex-wrap: wrap; }
+  .regra-raras .gema { display: flex; align-items: center; gap: 6px; font-size: 13px; padding: 5px 12px; border-radius: 20px; background: rgba(0,0,0,.3); border: 1px solid var(--borda); }
+  .regra-raras .gema i { width: 10px; height: 10px; transform: rotate(45deg); background: var(--cor); box-shadow: 0 0 8px var(--cor); }
+  .regra-raras .gema.cheio { border-color: var(--cor); }
+  .regra-raras .gema.bloq { opacity: .4; text-decoration: line-through; }
+  .mini-tit { font-size: 12px; letter-spacing: 2px; opacity: .6; text-transform: uppercase; margin-bottom: -6px; }
+  .combos { display: flex; flex-wrap: wrap; gap: 6px; }
+  .combo { font-size: 12px; padding: 4px 11px; border-radius: 4px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); opacity: .5; }
+  .combo.on { background: linear-gradient(90deg, var(--dourado), var(--dourado2)); color: var(--azul); opacity: 1; border-color: transparent; box-shadow: 0 0 14px rgba(253,172,47,.5); animation: comboOn .5s cubic-bezier(.2,1.5,.5,1); }
+  @keyframes comboOn { from { transform: scale(.7); } }
+  .deck-botoes { display: flex; gap: 10px; flex-wrap: wrap; }
+  .dica { font-size: 13px; opacity: .6; line-height: 1.4; }
 
-  /* arena */
+  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
+  .busca { flex: 1; max-width: 280px; min-width: 160px; padding: 9px 14px; border-radius: 6px; border: 1px solid var(--borda); background: rgba(0,0,0,.35); outline: none; font-weight: 600; }
+  .busca:focus { border-color: var(--dourado); box-shadow: 0 0 0 3px rgba(253,172,47,.2); }
+  .filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .filtros button { border: 1px solid var(--borda); background: rgba(0,0,0,.25); padding: 6px 14px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); transition: background .2s; }
+  .filtros button small { opacity: .6; margin-left: 4px; }
+  .filtros button:hover { background: rgba(255,255,255,.08); }
+  .filtros button.on { background: var(--dourado); color: var(--azul); border-color: var(--dourado); }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 14px; }
+  .grade .vazio-busca { grid-column: 1 / -1; text-align: center; padding: 30px; opacity: .6; }
+
+  /* PAINEL INFORMATIVO */
+  .painel { position: sticky; top: 86px; background: linear-gradient(170deg, rgba(20,38,90,.97), rgba(6,12,34,.98)); border: 1px solid color-mix(in srgb, var(--cor, #8aa) 55%, transparent);
+    border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.55), 0 0 40px color-mix(in srgb, var(--cor, #000) 18%, transparent); }
+  .painel .vazio { padding: 60px 24px; text-align: center; opacity: .6; font-size: 15px; line-height: 1.5; }
+  .painel .vazio .grande-ic { font-size: 44px; display: block; margin-bottom: 10px; opacity: .8; }
+  .painel .arte { position: relative; height: 270px; overflow: hidden; }
+  .painel .arte img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; animation: zoomArte 8s ease-in-out infinite alternate; }
+  @keyframes zoomArte { to { transform: scale(1.08); } }
+  .painel .arte::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--cor) 45%, transparent), transparent 60%); }
+  .painel .arte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(6,12,34,1)); }
+  .painel .arte .titulo { position: absolute; left: 18px; right: 18px; bottom: 12px; z-index: 2; }
+  .painel .arte h3 { font-family: var(--titulo); font-weight: 400; font-size: 32px; line-height: 1.05; text-shadow: 0 3px 10px #000; margin-top: 6px; }
+  .painel .fechar { position: absolute; top: 12px; right: 12px; z-index: 3; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.6); font-size: 16px; display: none; }
+  .painel .corpo { padding: 6px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .painel .desc { font-size: 14px; opacity: .8; line-height: 1.45; font-weight: 500; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.06); border-radius: 6px; padding: 7px 10px; }
+  .stat .topo-stat { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 1px; opacity: .85; }
+  .stat .v { font-family: var(--titulo); font-size: 15px; opacity: 1; }
+  .stat .b { height: 5px; background: rgba(255,255,255,.08); border-radius: 3px; overflow: hidden; margin-top: 5px; }
+  .stat .b i { display: block; height: 100%; border-radius: 3px; }
+  .hab-box { position: relative; display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: start; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
+    border-left: 3px solid var(--c); border-radius: 6px; padding: 9px 11px; }
+  .hab-box .ic { width: 38px; height: 38px; display: grid; place-items: center; font-size: 18px; border-radius: 8px; background: color-mix(in srgb, var(--c) 22%, transparent); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); }
+  .hab-box .tp { font-size: 11px; letter-spacing: 1.5px; color: var(--c); text-transform: uppercase; }
+  .hab-box b { display: block; font-size: 16px; margin: 1px 0 2px; }
+  .hab-box p { font-size: 13px; opacity: .8; line-height: 1.4; font-weight: 500; }
+  .painel .acoes-painel { display: flex; gap: 8px; }
+  .painel .acoes-painel .btn { flex: 1; font-size: 14px; padding: 12px; }
+
+  /* ================= ORDEM DE BATALHA ================= */
+  #ordem { display: none; }
+  .confronto { display: grid; grid-template-columns: 1fr auto 1fr; gap: 20px; align-items: center; }
+  .lado-ordem .placa { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .lado-ordem.rival .placa { flex-direction: row-reverse; text-align: right; }
+  .lado-ordem .placa b { font-family: var(--titulo); font-weight: 400; font-size: 18px; letter-spacing: 1px; display: block; }
+  .lado-ordem .placa small { font-size: 13px; opacity: .6; }
+  .lado-ordem.rival .avatar { background: linear-gradient(135deg, #b8233a, #6a1030); border-color: var(--vermelho); }
+  .ordem-rival { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .ordem-rival .mini { cursor: default; }
+  .mini.oculta { --cor: #33467e; background: radial-gradient(circle at 50% 40%, #1f3a85, #0b1840 70%); display: grid; place-items: center; }
+  .mini.oculta::after { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(253,172,47,.3); border-radius: 5px; }
+  .mini.oculta span { font-family: var(--titulo); font-size: 34px; color: var(--dourado); text-shadow: 0 0 14px rgba(253,172,47,.6); animation: pulsaInt 1.8s ease-in-out infinite; }
+  @keyframes pulsaInt { 50% { opacity: .4; } }
+  .vs-grande { position: relative; width: 110px; height: 110px; display: grid; place-items: center; }
+  .vs-grande::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px dashed rgba(253,172,47,.5); animation: giraVs 10s linear infinite; }
+  .vs-grande::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle, rgba(253,172,47,.35), transparent 70%); }
+  .vs-grande span { position: relative; z-index: 1; font-family: var(--titulo); font-size: 44px; color: var(--dourado); font-style: italic; text-shadow: 0 0 20px rgba(253,172,47,.8), 0 4px 0 #7a3d00; }
+  @keyframes giraVs { to { transform: rotate(360deg); } }
+  .ordem-meu { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .ordem-slot { position: relative; text-align: center; }
+  .ordem-slot .num { font-family: var(--titulo); font-size: 12px; color: var(--dourado); margin-bottom: 6px; }
+  .ordem-slot .mini { cursor: grab; touch-action: none; }
+  .ordem-slot:first-child .mini { box-shadow: 0 0 0 2px var(--dourado), 0 0 20px rgba(253,172,47,.5); }
+  .ordem-slot.escolhida .mini { box-shadow: 0 0 0 3px #fff, 0 0 26px rgba(255,255,255,.6); transform: translateY(-8px) scale(1.05); }
+  .ordem-slot.alvo .mini { outline: 3px dashed #fff; outline-offset: 3px; }
+  .ordem-slot .papel { font-size: 11px; letter-spacing: 1px; opacity: .6; margin-top: 6px; text-transform: uppercase; }
+  .ordem-dica { text-align: center; font-size: 14px; opacity: .7; margin: 22px auto 6px; max-width: 640px; line-height: 1.5; font-weight: 500; }
+  .ordem-botoes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+
+  /* ================= ARENA ================= */
   #arena { display: none; }
-  .placar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .placar .jog { font-weight: 900; font-size: 17px; }
-  .banco { display: flex; gap: 5px; margin-top: 6px; }
-  .banco .mini { width: 38px; border-width: 2px; cursor: default; }
-  .banco .mini.caiu { filter: grayscale(1) brightness(.35); }
-  .banco .mini.ativa { outline: 2px solid #fff; }
-  /* ARENA em perspectiva: você embaixo à esquerda (mais perto), o rival em cima à direita (mais longe) */
-  .palco { position: relative; height: 480px; perspective: 1100px; border-radius: 16px; overflow: hidden;
-    background: radial-gradient(ellipse at 50% 0%, #2a1458 0%, transparent 60%), linear-gradient(#0a0f2c, #050a1e 55%, #0b1440); }
-  /* chão quadriculado inclinado (dá a sensação de profundidade) */
-  .palco::before { content: ""; position: absolute; left: -50%; right: -50%; bottom: -40%; height: 110%; transform: rotateX(68deg); transform-origin: bottom;
-    background: repeating-linear-gradient(90deg, rgba(120,160,255,.13) 0 2px, transparent 2px 80px), repeating-linear-gradient(0deg, rgba(120,160,255,.13) 0 2px, transparent 2px 80px),
-                radial-gradient(ellipse at center, rgba(90,60,200,.35), transparent 65%);
-    -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); }
-  /* partículas de energia subindo */
-  .palco::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-    background-image: radial-gradient(2px 2px at 20% 80%, #b28cff, transparent), radial-gradient(2px 2px at 70% 60%, #7fb2ff, transparent), radial-gradient(1.5px 1.5px at 40% 30%, #fff, transparent), radial-gradient(2px 2px at 85% 85%, #b28cff, transparent), radial-gradient(1.5px 1.5px at 10% 40%, #7fb2ff, transparent);
-    background-size: 100% 100%; animation: energia 6s linear infinite; }
-  @keyframes energia { from { background-position: 0 0; } to { background-position: 0 -480px; } }
-  .palco.treme { animation: tremeTela .35s; }
-  @keyframes tremeTela { 20% { transform: translate(-8px, 5px); } 40% { transform: translate(7px, -4px); } 60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -2px); } }
-  .lutador { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 2; }
-  #ladoA { left: 7%; bottom: 18px; }
-  #ladoB { right: 9%; top: 14px; transform: scale(.82); transform-origin: top right; }
-  .palco .vs { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-12deg); z-index: 1; font-size: 64px; opacity: .85; }
-  /* pedestal brilhante embaixo da carta */
-  .pedestal { position: absolute; left: 50%; bottom: 74px; width: 260px; height: 70px; transform: translateX(-50%); border-radius: 50%; z-index: -1;
-    background: radial-gradient(ellipse, color-mix(in srgb, var(--cor, #4aa3ff) 70%, transparent), transparent 70%); filter: blur(4px); animation: pulsa 2.2s ease-in-out infinite; }
-  @keyframes pulsa { 50% { opacity: .55; transform: translateX(-50%) scale(1.08); } }
-  /* a carta fica "virada" para o inimigo */
-  .inclina { transform-style: preserve-3d; }
-  #ladoA .inclina { transform: rotateY(22deg) rotateX(8deg); }
-  #ladoB .inclina { transform: rotateY(-22deg) rotateX(8deg); }
-  .lutador .grande { width: 190px; aspect-ratio: 2/3; border-radius: 14px; overflow: hidden; border: 4px solid var(--cor); position: relative; background: #0b1d45;
-    box-shadow: 0 0 30px color-mix(in srgb, var(--cor) 70%, transparent), 0 30px 40px rgba(0,0,0,.6); }
-  /* reflexo de luz passando na carta */
-  .lutador .grande::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.28) 48%, transparent 60%); background-size: 250% 100%; animation: reflexo 3.5s ease-in-out infinite; pointer-events: none; }
+  .arena-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; margin-bottom: 10px; }
+  .placa-jog { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; background: var(--vidro); border: 1px solid var(--borda); border-radius: 8px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+  .placa-jog.rival { flex-direction: row-reverse; text-align: right; padding: 8px 8px 8px 14px; clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%); }
+  .placa-jog.rival .avatar { background: linear-gradient(135deg, #b8233a, #6a1030); border-color: var(--vermelho); }
+  .arena-topo .jog { font-family: var(--titulo); font-size: 15px; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .placa-jog > div:last-child { min-width: 0; }
+  .banco { display: flex; gap: 4px; margin-top: 5px; }
+  .placa-jog.rival .banco { justify-content: flex-end; }
+  .banco .mini { width: 32px; border-width: 2px; cursor: default; border-radius: 5px; }
+  .banco .mini::before { display: none; }
+  .banco .mini.caiu img { filter: grayscale(1) brightness(.3); }
+  .banco .mini.caiu::after { content: "✖"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--vermelho); font-weight: 900; font-size: 16px; }
+  .banco .mini.ativa { box-shadow: 0 0 0 2px #fff, 0 0 10px #fff; transform: translateY(-3px); }
+  .banco .mini .vida-mini { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--verde); z-index: 3; }
+  .centro-topo { display: flex; align-items: center; gap: 10px; }
+  .turno-hex { width: 72px; height: 64px; display: grid; place-items: center; align-content: center; text-align: center;
+    background: linear-gradient(180deg, #1d3b8a, #0a1740); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); position: relative; }
+  .turno-hex::before { content: ""; position: absolute; inset: 2px; z-index: -1; }
+  .turno-hex small { font-size: 10px; letter-spacing: 2px; opacity: .7; line-height: 1; }
+  .turno-hex b { font-family: var(--titulo); font-size: 24px; color: var(--dourado); line-height: 1; text-shadow: 0 0 10px rgba(253,172,47,.6); }
+  .turno-txt { display: none; }
+
+  .palco { position: relative; height: 480px; perspective: 1100px; border-radius: 12px; overflow: hidden; border: 1px solid var(--borda);
+    box-shadow: 0 24px 60px rgba(0,0,0,.6), inset 0 0 120px rgba(0,0,0,.6);
+    background: radial-gradient(ellipse at 50% 0%, rgba(120,80,255,.35), transparent 55%), radial-gradient(ellipse at 15% 100%, rgba(40,110,255,.35), transparent 50%),
+                radial-gradient(ellipse at 85% 100%, rgba(255,60,90,.25), transparent 50%), linear-gradient(#0a0f2c, #050a1e 60%, #0b1440); }
+  .palco::before { content: ""; position: absolute; left: -50%; right: -50%; bottom: -40%; height: 110%; transform: rotateX(70deg); transform-origin: bottom;
+    background: repeating-linear-gradient(90deg, rgba(120,160,255,.14) 0 2px, transparent 2px 80px), repeating-linear-gradient(0deg, rgba(120,160,255,.14) 0 2px, transparent 2px 80px),
+                radial-gradient(ellipse at center, rgba(110,70,230,.45), transparent 65%);
+    -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); animation: chaoAnda 6s linear infinite; }
+  @keyframes chaoAnda { to { background-position: 0 80px, 0 80px, 0 0; } }
+  .palco::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 12; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55)); }
+  .luz { position: absolute; top: -20%; width: 180px; height: 140%; pointer-events: none; opacity: .18; filter: blur(14px); transform-origin: top center; animation: luzBalanca 7s ease-in-out infinite alternate; }
+  .luz.l1 { left: 18%; background: linear-gradient(180deg, #7fb2ff, transparent 75%); transform: rotate(14deg); }
+  .luz.l2 { right: 18%; background: linear-gradient(180deg, #ff7fa8, transparent 75%); transform: rotate(-14deg); animation-delay: -3s; }
+  @keyframes luzBalanca { to { opacity: .3; transform: rotate(0deg); } }
+  .particulas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .particulas i { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: #b28cff; box-shadow: 0 0 6px #b28cff; animation: subir linear infinite; opacity: .7; }
+  @keyframes subir { to { transform: translateY(-520px) translateX(30px); opacity: 0; } }
+  .palco.treme { animation: tremeTela .4s; }
+  @keyframes tremeTela { 20% { transform: translate(-9px, 6px); } 40% { transform: translate(8px, -5px); } 60% { transform: translate(-6px, 3px); } 80% { transform: translate(3px, -2px); } }
+  .palco .vs { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-10deg); font-family: var(--titulo); font-size: 90px; font-style: italic; color: var(--dourado); opacity: .12; }
+
+  /* banner "SUA VEZ" */
+  .banner-turno { position: absolute; left: 0; right: 0; top: 50%; z-index: 14; pointer-events: none; text-align: center; opacity: 0; transform: translateY(-50%); }
+  .banner-turno.on { animation: banner 1.3s cubic-bezier(.2,.9,.3,1) forwards; }
+  .banner-turno span { display: inline-block; font-family: var(--titulo); font-size: clamp(26px, 5vw, 46px); letter-spacing: 4px; font-style: italic; padding: 8px 60px;
+    color: var(--azul); background: linear-gradient(90deg, transparent, var(--dourado) 15%, var(--dourado2) 50%, var(--dourado) 85%, transparent); text-shadow: 0 2px 0 rgba(255,255,255,.4); }
+  .banner-turno.queda span { color: #fff; background: linear-gradient(90deg, transparent, #b8233a 15%, var(--vermelho) 50%, #b8233a 85%, transparent); text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+  @keyframes banner { 0% { opacity: 0; transform: translateY(-50%) scaleY(0); } 15% { opacity: 1; transform: translateY(-50%) scaleY(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-50%) translateX(40px); } }
+
+  .canto { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+  #cantoA { left: 7%; top: 24px; }                                   /* você: esquerda */
+  #cantoB { right: 7%; top: 50px; transform: scale(.9); transform-origin: top right; }   /* rival: direita, um pouco mais longe */
+  .lutador { position: relative; z-index: 2; }
+  .pedestal { position: absolute; left: 50%; bottom: -26px; width: 270px; height: 70px; transform: translateX(-50%); border-radius: 50%; z-index: -1;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--cor, #4aa3ff) 80%, transparent), transparent 70%); filter: blur(5px); animation: pulsa 2.2s ease-in-out infinite; }
+  .pedestal::after { content: ""; position: absolute; inset: 18px 40px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--cor, #4aa3ff) 80%, #fff); opacity: .6; }
+  @keyframes pulsa { 50% { opacity: .55; transform: translateX(-50%) scale(1.1); } }
+  .inclina { transform-style: preserve-3d; animation: respira 3.2s ease-in-out infinite; }
+  #ladoA .inclina { transform: rotateY(20deg) rotateX(6deg); }
+  #ladoB .inclina { transform: rotateY(-20deg) rotateX(6deg); animation-delay: -1.6s; }
+  @keyframes respira { 50% { translate: 0 -6px; } }
+  .grande { width: 200px; aspect-ratio: 2/3; border-radius: 14px; overflow: hidden; border: 4px solid var(--cor); position: relative; background: #0b1d45;
+    box-shadow: 0 0 40px color-mix(in srgb, var(--cor) 65%, transparent), 0 30px 40px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.2); }
+  .grande img { width: 100%; height: 100%; object-fit: cover; }
+  .grande::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,.25), transparent 35%); }
+  .grande::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.28) 48%, transparent 60%); background-size: 250% 100%; animation: reflexo 3.5s ease-in-out infinite; pointer-events: none; }
   @keyframes reflexo { from { background-position: 120% 0; } to { background-position: -120% 0; } }
-  /* clarão do golpe */
-  .impacto { position: absolute; left: 50%; top: 40%; width: 160px; height: 160px; transform: translate(-50%, -50%); pointer-events: none; z-index: 4;
-    background: radial-gradient(circle, #fff 0, rgba(255,220,120,.8) 20%, rgba(255,90,60,.4) 45%, transparent 70%); border-radius: 50%; animation: impacto .35s ease-out forwards; }
-  @keyframes impacto { from { transform: translate(-50%, -50%) scale(.2); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.4); opacity: 0; } }
-  /* painel de vida estilo "HUD" */
-  .hud { background: rgba(5,10,30,.8); border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; align-items: center; backdrop-filter: blur(4px); }
-  .lutador .grande img { width: 100%; height: 100%; object-fit: cover; }
-  .lutador .grande .nm { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 8px 8px; font-weight: 900; background: linear-gradient(transparent, rgba(5,15,40,.95)); text-align: center; }
-  .lutador .grande .nv { position: absolute; top: 6px; right: 6px; font-size: 11px; font-weight: 900; background: var(--cor); color: var(--azul); padding: 1px 7px; border-radius: 8px; }
-  .barra { width: 190px; height: 14px; background: rgba(0,0,0,.5); border-radius: 8px; overflow: hidden; position: relative; }
-  .barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--verde), #a8f05a); transition: width .3s; }
-  .barra i.baixa { background: linear-gradient(90deg, var(--vermelho), #ff9a4d); }
-  .barra .escudo { position: absolute; top: 0; right: 0; height: 100%; background: rgba(120,200,255,.7); }
-  .barra span { position: absolute; inset: 0; font-size: 10px; font-weight: 800; display: grid; place-items: center; text-shadow: 0 1px 2px #000; }
-  .stats { font-size: 11px; opacity: .75; }
-  .status { font-size: 11px; min-height: 16px; }
-  .vs { font-size: 34px; font-weight: 900; color: var(--dourado); text-shadow: 0 0 18px rgba(253,172,47,.6); }
-  .dano { position: absolute; top: 30%; font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 0 6px var(--vermelho), 0 2px 0 #000; pointer-events: none; animation: sobe 1s ease-out forwards; z-index: 5; }
-  .dano.cura { color: #b6ffcf; text-shadow: 0 0 6px var(--verde), 0 2px 0 #000; }
-  .dano.zero { color: #9fd8ff; text-shadow: 0 0 6px #4aa3ff, 0 2px 0 #000; font-size: 22px; }
-  @keyframes sobe { from { transform: translateY(0) scale(1.3); opacity: 1; } to { transform: translateY(-70px) scale(1); opacity: 0; } }
-  .hab { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--dourado); color: var(--azul); font-weight: 900; font-size: 13px; padding: 4px 12px; border-radius: 20px; animation: habPop 1.3s ease-out forwards; z-index: 6; }
-  @keyframes habPop { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 15% { transform: translateX(-50%) scale(1.15); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-14px); opacity: 0; } }
-  .bate-esq { animation: bateEsq .35s ease-out; } .bate-dir { animation: bateDir .35s ease-out; }
-  /* o ataque vai na diagonal, na direção do inimigo */
-  @keyframes bateEsq { 40% { transform: translate(90px, -60px) rotate(6deg) scale(1.06); } }
-  @keyframes bateDir { 40% { transform: translate(-90px, 60px) rotate(-6deg) scale(1.06); } }
-  .apanha { animation: treme .3s; }
-  @keyframes treme { 25% { transform: translateX(-6px); filter: brightness(1.8); } 75% { transform: translateX(6px); } }
-  .entra { animation: entra .45s ease-out; }
-  @keyframes entra { from { transform: scale(.4) rotate(-8deg); opacity: 0; } }
-  .cai { animation: cai .6s ease-in forwards; }
-  @keyframes cai { to { transform: translateY(40px) rotate(12deg); opacity: 0; filter: grayscale(1); } }
-  .log { height: 150px; overflow-y: auto; background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.55; margin-top: 12px; }
-  .log .h { color: var(--dourado); font-weight: 800; }
-  .controles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
-  .resultado { text-align: center; font-size: 30px; font-weight: 900; margin: 10px 0; display: none; }
-  .resultado.ganhou { color: var(--dourado); } .resultado.perdeu { color: var(--vermelho); }
+  .palco .grande::after { display: none; }   /* na arena as cartas ficam SEM as listras de brilho */
+  .grande.copia img { filter: hue-rotate(250deg) saturate(1.4); }   /* cópia do Mahito: tom roxo */
+  .grande.copia { border-color: #b06bff !important; box-shadow: 0 0 30px #9b6bff; }
+  .selo-copia { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: #6a2bd1; color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; white-space: nowrap; z-index: 3; }
+  .grande.defende { box-shadow: 0 0 0 6px rgba(120,200,255,.6), 0 0 50px rgba(120,200,255,.9); }
+  .grande.parado img { filter: grayscale(.6) hue-rotate(180deg); }
+
+  /* som */
+  .som-wrap { position: relative; }
+  .btn-som { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--dourado); background: rgba(8,16,44,.9); font-size: 18px; box-shadow: 0 4px 14px rgba(0,0,0,.5); transition: transform .15s; }
+  .btn-som:hover { transform: scale(1.08); }
+  .controles { align-items: center; }
+  .painel-som { display: none; position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); z-index: 70; width: 230px; padding: 14px; background: rgba(8,16,44,.98); border: 1px solid var(--dourado); border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.7); text-align: left; }
+  .painel-som.on { display: block; animation: comboOn .25s ease; }
+  .linha-som { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+  .linha-som span { margin-left: auto; font-size: 12px; opacity: .7; }
+  .painel-som input[type=range] { width: 100%; margin: 6px 0 12px; accent-color: var(--dourado); cursor: pointer; }
+  .painel-som input[type=range]:last-child { margin-bottom: 0; }
+  .painel-som input:disabled { opacity: .35; }
+
+  /* HUD de cada lado */
+  .hud { position: relative; z-index: 5; width: 260px; padding: 8px 12px 9px; background: linear-gradient(135deg, rgba(10,18,48,.94), rgba(5,10,30,.88)); backdrop-filter: blur(6px);
+    border: 1px solid color-mix(in srgb, var(--cor, #fff) 55%, transparent); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.55);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+  .hud .linha1 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .hud .linha1 b { font-family: var(--titulo); font-weight: 400; font-size: 15px; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud .nvh { font-family: var(--titulo); font-size: 10px; background: var(--cor); color: var(--azul); padding: 2px 7px; clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%); }
+  .barra { height: 16px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.1); overflow: hidden; position: relative; margin-top: 6px; transform: skewX(-12deg); border-radius: 2px; }
+  .barra::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.45) calc(10% - 1px) 10%); }
+  .barra i { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(180deg, #8affb9, var(--verde) 50%, #1fa35c); transition: width .45s; }
+  .barra i.atraso { background: linear-gradient(180deg, #ffb0b0, #e23d4b); transition: width 1s .35s; }
+  .barra i.baixa { background: linear-gradient(180deg, #ffb26b, var(--vermelho) 50%, #a3122a); animation: piscaVida .8s ease-in-out infinite; }
+  @keyframes piscaVida { 50% { filter: brightness(1.5); } }
+  .barra .escudo { position: absolute; top: 0; right: 0; height: 100%; z-index: 1; background: repeating-linear-gradient(45deg, rgba(140,210,255,.85) 0 4px, rgba(90,170,255,.85) 4px 8px); transition: width .3s; }
+  .barra span { position: absolute; inset: 0; z-index: 3; font-size: 11px; font-weight: 700; display: grid; place-items: center; text-shadow: 0 1px 2px #000, 0 0 4px #000; transform: skewX(12deg); }
+  .energia { height: 7px; background: rgba(0,0,0,.6); overflow: hidden; margin-top: 5px; position: relative; transform: skewX(-12deg); border-radius: 2px; }
+  .energia::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 2px), rgba(0,0,0,.7) calc(25% - 2px) 25%); }
+  .energia i { display: block; height: 100%; background: linear-gradient(90deg, #6a3dff, #c08cff); transition: width .4s; box-shadow: 0 0 8px #9b6bff; }
+  .energia.cheia i { background: linear-gradient(90deg, #ffb800, #fff3a0, #ffb800); background-size: 200% 100%; animation: brilhoE 1s linear infinite; box-shadow: 0 0 12px var(--dourado); }
+  @keyframes brilhoE { to { background-position: -200% 0; } }
+  .hud .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; min-height: 18px; }
+  .hud .chip { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 3px; background: rgba(255,255,255,.1); }
+  .chip.bom { background: rgba(61,220,132,.22); color: #b6ffd5; } .chip.ruim { background: rgba(255,77,94,.25); color: #ffc2c8; }
+
+  /* efeitos */
+  .dano { position: absolute; left: 50%; top: 30%; font-family: var(--titulo); font-size: 38px; color: #fff; text-shadow: 0 0 10px var(--vermelho), 0 3px 0 #000, 0 0 2px #000; pointer-events: none; animation: sobe 1.1s ease-out forwards; z-index: 8; white-space: nowrap; }
+  .dano.cura { color: #b6ffcf; text-shadow: 0 0 10px var(--verde), 0 3px 0 #000; }
+  .dano.zero { color: #9fd8ff; text-shadow: 0 0 10px #4aa3ff, 0 3px 0 #000; font-size: 22px; }
+  .dano.crit { color: #ffe066; font-size: 46px; text-shadow: 0 0 16px #ff8a00, 0 3px 0 #000; }
+  @keyframes sobe { 0% { transform: translate(-50%, 0) scale(1.8); opacity: 0; } 12% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, -90px) scale(.9); opacity: 0; } }
+  .balao { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: linear-gradient(90deg, var(--dourado), var(--dourado2)); color: var(--azul);
+    font-family: var(--titulo); font-size: 13px; letter-spacing: .5px; padding: 6px 16px; animation: habPop 1.4s ease-out forwards; z-index: 9; box-shadow: 0 4px 14px rgba(0,0,0,.5);
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  .balao.tec { background: linear-gradient(90deg, #4aa3ff, #9b6bff); color: #fff; }
+  @keyframes habPop { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 15% { transform: translateX(-50%) scale(1.15); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-16px); opacity: 0; } }
+  .bate-A { animation: bateA .4s ease-out; } .bate-B { animation: bateB .4s ease-out; }
+  @keyframes bateA { 40% { transform: translate(140px, 10px) rotate(6deg) scale(1.06); } }
+  @keyframes bateB { 40% { transform: translate(-140px, -10px) rotate(-6deg) scale(1.06); } }
+  .apanha { animation: treme .35s; }
+  @keyframes treme { 25% { transform: translateX(-7px); filter: brightness(2) saturate(.3); } 75% { transform: translateX(7px); } }
+  .entra { animation: entra .5s cubic-bezier(.2,1.4,.5,1); }
+  @keyframes entra { from { transform: scale(.3) rotate(-10deg); opacity: 0; filter: brightness(3); } }
+  .cai { animation: cai .7s ease-in forwards; }
+  @keyframes cai { to { transform: translateY(50px) rotate(14deg); opacity: 0; filter: grayscale(1); } }
+  .impacto { position: absolute; left: 50%; top: 45%; width: 180px; height: 180px; transform: translate(-50%, -50%); pointer-events: none; z-index: 7; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0, rgba(255,220,120,.85) 20%, rgba(255,90,60,.4) 45%, transparent 70%); animation: impacto .4s ease-out forwards; }
+  .impacto.tec { background: radial-gradient(circle, #fff 0, color-mix(in srgb, var(--cor) 90%, #fff) 25%, color-mix(in srgb, var(--cor) 50%, transparent) 50%, transparent 70%); width: 260px; height: 260px; }
+  @keyframes impacto { from { transform: translate(-50%, -50%) scale(.2); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
+  .corte { position: absolute; left: 50%; top: 45%; width: 260px; height: 6px; background: linear-gradient(90deg, transparent, #fff, transparent); box-shadow: 0 0 14px #fff; z-index: 7; pointer-events: none; animation: corte .35s ease-out forwards; }
+  @keyframes corte { from { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(0); opacity: 1; } to { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(1.3); opacity: 0; } }
+  .flash { position: absolute; inset: 0; background: #fff; z-index: 20; pointer-events: none; animation: flash .5s ease-out forwards; }
+  @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
+
+  /* ULTIMATE: corte de cena */
+  .ult { position: absolute; inset: 0; z-index: 15; pointer-events: none; background: rgba(0,0,0,.78); animation: ultFundo 1.7s ease forwards; overflow: hidden; }
+  .ult::before { content: ""; position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.07) 0 4deg, transparent 4deg 14deg); animation: giraVs 6s linear infinite; }
+  .ult .faixa { position: absolute; left: -10%; right: -10%; top: 30%; height: 40%; transform: rotate(-8deg); background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 85%, #000), color-mix(in srgb, var(--cor) 35%, #000));
+    box-shadow: 0 0 80px var(--cor), inset 0 4px 0 rgba(255,255,255,.4), inset 0 -4px 0 rgba(0,0,0,.4); animation: faixa 1.7s cubic-bezier(.2,.9,.3,1) forwards; overflow: hidden; }
+  .ult .faixa img { position: absolute; right: 8%; top: -30%; width: 46%; height: 160%; object-fit: cover; object-position: top; transform: rotate(8deg); -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+  .ult .faixa .txt { position: absolute; left: 12%; top: 50%; transform: translateY(-50%) rotate(8deg); }
+  .ult .faixa small { display: block; font-size: 14px; letter-spacing: 4px; color: #fff; opacity: .85; }
+  .ult .faixa strong { display: block; font-family: var(--titulo); font-weight: 400; font-size: clamp(26px, 5vw, 52px); color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.5); font-style: italic; }
+  @keyframes ultFundo { 0% { opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes faixa { 0% { transform: rotate(-8deg) translateX(-110%); } 20% { transform: rotate(-8deg) translateX(0); } 80% { transform: rotate(-8deg) translateX(3%); } 100% { transform: rotate(-8deg) translateX(110%); } }
+
+  /* INTRO "VOCÊ VS RIVAL" quando a luta começa */
+  .intro-vs { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; display: grid; place-items: center; background: rgba(2,6,20,.85); animation: introFundo 1.9s ease forwards; }
+  .intro-vs .metade { position: absolute; top: 0; bottom: 0; width: 60%; display: flex; align-items: center; font-family: var(--titulo); font-size: clamp(30px, 6vw, 64px); letter-spacing: 2px; font-style: italic; }
+  .intro-vs .m1 { left: -5%; justify-content: center; background: linear-gradient(90deg, #12307a, #2a52d8); clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%); animation: entraEsq 1.9s cubic-bezier(.2,.9,.3,1) forwards; }
+  .intro-vs .m2 { right: -5%; justify-content: center; background: linear-gradient(90deg, #8a1730, #d8304e); clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%); animation: entraDir 1.9s cubic-bezier(.2,.9,.3,1) forwards; }
+  .intro-vs .metade span { text-shadow: 0 4px 0 rgba(0,0,0,.4); padding: 0 12%; text-align: center; }
+  .intro-vs .vs-meio { position: relative; z-index: 2; font-family: var(--titulo); font-size: clamp(70px, 14vw, 150px); color: var(--dourado); font-style: italic;
+    text-shadow: 0 0 40px rgba(253,172,47,.9), 0 8px 0 #7a3d00; animation: vsBate 1.9s cubic-bezier(.2,1.5,.5,1) forwards; }
+  @keyframes introFundo { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes entraEsq { 0% { transform: translateX(-100%); } 20% { transform: translateX(0); } 80% { transform: translateX(2%); } 100% { transform: translateX(-100%); } }
+  @keyframes entraDir { 0% { transform: translateX(100%); } 20% { transform: translateX(0); } 80% { transform: translateX(-2%); } 100% { transform: translateX(100%); } }
+  @keyframes vsBate { 0%, 15% { transform: scale(4); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 85% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(.5); opacity: 0; } }
+
+  /* PAINEL DE AÇÕES */
+  .acoes { margin-top: 14px; display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: stretch; transition: opacity .2s; }
+  .acoes-esq { min-width: 0; background: var(--vidro); border: 1px solid var(--borda); border-radius: 10px; padding: 14px; }
+  .acoes .titulo-acao { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 16px; }
+  .acoes .titulo-acao b { color: var(--dourado); }
+  .botoes { display: grid; grid-template-columns: 1fr; gap: 8px; }   /* habilidades uma embaixo da outra */
+  .acao { position: relative; overflow: hidden; display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 12px; text-align: left; padding: 8px 12px 8px 8px; min-height: 62px;
+    border: 1px solid rgba(255,255,255,.12); border-left: 4px solid var(--c, #fff); border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--c, #fff) 14%, transparent), rgba(255,255,255,.03));
+    transition: transform .15s, background .2s, box-shadow .2s; }
+  .acao:hover:not(:disabled) { transform: translateX(4px); background: linear-gradient(90deg, color-mix(in srgb, var(--c) 28%, transparent), rgba(255,255,255,.06)); box-shadow: 0 0 20px color-mix(in srgb, var(--c) 30%, transparent); }
+  .acao:active:not(:disabled) { transform: scale(.98); }
+  .acao:disabled { cursor: not-allowed; filter: grayscale(.7); opacity: .55; }
+  .acao .ico { width: 46px; height: 46px; display: grid; place-items: center; font-size: 22px; border-radius: 8px; position: relative; z-index: 1;
+    background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--c) 60%, #fff), color-mix(in srgb, var(--c) 45%, #000)); box-shadow: inset 0 0 0 2px rgba(255,255,255,.25), 0 4px 10px rgba(0,0,0,.4); }
+  .acao .txt { position: relative; z-index: 1; min-width: 0; }
+  .acao .tp { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--c); }
+  .acao b { display: block; font-size: 17px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acao kbd { position: relative; z-index: 1; font-family: var(--titulo); font-size: 12px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 5px; border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); opacity: .7; }
+  .acao .cd { position: absolute; left: 8px; top: 8px; width: 46px; height: 46px; z-index: 2; display: grid; place-items: center; border-radius: 8px; background: rgba(0,0,0,.7); font-family: var(--titulo); font-size: 18px; }
+  .acao .enchimento { position: absolute; left: 0; top: 0; bottom: 0; z-index: 0; background: linear-gradient(90deg, rgba(155,107,255,.25), rgba(155,107,255,.08)); transition: width .4s; }
+  .acao.golpe { --c: #ff8a5c; } .acao.tecnica { --c: #4aa3ff; } .acao.ultimate { --c: #b26bff; } .acao.defender { --c: #3ddc84; }
+  .acao.ultimate.pronta { --c: var(--dourado); animation: pronta 1.2s ease-in-out infinite; }
+  .acao.ultimate.pronta .enchimento { background: linear-gradient(90deg, rgba(253,172,47,.35), rgba(155,107,255,.25)); }
+  @keyframes pronta { 50% { box-shadow: 0 0 26px rgba(253,172,47,.75); } }
+  /* quando sua carta cai: o painel brilha pedindo a escolha */
+  .acoes.trocando .acoes-esq { border-color: var(--dourado); box-shadow: 0 0 30px rgba(253,172,47,.45); animation: pedeEscolha 1.4s ease-in-out infinite; }
+  @keyframes pedeEscolha { 50% { box-shadow: 0 0 10px rgba(253,172,47,.2); } }
+  .acoes.trocando .titulo-acao { font-size: 19px; }
+  .descricao { margin-top: 12px; font-size: 14px; min-height: 40px; opacity: .85; line-height: 1.4; font-weight: 500; padding: 8px 10px; border-radius: 6px; background: rgba(0,0,0,.25); }
+  .descricao b { color: var(--dourado); }
+  .trocar-lista { display: none; margin-top: 10px; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+  .trocar-lista.on { display: flex; }
+  .trocar-lista .opc { width: 100px; text-align: center; font-size: 12px; font-weight: 700; cursor: pointer; position: relative; }
+  .trocar-lista .opc:hover .mini { transform: translateY(-5px) scale(1.04); box-shadow: 0 0 0 2px #fff, 0 10px 24px rgba(0,0,0,.5); }
+  .trocar-lista .opc .hpmini { height: 6px; background: rgba(0,0,0,.5); border-radius: 3px; margin: 5px 0 2px; overflow: hidden; }
+  .trocar-lista .opc .hpmini i { display: block; height: 100%; background: var(--verde); }
+  .trocar-lista .opc kbd { position: absolute; top: -8px; left: -8px; z-index: 5; font-family: var(--titulo); font-size: 11px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--dourado); color: var(--azul); }
+  .log { height: 360px; overflow-y: auto; background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,.3)); border: 1px solid var(--borda); border-radius: 10px; padding: 0 16px 12px; font-size: 15px; line-height: 1.55; font-weight: 500; }
+  .log::before { content: "⚔ REGISTRO DE COMBATE"; position: sticky; top: 0; display: block; margin: 0 -16px 8px; padding: 10px 16px; font-family: var(--titulo); font-size: 12px; letter-spacing: 2px;
+    color: var(--dourado); background: rgba(5,11,31,.96); border-bottom: 1px solid var(--borda); z-index: 1; }
+  .log > div { padding: 2px 0 2px 10px; border-left: 2px solid transparent; animation: linhaLog .3s ease; }
+  .log > div:last-child { border-left-color: var(--dourado); background: linear-gradient(90deg, rgba(253,172,47,.1), transparent); }
+  @keyframes linhaLog { from { opacity: 0; transform: translateX(-8px); } }
+  .log .h { color: var(--dourado); font-weight: 700; }
+  .log .turno { text-align: center; opacity: .45; font-size: 12px; letter-spacing: 3px; margin-top: 8px; border-left: 0 !important; background: none !important; }
+  .controles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+  .controles .btn { font-size: 13px; padding: 10px 18px; }
+
+  /* ================= TELA DE VENCEDOR ================= */
+  .fim { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; background: radial-gradient(ellipse at center, rgba(20,40,100,.85), rgba(2,6,20,.95)); backdrop-filter: blur(8px); overflow-y: auto; padding: 20px; }
+  .fim.on { display: grid; animation: fimEntra .5s ease; }
+  @keyframes fimEntra { from { opacity: 0; } }
+  .fim .raios { position: fixed; left: 50%; top: 40%; width: 1400px; height: 1400px; transform: translate(-50%, -50%); pointer-events: none;
+    background: repeating-conic-gradient(rgba(253,172,47,.14) 0 10deg, transparent 10deg 20deg); animation: gira 20s linear infinite; -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 60%); mask-image: radial-gradient(circle, #000 10%, transparent 60%); }
+  .fim.perdeu { background: radial-gradient(ellipse at center, rgba(80,10,30,.85), rgba(2,6,20,.95)); }
+  .fim.perdeu .raios { background: repeating-conic-gradient(rgba(255,77,94,.08) 0 10deg, transparent 10deg 20deg); }
+  @keyframes gira { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  .fim .conteudo { position: relative; text-align: center; max-width: 580px; width: 100%; }
+  .fim h2 { font-family: var(--titulo); font-weight: 400; font-size: clamp(54px, 12vw, 104px); letter-spacing: 3px; line-height: 1; font-style: italic;
+    background: linear-gradient(180deg, #fff3c4, #FDAC2F 55%, #c26b00); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 5px 0 rgba(0,0,0,.45)) drop-shadow(0 0 30px rgba(253,172,47,.5)); animation: titulo .8s cubic-bezier(.2,1.5,.5,1); }
+  .fim.perdeu h2 { background: linear-gradient(180deg, #ffd0d0, #ff4d5e 55%, #7a0010); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 5px 0 rgba(0,0,0,.45)); }
+  @keyframes titulo { from { transform: scale(2.5); opacity: 0; } }
+  .fim .sub { font-size: 17px; opacity: .85; margin: 8px 0 24px; }
+  .fim .mvp { display: inline-block; position: relative; margin-bottom: 20px; animation: mvp .9s .3s cubic-bezier(.2,1.4,.5,1) both; }
+  @keyframes mvp { from { transform: translateY(60px) scale(.6); opacity: 0; } }
+  .fim .mvp .grande { width: 170px; margin: 0 auto; transform: rotate(-3deg); }
+  .fim .mvp .selo { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: linear-gradient(90deg, var(--dourado), var(--dourado2)); color: var(--azul);
+    font-family: var(--titulo); padding: 5px 18px; font-size: 14px; z-index: 3; box-shadow: 0 4px 12px rgba(0,0,0,.5); white-space: nowrap; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  .fim .mvp .nome-mvp { margin-top: 12px; font-family: var(--titulo); font-size: 20px; }
+  .fim .mvp .nome-mvp small { display: block; font-family: var(--texto); font-size: 13px; opacity: .7; }
+  .fim .numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+  .fim .numeros div { background: var(--vidro); border: 1px solid var(--borda); border-radius: 8px; padding: 12px 4px; }
+  .fim .numeros b { display: block; font-family: var(--titulo); font-weight: 400; font-size: 24px; color: var(--dourado); }
+  .fim .numeros span { font-size: 12px; opacity: .7; letter-spacing: 1px; text-transform: uppercase; }
+  .fim .pontos { display: inline-block; font-family: var(--titulo); font-size: 18px; padding: 10px 28px; background: linear-gradient(90deg, var(--dourado), var(--dourado2)); color: var(--azul);
+    margin-bottom: 20px; animation: pulsoP 1.4s ease-in-out infinite; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+  .fim.perdeu .pontos { background: rgba(255,255,255,.12); color: var(--creme); animation: none; }
+  @keyframes pulsoP { 50% { transform: scale(1.06); } }
+  .fim .botoes-fim { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .confete { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 101; pointer-events: none; animation: cair linear forwards; }
+  @keyframes cair { to { transform: translateY(110vh) rotate(720deg); } }
+
+  /* ================= CELULAR / TABLET ================= */
+  @media (max-width: 1050px) {
+    .deck-corpo { grid-template-columns: 1fr; }
+    .time { grid-template-columns: repeat(5, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .painel-wrap { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.65); display: none; align-items: flex-end; }
+    .painel-wrap.aberto { display: flex; }
+    .painel { position: relative; top: 0; width: 100%; max-height: 88vh; overflow-y: auto; border-radius: 18px 18px 0 0; animation: sobePainel .3s ease; }
+    @keyframes sobePainel { from { transform: translateY(100%); } }
+    .painel .fechar { display: block; }
+    .painel .arte { height: 220px; }
+    .confronto { grid-template-columns: 1fr; }
+    .vs-grande { margin: 0 auto; width: 80px; height: 80px; } .vs-grande span { font-size: 32px; }
+    .lado-ordem.rival .placa { flex-direction: row; text-align: left; }
+    .acoes { grid-template-columns: 1fr; }
+  }
   @media (max-width: 600px) {
-    .palco { height: 470px; } .palco .vs { font-size: 40px; top: 50%; }
-    .lutador .grande { width: 128px; } .barra { width: 128px !important; } .pedestal { width: 170px; bottom: 64px; }
-    #ladoA { left: 3%; bottom: 10px; } #ladoB { right: 3%; top: 8px; transform: scale(.85); }
-    .stats { font-size: 10px; max-width: 140px; text-align: center; }
-    @keyframes bateEsq { 40% { transform: translate(50px, -40px) rotate(6deg); } }
-    @keyframes bateDir { 40% { transform: translate(-50px, 40px) rotate(-6deg); } }
-    .banco .mini { width: 28px; } .placar .jog { font-size: 14px; } }
+    header.topo { padding: 8px 12px; }
+    .marca h1 { font-size: 16px; } .marca small { font-size: 10px; letter-spacing: 1px; } .emblema { width: 36px; height: 36px; font-size: 17px; }
+    .perfil { padding: 3px; } .perfil > div:last-child { display: none; }
+    main { padding: 14px 10px 60px; }
+    .painel-jogo { padding: 14px 12px; }
+    .cab h2 { font-size: 16px; }
+    .time { gap: 8px; } .slot .pos { font-size: 9px; padding: 1px 5px; } .slot .ctrl { opacity: 1; } .slot .ctrl button { width: 22px; height: 22px; font-size: 9px; }
+    .mini .nm { font-size: 11px; padding: 16px 4px 4px; }
+    .grade { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .busca { max-width: none; }
+    .ordem-meu, .ordem-rival { gap: 6px; } .ordem-slot .papel { display: none; }
+    .placa-jog { padding: 6px 8px 6px 6px; gap: 6px; } .placa-jog.rival { padding: 6px 6px 6px 8px; }
+    .placa-jog .avatar { display: none; }
+    .arena-topo .jog { font-size: 12px; } .banco .mini { width: 20px; } .banco { gap: 3px; }
+    .turno-hex { width: 54px; height: 48px; } .turno-hex b { font-size: 18px; } .turno-hex small { font-size: 8px; }
+    .centro-topo { flex-direction: column; gap: 4px; } .btn-som { width: 34px; height: 34px; font-size: 15px; }
+    .palco { height: 400px; }
+    .grande { width: 128px; }
+    #cantoA { left: 2%; top: 16px; } #cantoB { right: 2%; top: 40px; transform: scale(.92); }
+    .canto { gap: 22px; }
+    .pedestal { width: 170px; bottom: -20px; }
+    .hud { width: 168px; padding: 6px 8px; } .hud .linha1 b { font-size: 12px; }
+    .palco .vs { font-size: 56px; }
+    @keyframes bateA { 40% { transform: translate(60px, 6px) rotate(6deg); } }
+    @keyframes bateB { 40% { transform: translate(-60px, -6px) rotate(-6deg); } }
+    .botoes { grid-template-columns: 1fr 1fr; }
+    .acao { grid-template-columns: 36px 1fr; gap: 8px; min-height: 54px; padding: 6px 8px 6px 6px; } .acao .ico { width: 36px; height: 36px; font-size: 17px; }
+    .acao .cd { left: 6px; top: 6px; width: 36px; height: 36px; } .acao kbd { display: none; } .acao b { font-size: 14px; white-space: normal; }
+    .log { height: 220px; font-size: 14px; }
+    .fim .numeros { grid-template-columns: repeat(2, 1fr); }
+    .btn.grande-btn { font-size: 16px; padding: 14px 26px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>⚔️ Batalha de <b>Cards</b> <small style="font-size:13px;opacity:.6">(teste)</small></h1>
-  <p>Coleção simulada: as cartas e repetidas aqui são de mentira, só para testar.</p>
+<!-- fundo animado do jogo -->
+<div class="fundo"><div class="grade-fundo"></div><div class="brilho b1"></div><div class="brilho b2"></div><div class="brilho b3"></div></div>
+
+<header class="topo">
+  <div class="marca">
+    <div class="emblema">⚔</div>
+    <div><h1>BATALHA <span>DE CARDS</span></h1><small>SantoryuReact · Temporada 1 · Teste</small></div>
+  </div>
+  <div class="perfil"><div class="avatar">🛡️</div><div><b>Você</b><span>Coleção simulada</span></div></div>
 </header>
 
 <main>
-  <!-- MONTAR O TIME -->
+  <!-- ========== MONTAR O DECK ========== -->
   <section id="montar">
-    <div class="caixa">
-      <h2>Seu time (5 cartas)</h2>
-      <p class="dica">Clique numa carta da coleção para colocar no time. A ordem importa: a 1ª é a da frente (+10% de defesa). Clique no time para tirar.</p>
-      <div class="time" id="time"></div>
-      <div class="combos" id="combos"></div>
-      <div class="info-carta" id="infoCarta">Passe o mouse numa carta para ver a habilidade.</div>
-      <div class="controles">
-        <button class="btn" id="btnBatalhar" disabled>⚔️ Batalhar!</button>
-        <button class="btn fraco" id="btnAleatorio">🎲 Time aleatório</button>
+    <div class="painel-jogo">
+      <div class="cab"><h2><i>01</i> MONTE SEU DECK</h2><div class="regra-raras" id="regraRaras"></div></div>
+      <div class="deck-corpo">
+        <div class="time" id="time"></div>
+        <div class="deck-info">
+          <div class="poder"><div class="linha"><span>PODER DO DECK</span><b id="poderDeck">0</b></div><div class="poder-barra"><i id="poderBarra"></i></div></div>
+          <div class="mini-tit">Combos</div>
+          <div class="combos" id="combos"></div>
+          <div class="deck-botoes">
+            <button class="btn btn-principal grande-btn" id="btnBatalhar" disabled>⚔️ Batalhar!</button>
+            <button class="btn fraco" id="btnAleatorio">🎲 Aleatório</button>
+          </div>
+          <div class="dica">Toque numa carta para ver tudo sobre ela. A <b>1ª</b> é a da frente (tanque, +10% de defesa). Use ◀ ▶ para mudar a ordem.<br>⭐ Regra: <b>1 Lendário + 1 Especial</b> ou <b>2 Lendários</b> (sem Especial) por deck.</div>
+        </div>
       </div>
     </div>
-    <div class="caixa">
-      <h2>Sua coleção</h2>
-      <p class="dica">Nv = nível (1 cópia = Nv 1; cada repetida sobe 1, até Nv 10). No Nv 5 a habilidade fica mais forte.</p>
-      <div class="grade" id="colecao"></div>
+    <div class="layout">
+      <div class="painel-jogo">
+        <div class="cab"><h2><i>02</i> SUA COLEÇÃO <small id="contaColecao"></small></h2><input class="busca" id="busca" placeholder="🔍 Buscar personagem..." autocomplete="off"></div>
+        <div class="filtros" id="filtros"></div>
+        <div class="grade" id="colecao"></div>
+      </div>
+      <div class="painel-wrap" id="painelWrap"><aside class="painel" id="painel"><div class="vazio"><span class="grande-ic">🃏</span>Escolha uma carta da coleção para ver as habilidades e informações do personagem.</div></aside></div>
     </div>
   </section>
 
-  <!-- ARENA -->
-  <section id="arena" class="caixa">
-    <div class="placar">
-      <div><div class="jog" id="nomeA">Você</div><div class="banco" id="bancoA"></div></div>
-      <div style="text-align:right"><div class="jog" id="nomeB">Rival</div><div class="banco" id="bancoB" style="justify-content:flex-end"></div></div>
+  <!-- ========== ORDEM DE BATALHA (antes de cada luta) ========== -->
+  <section id="ordem">
+    <div class="painel-jogo">
+      <div class="cab"><h2><i>03</i> ORDEM DE BATALHA</h2></div>
+      <div class="confronto">
+        <div class="lado-ordem voce">
+          <div class="placa"><div class="avatar">🛡️</div><div><b>VOCÊ</b><small>Arraste para mudar a ordem</small></div></div>
+          <div class="ordem-meu" id="ordemMeu"></div>
+        </div>
+        <div class="vs-grande"><span>VS</span></div>
+        <div class="lado-ordem rival">
+          <div class="placa"><div class="avatar">👤</div><div><b id="ordemNomeRival">Rival</b><small>Time escondido até a luta</small></div></div>
+          <div class="ordem-rival" id="ordemRival"></div>
+        </div>
+      </div>
+      <div class="ordem-dica">Arraste as cartas (ou toque em uma e depois em outra) para trocar de lugar. A <b>1ª</b> entra primeiro e é o tanque (+10% de defesa).<br>Depois de começar, não dá para trocar: a carta só sai quando cair, e aí você escolhe quem entra.</div>
+      <div class="ordem-botoes">
+        <button class="btn btn-principal grande-btn" id="btnComecar">⚔️ Começar a luta!</button>
+        <button class="btn fraco" id="btnOutroRival">🔀 Outro rival</button>
+        <button class="btn fraco" id="btnOrdemVoltar">← Mudar deck</button>
+      </div>
     </div>
-    <div class="resultado" id="resultado"></div>
-    <div class="palco">
-      <div class="lutador" id="ladoA"></div>
+  </section>
+
+  <!-- ========== ARENA ========== -->
+  <section id="arena">
+    <div class="arena-topo">
+      <div class="placa-jog"><div class="avatar">🛡️</div><div><div class="jog">VOCÊ</div><div class="banco" id="bancoA"></div></div></div>
+      <!-- meio do topo: número do turno -->
+      <div class="centro-topo">
+        <div class="turno-hex"><small>TURNO</small><b id="turnoTxt">1</b></div>
+      </div>
+      <div class="placa-jog rival"><div class="avatar">👤</div><div><div class="jog" id="nomeB">Rival</div><div class="banco" id="bancoB"></div></div></div>
+    </div>
+    <div class="palco" id="palco">
+      <div class="luz l1"></div><div class="luz l2"></div>
+      <div class="particulas" id="particulas"></div>
       <div class="vs">VS</div>
-      <div class="lutador" id="ladoB"></div>
+      <!-- cada "canto" tem a carta e, logo embaixo, a vida dela. Você à esquerda, o rival à direita -->
+      <div class="canto" id="cantoA"><div class="lutador" id="ladoA"></div><div class="hud" id="hudA"></div></div>
+      <div class="canto" id="cantoB"><div class="lutador" id="ladoB"></div><div class="hud" id="hudB"></div></div>
+      <div class="banner-turno" id="bannerTurno"><span></span></div>
     </div>
-    <div class="log" id="log"></div>
+    <div class="acoes" id="acoes">
+      <!-- esquerda: pergunta + habilidades | direita: registro de combate -->
+      <div class="acoes-esq">
+        <div class="titulo-acao"><span id="pergunta">Preparando...</span></div>
+        <div class="botoes" id="botoes"></div>
+        <div class="trocar-lista" id="trocarLista"></div>
+        <div class="descricao" id="descricao"></div>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
     <div class="controles">
-      <button class="btn fraco" id="btnVel">⏩ 2x</button>
-      <button class="btn fraco" id="btnPular">⏭ Pular</button>
-      <button class="btn fraco" id="btnReplay">🔁 Ver de novo</button>
-      <button class="btn fraco" id="btnLink">🔗 Copiar link do replay</button>
-      <button class="btn" id="btnVoltar">← Voltar</button>
+      <button class="btn fraco" id="btnVel">⏩ Rápido</button>
+      <button class="btn fraco" id="btnDesistir">🏳️ Desistir</button>
+      <!-- som: volume da música e dos efeitos (o painel abre para cima) -->
+      <div class="som-wrap"><button class="btn-som" id="btnSom" title="Som">🔊</button>
+          <div class="painel-som" id="painelSom">
+            <label class="linha-som"><input type="checkbox" id="chkMus"> 🎵 Música <span id="numMus"></span></label>
+            <input type="range" id="volMus" min="0" max="100" step="5">
+            <label class="linha-som"><input type="checkbox" id="chkEf"> 💥 Efeitos <span id="numEf"></span></label>
+            <input type="range" id="volEf" min="0" max="100" step="5">
+          </div></div>
     </div>
   </section>
 </main>
 
+<!-- ========== TELA DE VENCEDOR / DERROTA ========== -->
+<div class="fim" id="fim">
+  <div class="raios"></div>
+  <div class="conteudo">
+    <h2 id="fimTitulo">VITÓRIA!</h2>
+    <div class="sub" id="fimSub"></div>
+    <div class="mvp" id="fimMvp"></div>
+    <div class="numeros" id="fimNumeros"></div>
+    <div class="pontos" id="fimPontos"></div>
+    <div class="botoes-fim">
+      <button class="btn btn-principal" id="btnDeNovo">⚔️ Jogar de novo</button>
+      <button class="btn fraco" id="btnReplay">🔁 Ver replay</button>
+      <button class="btn fraco" id="btnLink">🔗 Copiar link do replay</button>
+      <button class="btn fraco" id="btnTime">🃏 Mudar deck</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const IMG = "personagens/";   // pasta das imagens dos personagens
+// imagens: no PC (pasta teste-colecao) ficam em ../site/personagens; no site, em personagens/
+const IMG = location.pathname.includes("/teste-colecao/") ? "../site/personagens/" : "personagens/";
 
 /* =========================================================
-   CARTAS: atributos e habilidade.  atq = ataque, def = defesa, vida = vida
+   CARTAS
+   atq = ataque, def = defesa, vida, vel = velocidade (quem é mais rápido age primeiro)
+   passiva  → sempre ligada
+   tecnica  → golpe especial, tem recarga (cd = quantos turnos esperar)
+   ultimate → precisa de 100 de energia (sempre acerta)
+   fx (efeitos): dano (multiplicador), golpes, ignoraDef, quebraEscudo, atordoa (chance), queima/sangra/veneno (turnos),
+                 cura (% da vida), escudo (%), buffAtq/buffDef [valor, turnos], debuffAtq/debuffDef, roubo (% do dano em vida),
+                 banco (% do dano em todo o banco inimigo), proximo (% na próxima carta), esquiva, bloqueia (turnos),
+                 curaTime, escudoTime, aposta, presente, critBaixa, massa, prioridade, garantido, limpa, semDano
    ========================================================= */
 const CARTAS = [
-  // lendários
-  { id: "gojo",    nome: "Gojo",    img: "gojo.png",    rar: "lendario", atq: 120, def: 70, vida: 620, hab: "Infinito",               txt: "30% de chance de não receber dano (Nv5: 40%)." },
-  { id: "sukuna",  nome: "Sukuna",  img: "sukuna.png",  rar: "lendario", atq: 135, def: 55, vida: 600, hab: "Santuário",              txt: "Cada ataque também corta a próxima carta inimiga em 10% do dano (Nv5: 15%)." },
-  { id: "yuta",    nome: "Yuta",    img: "yuta.jpg",    rar: "lendario", atq: 115, def: 60, vida: 600, hab: "Rika",                   txt: "Ao cair pela 1ª vez, volta com 40% da vida (Nv5: 60%)." },
-  // épicos
-  { id: "yuji",    nome: "Yuji",    img: "yuji.png",    rar: "epico",    atq: 105, def: 50, vida: 540, hab: "Punho Divergente",       txt: "25% de chance de bater 2 vezes (Nv5: 35%)." },
-  { id: "toji",    nome: "Toji",    img: "toji.jpg",    rar: "epico",    atq: 125, def: 40, vida: 500, hab: "Sem Energia",            txt: "Ignora a defesa e as proteções do inimigo (fura o Infinito!). Nv5: +10% de ataque." },
-  { id: "geto",    nome: "Geto",    img: "geto.png",    rar: "epico",    atq: 100, def: 55, vida: 520, hab: "Manipulação de Maldições", txt: "Ao entrar, uma maldição dá um golpe de graça (Nv5: mais forte)." },
-  { id: "todo",    nome: "Todo",    img: "todo.png",    rar: "epico",    atq: 110, def: 60, vida: 560, hab: "Boogie Woogie",          txt: "1 vez por luta, com pouca vida, troca de lugar com a próxima carta do time (Nv5: cura 15% ao trocar)." },
-  { id: "hakari",  nome: "Hakari",  img: "hakari.jpg",  rar: "epico",    atq: 95,  def: 55, vida: 560, hab: "Jackpot",                txt: "15% de chance por turno de curar a vida toda (Nv5: 20%)." },
-  // raros
-  { id: "nanami",  nome: "Nanami",  img: "nanami.png",  rar: "raro",     atq: 95,  def: 55, vida: 480, hab: "Proporção 7:3",          txt: "Dano dobrado quando o inimigo tem menos de 30% de vida (Nv5: 40%)." },
-  { id: "maki",    nome: "Maki",    img: "maki.png",    rar: "raro",     atq: 100, def: 45, vida: 470, hab: "Força Física",           txt: "+20% de ataque, mas -10% de vida (Nv5: sem perder vida)." },
-  { id: "mahito",  nome: "Mahito",  img: "mahito.png",  rar: "raro",     atq: 90,  def: 45, vida: 480, hab: "Transfiguração",         txt: "Cada golpe diminui 8% da defesa do inimigo (Nv5: 12%)." },
-  { id: "choso",   nome: "Choso",   img: "choso.png",   rar: "raro",     atq: 90,  def: 50, vida: 480, hab: "Sangue",                 txt: "Recupera 20% do dano que causa (Nv5: 30%)." },
-  { id: "yuki",    nome: "Yuki",    img: "yuki.png",    rar: "raro",     atq: 95,  def: 50, vida: 500, hab: "Massa",                  txt: "Quanto mais vida tiver, mais forte bate (até +25%; Nv5: +35%)." },
-  { id: "kenjaku", nome: "Kenjaku", img: "kenjaku.jpg", rar: "raro",     atq: 85,  def: 55, vida: 480, hab: "Cérebro",                txt: "Ao entrar, copia a habilidade da carta inimiga da frente." },
-  { id: "jogo",    nome: "Jogo",    img: "jogo.png",    rar: "raro",     atq: 100, def: 35, vida: 450, hab: "Vulcão",                 txt: "Queima o inimigo: dano extra por 2 turnos (Nv5: 3 turnos)." },
-  { id: "hanami",  nome: "Hanami",  img: "hanami.jpg",  rar: "raro",     atq: 75,  def: 70, vida: 520, hab: "Raízes",                 txt: "Cura 5% da vida no começo de cada turno (Nv5: 8%)." },
-  // comuns
-  { id: "megumi",  nome: "Megumi",  img: "megumi.png",  rar: "comum",    atq: 75,  def: 45, vida: 400, hab: "Shikigami",              txt: "20% de chance de um cachorro atacar junto (Nv5: 30%)." },
-  { id: "nobara",  nome: "Nobara",  img: "nobara.png",  rar: "comum",    atq: 80,  def: 35, vida: 380, hab: "Ressonância",            txt: "25% de chance de acertar também a próxima carta inimiga (Nv5: 35%)." },
-  { id: "panda",   nome: "Panda",   img: "panda.jpg",   rar: "comum",    atq: 70,  def: 60, vida: 440, hab: "Três Núcleos",           txt: "Quando cai, volta 1 vez com 25% da vida (Nv5: 35%)." },
-  { id: "inumaki", nome: "Inumaki", img: "inumaki.png", rar: "comum",    atq: 70,  def: 35, vida: 360, hab: "Fala Amaldiçoada",       txt: "15% de chance de deixar o inimigo parado 1 turno (Nv5: 20%)." },
-  { id: "miwa",    nome: "Miwa",    img: "miwa.png",    rar: "comum",    atq: 65,  def: 50, vida: 380, hab: "Domínio Simples",        txt: "Ao entrar, desliga a habilidade da carta inimiga da frente." },
-  { id: "mai",     nome: "Mai",     img: "mai.jpg",     rar: "comum",    atq: 72,  def: 35, vida: 360, hab: "Tiro Extra",             txt: "25% de chance de dar um tiro extra (metade do dano)." },
-  { id: "momo",    nome: "Momo",    img: "momo.png",    rar: "comum",    atq: 60,  def: 40, vida: 360, hab: "Vassoura",               txt: "20% de chance de desviar de um ataque (Nv5: 28%)." },
-  { id: "kamo",    nome: "Kamo",    img: "kamo.png",    rar: "comum",    atq: 70,  def: 45, vida: 380, hab: "Sangramento",            txt: "Cada golpe faz o inimigo sangrar por 2 turnos." },
-  { id: "mechamaru", nome: "Mechamaru", img: "mechamaru.jpg", rar: "comum", atq: 65, def: 60, vida: 400, hab: "Escudo",             txt: "Entra com um escudo de 20% da vida (Nv5: 30%)." },
-  { id: "ijichi",  nome: "Ijichi",  img: "ijichi.png",  rar: "comum",    atq: 40,  def: 40, vida: 320, hab: "Suporte",                txt: "Não luta bem, mas dá +10% de vida para o time todo (Nv5: +15%)." },
-  { id: "yaga",    nome: "Yaga",    img: "yaga.png",    rar: "comum",    atq: 70,  def: 55, vida: 420, hab: "Bonecos",                txt: "Dá +5% de ataque para o time todo (Nv5: +8%)." },
-  { id: "kusakabe", nome: "Kusakabe", img: "kusakabe.jpg", rar: "comum", atq: 75,  def: 55, vida: 400, hab: "Novo Estilo",            txt: "O 1º golpe que recebe de cada inimigo tira só metade." },
-  { id: "uraume",  nome: "Uraume",  img: "uraume.jpg",  rar: "comum",    atq: 85,  def: 45, vida: 420, hab: "Gelo",                   txt: "Cada golpe congela um pouco: -5% de ataque do inimigo." },
-  { id: "junpei",  nome: "Junpei",  img: "junpei.jpg",  rar: "comum",    atq: 60,  def: 35, vida: 350, hab: "Veneno",                 txt: "Cada golpe envenena o inimigo por 3 turnos." },
-  // especial
-  { id: "yuji-natal", nome: "Yuji de Natal", img: "yuji.png", rar: "especial", atq: 110, def: 55, vida: 560, hab: "Presente",      txt: "Ao entrar, sorteia um presente para o time: +10% de ataque, defesa ou vida." }
+  // ---------- LENDÁRIOS ----------
+  { id: "gojo", nome: "Gojo", img: "gojo.png", rar: "lendario", atq: 74, def: 43, vida: 385, vel: 95,
+    desc: "O feiticeiro mais forte da atualidade. Professor da Escola Jujutsu de Tóquio, quase impossível de tocar.",
+    passiva: { nome: "Infinito", txt: "15% de chance de não receber dano de golpes e técnicas." },
+    tecnica: { nome: "Azul", txt: "Puxa o inimigo: 120% de dano e 35% de chance de atordoar.", cd: 2, fx: { dano: 1.2, atordoa: .35 } },
+    ultimate: { nome: "Vazio Infinito", txt: "Expansão de Domínio: 140% de dano e o inimigo fica atordoado.", fx: { dano: 1.4, atordoa: 1 } } },
+  { id: "sukuna", nome: "Sukuna", img: "sukuna.png", rar: "lendario", atq: 87, def: 35, vida: 390, vel: 90,
+    desc: "O Rei das Maldições. Cruel e poderoso, corta tudo à sua volta.",
+    passiva: { nome: "Corte Invisível", txt: "Golpes e técnicas também cortam a próxima carta inimiga (10% do dano)." },
+    tecnica: { nome: "Desmantelar", txt: "110% de dano e o inimigo sangra por 3 turnos.", cd: 2, fx: { dano: 1.1, sangra: 3 } },
+    ultimate: { nome: "Santuário Malevolente", txt: "Expansão de Domínio: 140% de dano e 25% do dano em TODAS as cartas do banco inimigo.", fx: { dano: 1.4, banco: .25 } } },
+  { id: "yuta", nome: "Yuta", img: "yuta.jpg", rar: "lendario", atq: 75, def: 39, vida: 390, vel: 85,
+    desc: "Feiticeiro de grau especial ligado à Rika. Copia técnicas e tem energia quase sem fim.",
+    passiva: { nome: "Rika", txt: "Na 1ª vez que cair, a Rika traz ele de volta com 20% da vida." },
+    tecnica: { nome: "Proteção da Rika", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
+    ultimate: { nome: "Amor Verdadeiro", txt: "A Rika se liberta: 190% de dano.", fx: { dano: 1.9 } } },
+  // ---------- ÉPICOS ----------
+  { id: "toji", nome: "Toji", img: "toji.jpg", rar: "epico", atq: 93, def: 30, vida: 365, vel: 98,
+    desc: "O Assassino de Feiticeiros. Nasceu sem energia amaldiçoada, mas com um corpo fora do normal.",
+    passiva: { nome: "Restrição Celestial", txt: "Ignora 30% da defesa, o escudo e as proteções do inimigo (fura o Infinito!)." },
+    tecnica: { nome: "Nuvem Invertida", txt: "100% de dano.", cd: 2, fx: { dano: 1.0 } },
+    ultimate: { nome: "Lança Celestial", txt: "150% de dano e apaga os bônus e o escudo do inimigo.", fx: { dano: 1.5, limpa: true } } },
+  { id: "geto", nome: "Geto", img: "geto.png", rar: "epico", atq: 78, def: 43, vida: 410, vel: 80,
+    desc: "Antigo melhor amigo do Gojo. Absorve maldições e as usa como armas.",
+    passiva: { nome: "Maldição Guardada", txt: "Ao entrar na luta, solta uma maldição que causa 50% de dano." },
+    tecnica: { nome: "Invocar Maldição", txt: "100% de dano e envenena por 3 turnos.", cd: 2, fx: { dano: 1.0, veneno: 3 } },
+    ultimate: { nome: "Uzumaki", txt: "Junta todas as maldições num redemoinho: 200% de dano.", fx: { dano: 2.0 } } },
+  { id: "todo", nome: "Todo", img: "todo.png", rar: "epico", atq: 79, def: 44, vida: 400, vel: 82,
+    desc: "Grandalhão da Escola de Kyoto. Luta por diversão e considera o Yuji seu melhor amigo.",
+    passiva: { nome: "Melhor Amigo", txt: "+20% de ataque se o Yuji estiver no time." },
+    tecnica: { nome: "Boogie Woogie", txt: "Bate palmas e confunde: 60% de dano e 70% de chance de atordoar.", cd: 3, fx: { dano: .6, atordoa: .7 } },
+    ultimate: { nome: "Black Flash do Todo", txt: "210% de dano.", fx: { dano: 2.1 } } },
+  { id: "hakari", nome: "Hakari", img: "hakari.jpg", rar: "epico", atq: 73, def: 43, vida: 440, vel: 78,
+    desc: "Apostador nato. Sua técnica é um jogo de sorte que pode deixá-lo quase imortal.",
+    passiva: { nome: "Sorte Grande", txt: "9% de chance por turno de curar a vida toda." },
+    tecnica: { nome: "Aposta", txt: "50% de chance: 180% de dano. 50% de chance: só 50%.", cd: 2, fx: { aposta: true } },
+    ultimate: { nome: "Jackpot", txt: "Cura a vida toda e ganha +40% de ataque por 3 turnos.", fx: { cura: 1, buffAtq: [.4, 3], semDano: true } } },
+  // ---------- RAROS ----------
+  { id: "nanami", nome: "Nanami", img: "nanami.png", rar: "raro", atq: 77, def: 44, vida: 390, vel: 75,
+    desc: "Ex-assalariado que voltou a ser feiticeiro. Metódico e odeia hora extra.",
+    passiva: { nome: "Ponto Fraco", txt: "+50% de dano quando o inimigo tem menos de 50% de vida." },
+    tecnica: { nome: "Proporção 7:3", txt: "130% de dano. Se o inimigo tiver menos de 40% de vida, o dano dobra.", cd: 2, fx: { dano: 1.3, critBaixa: .4 } },
+    ultimate: { nome: "Hora Extra", txt: "+50% de ataque por 3 turnos e 160% de dano.", fx: { dano: 1.6, buffAtq: [.5, 3] } } },
+  { id: "maki", nome: "Maki", img: "maki.png", rar: "raro", atq: 80, def: 37, vida: 375, vel: 90,
+    desc: "Quase sem energia amaldiçoada, compensa com armas e um físico impressionante.",
+    passiva: { nome: "Força Física", txt: "+10% de ataque, mas -10% de vida (no Nv 5, sem perder vida)." },
+    tecnica: { nome: "Lança Amaldiçoada", txt: "140% de dano.", cd: 2, fx: { dano: 1.4 } },
+    ultimate: { nome: "Despertar", txt: "150% de dano ignorando a defesa.", fx: { dano: 1.5, ignoraDef: true } } },
+  { id: "mahito", nome: "Mahito", img: "mahito.png", rar: "raro", atq: 78, def: 40, vida: 410, vel: 85,
+    desc: "Maldição que molda a alma das pessoas. Curioso, infantil e perigoso.",
+    passiva: { nome: "Toque da Alma", txt: "Cada golpe tira 10% da defesa do inimigo." },
+    tecnica: { nome: "Transfiguração", txt: "150% de dano e -30% de defesa do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.5, debuffDef: .3 } },
+    ultimate: { nome: "Polimorfo da Alma", txt: "Mahito molda a própria alma e vira uma CÓPIA da carta do rival que está na arena (ataque, defesa, velocidade, passiva, técnica e ultimate) por 2 turnos, sem contar o turno em que usou. A vida continua a dele.", fx: { copia: true, semDano: true } } },
+  { id: "choso", nome: "Choso", img: "choso.png", rar: "raro", atq: 76, def: 42, vida: 400, vel: 72,
+    desc: "Um dos Pinturas da Morte. Controla o próprio sangue e protege os irmãos a qualquer custo.",
+    passiva: { nome: "Sangue Vivo", txt: "Recupera 15% do dano que causa." },
+    tecnica: { nome: "Convergência", txt: "130% de dano e recupera 50% do dano.", cd: 2, fx: { dano: 1.3, roubo: .5 } },
+    ultimate: { nome: "Fluxo Sanguíneo", txt: "3 golpes de 70% e recupera 30% do dano.", fx: { dano: .7, golpes: 3, roubo: .3 } } },
+  { id: "yuki", nome: "Yuki", img: "yuki.png", rar: "raro", atq: 78, def: 41, vida: 410, vel: 70,
+    desc: "Feiticeira de grau especial que vive viajando. Dá massa a si mesma para golpes devastadores.",
+    passiva: { nome: "Massa", txt: "Quanto mais vida tiver, mais forte bate (até +35%)." },
+    tecnica: { nome: "Massa Estelar", txt: "130% de dano + bônus pela vida que tem.", cd: 2, fx: { dano: 1.3, massa: true } },
+    ultimate: { nome: "Buraco Negro", txt: "230% de dano.", fx: { dano: 2.3 } } },
+  { id: "kenjaku", nome: "Kenjaku", img: "kenjaku.jpg", rar: "raro", atq: 72, def: 46, vida: 400, vel: 76,
+    desc: "Feiticeiro milenar que troca de corpo. Planeja tudo há séculos.",
+    passiva: { nome: "Cérebro", txt: "Ao entrar, copia a passiva da carta inimiga da frente." },
+    tecnica: { nome: "Manipulação", txt: "90% de dano e 60% de chance de atordoar.", cd: 3, fx: { dano: .9, atordoa: .6 } },
+    ultimate: { nome: "Anti-Gravidade", txt: "180% de dano, envenena e queima.", fx: { dano: 1.8, veneno: 3, queima: 2 } } },
+  { id: "jogo", nome: "Jogo", img: "jogo.png", rar: "raro", atq: 91, def: 32, vida: 410, vel: 80,
+    desc: "Maldição nascida do medo da terra e dos vulcões. Esquentado em todos os sentidos.",
+    passiva: { nome: "Calor", txt: "15% de chance de queimar o inimigo a cada golpe." },
+    tecnica: { nome: "Chamas", txt: "100% de dano e queima por 3 turnos.", cd: 2, fx: { dano: 1.0, queima: 3 } },
+    ultimate: { nome: "Caixão de Ferro", txt: "Expansão de Domínio: 170% de dano e queima.", fx: { dano: 1.7, queima: 3 } } },
+  { id: "hanami", nome: "Hanami", img: "hanami.jpg", rar: "raro", atq: 58, def: 55, vida: 400, vel: 65,
+    desc: "Maldição nascida do medo das florestas. Calma, resistente e protege a natureza.",
+    passiva: { nome: "Raízes", txt: "Cura 5% da vida no começo de cada turno." },
+    tecnica: { nome: "Flor", txt: "140% de dano e cura 20% da vida.", cd: 2, fx: { dano: 1.4, cura: .2 } },
+    ultimate: { nome: "Jardim Amaldiçoado", txt: "150% de dano, cura 25% e o inimigo perde 25% de ataque por 3 turnos.", fx: { dano: 1.5, cura: .25, debuffAtq: .25 } } },
+  // ---------- COMUNS ----------
+  { id: "megumi", nome: "Megumi", img: "megumi.png", rar: "comum", atq: 74, def: 44, vida: 390, vel: 78,
+    desc: "Usa sombras para invocar shikigamis. Sério e muito inteligente.",
+    passiva: { nome: "Cachorro Divino", txt: "20% de chance de um cachorro morder junto (50% de dano)." },
+    tecnica: { nome: "Cães Divinos", txt: "2 mordidas de 70% de dano.", cd: 2, fx: { dano: .7, golpes: 2 } },
+    ultimate: { nome: "Mahoraga", txt: "Invoca o shikigami mais forte: 220% de dano.", fx: { dano: 2.2 } } },
+  { id: "nobara", nome: "Nobara", img: "nobara.png", rar: "comum", atq: 83, def: 37, vida: 395, vel: 76,
+    desc: "Feiticeira de martelo e pregos. Corajosa e cheia de atitude.",
+    passiva: { nome: "Ressonância", txt: "25% de chance de acertar também a próxima carta inimiga (40%)." },
+    tecnica: { nome: "Prego", txt: "110% de dano e sangramento.", cd: 2, fx: { dano: 1.1, sangra: 3 } },
+    ultimate: { nome: "Ressonância Total", txt: "130% de dano e 50% na próxima carta.", fx: { dano: 1.3, proximo: .5 } } },
+  { id: "panda", nome: "Panda", img: "panda.jpg", rar: "comum", atq: 62, def: 54, vida: 390, vel: 60,
+    desc: "Não é um panda: é um cadáver amaldiçoado com três núcleos. Fofo e forte.",
+    passiva: { nome: "Três Núcleos", txt: "Quando cai, volta 1 vez com 35% da vida." },
+    tecnica: { nome: "Núcleo Gorila", txt: "140% de dano que atravessa escudo.", cd: 2, fx: { dano: 1.4, quebraEscudo: true } },
+    ultimate: { nome: "Troca de Núcleo", txt: "Cura 40% e ganha +30% de defesa por 3 turnos.", fx: { cura: .4, buffDef: [.3, 3], semDano: true } } },
+  { id: "inumaki", nome: "Inumaki", img: "inumaki.png", rar: "comum", atq: 75, def: 37, vida: 380, vel: 84,
+    desc: "Usa a Fala Amaldiçoada: tudo que diz vira ordem. Por isso só fala nomes de ingredientes de onigiri.",
+    passiva: { nome: "Voz", txt: "12% de chance de atordoar a cada golpe." },
+    tecnica: { nome: "Não se mexa", txt: "80% de dano e 75% de chance de atordoar.", cd: 3, fx: { dano: .8, atordoa: .75 } },
+    ultimate: { nome: "Exploda", txt: "200% de dano.", fx: { dano: 2.0 } } },
+  { id: "miwa", nome: "Miwa", img: "miwa.png", rar: "comum", atq: 62, def: 48, vida: 370, vel: 86,
+    desc: "Espadachim da Escola de Kyoto. Esforçada e sempre gentil.",
+    passiva: { nome: "Domínio Simples", txt: "Ao entrar, desliga a passiva do inimigo por 2 turnos." },
+    tecnica: { nome: "Saque Rápido", txt: "140% de dano. Sempre age primeiro.", cd: 2, fx: { dano: 1.4, prioridade: true } },
+    ultimate: { nome: "Domínio Simples Total", txt: "120% de dano, bloqueia passiva e técnica do inimigo por 3 turnos e ganha escudo de 30%.", fx: { dano: 1.2, bloqueia: 3, escudo: .3 } } },
+  { id: "mai", nome: "Mai", img: "mai.jpg", rar: "comum", atq: 78, def: 38, vida: 390, vel: 80,
+    desc: "Irmã gêmea da Maki. Usa armas de fogo e cria balas com energia amaldiçoada.",
+    passiva: { nome: "Tiro Extra", txt: "20% de chance de dar um tiro extra (50% de dano)." },
+    tecnica: { nome: "Tiro Certeiro", txt: "120% de dano que não pode ser desviado.", cd: 2, fx: { dano: 1.2, garantido: true } },
+    ultimate: { nome: "Bala Criada", txt: "200% de dano.", fx: { dano: 2.0 } } },
+  { id: "momo", nome: "Momo", img: "momo.png", rar: "comum", atq: 65, def: 43, vida: 395, vel: 92,
+    desc: "Voa numa vassoura e luta pelo ar. Rápida e difícil de acertar.",
+    passiva: { nome: "Voo", txt: "17% de chance de desviar de golpes." },
+    tecnica: { nome: "Subir", txt: "Desvia com certeza do próximo ataque.", cd: 3, fx: { esquiva: true, semDano: true } },
+    ultimate: { nome: "Ventania", txt: "140% de dano e 40% de chance de atordoar.", fx: { dano: 1.4, atordoa: .4 } } },
+  { id: "kamo", nome: "Kamo", img: "kamo.png", rar: "comum", atq: 72, def: 46, vida: 390, vel: 74,
+    desc: "Herdeiro do clã Kamo. Manipula o próprio sangue como flechas.",
+    passiva: { nome: "Flechas de Sangue", txt: "Cada golpe faz o inimigo sangrar por 2 turnos." },
+    tecnica: { nome: "Chuva de Flechas", txt: "140% de dano e sangramento.", cd: 2, fx: { dano: 1.4, sangra: 3 } },
+    ultimate: { nome: "Sangue Fervente", txt: "+40% de ataque por 3 turnos e 150% de dano.", fx: { dano: 1.5, buffAtq: [.4, 3] } } },
+  { id: "mechamaru", nome: "Mechamaru", img: "mechamaru.jpg", rar: "comum", atq: 61, def: 57, vida: 370, vel: 62,
+    desc: "Controla robôs à distância. Esconde mais segredos do que parece.",
+    passiva: { nome: "Blindagem", txt: "Entra na luta com um escudo de 25% da vida." },
+    tecnica: { nome: "Escudo", txt: "100% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: 1.0, escudo: .3 } },
+    ultimate: { nome: "Ultimate Mechamaru", txt: "220% de dano.", fx: { dano: 2.2 } } },
+  { id: "ijichi", nome: "Ijichi", img: "ijichi.png", rar: "comum", atq: 50, def: 50, vida: 400, vel: 55,
+    desc: "Assistente e motorista dos feiticeiros. Não luta bem, mas sem ele ninguém chega a lugar nenhum.",
+    passiva: { nome: "Suporte", txt: "Todo o time ganha +10% de vida." },
+    tecnica: { nome: "Primeiros Socorros", txt: "Cura 20% de todas as cartas do time.", cd: 3, fx: { curaTime: .2, semDano: true } },
+    ultimate: { nome: "Cortina", txt: "Escudo de 30% para todas as cartas do time.", fx: { escudoTime: .3, semDano: true } } },
+  { id: "yaga", nome: "Yaga", img: "yaga.png", rar: "comum", atq: 62, def: 49, vida: 375, vel: 58,
+    desc: "Diretor da Escola de Tóquio. Faz bonecos amaldiçoados que ganham vida.",
+    passiva: { nome: "Diretor", txt: "Todo o time ganha +7% de ataque." },
+    tecnica: { nome: "Boneco", txt: "110% de dano e escudo de 20%.", cd: 2, fx: { dano: 1.1, escudo: .2 } },
+    ultimate: { nome: "Bonecos Gigantes", txt: "190% de dano.", fx: { dano: 1.9 } } },
+  { id: "kusakabe", nome: "Kusakabe", img: "kusakabe.jpg", rar: "comum", atq: 70, def: 52, vida: 370, vel: 70,
+    desc: "Espadachim experiente. Sem técnica própria, mas com muita técnica de espada.",
+    passiva: { nome: "Novo Estilo", txt: "O 1º golpe que recebe de cada inimigo tira só metade." },
+    tecnica: { nome: "Batoujutsu", txt: "170% de dano.", cd: 2, fx: { dano: 1.7 } },
+    ultimate: { nome: "Defesa Perfeita", txt: "+60% de defesa por 3 turnos e 130% de dano.", fx: { dano: 1.3, buffDef: [.6, 3] } } },
+  { id: "uraume", nome: "Uraume", img: "uraume.jpg", rar: "comum", atq: 79, def: 42, vida: 390, vel: 77,
+    desc: "Servo fiel do Sukuna. Congela tudo com gelo amaldiçoado.",
+    passiva: { nome: "Frio", txt: "Cada golpe tira 5% do ataque do inimigo." },
+    tecnica: { nome: "Gelo", txt: "120% de dano e -20% de ataque do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.2, debuffAtq: .2 } },
+    ultimate: { nome: "Geada", txt: "160% de dano e 50% de chance de congelar (atordoar).", fx: { dano: 1.6, atordoa: .5 } } },
+  { id: "junpei", nome: "Junpei", img: "junpei.jpg", rar: "comum", atq: 72, def: 42, vida: 420, vel: 68,
+    desc: "Estudante que ganhou o poder de invocar uma água-viva venenosa.",
+    passiva: { nome: "Veneno", txt: "Cada golpe envenena o inimigo por 2 turnos." },
+    tecnica: { nome: "Água-viva", txt: "140% de dano e veneno por 4 turnos.", cd: 2, fx: { dano: 1.4, veneno: 4 } },
+    ultimate: { nome: "Moon Dregs", txt: "200% de dano e veneno forte.", fx: { dano: 2.0, veneno: 5 } } },
+  // ---------- ESPECIAL ----------
+  { id: "yuji-natal", nome: "Yuji de Natal", img: "yuji.png", rar: "especial", atq: 76, def: 38, vida: 390, vel: 88,
+    desc: "Edição especial de Natal! O Yuji pronto para distribuir presentes... e socos.",
+    passiva: { nome: "Presente", txt: "Ao entrar, sorteia +10% de ataque, defesa ou vida para o time." },
+    tecnica: { nome: "Saco de Presentes", txt: "Sorteia um bônus para o time e causa 80% de dano.", cd: 3, fx: { dano: .8, presente: true } },
+    ultimate: { nome: "Black Flash Natalino", txt: "150% de dano.", fx: { dano: 1.5 } } }
 ];
 const PORID = Object.fromEntries(CARTAS.map(c => [c.id, c]));
 
 /* COMBOS: se o time tiver as cartas, ganha o bônus. "min" = quantas da lista precisa ter. */
 const COMBOS = [
-  { nome: "Trio de Tóquio",     ids: ["yuji", "megumi", "nobara"], min: 3, txt: "+10% de ataque",                 bonus: { atq: .10 } },
-  { nome: "Os Mais Fortes",     ids: ["gojo", "geto"],             min: 2, txt: "+15% de vida",                   bonus: { vida: .15 } },
-  { nome: "Irmãos de Sangue",   ids: ["yuji", "choso"],            min: 2, txt: "Yuji e Choso roubam vida",       bonus: { roubo: ["yuji", "choso"] } },
-  { nome: "Turma do 2º Ano",    ids: ["maki", "panda", "inumaki"], min: 3, txt: "+10% de defesa",                 bonus: { def: .10 } },
-  { nome: "Melhores Amigos",    ids: ["yuji", "todo"],             min: 2, txt: "Boogie Woogie 2 vezes",          bonus: { boogie: 2 } },
-  { nome: "Escola de Kyoto",    ids: ["mai", "miwa", "momo", "kamo", "mechamaru"], min: 3, txt: "+8% em tudo (com os 5: +15%)", bonus: { tudo: .08, tudo5: .15 } },
-  { nome: "Desastres",          ids: ["jogo", "hanami", "mahito"], min: 3, txt: "+12% de ataque",                 bonus: { atq: .12 } }
+  { nome: "Trio de Tóquio",   ids: ["yuji-natal", "megumi", "nobara"], min: 3, txt: "+10% de ataque",              bonus: { atq: .10 } },
+  { nome: "Os Mais Fortes",   ids: ["gojo", "geto"],             min: 2, txt: "+15% de vida",                bonus: { vida: .15 } },
+  { nome: "Irmãos de Sangue", ids: ["yuji-natal", "choso"],           min: 2, txt: "Yuji e Choso roubam vida",    bonus: { roubo: ["yuji-natal", "choso"] } },
+  { nome: "Turma do 2º Ano",  ids: ["maki", "panda", "inumaki"], min: 3, txt: "+10% de defesa",              bonus: { def: .10 } },
+  { nome: "Melhores Amigos",  ids: ["yuji-natal", "todo"],           min: 2, txt: "+10% de velocidade",          bonus: { vel: .10 } },
+  { nome: "Escola de Kyoto",  ids: ["mai", "miwa", "momo", "kamo", "mechamaru"], min: 3, txt: "+8% em tudo (com os 5: +15%)", bonus: { tudo: .08, tudo5: .15 } },
+  { nome: "Desastres",        ids: ["jogo", "hanami", "mahito"], min: 3, txt: "+12% de ataque",              bonus: { atq: .12 } }
 ];
+const NOMES_RIVAIS = ["Rival_do_Chat", "MestreDasCartas", "ColecionadorX", "Feiticeiro_Grau1", "SemSorteNoGacha", "ReiDoPacoteGratis"];
 
-/* ---------- sorteio com "semente" (o mesmo número gera a mesma batalha: é o que faz o replay) ---------- */
+/* ---------- sorteio com "semente" (a mesma semente + as mesmas escolhas = a mesma batalha: é o que faz o replay) ---------- */
 function gerador(semente) {
   let a = semente >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-/* ---------- coleção simulada (quantas cópias de cada carta "você" tem) ---------- */
+/* ---------- coleção simulada ---------- */
 const rndCol = gerador(2026);
 const MINHA = {};
 CARTAS.forEach(c => { if (rndCol() < 0.85 || c.rar === "comum") MINHA[c.id] = 1 + Math.floor(rndCol() * (c.rar === "comum" ? 10 : c.rar === "raro" ? 6 : 4)); });
-const nivelDe = copias => Math.min(10, copias || 1);
-
-/* combos ativos de uma lista de ids */
+const nivelDe = n => Math.min(10, n || 1);
+const multNivel = nv => 1 + 0.005 * (nivelDe(nv) - 1);   // cada cópia repetida = +0,5% (Nv 10 = +4,5%). Pouco, de propósito: na luta qualquer % pesa muito
 function combosAtivos(ids) {
-  return COMBOS.filter(cb => cb.ids.filter(i => ids.includes(i)).length >= cb.min)
-               .map(cb => ({ ...cb, cheio: cb.ids.every(i => ids.includes(i)) }));
+  return COMBOS.filter(cb => cb.ids.filter(i => ids.includes(i)).length >= cb.min).map(cb => ({ ...cb, cheio: cb.ids.every(i => ids.includes(i)) }));
 }
 
 /* =========================================================
-   A BATALHA. Recebe os 2 times ([{id, nivel}, ...]) e a semente.
-   Devolve a lista de "passos" (cada um é uma coisa que acontece na tela).
+   O JOGO (regras). criarJogo(timeA, timeB, semente) devolve um objeto com:
+     iniciar()    → passos da entrada das cartas
+     jogar(acao)  → ação do jogador A: {tipo:"golpe"|"tecnica"|"ultimate"|"defender"|"trocar", idx}
+                    ou, quando uma carta sua cai, {tipo:"entrar", idx}
+   Cada chamada devolve a lista de "passos" que a animação mostra. O rival (B) é o computador.
    ========================================================= */
-function batalhar(timeA, timeB, semente) {
+function criarJogo(timeA, timeB, semente) {
   const rnd = gerador(semente);
   const chance = p => rnd() < p;
-  const passos = [];
+  let passos = [];
+  const J = { turno: 1, estado: "escolha", vencedor: null, acoes: [] };
 
-  // monta os lutadores com nível, combos e posição
   function montar(time, lado) {
     const ids = time.map(t => t.id);
-    const combos = combosAtivos(ids);
-    const b = { atq: 0, def: 0, vida: 0, roubo: [], boogie: 1 };
-    combos.forEach(cb => {
+    const b = { atq: 0, def: 0, vida: 0, vel: 0, roubo: [] };
+    combosAtivos(ids).forEach(cb => {
       const x = cb.bonus;
-      if (x.atq) b.atq += x.atq; if (x.def) b.def += x.def; if (x.vida) b.vida += x.vida;
+      if (x.atq) b.atq += x.atq; if (x.def) b.def += x.def; if (x.vida) b.vida += x.vida; if (x.vel) b.vel += x.vel;
       if (x.tudo) { const v = cb.cheio && x.tudo5 ? x.tudo5 : x.tudo; b.atq += v; b.def += v; b.vida += v; }
       if (x.roubo) b.roubo.push(...x.roubo);
-      if (x.boogie) b.boogie = x.boogie;
     });
-    // bônus de time das cartas de suporte
-    if (ids.includes("ijichi")) b.vida += nivelDe(time.find(t => t.id === "ijichi").nivel) >= 5 ? .15 : .10;
-    if (ids.includes("yaga"))   b.atq  += nivelDe(time.find(t => t.id === "yaga").nivel) >= 5 ? .08 : .05;
+    if (ids.includes("ijichi")) b.vida += .10;
+    if (ids.includes("yaga")) b.atq += .07;
     return time.map((t, i) => {
-      const c = PORID[t.id], nv = nivelDe(t.nivel), mult = 1 + 0.04 * (nv - 1), forte = nv >= 5;
-      let atq = c.atq * mult * (1 + b.atq), def = c.def * mult * (1 + b.def), vida = c.vida * mult * (1 + b.vida);
-      if (c.id === "maki") { atq *= 1.2; if (!forte) vida *= 0.9; }
-      if (c.id === "toji" && forte) atq *= 1.1;
-      if (i === 0) def *= 1.10;   // a da frente é o tanque
-      return { id: c.id, c, lado, pos: i, nv, forte, atq: Math.round(atq), def: Math.round(def), max: Math.round(vida), hp: Math.round(vida),
-               hab: c.id, bloqueado: false, escudo: 0, parado: 0, queima: 0, sangra: 0, veneno: 0, reviveu: false, trocas: b.boogie,
-               roubo: b.roubo.includes(c.id), jaApanhou: {}, vivo: true };
-    }).concat([]).map(f => f);
+      const c = PORID[t.id], nv = nivelDe(t.nivel), m = multNivel(nv);
+      let atq = c.atq * m * (1 + b.atq), def = c.def * m * (1 + b.def), vida = c.vida * m * (1 + b.vida), vel = c.vel * (1 + b.vel);
+      if (c.id === "maki") { atq *= 1.1; if (nv < 5) vida *= .9; }
+      if (c.id === "todo" && ids.includes("yuji-natal")) atq *= 1.2;
+      if (i === 0) def *= 1.10;
+      return { id: c.id, c, lado, nv, F: nv >= 5 ? 1.15 : 1, atq: Math.round(atq), def: Math.round(def), max: Math.round(vida), hp: Math.round(vida), vel: Math.round(vel),
+               passiva: c.id, energia: 0, cd: 0, mods: [], escudo: 0, parado: 0, queima: 0, sangra: 0, veneno: 0, semPassiva: 0, semTecnica: 0,
+               esquiva: false, defendendo: false, reviveu: false, vivo: true, jaApanhou: {}, roubaCombo: b.roubo.includes(c.id),
+               danoFeito: 0, danoLevado: 0 };
+    });
   }
-  const A = montar(timeA, "A"), B = montar(timeB, "B");
-  passos.push({ t: "combos", A: combosAtivos(timeA.map(t => t.id)).map(c => c.nome), B: combosAtivos(timeB.map(t => t.id)).map(c => c.nome) });
+  const T = { A: montar(timeA, "A"), B: montar(timeB, "B") };
+  const ativo = { A: T.A[0], B: T.B[0] };
+  const outro = l => l === "A" ? "B" : "A";
+  const nome = f => f.c.nome;
+  const vivos = l => T[l].filter(f => f.vivo);
+  const banco = l => T[l].filter(f => f.vivo && f !== ativo[l]);
+  // bônus e penalidades se multiplicam, mas ficam entre 40% e 250% (para ninguém zerar nem virar deus)
+  const stat = (f, s) => Math.round(f[s] * Math.min(2.5, Math.max(.4, f.mods.filter(m => m.s === s).reduce((a, m) => a * m.v, 1))));
+  const temP = (f, id) => f.passiva === id && !f.semPassiva;
+  const combos = { A: combosAtivos(timeA.map(t => t.id)).map(c => c.nome), B: combosAtivos(timeB.map(t => t.id)).map(c => c.nome) };
 
-  const filas = { A: [...A], B: [...B] };      // ordem de entrada (o Todo pode trocar)
-  const frente = lado => filas[lado].find(f => f.vivo);
-  const proxima = lado => filas[lado].filter(f => f.vivo)[1];
-  const outro = lado => lado === "A" ? "B" : "A";
-  const foto = () => ({ A: estadoLado("A"), B: estadoLado("B") });
-  function estadoLado(lado) {
-    const f = frente(lado);
-    return { fila: filas[lado].map(x => ({ id: x.id, vivo: x.vivo, nv: x.nv })),
-             ativa: f ? { id: f.id, nv: f.nv, hp: Math.max(0, Math.round(f.hp)), max: f.max, atq: f.atq, def: Math.round(f.def), escudo: Math.round(f.escudo),
-                          status: [f.parado ? "😵 parado" : "", f.queima ? "🔥" : "", f.sangra ? "🩸" : "", f.veneno ? "☠️" : "", f.bloqueado ? "🚫 sem habilidade" : ""].filter(Boolean).join(" ") } : null };
+  function chips(f) {
+    const c = [];
+    f.mods.forEach(m => c.push({ t: (m.s === "atq" ? "⚔️" : "🛡️") + (m.v > 1 ? "+" : "") + Math.round((m.v - 1) * 100) + "%" + (m.t < 50 ? ` (${m.t})` : ""), bom: m.v > 1 }));
+    if (f.parado) c.push({ t: "😵 atordoado", bom: false });
+    if (f.queima) c.push({ t: `🔥 ${f.queima}`, bom: false });
+    if (f.sangra) c.push({ t: `🩸 ${f.sangra}`, bom: false });
+    if (f.veneno) c.push({ t: `☠️ ${f.veneno}`, bom: false });
+    if (f.semPassiva) c.push({ t: `🚫 passiva (${f.semPassiva})`, bom: false });
+    if (f.semTecnica) c.push({ t: `🚫 técnica (${f.semTecnica})`, bom: false });
+    if (f.copia) c.push({ t: `🌀 cópia (${f.copia - 1 || "último"})`, bom: true });
+    if (f.esquiva) c.push({ t: "💨 esquiva", bom: true });
+    if (f.defendendo) c.push({ t: "🛡️ defendendo", bom: true });
+    return c;
   }
-  const passo = (o) => passos.push({ ...o, foto: foto() });
-  const tem = (f, hab) => f.hab === hab && !f.bloqueado;
+  function foto() {
+    const lado = l => {
+      const f = ativo[l];
+      return {
+        fila: T[l].map(x => ({ id: x.id, nv: x.nv, vivo: x.vivo, pct: Math.max(0, x.hp / x.max), ativa: x === f })),
+        a: f ? { id: f.id, nv: f.nv, hp: Math.max(0, Math.round(f.hp)), max: f.max, escudo: Math.round(f.escudo), energia: f.energia,
+                 defendendo: f.defendendo, parado: f.parado, chips: chips(f), vivo: f.vivo, copia: f.copia ? f.c.id : null } : null
+      };
+    };
+    return { A: lado("A"), B: lado("B"), turno: J.turno };
+  }
+  const passo = o => passos.push({ ...o, foto: foto() });
 
-  // dano em uma carta (cuida de escudo e morte)
-  function machuca(alvo, valor, opts = {}) {
-    valor = Math.max(1, Math.round(valor));
-    if (alvo.escudo > 0 && !opts.furaEscudo) { const abs = Math.min(alvo.escudo, valor); alvo.escudo -= abs; valor -= abs; }
-    alvo.hp -= valor;
-    return valor;
+  // CAOS: a partir do turno 20 o dano sobe 8% por turno e as curas caem pela metade (para a luta não durar para sempre)
+  const caos = () => J.turno > 20 ? 1 + (J.turno - 20) * .08 : 1;
+  function curar(f, valor, txt) {
+    if (J.turno > 20) valor *= .5;
+    const v = Math.min(Math.round(valor), f.max - Math.round(f.hp));
+    if (v <= 0) return;
+    f.hp += v; passo({ t: "cura", lado: f.lado, valor: v, txt });
   }
-  function verificaQueda(f) {
+  const ganhaEnergia = (f, v) => { f.energia = Math.min(100, f.energia + v); };
+
+  // carta entrando em campo
+  function entra(f) {
+    ativo[f.lado] = f;
+    const ini = ativo[outro(f.lado)];
+    passo({ t: "entra", lado: f.lado, txt: `${f.lado === "A" ? "Você" : "O rival"} manda <b>${nome(f)}</b> (Nv ${f.nv})!` });
+    if (temP(f, "kenjaku") && ini && ini.vivo && ini.passiva !== "kenjaku") { f.passiva = ini.passiva; passo({ t: "hab", lado: f.lado, hab: "Cérebro", txt: `Kenjaku copia a passiva de ${nome(ini)}: <b>${PORID[ini.passiva].passiva.nome}</b>!` }); }
+    if (temP(f, "miwa") && ini && ini.vivo) { ini.semPassiva = 2; passo({ t: "hab", lado: f.lado, hab: "Domínio Simples", txt: `Miwa desliga a passiva de ${nome(ini)} por 2 turnos!` }); }
+    if (temP(f, "mechamaru")) { f.escudo = Math.round(f.max * .25 * f.F); passo({ t: "hab", lado: f.lado, hab: "Blindagem", txt: `${nome(f)} entra com um escudo de ${f.escudo}.` }); }
+    if (temP(f, "yuji-natal")) presente(f, "Presente");
+    if (temP(f, "geto") && ini && ini.vivo) {
+      const d = aplicaDano(f, ini, .5 * f.F, { semProtecao: true });
+      passo({ t: "ataque", lado: f.lado, alvo: ini.lado, dano: d, hab: "Maldição!", habLado: f.lado, tipo: "tec", txt: `Geto solta uma maldição guardada: <b>${d}</b> em ${nome(ini)}!` });
+      checaQueda(ini);
+    }
+  }
+  function presente(f, titulo) {
+    const tipo = ["atq", "def", "vida"][Math.floor(rnd() * 3)], txtT = { atq: "ataque", def: "defesa", vida: "vida" }[tipo];
+    vivos(f.lado).forEach(x => { if (tipo === "vida") { const v = Math.round(x.max * .1); x.max += v; x.hp += v; } else x.mods.push({ s: tipo, v: 1.1, t: 99 }); });
+    passo({ t: "hab", lado: f.lado, hab: "🎁 " + titulo, txt: `🎁 ${nome(f)} abre um presente: +10% de <b>${txtT}</b> para o time!` });
+  }
+
+  // calcula e aplica dano. Devolve o dano tirado da vida (0 = bloqueou, desviou ou o escudo segurou tudo)
+  function aplicaDano(at, df, mult, o = {}) {
+    const toji = temP(at, "toji");
+    if (!toji && !o.semProtecao && !o.ultimate) {
+      if (df.esquiva && !o.garantido) { df.esquiva = false; o.msg = "esquivou"; return 0; }
+      if (temP(df, "gojo") && chance(.15 * df.F)) { o.msg = "infinito"; return 0; }
+      if (temP(df, "momo") && !o.garantido && chance(.17 * df.F)) { o.msg = "voo"; return 0; }
+    }
+    let atq = stat(at, "atq");
+    if (temP(at, "yuki") || o.massa) atq *= 1 + .35 * at.F * (at.hp / at.max);
+    const def = o.ignoraDef ? 0 : stat(df, "def") * (toji ? .7 : 1);   // Toji ignora 30% da defesa
+    let d = atq * 2.2 * mult * (100 / (100 + def)) * (0.9 + rnd() * 0.2) * caos();
+    if (temP(at, "nanami") && df.hp < df.max * .5) { d *= 1 + .5 * at.F; o.crit = true; }
+    if (o.critBaixa && df.hp < df.max * o.critBaixa) { d *= 2; o.crit = true; }
+    if (df.defendendo) d *= .5;
+    if (!toji && temP(df, "kusakabe") && !df.jaApanhou[at.id]) { d *= .5; df.jaApanhou[at.id] = true; o.msg = "metade"; }
+    d = Math.max(1, Math.round(d));
+    if (df.escudo > 0 && !toji && !o.quebraEscudo) { const abs = Math.min(df.escudo, d); df.escudo -= abs; d -= abs; if (!d) o.msg = "escudo"; }
+    df.hp -= d; df.danoLevado += d; at.danoFeito += d;
+    ganhaEnergia(df, 10);
+    return d;
+  }
+  const textoMsg = { infinito: "Infinito", voo: "Desviou!", esquivou: "Esquivou!", metade: "Novo Estilo", escudo: "🛡️ Escudo" };
+
+  // efeitos de passiva quando a carta acerta
+  function aoAcertar(at, df, d) {
+    if (d <= 0) return;
+    if (temP(at, "choso") || at.roubaCombo) curar(at, d * .15 * (temP(at, "choso") ? at.F : 1), `${nome(at)} recupera vida com o sangue.`);
+    if (temP(at, "mahito")) df.mods.push({ s: "def", v: .90, t: 99 });
+    if (temP(at, "uraume")) df.mods.push({ s: "atq", v: .95, t: 99 });
+    if (temP(at, "jogo") && chance(.15 * at.F)) df.queima = Math.max(df.queima, 2);
+    if (temP(at, "kamo")) df.sangra = Math.max(df.sangra, 2);
+    if (temP(at, "junpei")) df.veneno = Math.max(df.veneno, 2);
+    if (temP(at, "inumaki") && df.vivo && df.hp > 0 && chance(.12 * at.F)) { df.parado = 1; passo({ t: "hab", lado: at.lado, hab: "Voz!", txt: `A voz do Inumaki deixa ${nome(df)} atordoado!` }); }
+    const prox = banco(df.lado)[0];
+    if (prox && temP(at, "sukuna")) { const d2 = Math.max(1, Math.round(d * .1 * at.F)); prox.hp -= d2; at.danoFeito += d2; passo({ t: "info", txt: `✂️ O corte invisível acerta ${nome(prox)} no banco: ${d2}.` }); checaQueda(prox); }
+    if (prox && prox.vivo && temP(at, "nobara") && chance(.25 * at.F)) { const d2 = Math.max(1, Math.round(d * .4)); prox.hp -= d2; at.danoFeito += d2; passo({ t: "hab", lado: at.lado, hab: "Ressonância", txt: `🔨 A ressonância acerta ${nome(prox)} no banco: ${d2}.` }); checaQueda(prox); }
+  }
+
+  // carta caiu?
+  function checaQueda(f) {
     if (f.hp > 0 || !f.vivo) return false;
-    if (tem(f, "yuta") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * (f.forte ? .6 : .4)); passo({ t: "hab", lado: f.lado, hab: "Rika!", txt: `${f.c.nome} cai... e a <b>Rika</b> traz ele de volta!` }); return false; }
-    if (tem(f, "panda") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * (f.forte ? .35 : .25)); passo({ t: "hab", lado: f.lado, hab: "Três Núcleos", txt: `${f.c.nome} troca de núcleo e levanta de novo!` }); return false; }
-    f.vivo = false;
-    passo({ t: "cai", lado: f.lado, txt: `💀 <b>${f.c.nome}</b> caiu!` });
+    if (temP(f, "yuta") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); passo({ t: "hab", lado: f.lado, hab: "Rika!", txt: `${nome(f)} cai... e a <b>Rika</b> traz ele de volta!` }); return false; }
+    if (temP(f, "panda") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .35 * f.F); passo({ t: "hab", lado: f.lado, hab: "Três Núcleos", txt: `${nome(f)} troca de núcleo e levanta de novo!` }); return false; }
+    f.hp = 0; f.vivo = false;
+    passo({ t: "cai", lado: f.lado, txt: `💀 <b>${nome(f)}</b> caiu!` });
     return true;
   }
 
-  // quando uma carta entra em campo
-  function entra(f) {
-    const ini = frente(outro(f.lado));
-    passo({ t: "entra", lado: f.lado, txt: `${f.lado === "A" ? "Você" : "Rival"} manda <b>${f.c.nome}</b> (Nv ${f.nv})!` });
-    if (tem(f, "mechamaru")) { f.escudo = Math.round(f.max * (f.forte ? .3 : .2)); passo({ t: "hab", lado: f.lado, hab: "Escudo", txt: `${f.c.nome} liga um escudo de ${f.escudo}.` }); }
-    if (tem(f, "kenjaku") && ini && ini.hab !== "kenjaku") { f.hab = ini.hab; passo({ t: "hab", lado: f.lado, hab: "Cérebro", txt: `Kenjaku copia a habilidade de ${ini.c.nome}: <b>${ini.c.hab}</b>!` }); }
-    if (tem(f, "miwa") && ini) { ini.bloqueado = true; passo({ t: "hab", lado: f.lado, hab: "Domínio Simples", txt: `Miwa desliga a habilidade de ${ini.c.nome}!` }); }
-    if (tem(f, "yuji-natal")) {
-      const tipo = ["atq", "def", "max"][Math.floor(rnd() * 3)], nome = { atq: "ataque", def: "defesa", max: "vida" }[tipo];
-      filas[f.lado].filter(x => x.vivo).forEach(x => { x[tipo] = Math.round(x[tipo] * 1.1); if (tipo === "max") x.hp = Math.round(x.hp * 1.1); });
-      passo({ t: "hab", lado: f.lado, hab: "🎁 Presente", txt: `Yuji de Natal abre um presente: +10% de <b>${nome}</b> para o time!` });
+  // executa a ação de uma carta
+  function age(f, acao) {
+    if (!f.vivo || ativo[f.lado] !== f) return;
+    const df = ativo[outro(f.lado)];
+    if (!df || !df.vivo) return;
+    if (f.parado) { f.parado--; passo({ t: "info", txt: `😵 ${nome(f)} está atordoado e perde a vez.` }); return; }
+    if (acao.tipo === "defender") return;   // já foi aplicado no começo do turno
+    if (acao.tipo === "tecnica" && (f.cd || f.semTecnica)) acao = { tipo: "golpe" };
+    if (acao.tipo === "ultimate" && f.energia < 100) acao = { tipo: "golpe" };
+
+    if (acao.tipo === "golpe") {
+      const golpes = temP(f, "yuji") && chance(.2 * f.F) ? 2 : 1;
+      for (let g = 0; g < golpes && df.vivo; g++) {
+        const o = {}; const d = aplicaDano(f, df, 1, o);
+        passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d, crit: o.crit, tipo: "golpe",
+                hab: g === 1 ? "Punho Divergente" : textoMsg[o.msg] || "", habLado: o.msg ? df.lado : f.lado,
+                txt: d ? `${nome(f)} golpeia ${nome(df)}: <b>${d}</b>${o.crit ? " <span class=h>CRÍTICO!</span>" : ""}${g === 1 ? " <span class=h>(de novo!)</span>" : ""}` : `${nome(f)} ataca, mas ${nome(df)} não leva dano (${textoMsg[o.msg] || "bloqueou"})!` });
+        aoAcertar(f, df, d);
+        if (df.vivo && df.hp > 0 && d && temP(f, "megumi") && chance(.2 * f.F)) { const d2 = aplicaDano(f, df, .5, { semProtecao: true }); passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d2, hab: "🐺 Cachorro", habLado: f.lado, tipo: "golpe", txt: `O cachorro do Megumi morde: ${d2}.` }); }
+        if (df.vivo && df.hp > 0 && d && temP(f, "mai") && chance(.2 * f.F)) { const d2 = aplicaDano(f, df, .5, { semProtecao: true }); passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d2, hab: "Tiro Extra", habLado: f.lado, tipo: "golpe", txt: `Mai dá um tiro extra: ${d2}.` }); }
+        if (checaQueda(df)) break;
+      }
+      ganhaEnergia(f, 20);
+      return;
     }
-    if (tem(f, "geto") && ini) {
-      const d = machuca(ini, f.atq * (f.forte ? 1.2 : 0.8));
-      passo({ t: "hab", lado: f.lado, hab: "Maldição!", alvo: ini.lado, dano: d, txt: `Geto solta uma maldição: <b>${d}</b> de dano em ${ini.c.nome}!` });
-      if (verificaQueda(ini)) { const n = frente(ini.lado); if (n) entra(n); }
+
+    // técnica ou ultimate
+    const ult = acao.tipo === "ultimate";
+    const hab = ult ? f.c.ultimate : f.c.tecnica;
+    const fx = hab.fx;
+    if (ult) f.energia = 0; else f.cd = f.c.tecnica.cd + 1;
+    passo({ t: ult ? "ultimate" : "tecnica", lado: f.lado, nomeHab: hab.nome, txt: `${ult ? "🌀" : "✨"} ${nome(f)} usa <b>${hab.nome}</b>!` });
+
+    if (fx.copia && !f.copia) {   // ULT do Mahito: vira uma cópia do rival da arena
+      f.original = { c: f.c, atq: f.atq, def: f.def, vel: f.vel, passiva: f.passiva };
+      f.c = { ...df.c, nome: `Mahito (${df.c.nome})` };
+      f.atq = df.atq; f.def = df.def; f.vel = df.vel; f.passiva = df.passiva;
+      f.cd = 0; f.copia = 3;   // 3 = o turno de agora + 2 turnos inteiros
+      passo({ t: "hab", lado: f.lado, hab: "🌀 Cópia!", txt: `🌀 Mahito molda a alma e vira uma cópia de <b>${df.c.nome}</b> por 2 turnos!` });
     }
+    if (fx.presente) presente(f, "Saco de Presentes");
+    if (fx.cura) curar(f, f.max * fx.cura, `💚 ${nome(f)} se cura.`);
+    if (fx.curaTime) { vivos(f.lado).forEach(x => { x.hp = Math.min(x.max, x.hp + Math.round(x.max * fx.curaTime)); }); passo({ t: "cura", lado: f.lado, valor: Math.round(f.max * fx.curaTime), txt: `💊 O time todo é curado em ${Math.round(fx.curaTime * 100)}%.` }); }
+    if (fx.escudo) { f.escudo += Math.round(f.max * fx.escudo); passo({ t: "info", txt: `🛡️ ${nome(f)} ganha um escudo.` }); }
+    if (fx.escudoTime) { vivos(f.lado).forEach(x => x.escudo += Math.round(x.max * fx.escudoTime)); passo({ t: "info", txt: `🛡️ O time todo ganha um escudo!` }); }
+    if (fx.buffAtq) { f.mods.push({ s: "atq", v: 1 + fx.buffAtq[0], t: fx.buffAtq[1] }); passo({ t: "info", txt: `⬆️ ${nome(f)} ganha +${Math.round(fx.buffAtq[0] * 100)}% de ataque.` }); }
+    if (fx.buffDef) { f.mods.push({ s: "def", v: 1 + fx.buffDef[0], t: fx.buffDef[1] }); passo({ t: "info", txt: `⬆️ ${nome(f)} ganha +${Math.round(fx.buffDef[0] * 100)}% de defesa.` }); }
+    if (fx.esquiva) { f.esquiva = true; passo({ t: "info", txt: `💨 ${nome(f)} sobe na vassoura: vai desviar do próximo ataque.` }); }
+    if (fx.bloqueia) { df.semPassiva = fx.bloqueia; df.semTecnica = fx.bloqueia; passo({ t: "hab", lado: f.lado, hab: "Bloqueado!", txt: `🚫 ${nome(df)} fica sem passiva e sem técnica por ${fx.bloqueia} turnos!` }); }
+    if (fx.debuffAtq && fx.semDano) { df.mods.push({ s: "atq", v: 1 - fx.debuffAtq, t: 3 }); passo({ t: "info", txt: `⬇️ ${nome(df)} perde ${Math.round(fx.debuffAtq * 100)}% de ataque.` }); }
+    if (fx.atordoa && fx.semDano) { if (chance(fx.atordoa)) { df.parado = 1; passo({ t: "hab", lado: f.lado, hab: "Atordoado!", txt: `😵 ${nome(df)} não consegue se mexer!` }); } else passo({ t: "info", txt: `${nome(df)} resiste!` }); }
+    if (fx.semDano) return;
+
+    let mult = fx.dano || 1;
+    if (fx.aposta) { const ganhou = chance(.5); mult = ganhou ? 1.8 : .5; passo({ t: "hab", lado: f.lado, hab: ganhou ? "🎰 GANHOU!" : "🎰 Perdeu...", txt: ganhou ? "🎰 A aposta deu certo!" : "🎰 A aposta não deu certo..." }); }
+    if (fx.limpa) { df.mods = df.mods.filter(m => m.v < 1); df.escudo = 0; }
+    let total = 0;
+    for (let g = 0; g < (fx.golpes || 1) && df.vivo; g++) {
+      const o = { ultimate: ult, garantido: fx.garantido, ignoraDef: fx.ignoraDef, quebraEscudo: fx.quebraEscudo, critBaixa: fx.critBaixa, massa: fx.massa };
+      const d = aplicaDano(f, df, mult, o); total += d;
+      passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d, crit: o.crit, tipo: ult ? "ult" : "tec", hab: textoMsg[o.msg] || "", habLado: df.lado,
+              txt: d ? `${hab.nome} acerta ${nome(df)}: <b>${d}</b>${o.crit ? " <span class=h>CRÍTICO!</span>" : ""}` : `${nome(df)} escapa de ${hab.nome}!` });
+      if (d && !ult) aoAcertar(f, df, d);
+      if (checaQueda(df)) break;
+    }
+    if (fx.roubo && total) curar(f, total * fx.roubo, `🩸 ${nome(f)} absorve vida.`);
+    if (df.vivo && total) {
+      if (fx.atordoa && chance(fx.atordoa)) { df.parado = 1; passo({ t: "hab", lado: f.lado, hab: "Atordoado!", txt: `😵 ${nome(df)} fica atordoado!` }); }
+      if (fx.queima) df.queima = Math.max(df.queima, fx.queima);
+      if (fx.sangra) df.sangra = Math.max(df.sangra, fx.sangra);
+      if (fx.veneno) df.veneno = Math.max(df.veneno, fx.veneno);
+      if (fx.debuffDef) df.mods.push({ s: "def", v: 1 - fx.debuffDef, t: 3 });
+      if (fx.debuffAtq) df.mods.push({ s: "atq", v: 1 - fx.debuffAtq, t: 3 });
+    }
+    if (fx.banco && total) banco(df.lado).forEach(x => { const d2 = Math.max(1, Math.round(total * fx.banco)); x.hp -= d2; f.danoFeito += d2; passo({ t: "info", txt: `🗡️ ${hab.nome} corta ${nome(x)} no banco: ${d2}.` }); checaQueda(x); });
+    if (fx.proximo && total) { const p = banco(df.lado)[0]; if (p) { const d2 = Math.max(1, Math.round(total * fx.proximo)); p.hp -= d2; f.danoFeito += d2; passo({ t: "info", txt: `🔨 A ressonância acerta ${nome(p)}: ${d2}.` }); checaQueda(p); } }
   }
 
-  // um ataque normal (com todas as habilidades)
-  function ataca(at) {
-    const df = frente(outro(at.lado));
-    if (!df || !at.vivo) return;
-    if (at.parado) { at.parado--; passo({ t: "info", txt: `😵 ${at.c.nome} está parado e perde a vez.` }); return; }
-    const toji = tem(at, "toji");
-    // proteções do defensor
-    if (!toji && tem(df, "gojo") && chance(df.forte ? .4 : .3)) { passo({ t: "ataque", lado: at.lado, alvo: df.lado, dano: 0, hab: "Infinito", habLado: df.lado, txt: `${at.c.nome} ataca, mas o <b>Infinito</b> do Gojo não deixa encostar!` }); return; }
-    if (!toji && tem(df, "momo") && chance(df.forte ? .28 : .2)) { passo({ t: "ataque", lado: at.lado, alvo: df.lado, dano: 0, hab: "Desviou!", habLado: df.lado, txt: `Momo sai voando na vassoura e desvia!` }); return; }
-
-    let golpes = 1;
-    if (tem(at, "yuji") && chance(at.forte ? .35 : .25)) golpes = 2;
-    for (let g = 0; g < golpes && df.vivo && df.hp > 0; g++) {
-      let atq = at.atq;
-      if (tem(at, "yuki")) atq *= 1 + (at.forte ? .35 : .25) * (at.hp / at.max);
-      const defesa = toji ? 0 : df.def;
-      let dano = atq * 1.6 * (100 / (100 + defesa)) * (0.9 + rnd() * 0.2);
-      let habTxt = g === 1 ? "Punho Divergente" : "";
-      if (tem(at, "nanami") && df.hp < df.max * (at.forte ? .4 : .3)) { dano *= 2; habTxt = "7:3 Crítico!"; }
-      if (!toji && tem(df, "kusakabe") && !df.jaApanhou[at.id]) { dano *= .5; df.jaApanhou[at.id] = true; habTxt = "Novo Estilo (½)"; }
-      const d = machuca(df, dano, { furaEscudo: toji });
-      passo({ t: "ataque", lado: at.lado, alvo: df.lado, dano: d, hab: habTxt, habLado: habTxt === "Novo Estilo (½)" ? df.lado : at.lado,
-              txt: `${at.c.nome} acerta ${df.c.nome}: <b>${d}</b> de dano.` + (g === 1 ? " <span class=h>(de novo!)</span>" : "") });
-      // efeitos depois do golpe
-      if (tem(at, "choso") || at.roubo) { const cura = Math.round(d * (tem(at, "choso") && at.forte ? .3 : .2)); at.hp = Math.min(at.max, at.hp + cura); passo({ t: "cura", lado: at.lado, valor: cura, txt: `${at.c.nome} recupera ${cura} de vida com o sangue.` }); }
-      if (tem(at, "mahito")) { df.def *= at.forte ? .88 : .92; }
-      if (tem(at, "uraume")) { df.atq = Math.round(df.atq * .95); }
-      if (tem(at, "jogo")) df.queima = at.forte ? 3 : 2;
-      if (tem(at, "kamo")) df.sangra = 2;
-      if (tem(at, "junpei")) df.veneno = 3;
-      if (tem(at, "inumaki") && chance(at.forte ? .2 : .15)) { df.parado = 1; passo({ t: "hab", lado: at.lado, hab: "Não se mexa!", txt: `Inumaki usa a <b>Fala Amaldiçoada</b>: ${df.c.nome} fica parado!` }); }
-      const prox = proxima(df.lado);
-      if (prox && tem(at, "sukuna")) { const d2 = machuca(prox, d * (at.forte ? .15 : .1)); passo({ t: "hab", lado: at.lado, hab: "Santuário", txt: `O <b>Santuário</b> corta ${prox.c.nome} lá atrás: ${d2}.` }); verificaQueda(prox); }
-      if (prox && tem(at, "nobara") && chance(at.forte ? .35 : .25)) { const d2 = machuca(prox, d * .4); passo({ t: "hab", lado: at.lado, hab: "Ressonância", txt: `A <b>Ressonância</b> da Nobara acerta ${prox.c.nome}: ${d2}.` }); verificaQueda(prox); }
-      if (df.hp > 0 && tem(at, "megumi") && chance(at.forte ? .3 : .2)) { const d2 = machuca(df, at.atq * .6 * (100 / (100 + df.def))); passo({ t: "ataque", lado: at.lado, alvo: df.lado, dano: d2, hab: "🐺 Cachorro Divino", habLado: at.lado, txt: `O cachorro do Megumi morde: ${d2}.` }); }
-      if (df.hp > 0 && tem(at, "mai") && chance(.25)) { const d2 = machuca(df, d * .5); passo({ t: "ataque", lado: at.lado, alvo: df.lado, dano: d2, hab: "Tiro Extra", habLado: at.lado, txt: `Mai dá um tiro extra: ${d2}.` }); }
+  // o computador escolhe a ação do rival
+  function ia(f) {
+    const df = ativo[outro(f.lado)];
+    if (f.energia >= 100) return { tipo: "ultimate" };
+    const fx = f.c.tecnica.fx;
+    if (!f.cd && !f.semTecnica) {
+      if ((fx.cura || fx.curaTime) && f.hp < f.max * .55) return { tipo: "tecnica" };
+      if ((fx.escudo || fx.esquiva) && fx.semDano && f.hp < f.max * .7 && chance(.6)) return { tipo: "tecnica" };
+      if (!fx.semDano && chance(.8)) return { tipo: "tecnica" };
+      if (fx.semDano && fx.atordoa && chance(.5)) return { tipo: "tecnica" };
     }
-    // Todo: com pouca vida, troca de lugar com a próxima carta
-    if (df.vivo && df.hp > 0 && df.hp < df.max * .35 && tem(df, "todo") && df.trocas > 0) {
-      const prox = proxima(df.lado);
-      if (prox) {
-        df.trocas--;
-        const fila = filas[df.lado], i1 = fila.indexOf(df), i2 = fila.indexOf(prox);
-        [fila[i1], fila[i2]] = [fila[i2], fila[i1]];
-        if (df.forte) df.hp = Math.min(df.max, df.hp + Math.round(df.max * .15));
-        passo({ t: "hab", lado: df.lado, hab: "👏 Boogie Woogie", txt: `Todo bate palmas e troca de lugar com ${prox.c.nome}!` });
-        entra(prox);
-        return;
+    if (f.hp < f.max * .3 && df && df.energia >= 100 && chance(.6)) return { tipo: "defender" };
+    if (chance(.06)) return { tipo: "defender" };
+    return { tipo: "golpe" };
+  }
+
+  // fim do turno: veneno, queima, sangramento, recargas
+  function fimTurno() {
+    for (const l of ["A", "B"]) {
+      const f = ativo[l];
+      for (const [k, p, n] of [["queima", .07, "🔥 queima"], ["sangra", .05, "🩸 sangra"], ["veneno", .04, "☠️ veneno"]]) {
+        if (f && f.vivo && f[k] > 0) {
+          f[k]--; const d = Math.max(1, Math.round(f.max * p)); f.hp -= d; f.danoLevado += d;
+          const at = ativo[outro(l)]; if (at) at.danoFeito += d;
+          passo({ t: "ataque", lado: outro(l), alvo: l, dano: d, semBater: true, tipo: "dot", txt: `${nome(f)} sofre ${n}: ${d}.` });
+          checaQueda(f);
+        }
       }
     }
-    if (verificaQueda(df)) { const n = frente(df.lado); if (n) entra(n); }
+    for (const l of ["A", "B"]) T[l].forEach(f => {
+      f.defendendo = false;
+      if (f.cd) f.cd--;
+      if (f.copia && --f.copia === 0) desfazCopia(f);
+      if (f.semPassiva) f.semPassiva--;
+      if (f.semTecnica) f.semTecnica--;
+      f.mods.forEach(m => { if (m.t < 50) m.t--; });
+      f.mods = f.mods.filter(m => m.t > 0);
+    });
   }
 
-  // começo do turno: curas e danos contínuos
-  function comecoTurno(f) {
-    if (!f || !f.vivo) return;
-    if (tem(f, "hanami") && f.hp < f.max) { const c = Math.round(f.max * (f.forte ? .08 : .05)); f.hp = Math.min(f.max, f.hp + c); passo({ t: "cura", lado: f.lado, valor: c, txt: `🌱 As raízes da Hanami curam ${c}.` }); }
-    if (tem(f, "hakari") && f.hp < f.max * .8 && chance(f.forte ? .2 : .15)) { const c = f.max - f.hp; f.hp = f.max; passo({ t: "cura", lado: f.lado, valor: Math.round(c), hab: "🎰 JACKPOT!", txt: `🎰 <b>JACKPOT!</b> Hakari cura a vida toda!` }); }
-    const dots = [["queima", .07, "🔥 queima"], ["sangra", .05, "🩸 sangra"], ["veneno", .04, "☠️ veneno"]];
-    for (const [k, p, nome] of dots) if (f[k] > 0 && f.vivo) {
-      f[k]--; const d = machuca(f, f.max * p, { furaEscudo: true });
-      passo({ t: "ataque", lado: outro(f.lado), alvo: f.lado, dano: d, semBater: true, txt: `${f.c.nome} sofre ${nome}: ${d}.` });
-      if (verificaQueda(f)) { const n = frente(f.lado); if (n) entra(n); return; }
+  // o Mahito volta a ser ele mesmo
+  function desfazCopia(f) {
+    if (!f.original) return;
+    Object.assign(f, f.original); f.original = null; f.copia = 0;
+    if (f.vivo) passo({ t: "hab", lado: f.lado, hab: "Mahito", txt: `🌀 A cópia acaba: <b>Mahito</b> volta ao normal.` });
+  }
+
+  // começo do turno: energia e curas automáticas
+  function comecoTurno() {
+    for (const l of ["A", "B"]) {
+      const f = ativo[l]; if (!f || !f.vivo) continue;
+      ganhaEnergia(f, 10);
+      if (temP(f, "hanami") && f.hp < f.max) curar(f, f.max * .05 * f.F, `🌱 As raízes da Hanami curam.`);
+      if (temP(f, "hakari") && f.hp < f.max * .8 && chance(.09 * f.F)) { passo({ t: "hab", lado: l, hab: "🎰 SORTE GRANDE!", txt: `🎰 <b>Sorte grande!</b>` }); curar(f, f.max, `Hakari cura a vida toda!`); }
     }
   }
 
-  // começa!
-  entra(frente("A")); entra(frente("B"));
-  let rodada = 0;
-  while (frente("A") && frente("B") && rodada < 200) {
-    rodada++;
-    comecoTurno(frente("A")); comecoTurno(frente("B"));
-    const a = frente("A"), b = frente("B");
-    if (!a || !b) break;
-    // quem tem mais ataque bate primeiro (empate: sorteio)
-    const ordem = a.atq > b.atq || (a.atq === b.atq && chance(.5)) ? [a, b] : [b, a];
-    ataca(ordem[0]);
-    if (ordem[1].vivo && frente(ordem[1].lado) === ordem[1] && frente(outro(ordem[1].lado))) ataca(ordem[1]);
+  function checaFim() {
+    const a = vivos("A").length, b = vivos("B").length;
+    if (a && b) return false;
+    J.estado = "fim"; J.vencedor = a ? "A" : "B";
+    [...T.A, ...T.B].forEach(f => { if (f.original) { Object.assign(f, f.original); f.original = null; f.copia = 0; } });
+    passo({ t: "fim", venc: J.vencedor });
+    return true;
   }
-  const venc = frente("A") ? "A" : frente("B") ? "B" : "empate";
-  passos.push({ t: "fim", venc, foto: foto() });
-  return passos;
+  // depois de uma queda: o rival repõe sozinho; você escolhe
+  function repor() {
+    if (checaFim()) return;
+    if (!ativo.B.vivo) entra(vivos("B")[0]);
+    if (checaFim()) return;
+    if (!ativo.A.vivo) { J.estado = "troca"; passo({ t: "escolhaTroca", txt: "💀 Sua carta caiu! Escolha quem entra." }); }
+  }
+
+  J.iniciar = () => {
+    passos = [];
+    if (combos.A.length) passos.push({ t: "info", txt: `<span class=h>✨ Seus combos:</span> ${combos.A.join(", ")}` });
+    if (combos.B.length) passos.push({ t: "info", txt: `<span class=h>✨ Combos do rival:</span> ${combos.B.join(", ")}` });
+    entra(T.A[0]); entra(T.B[0]);
+    repor();
+    return passos;
+  };
+
+  J.jogar = (acao) => {
+    passos = [];
+    if (J.estado === "fim") return passos;
+    if (acao.tipo === "trocar") return passos;   // trocar no meio da luta NÃO é permitido (seria injusto depois de ver o rival)
+    J.acoes.push(acao);
+    if (J.estado === "troca") {
+      const f = T.A[acao.idx];
+      if (f && f.vivo) { J.estado = "escolha"; entra(f); repor(); }
+      return passos;
+    }
+    passos.push({ t: "turno", n: J.turno });
+    if (J.turno === 21) passos.push({ t: "info", txt: "<span class=h>⚠️ CAOS! A partir de agora o dano sobe a cada turno e as curas caem pela metade.</span>" });
+    const aB = ia(ativo.B);
+    if (!checaFim()) {
+      comecoTurno();
+      for (const [l, a] of [["A", acao], ["B", aB]]) if (a.tipo === "defender" && ativo[l].vivo && !ativo[l].parado) { ativo[l].defendendo = true; ganhaEnergia(ativo[l], 25); passo({ t: "defende", lado: l, txt: `🛡️ ${nome(ativo[l])} se defende.` }); }
+      // ordem: técnica com prioridade, depois quem for mais rápido
+      const pri = (l, a) => (a.tipo === "tecnica" && ativo[l].c.tecnica.fx.prioridade ? 1000 : 0) + ativo[l].vel + rnd();
+      const fila = [["A", acao], ["B", aB]].filter(([, a]) => a.tipo !== "trocar").map(([l, a]) => [l, a, pri(l, a)]).sort((x, y) => y[2] - x[2]);
+      for (const [l, a] of fila) { age(ativo[l], a); if (!ativo.A.vivo || !ativo.B.vivo) break; }
+      if (ativo.A.vivo && ativo.B.vivo) fimTurno();
+      J.turno++;
+      repor();
+    }
+    return passos;
+  };
+
+  J.ativoA = () => ativo.A;
+  J.time = l => T[l];
+  J.estatisticas = () => ({ T, turnos: J.turno - 1 });
+  return J;
 }
 
 /* =========================================================
-   TELA
+   TELA: MONTAR O TIME
    ========================================================= */
 const $ = s => document.querySelector(s);
-let meuTime = [];      // ids na ordem
-let ultima = null;     // { timeA, timeB, semente } para replay
+let meuTime = [];
 
-function miniHTML(id, nv, extra = "") {
+// REGRA DO TIME: no máximo 2 cartas "fortes" (Lendário/Especial), sendo:
+//   1 Lendário + 1 Especial   OU   2 Lendários (aí sem Especial). Nunca 2 Especiais.
+// Devolve "" se pode colocar a carta, ou o motivo de não poder.
+function motivoBloqueio(time, id) {
+  const raras = [...time, id].map(x => PORID[x].rar);
+  const L = raras.filter(r => r === "lendario").length, E = raras.filter(r => r === "especial").length;
+  if (E > 1) return "Só pode 1 Especial por time.";
+  if (L > 2) return "No máximo 2 Lendários por time.";
+  if (L + E > 2) return PORID[id].rar === "especial" ? "Com 2 Lendários não pode Especial." : "Com 1 Especial só pode 1 Lendário.";
+  return "";
+}
+// sorteia 5 cartas de uma lista, respeitando a regra
+function sortearTime(ids) {
+  const time = [];
+  [...ids].sort(() => Math.random() - .5).forEach(id => { if (time.length < 5 && !motivoBloqueio(time, id)) time.push(id); });
+  return time;
+}
+let filtro = "todas";
+let cartaAberta = null;
+const RARS = [["todas", "Todas"], ["lendario", "Lendário"], ["epico", "Épico"], ["raro", "Raro"], ["comum", "Comum"], ["especial", "Especial"]];
+const NOME_RAR = { comum: "Comum", raro: "Raro", epico: "Épico", lendario: "Lendário", especial: "Especial" };
+const ESTRELAS = { comum: "★", raro: "★★", epico: "★★★", lendario: "★★★★", especial: "✦✦✦✦✦" };
+let busca = "";
+// "poder" de uma carta (só para mostrar no deck): mistura dos atributos já com o nível
+const poderCarta = id => { const c = PORID[id], m = multNivel(nivelDe(MINHA[id])); return Math.round((c.atq * 2 + c.def * 3 + c.vida / 2 + c.vel) * m); };
+const PODER_MAX = 5 * Math.max(...CARTAS.map(c => (c.atq * 2 + c.def * 3 + c.vida / 2 + c.vel) * multNivel(10)));
+
+function miniHTML(id, nv, extra = "", numero = "") {
   const c = PORID[id];
-  return `<div class="mini r-${c.rar} ${extra}" data-id="${id}"><img src="${IMG + c.img}" alt=""><span class="nv">Nv ${nv}</span><div class="nm">${c.nome}</div></div>`;
+  return `<div class="mini r-${c.rar} ${extra}" data-id="${id}"><img src="${IMG + c.img}" alt="" loading="lazy"><span class="nv">Nv ${nv}</span>${numero ? `<span class="no">${numero}</span>` : ""}<div class="nm"><span class="estrelas">${ESTRELAS[c.rar]}</span>${c.nome}</div></div>`;
+}
+function desenharFiltros() {
+  const conta = k => CARTAS.filter(c => MINHA[c.id] && (k === "todas" || c.rar === k)).length;
+  $("#filtros").innerHTML = RARS.map(([k, n]) => `<button data-f="${k}" class="${filtro === k ? "on" : ""}">${n}<small>${conta(k)}</small></button>`).join("");
 }
 function desenharColecao() {
-  $("#colecao").innerHTML = CARTAS.filter(c => MINHA[c.id]).map(c => miniHTML(c.id, nivelDe(MINHA[c.id]), meuTime.includes(c.id) ? "no-time" : "")).join("");
+  const ordem = { especial: 0, lendario: 1, epico: 2, raro: 3, comum: 4 };
+  const termo = busca.trim().toLowerCase();
+  const lista = CARTAS.filter(c => MINHA[c.id] && (filtro === "todas" || c.rar === filtro) && (!termo || c.nome.toLowerCase().includes(termo)))
+    .sort((a, b) => ordem[a.rar] - ordem[b.rar]);
+  $("#contaColecao").textContent = `${Object.keys(MINHA).length} cartas`;
+  $("#colecao").innerHTML = lista.length ? lista.map(c => { const i = meuTime.indexOf(c.id); return miniHTML(c.id, nivelDe(MINHA[c.id]), (i >= 0 ? "no-time " : "") + (cartaAberta === c.id ? "sel" : ""), i >= 0 ? i + 1 : ""); }).join("")
+    : `<div class="vazio-busca">Nenhuma carta encontrada 😕</div>`;
 }
 function desenharTime() {
-  const nomes = ["1º · frente", "2º", "3º", "4º", "5º · último"];
-  $("#time").innerHTML = nomes.map((n, i) => `<div class="slot" data-i="${i}"><span class="pos">${n}</span>${meuTime[i] ? miniHTML(meuTime[i], nivelDe(MINHA[meuTime[i]])) : "vazio"}</div>`).join("");
+  const nomes = ["1º", "2º", "3º", "4º", "5º"];   // posição no deck (só o número)
+  $("#time").innerHTML = nomes.map((n, i) => `<div class="slot" data-i="${i}"><span class="pos">${n}</span>${meuTime[i] ? miniHTML(meuTime[i], nivelDe(MINHA[meuTime[i]])) +
+    `<div class="ctrl"><button data-mv="-1" title="Mover para a esquerda">◀</button><button data-rm title="Tirar do deck">✕</button><button data-mv="1" title="Mover para a direita">▶</button></div>` : `<div><span class="vazio-ic">＋</span>vazio</div>`}</div>`).join("");
+  // poder do deck
+  const poder = meuTime.reduce((s, id) => s + poderCarta(id), 0);
+  $("#poderDeck").textContent = poder.toLocaleString("pt-BR");
+  $("#poderBarra").style.width = Math.min(100, poder / PODER_MAX * 100) + "%";
+  // regra de Lendário/Especial
+  const L = meuTime.filter(id => PORID[id].rar === "lendario").length, E = meuTime.filter(id => PORID[id].rar === "especial").length;
+  const maxL = E ? 1 : 2, maxE = L >= 2 ? 0 : 1;
+  $("#regraRaras").innerHTML = `<span class="gema r-lendario ${L >= maxL ? "cheio" : ""}"><i></i>Lendário ${L}/${maxL}</span>` +
+    `<span class="gema r-especial ${maxE === 0 ? "bloq" : E >= maxE ? "cheio" : ""}"><i></i>Especial ${E}/${maxE}</span>`;
   const ativos = combosAtivos(meuTime).map(c => c.nome);
-  $("#combos").innerHTML = COMBOS.map(c => `<span class="combo ${ativos.includes(c.nome) ? "on" : ""}" title="${c.ids.map(i => PORID[i].nome).join(" + ")}">${c.nome}: ${c.txt}</span>`).join("");
+  $("#combos").innerHTML = COMBOS.map(c => `<span class="combo ${ativos.includes(c.nome) ? "on" : ""}" title="${c.ids.map(i => PORID[i].nome).join(" + ")}">${ativos.includes(c.nome) ? "✨ " : ""}${c.nome}: ${c.txt}</span>`).join("");
   $("#btnBatalhar").disabled = meuTime.length < 5;
+  $("#btnBatalhar").textContent = meuTime.length < 5 ? `Faltam ${5 - meuTime.length} cartas` : "⚔️ Batalhar!";
+  if (cartaAberta) abrirPainel(cartaAberta, false); else desenharColecao();
+}
+
+// PAINEL INFORMATIVO da carta
+function abrirPainel(id, abrirNoCelular = true) {
+  cartaAberta = id;
+  const c = PORID[id], nv = nivelDe(MINHA[id]), m = multNivel(nv), noTime = meuTime.includes(id);
+  const barra = (rot, v, max, cor) => `<div class="stat"><div class="topo-stat"><span>${rot}</span><span class="v">${v}</span></div><div class="b"><i style="width:${Math.min(100, v / max * 100)}%;background:${cor}"></i></div></div>`;
+  const combosDela = COMBOS.filter(cb => cb.ids.includes(id));
+  $("#painel").className = "painel r-" + c.rar;
+  $("#painel").innerHTML = `
+    <div class="arte"><img src="${IMG + c.img}" alt=""><button class="fechar" data-fechar>✕</button>
+      <div class="titulo"><span class="tag-rar">${NOME_RAR[c.rar]}</span> <span class="tag-rar" style="background:#fff">Nv ${nv}</span><h3>${c.nome}</h3></div></div>
+    <div class="corpo">
+      <div class="desc">${c.desc}</div>
+      <div class="stats">
+        ${barra("⚔️ ATQ", Math.round(c.atq * m), 115, "linear-gradient(90deg,#ff6b4a,#ffb04a)")}
+        ${barra("🛡️ DEF", Math.round(c.def * m), 70, "linear-gradient(90deg,#4aa3ff,#7fd0ff)")}
+        ${barra("❤️ VIDA", Math.round(c.vida * m), 520, "linear-gradient(90deg,#3ddc84,#a8f05a)")}
+        ${barra("⚡ VEL", c.vel, 100, "linear-gradient(90deg,#ffd84a,#fff3a0)")}
+      </div>
+      <div class="hab-box" style="--c:#c9c3b8"><span class="ic">🔆</span><div><span class="tp">Passiva · sempre ligada</span><b>${c.passiva.nome}</b><p>${c.passiva.txt}${nv >= 5 ? " <i style='color:#ffd84a'>(Nv 5+: 15% mais forte)</i>" : ""}</p></div></div>
+      <div class="hab-box" style="--c:#4aa3ff"><span class="ic">✨</span><div><span class="tp">Técnica · recarga de ${c.tecnica.cd} turnos</span><b>${c.tecnica.nome}</b><p>${c.tecnica.txt}</p></div></div>
+      <div class="hab-box" style="--c:#c08cff"><span class="ic">🌀</span><div><span class="tp">Ultimate · 100 de energia</span><b>${c.ultimate.nome}</b><p>${c.ultimate.txt}</p></div></div>
+      ${combosDela.length ? `<div class="hab-box" style="--c:var(--dourado)"><span class="ic">🔗</span><div><span class="tp">Combos</span>${combosDela.map(cb => `<p>✨ <b style="display:inline">${cb.nome}</b> (${cb.ids.map(i => PORID[i].nome).join(" + ")}): ${cb.txt}</p>`).join("")}</div></div>` : ""}
+      <div class="acoes-painel">
+        ${noTime ? `<button class="btn fraco" data-tirar="${id}">✕ Tirar do deck</button>` : (() => {
+            const bloq = meuTime.length >= 5 ? "Deck cheio (tire uma)" : motivoBloqueio(meuTime, id);
+            return `<button class="btn" data-por="${id}" ${bloq ? "disabled" : ""}>${bloq || "+ Colocar no deck"}</button>`; })()}
+      </div>
+    </div>`;
+  if (abrirNoCelular) $("#painelWrap").classList.add("aberto");
   desenharColecao();
 }
+
 document.addEventListener("click", e => {
-  const m = e.target.closest("#colecao .mini");
-  if (m && !meuTime.includes(m.dataset.id) && meuTime.length < 5) { meuTime.push(m.dataset.id); desenharTime(); }
-  const s = e.target.closest("#time .slot");
-  if (s && meuTime[s.dataset.i]) { meuTime.splice(s.dataset.i, 1); desenharTime(); }
-});
-document.addEventListener("mouseover", e => {
-  const m = e.target.closest("#montar .mini");
-  if (!m) return;
-  const c = PORID[m.dataset.id];
-  $("#infoCarta").innerHTML = `<b>${c.nome}</b> · ⚔️ ${c.atq} · 🛡️ ${c.def} · ❤️ ${c.vida} — <b>${c.hab}:</b> ${c.txt}`;
-});
-$("#btnAleatorio").onclick = () => {
-  meuTime = Object.keys(MINHA).sort(() => Math.random() - .5).slice(0, 5); desenharTime();
-};
-
-// time do rival: 5 cartas sorteadas, com níveis sorteados
-function timeRival() {
-  return [...CARTAS].sort(() => Math.random() - .5).slice(0, 5).map(c => ({ id: c.id, nivel: 1 + Math.floor(Math.random() * 6) }));
-}
-
-/* ---------- animação da batalha ---------- */
-let vel = 1, pulando = false, rodando = 0;
-const espera = ms => new Promise(r => setTimeout(r, pulando ? 0 : ms / vel));
-
-function desenharLado(lado, est, animar) {
-  const caixa = $("#lado" + lado);
-  $("#banco" + lado).innerHTML = est.fila.map(x => miniHTML(x.id, x.nv, (x.vivo ? "" : "caiu") + (est.ativa && x.id === est.ativa.id && x.vivo ? " ativa" : ""))).join("");
-  if (!est.ativa) { caixa.innerHTML = ""; return; }
-  const a = est.ativa, c = PORID[a.id], pct = Math.max(0, a.hp / a.max * 100);
-  const atual = caixa.querySelector(".grande");
-  if (!atual || atual.dataset.id !== a.id) {
-    caixa.className = "lutador r-" + c.rar;
-    caixa.innerHTML = `<div class="pedestal"></div>
-      <div class="inclina"><div class="grande r-${c.rar} ${animar ? "entra" : ""}" data-id="${a.id}"><img src="${IMG + c.img}" alt=""><span class="nv">Nv ${a.nv}</span><div class="nm">${c.nome}</div></div></div>
-      <div class="hud"><div class="barra"><i></i><div class="escudo"></div><span></span></div><div class="stats"></div><div class="status"></div></div>`;
+  if (!$("#montar").offsetParent) return;
+  const f = e.target.closest("#filtros button"); if (f) { filtro = f.dataset.f; desenharFiltros(); desenharColecao(); return; }
+  const m = e.target.closest("#colecao .mini"); if (m) { abrirPainel(m.dataset.id); return; }
+  const por = e.target.closest("[data-por]"); if (por) { if (meuTime.length < 5 && !meuTime.includes(por.dataset.por) && !motivoBloqueio(meuTime, por.dataset.por)) meuTime.push(por.dataset.por); $("#painelWrap").classList.remove("aberto"); desenharTime(); return; }
+  const tirar = e.target.closest("[data-tirar]"); if (tirar) { meuTime = meuTime.filter(x => x !== tirar.dataset.tirar); desenharTime(); return; }
+  if (e.target.closest("[data-fechar]") || e.target.id === "painelWrap") { $("#painelWrap").classList.remove("aberto"); return; }
+  const slot = e.target.closest("#time .slot");
+  if (slot) {
+    const i = +slot.dataset.i;
+    if (e.target.closest("[data-rm]")) { meuTime.splice(i, 1); desenharTime(); return; }
+    const mv = e.target.closest("[data-mv]");
+    if (mv) { const j = i + +mv.dataset.mv; if (j >= 0 && j < meuTime.length) { [meuTime[i], meuTime[j]] = [meuTime[j], meuTime[i]]; desenharTime(); } return; }
+    if (meuTime[i]) abrirPainel(meuTime[i]);
   }
-  caixa.querySelector(".barra i").style.width = pct + "%";
-  caixa.querySelector(".barra i").className = pct < 30 ? "baixa" : "";
-  caixa.querySelector(".barra .escudo").style.width = Math.min(100, a.escudo / a.max * 100) + "%";
-  caixa.querySelector(".barra span").textContent = `${a.hp} / ${a.max}` + (a.escudo ? ` (+${a.escudo})` : "");
-  caixa.querySelector(".stats").textContent = `⚔️ ${a.atq} · 🛡️ ${a.def} · ${c.hab}`;
-  caixa.querySelector(".status").textContent = a.status;
+});
+$("#busca").addEventListener("input", e => { busca = e.target.value; desenharColecao(); });
+$("#btnAleatorio").onclick = () => { meuTime = sortearTime(Object.keys(MINHA)); desenharTime(); };
+
+/* =========================================================
+   TELA: ARENA
+   ========================================================= */
+let jogo = null, partida = null, ocupado = false, vel = 1, modoReplay = false, idPartida = 0;
+const espera = ms => new Promise(r => setTimeout(r, ms / vel));
+
+// partículas de energia no fundo
+$("#particulas").innerHTML = Array.from({ length: 22 }, () => `<i style="left:${Math.random() * 100}%;animation-duration:${4 + Math.random() * 6}s;animation-delay:${-Math.random() * 8}s;${Math.random() < .5 ? "background:#7fb2ff;box-shadow:0 0 6px #7fb2ff" : ""}"></i>`).join("");
+
+function desenharBanco(l, est) {
+  $("#banco" + l).innerHTML = est.fila.map(x => `<div class="mini r-${PORID[x.id].rar} ${x.vivo ? "" : "caiu"} ${x.ativa && x.vivo ? "ativa" : ""}"><img src="${IMG + PORID[x.id].img}" alt="">${x.vivo ? `<span class="vida-mini" style="width:${x.pct * 100}%"></span>` : ""}</div>`).join("");
+}
+function desenharLado(l, est, animar) {
+  desenharBanco(l, est);
+  const caixa = $("#lado" + l), hud = $("#hud" + l), a = est.a;
+  if (!a || !a.vivo) { caixa.innerHTML = ""; hud.style.display = "none"; return; }   // carta caída some do campo
+  hud.style.display = "";
+  // se o Mahito estiver copiando alguém, mostra a carta copiada com um tom roxo
+  const c = PORID[a.copia || a.id], pct = Math.max(0, a.hp / a.max * 100), chave = a.id + (a.copia ? ">" + a.copia : "");
+  const atual = caixa.querySelector(".grande");
+  if (!atual || atual.dataset.id !== chave || animar) {
+    caixa.className = "lutador r-" + c.rar;
+    caixa.innerHTML = `<div class="pedestal"></div><div class="inclina"><div class="grande r-${c.rar} ${animar || a.copia ? "entra" : ""} ${a.copia ? "copia" : ""}" data-id="${chave}"><img src="${IMG + c.img}" alt="">${a.copia ? `<span class="selo-copia">🌀 Mahito</span>` : ""}</div></div>`;
+    hud.className = "hud r-" + c.rar;
+    hud.innerHTML = `<div class="linha1"><b>${a.copia ? "Mahito → " + c.nome : c.nome}</b><span class="nvh">Nv ${a.nv}</span></div>
+      <div class="barra"><i class="atraso"></i><i class="vida"></i><div class="escudo"></div><span></span></div>
+      <div class="energia"><i></i></div><div class="chips"></div>`;
+  }
+  const g = caixa.querySelector(".grande");
+  g.classList.toggle("defende", !!a.defendendo); g.classList.toggle("parado", !!a.parado);
+  const vida = hud.querySelector(".barra .vida");
+  vida.style.width = pct + "%"; vida.classList.toggle("baixa", pct < 30);
+  hud.querySelector(".barra .atraso").style.width = pct + "%";
+  hud.querySelector(".barra .escudo").style.width = Math.min(100, a.escudo / a.max * 100) + "%";
+  hud.querySelector(".barra span").textContent = `${a.hp} / ${a.max}` + (a.escudo ? `  🛡️${a.escudo}` : "");
+  hud.querySelector(".energia i").style.width = a.energia + "%";
+  hud.querySelector(".energia").classList.toggle("cheia", a.energia >= 100);
+  hud.querySelector(".chips").innerHTML = a.chips.map(x => `<span class="chip ${x.bom ? "bom" : "ruim"}">${x.t}</span>`).join("");
 }
 function anima(el, classe) { if (!el) return; el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe); }
-function numero(lado, valor, tipo) {
-  const caixa = $("#lado" + lado), n = document.createElement("div");
-  n.className = "dano " + (tipo || ""); n.textContent = tipo === "cura" ? "+" + valor : valor === 0 ? "BLOQUEOU" : "-" + valor;
-  n.style.left = (30 + Math.random() * 30) + "%";
-  caixa.append(n); setTimeout(() => n.remove(), 1000);
+function efeito(l, html, ms) { const d = document.createElement("div"); d.innerHTML = html; const el = d.firstElementChild; $("#lado" + l).append(el); setTimeout(() => el.remove(), ms); return el; }
+function numero(l, valor, tipo, crit) {
+  const n = efeito(l, `<div class="dano ${tipo || ""} ${crit ? "crit" : ""}"></div>`, 1100);
+  n.textContent = tipo === "cura" ? "+" + valor : valor === 0 ? "BLOQUEOU" : (crit ? "CRÍTICO! " : "") + "-" + valor;
+  n.style.left = (40 + Math.random() * 20) + "%";
 }
-function balao(lado, texto) {
-  const caixa = $("#lado" + lado), b = document.createElement("div");
-  b.className = "hab"; b.textContent = texto; caixa.append(b); setTimeout(() => b.remove(), 1300);
-}
-function logar(html) { const l = $("#log"); l.insertAdjacentHTML("beforeend", `<div>${html}</div>`); l.scrollTop = l.scrollHeight; }
+function balao(l, texto, tec) { efeito(l, `<div class="balao ${tec ? "tec" : ""}">${texto}</div>`, 1400); }
+function logar(html, cls) { const lg = $("#log"); lg.insertAdjacentHTML("beforeend", `<div class="${cls || ""}">${html}</div>`); lg.scrollTop = lg.scrollHeight; }
 
-async function assistir({ timeA, timeB, semente, nomeB }) {
-  const id = ++rodando; pulando = false;
-  $("#montar").style.display = "none"; $("#arena").style.display = "block";
-  $("#log").innerHTML = ""; $("#resultado").style.display = "none"; $("#ladoA").innerHTML = ""; $("#ladoB").innerHTML = "";
-  $("#nomeB").textContent = nomeB || "Rival";
-  const passos = batalhar(timeA, timeB, semente);
+// ULTIMATE: corte de cena com a arte do personagem
+async function cortarCena(l, nomeHab) {
+  const g = $("#lado" + l + " .grande"); if (!g) return;
+  const c = PORID[g.dataset.id.split(">")[0]];   // (se for cópia, mostra o Mahito mesmo)
+  const d = document.createElement("div");
+  d.className = "ult r-" + c.rar;
+  d.innerHTML = `<div class="faixa"><img src="${IMG + c.img}" alt=""><div class="txt"><small>${c.nome.toUpperCase()} · ULTIMATE</small><strong>${nomeHab}</strong></div></div>`;
+  $("#palco").append(d);
+  await espera(1650);
+  d.remove();
+}
+
+// mostra os passos na tela, um por um
+// ======================================================================
+// SOM: música de fundo + efeitos, tudo criado pelo próprio navegador
+// (Web Audio). Não precisa de nenhum arquivo .mp3.
+// O botão 🔊 no canto liga/desliga e o navegador lembra a escolha.
+// ======================================================================
+const SOM = (() => {
+  let ctx = null, mestre = null, musGanho = null, timer = null, passo = 0, proxNota = 0;
+  // configuração salva no navegador: música e efeitos com volume (0 a 100) e liga/desliga separados
+  const CFG = Object.assign({ musica: true, efeitos: true, volMus: 70, volEf: 80 }, JSON.parse(localStorage.getItem("batalhaSomCfg") || "{}"));
+  let musVol = null, efGanho = null;
+  const VOL_MUSICA = 0.22, VOL_EFEITOS = 0.5;
+
+  function iniciar() {
+    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return true; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC();
+    mestre = ctx.createGain(); mestre.gain.value = 1; mestre.connect(ctx.destination);
+    musVol = ctx.createGain(); musVol.connect(mestre);                  // volume da música (escolhido pelo jogador)
+    musGanho = ctx.createGain(); musGanho.gain.value = 0; musGanho.connect(musVol);   // fade de entrada/saída
+    efGanho = ctx.createGain(); efGanho.connect(mestre);                // volume dos efeitos
+    aplicarVolumes();
+    return true;
+  }
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);   // número da nota (MIDI) → frequência
+
+  // um "bip" com envelope (base de quase todos os sons)
+  function tom(freq, ini, dur, tipo = "square", vol = .3, destino, freqFim) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(freq, ini);
+    if (freqFim) o.frequency.exponentialRampToValueAtTime(freqFim, ini + dur);
+    g.gain.setValueAtTime(0.0001, ini); g.gain.exponentialRampToValueAtTime(vol, ini + .01);
+    g.gain.exponentialRampToValueAtTime(0.0001, ini + dur);
+    o.connect(g); g.connect(destino || efGanho); o.start(ini); o.stop(ini + dur + .05);
+  }
+  // chiado (para pancadas, cortes e explosões)
+  function ruido(ini, dur, vol = .4, filtroHz = 1200, destino) {
+    const tam = Math.floor(ctx.sampleRate * dur), buf = ctx.createBuffer(1, tam, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < tam; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = buf; f.type = "lowpass"; f.frequency.value = filtroHz;
+    g.gain.setValueAtTime(vol, ini); g.gain.exponentialRampToValueAtTime(0.0001, ini + dur);
+    s.connect(f); f.connect(g); g.connect(destino || efGanho); s.start(ini);
+  }
+
+  // ---------- MÚSICA: rock estilo abertura de anime (Mi menor, 172 bpm) ----------
+  // A música tem PARTES, como uma abertura de verdade:
+  //   Intro → Verso → Pré-refrão → Refrão → Ponte → Solo → Pré-refrão → Refrão (um tom acima!) → volta ao Verso
+  // Cada parte tem seus acordes, melodia, batida da guitarra e da bateria. No fim de cada parte a bateria faz uma "virada".
+  const BPM = 172, SEMI = 60 / BPM / 4;   // duração de 1/16 (16 passos = 1 compasso)
+  // batidas da guitarra (16 passos): 2 = acorde longo, 1 = "chug" abafado, 0 = nada
+  const GTR = {
+    intro:  [2,0,0,0, 0,0,0,0, 2,0,0,0, 0,0,0,0],
+    verso:  [2,0,1,1, 1,0,1,0, 2,0,1,1, 1,0,1,1],
+    pre:    [2,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+    refrao: [2,0,0,0, 0,0,2,0, 2,0,0,0, 0,0,2,0],
+    ponte:  [2,0,0,1, 0,0,1,0, 2,0,0,1, 0,1,1,1],
+  };
+  // cada parte: acordes (nota grave e se é maior "M" ou menor "m"), melodia [passo, nota, duração], estilos
+  const PARTES = {
+    intro:  { acordes: [[40,"m"],[40,"m"],[36,"M"],[38,"M"]], gtr: "intro", bat: "intro",
+              mel: [[0,64,2],[3,67,2],[6,69,2],[8,71,4],[12,74,2],[14,71,2], [32,64,2],[35,67,2],[38,69,2],[40,71,4],[44,74,2],[46,76,2]] },
+    verso:  { acordes: [[40,"m"],[36,"M"],[38,"M"],[35,"M"],[40,"m"],[36,"M"],[38,"M"],[35,"M"]], gtr: "verso", bat: "normal",
+              mel: [[0,71,2],[2,74,2],[4,76,4],[8,74,2],[10,76,2],[12,79,4],
+                    [16,78,2],[18,76,2],[20,74,4],[24,72,2],[26,74,2],[28,76,4],
+                    [32,74,2],[34,78,2],[36,81,4],[40,79,2],[42,78,2],[44,74,4],
+                    [48,75,4],[52,78,4],[56,83,6],[62,81,2],
+                    [64,79,2],[66,78,2],[68,76,4],[72,71,2],[74,74,2],[76,76,4],
+                    [80,79,3],[83,81,3],[86,79,2],[88,76,4],[92,74,4],
+                    [96,74,2],[98,76,2],[100,78,2],[102,79,2],[104,81,4],[108,83,4],
+                    [112,78,4],[116,75,4],[120,71,8]] },
+    pre:    { acordes: [[45,"m"],[36,"M"],[38,"M"],[38,"M"]], gtr: "pre", bat: "pre",
+              mel: [[0,72,4],[4,71,4],[8,69,4],[12,71,4],[16,72,4],[20,74,4],[24,76,8],
+                    [32,74,4],[36,76,4],[40,78,4],[44,79,4],[48,81,6],[54,79,2],[56,78,8]] },
+    refrao: { acordes: [[36,"M"],[38,"M"],[35,"m"],[40,"m"],[36,"M"],[38,"M"],[35,"M"],[35,"M"]], gtr: "refrao", bat: "refrao",
+              mel: [[0,79,6],[6,78,2],[8,76,4],[12,79,4],
+                    [16,81,6],[22,79,2],[24,78,4],[28,74,4],
+                    [32,78,4],[36,79,4],[40,81,4],[44,83,4],
+                    [48,83,8],[56,79,4],[60,76,4],
+                    [64,79,6],[70,78,2],[72,76,4],[76,79,4],
+                    [80,81,6],[86,83,2],[88,84,4],[92,83,4],
+                    [96,81,4],[100,78,4],[104,75,4],[108,78,4],
+                    [112,83,12],[124,81,2],[126,78,2]] },
+    ponte:  { acordes: [[40,"m"],[40,"m"],[36,"M"],[35,"M"]], gtr: "ponte", bat: "meio", mel: [] },
+    solo:   { acordes: [[40,"m"],[36,"M"],[38,"M"],[35,"M"]], gtr: "verso", bat: "normal", mel: [], arpejo: true },
+  };
+  // ordem da música; depois do fim, volta para a parte marcada em VOLTA (a intro só toca uma vez)
+  const ORDEM = [["intro", 0], ["verso", 0], ["pre", 0], ["refrao", 0], ["ponte", 0], ["solo", 0], ["pre", 0], ["refrao", 2]];   // [parte, tons a subir]
+  const VOLTA = 1;
+  // monta a lista de compassos da música inteira
+  const COMPASSOS = [];
+  ORDEM.forEach(([nomeP, tom2]) => {
+    const P = PARTES[nomeP], n = P.acordes.length;
+    P.acordes.forEach(([raiz, q], i) => {
+      const notas = {};
+      P.mel.forEach(([p, nt, d]) => { if (Math.floor(p / 16) === i) notas[p % 16] = [nt + tom2, d]; });
+      if (P.arpejo) {   // solo: arpejo rápido sobe-e-desce nas notas do acorde
+        const iv = q === "m" ? [0, 3, 7, 12] : [0, 4, 7, 12], seq = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 3, 2, 1, 0];
+        seq.forEach((k, s) => notas[s] = [raiz + 36 + iv[k] + (s >= 8 && i % 2 ? 12 : 0), 1]);
+      }
+      COMPASSOS.push({ raiz: raiz + tom2, gtr: GTR[P.gtr], bat: P.bat, notas, virada: i === n - 1 && nomeP !== "intro", prato: i === 0 || (P.bat === "refrao" && i % 2 === 0), ultimoIntro: nomeP === "intro" && i === n - 1 });
+    });
+  });
+  let gtrIn = null, leadIn = null, compasso = 0;
+
+
+  function montarCanais() {   // guitarra com distorção + canal da melodia com filtro
+    if (gtrIn) return;
+    const dist = ctx.createWaveShaper(), curva = new Float32Array(1024);
+    for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curva[i] = Math.tanh(x * 6); }
+    dist.curve = curva;
+    const fG = ctx.createBiquadFilter(); fG.type = "lowpass"; fG.frequency.value = 2800;
+    const gG = ctx.createGain(); gG.gain.value = .32;
+    gtrIn = ctx.createGain(); gtrIn.connect(dist); dist.connect(fG); fG.connect(gG); gG.connect(musGanho);
+    const fL = ctx.createBiquadFilter(); fL.type = "lowpass"; fL.frequency.value = 3200;
+    leadIn = ctx.createGain(); leadIn.gain.value = .5; leadIn.connect(fL); fL.connect(musGanho);
+  }
+  function powerChord(raiz, ini, dur, vol) {   // tônica + quinta + oitava
+    [0, 7, 12].forEach(i => tom(hz(raiz + 12 + i), ini, dur, "sawtooth", vol, gtrIn));
+  }
+  function lead(nota, ini, dur) {   // duas ondas levemente desafinadas = som "cheio" de sintetizador
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, ini); g.gain.exponentialRampToValueAtTime(.22, ini + .02);
+    g.gain.setValueAtTime(.18, ini + dur * .7); g.gain.exponentialRampToValueAtTime(0.0001, ini + dur + .08);
+    g.connect(leadIn);
+    [["sawtooth", 0], ["square", 8]].forEach(([tipo, cents]) => {
+      const o = ctx.createOscillator(); o.type = tipo; o.frequency.value = hz(nota); o.detune.value = cents;
+      const vib = ctx.createOscillator(), vg = ctx.createGain(); vib.frequency.value = 5.5; vg.gain.value = dur > .3 ? 6 : 0;
+      vib.connect(vg); vg.connect(o.detune); vib.start(ini); vib.stop(ini + dur + .1);
+      o.connect(g); o.start(ini); o.stop(ini + dur + .1);
+    });
+  }
+  function tambor(t, de, ate, vol) { tom(de, t, .18, "sine", vol, musGanho, ate); }   // tom-tom da virada
+  function agendar() {
+    while (proxNota < ctx.currentTime + .15) {
+      const t = proxNota, b = passo % 16, C = COMPASSOS[compasso];
+      // guitarra
+      if (C.gtr[b] === 2) powerChord(C.raiz, t, SEMI * (C.bat === "refrao" ? 5 : 2.2), .25);
+      else if (C.gtr[b] === 1) powerChord(C.raiz, t, SEMI * .7, .14);
+      // baixo (no refrão toca semicolcheias para empurrar a música)
+      if (C.bat === "refrao" ? true : b % 2 === 0) tom(hz(C.raiz), t, SEMI * (C.bat === "refrao" ? .9 : 1.8), "sawtooth", .35, musGanho);
+      // bateria
+      const bumbo = () => tom(150, t, .14, "sine", .9, musGanho, 40);
+      const caixa = (v = .55) => { ruido(t, .16, v, 5000, musGanho); tom(220, t, .08, "triangle", v * .55, musGanho, 160); };
+      const chimbal = (dur = .035, v = .1) => ruido(t, dur, v, 10000, musGanho);
+      if (C.virada && b >= 12) {   // VIRADA no fim da parte: caixa + tons descendo
+        if (b === 12) caixa(.5); if (b === 13) tambor(t, 260, 180, .7); if (b === 14) tambor(t, 190, 120, .7); if (b === 15) tambor(t, 130, 70, .8);
+      } else if (C.bat === "intro") {
+        if (C.ultimoIntro) caixa(.15 + b * .03);              // rufar crescendo antes do verso
+        else { if (b === 0 || b === 8) bumbo(); if (b % 4 === 2) chimbal(); }
+      } else if (C.bat === "meio") {                           // ponte: batida pesada e lenta
+        if (b === 0 || b === 3 || b === 10) bumbo(); if (b === 8) caixa(.6); if (b % 4 === 0) chimbal(.05, .12);
+      } else if (C.bat === "pre") {
+        if (b % 4 === 0) bumbo(); if (b === 4 || b === 12) caixa(); if (b % 2 === 0) chimbal();
+      } else if (C.bat === "refrao") {                         // refrão: bumbo em todo tempo + chimbal aberto
+        if (b % 4 === 0 || b === 10) bumbo(); if (b === 4 || b === 12) caixa(.6); if (b % 4 === 2) chimbal(.12, .14);
+      } else {                                                 // normal
+        if (b === 0 || b === 8 || b === 10) bumbo(); if (b === 4 || b === 12) caixa(); if (b % 2 === 0) chimbal();
+      }
+      if (b === 0 && C.prato) ruido(t, 1.2, .3, 12000, musGanho);
+      // melodia
+      if (C.notas[b]) lead(C.notas[b][0], t, SEMI * C.notas[b][1]);
+      proxNota += SEMI; passo++;
+      if (passo % 16 === 0) { compasso++; if (compasso >= COMPASSOS.length) compasso = VOLTA; }
+    }
+  }
+
+  function musica(tocar) {
+    if (!iniciar()) return;
+    montarCanais();
+    const agora = ctx.currentTime;
+    musGanho.gain.cancelScheduledValues(agora); musGanho.gain.setValueAtTime(musGanho.gain.value, agora);
+    if (tocar) {
+      if (!timer) { passo = 0; compasso = 0; proxNota = agora + .1; timer = setInterval(agendar, 50); }
+      musGanho.gain.linearRampToValueAtTime(VOL_MUSICA, agora + .6);
+    } else if (timer) {
+      musGanho.gain.linearRampToValueAtTime(0, agora + .5);
+      const t = timer; timer = null; setTimeout(() => clearInterval(t), 600);
+    }
+  }
+
+  // ---------- EFEITOS ----------
+  const EF = {
+    clique()   { const t = ctx.currentTime; tom(880, t, .05, "square", .12 * VOL_EFEITOS); },
+    golpe(crit){ const t = ctx.currentTime; ruido(t, .12, .6 * VOL_EFEITOS, 1500); tom(160, t, .15, "sine", .7 * VOL_EFEITOS, null, 50);
+                 if (crit) { tom(1320, t + .05, .18, "square", .2 * VOL_EFEITOS); tom(1760, t + .1, .2, "square", .2 * VOL_EFEITOS); } },
+    tecnica()  { const t = ctx.currentTime; tom(300, t, .35, "sawtooth", .18 * VOL_EFEITOS, null, 1400); },
+    tecAcerta(){ const t = ctx.currentTime; ruido(t, .2, .5 * VOL_EFEITOS, 3000); tom(600, t, .25, "square", .2 * VOL_EFEITOS, null, 150); },
+    ultCorte() { const t = ctx.currentTime; tom(100, t, 1.1, "sawtooth", .25 * VOL_EFEITOS, null, 900); ruido(t, 1.1, .15 * VOL_EFEITOS, 2500);
+                 [0, .12, .24].forEach((d, i) => tom(hz(69 + i * 4), t + .6 + d, .4, "square", .15 * VOL_EFEITOS)); },
+    ultAcerta(){ const t = ctx.currentTime; ruido(t, .9, .8 * VOL_EFEITOS, 900); tom(120, t, .8, "sine", .9 * VOL_EFEITOS, null, 30); },
+    dot()      { const t = ctx.currentTime; tom(220, t, .15, "triangle", .2 * VOL_EFEITOS, null, 140); },
+    bloqueio() { const t = ctx.currentTime; tom(1500, t, .25, "triangle", .25 * VOL_EFEITOS); tom(2250, t, .2, "triangle", .15 * VOL_EFEITOS); },
+    cura()     { const t = ctx.currentTime; [72, 76, 79, 84].forEach((n, i) => tom(hz(n), t + i * .07, .25, "sine", .2 * VOL_EFEITOS)); },
+    hab()      { const t = ctx.currentTime; tom(hz(81), t, .12, "square", .1 * VOL_EFEITOS); tom(hz(88), t + .08, .15, "square", .1 * VOL_EFEITOS); },
+    entra()    { const t = ctx.currentTime; ruido(t, .35, .25 * VOL_EFEITOS, 2000); tom(200, t, .3, "triangle", .3 * VOL_EFEITOS, null, 600); },
+    cai()      { const t = ctx.currentTime; tom(400, t, .8, "square", .2 * VOL_EFEITOS, null, 60); ruido(t + .3, .5, .4 * VOL_EFEITOS, 600); },
+    vitoria()  { const t = ctx.currentTime; [[72, 0], [76, .15], [79, .3], [84, .45], [79, .7], [84, .85]].forEach(([n, d]) => tom(hz(n), t + d, d > .8 ? .9 : .2, "square", .2 * VOL_EFEITOS)); },
+    derrota()  { const t = ctx.currentTime; [[69, 0], [68, .3], [67, .6], [66, .9]].forEach(([n, d]) => tom(hz(n), t + d, d > .8 ? 1 : .3, "triangle", .3 * VOL_EFEITOS)); },
+  };
+  function tocar(nome, arg) { if (!CFG.efeitos || !CFG.volEf || !iniciar()) return; try { EF[nome](arg); } catch (e) {} }
+
+  // volume em curva (o ouvido percebe melhor assim): 100 = 1, 50 ≈ 0.25
+  function aplicarVolumes() {
+    if (!ctx) return;
+    const v = x => Math.pow(x / 100, 2);
+    musVol.gain.setTargetAtTime(CFG.musica ? v(CFG.volMus) : 0, ctx.currentTime, .05);
+    efGanho.gain.setTargetAtTime(CFG.efeitos ? v(CFG.volEf) : 0, ctx.currentTime, .05);
+  }
+  function mudar(chave, valor) {
+    CFG[chave] = valor; localStorage.setItem("batalhaSomCfg", JSON.stringify(CFG));
+    if (iniciar()) aplicarVolumes();
+  }
+  return { musica, tocar, mudar, cfg: CFG };
+})();
+
+// botão 🔊 / 🔇
+// botão 🔊: abre um painel com o volume da música e dos efeitos
+function desenharBotaoSom() {
+  const c = SOM.cfg, mus = c.musica && c.volMus, ef = c.efeitos && c.volEf;
+  $("#btnSom").textContent = !mus && !ef ? "🔇" : Math.max(mus ? c.volMus : 0, ef ? c.volEf : 0) < 40 ? "🔉" : "🔊";
+  $("#chkMus").checked = c.musica; $("#volMus").value = c.volMus; $("#numMus").textContent = c.musica ? c.volMus + "%" : "desligada";
+  $("#chkEf").checked = c.efeitos; $("#volEf").value = c.volEf; $("#numEf").textContent = c.efeitos ? c.volEf + "%" : "desligados";
+  $("#volMus").disabled = !c.musica; $("#volEf").disabled = !c.efeitos;
+}
+$("#btnSom").addEventListener("click", e => { e.stopPropagation(); $("#painelSom").classList.toggle("on"); });
+$("#painelSom").addEventListener("click", e => e.stopPropagation());
+document.addEventListener("click", () => $("#painelSom").classList.remove("on"));   // clicar fora fecha
+$("#chkMus").addEventListener("change", e => { SOM.mudar("musica", e.target.checked); desenharBotaoSom(); });
+$("#chkEf").addEventListener("change", e => { SOM.mudar("efeitos", e.target.checked); desenharBotaoSom(); });
+$("#volMus").addEventListener("input", e => { SOM.mudar("volMus", +e.target.value); desenharBotaoSom(); });
+$("#volEf").addEventListener("input", e => { SOM.mudar("volEf", +e.target.value); desenharBotaoSom(); });
+$("#volEf").addEventListener("change", () => SOM.tocar("golpe"));   // ao soltar, toca um efeito para ouvir o volume
+desenharBotaoSom();
+
+async function mostrar(passos, minha) {
   for (const p of passos) {
-    if (id !== rodando) return;   // começou outra batalha
-    if (p.t === "combos") {
-      if (p.A.length) logar(`<span class=h>✨ Seus combos:</span> ${p.A.join(", ")}`);
-      if (p.B.length) logar(`<span class=h>✨ Combos do rival:</span> ${p.B.join(", ")}`);
-      continue;
-    }
-    if (p.t === "fim") {
-      desenharLado("A", p.foto.A); desenharLado("B", p.foto.B);
-      const r = $("#resultado"); r.style.display = "block";
-      r.className = "resultado " + (p.venc === "A" ? "ganhou" : "perdeu");
-      r.textContent = p.venc === "A" ? "🏆 VITÓRIA! +3 pontos" : p.venc === "B" ? "💀 Derrota" : "Empate";
-      logar(`<span class=h>${r.textContent}</span>`);
-      break;
-    }
-    if (p.t === "cai") { anima($("#lado" + p.lado + " .grande"), "cai"); logar(p.txt); await espera(550); }
-    desenharLado("A", p.foto.A, p.t === "entra"); desenharLado("B", p.foto.B, p.t === "entra");
-    if (p.t === "cai") continue;
+    if (minha !== idPartida) return;
+    if (p.t === "turno") { logar(`— Turno ${p.n} —`, "turno"); continue; }
+    if (p.t === "fim") { await espera(600); if (minha === idPartida) telaFim(p.venc); return; }
+    if (p.t === "escolhaTroca") { logar(p.txt, "h"); continue; }
+    if (p.t === "cai") { SOM.tocar("cai"); anima($("#lado" + p.lado + " .grande"), "cai"); logar(p.txt); await espera(750); desenharLado("A", p.foto.A); desenharLado("B", p.foto.B); continue; }
+    if (p.t === "ultimate") { logar(p.txt, "h"); SOM.tocar("ultCorte"); await cortarCena(p.lado, p.nomeHab); continue; }
+    if (p.t === "tecnica") { logar(p.txt); SOM.tocar("tecnica"); balao(p.lado, "✨ " + p.nomeHab, true); await espera(600); continue; }
+    if (p.foto) { desenharLado("A", p.foto.A, p.t === "entra" && p.lado === "A"); desenharLado("B", p.foto.B, p.t === "entra" && p.lado === "B"); $("#turnoTxt").textContent = p.foto.turno; }
     logar(p.txt);
     if (p.t === "ataque") {
-      if (!p.semBater) anima($("#lado" + p.lado + " .grande"), p.lado === "A" ? "bate-esq" : "bate-dir");
+      if (!p.semBater) { anima($("#lado" + p.lado + " .grande"), "bate-" + p.lado); await espera(170); }
       anima($("#lado" + p.alvo + " .grande"), "apanha");
-      numero(p.alvo, p.dano, p.dano === 0 ? "zero" : "");
-      if (p.dano > 0) { const f = document.createElement("div"); f.className = "impacto"; $("#lado" + p.alvo).append(f); setTimeout(() => f.remove(), 400); }
-      if (p.dano >= 150) anima($(".palco"), "treme");   // golpe forte: a tela treme
+      SOM.tocar(p.dano === 0 ? "bloqueio" : p.tipo === "ult" ? "ultAcerta" : p.tipo === "tec" ? "tecAcerta" : p.tipo === "dot" ? "dot" : "golpe", p.crit);
+      numero(p.alvo, p.dano, p.dano === 0 ? "zero" : "", p.crit);
+      if (p.dano > 0 && p.tipo !== "dot") {
+        efeito(p.alvo, `<div class="impacto ${p.tipo === "tec" || p.tipo === "ult" ? "tec" : ""}"></div>`, 450);
+        efeito(p.alvo, `<div class="corte" style="--r:${-40 + Math.random() * 80}deg"></div>`, 400);
+      }
+      if (p.tipo === "ult" && p.dano > 0) { const f = document.createElement("div"); f.className = "flash"; $("#palco").append(f); setTimeout(() => f.remove(), 500); }
+      if (p.dano >= 140 || p.tipo === "ult") anima($("#palco"), "treme");
     }
-    if (p.t === "cura") numero(p.lado, p.valor, "cura");
-    if (p.hab) balao(p.habLado || p.lado, p.hab);
-    await espera(p.t === "entra" ? 650 : p.hab ? 800 : 480);
+    if (p.t === "cura") { numero(p.lado, p.valor, "cura"); SOM.tocar("cura"); }
+    if (p.t === "entra") SOM.tocar("entra");
+    if (p.hab) { balao(p.habLado || p.lado, p.hab); if (p.t !== "ataque") SOM.tocar("hab"); }
+    await espera(p.t === "entra" ? 700 : p.t === "ataque" ? (p.semBater ? 450 : 650) : p.hab ? 850 : 500);
   }
 }
 
-$("#btnBatalhar").onclick = () => {
-  ultima = { timeA: meuTime.map(id => ({ id, nivel: MINHA[id] })), timeB: timeRival(), semente: Math.floor(Math.random() * 1e9), nomeB: "Rival_do_Chat" };
-  assistir(ultima);
+// botões de ação do jogador
+function desenharAcoes() {
+  const f = jogo.ativoA(), c = f.c;
+  const trocando = jogo.estado === "troca";
+  $("#acoes").classList.toggle("trocando", trocando);
+  if (trocando) $("#acoes").scrollIntoView({ behavior: "smooth", block: "nearest" });   // no celular, rola até a escolha
+  $("#pergunta").innerHTML = trocando ? "💀 Sua carta caiu! <b>Escolha quem entra:</b>" : `Sua vez! O que <b>${c.nome}</b> vai fazer?`;
+  const desc = {
+    golpe: `<b>Ataque:</b> golpe normal (100% de dano). Ganha +20 de energia.`,
+    tecnica: `<b>${c.tecnica.nome}:</b> ${c.tecnica.txt} (recarga: ${c.tecnica.cd} turnos)`,
+    ultimate: `<b>${c.ultimate.nome}:</b> ${c.ultimate.txt} Ultimates sempre acertam. ${f.energia < 100 ? `(energia: ${f.energia}/100)` : ""}`,
+    defender: `<b>Defender:</b> leva metade do dano neste turno e ganha +25 de energia.`, };
+  const cd = f.cd, ultPronta = f.energia >= 100;
+  $("#botoes").style.display = trocando ? "none" : "";
+  // cada botão: ícone + tipo + nome + atalho do teclado (1 a 4)
+  $("#botoes").innerHTML = trocando ? "" : `
+    <button class="acao golpe" data-a="golpe" data-d="golpe"><span class="ico">⚔️</span><span class="txt"><span class="tp">Golpe</span><b>Ataque</b></span><kbd>1</kbd></button>
+    <button class="acao tecnica" data-a="tecnica" data-d="tecnica" ${cd || f.semTecnica ? "disabled" : ""}><span class="ico">✨</span>${f.semTecnica ? `<span class="cd">🚫</span>` : cd ? `<span class="cd">${cd}</span>` : ""}<span class="txt"><span class="tp">Técnica${cd ? ` · recarga ${cd}` : ""}</span><b>${c.tecnica.nome}</b></span><kbd>2</kbd></button>
+    <button class="acao ultimate ${ultPronta ? "pronta" : ""}" data-a="ultimate" data-d="ultimate" ${ultPronta ? "" : "disabled"}><span class="enchimento" style="width:${f.energia}%"></span><span class="ico">🌀</span><span class="txt"><span class="tp">Ultimate · ${ultPronta ? "PRONTA!" : f.energia + "%"}</span><b>${c.ultimate.nome}</b></span><kbd>3</kbd></button>
+    <button class="acao defender" data-a="defender" data-d="defender"><span class="ico">🛡️</span><span class="txt"><span class="tp">Defesa</span><b>Defender</b></span><kbd>4</kbd></button>`;
+  if (!modoReplay) bannerTurno(trocando ? "SUA CARTA CAIU!" : "SUA VEZ!", trocando);
+  // (não existe "trocar" no meio da luta: a carta só sai quando cair)
+  $("#botoes").querySelectorAll("[data-d]").forEach(b => {
+    const mostra = () => $("#descricao").innerHTML = desc[b.dataset.d];
+    b.onmouseenter = mostra; b.addEventListener("touchstart", mostra, { passive: true });
+  });
+  $("#descricao").innerHTML = trocando ? "Toque na carta que vai entrar na luta (ou aperte 1, 2, 3...)." : "Passe o mouse (ou toque) num botão para ver o que ele faz. Atalhos: <b>1 2 3 4</b>.";
+  desenharTrocar(trocando);
+}
+function desenharTrocar(mostra) {
+  const f = jogo.ativoA();
+  const lista = jogo.time("A").map((x, i) => ({ x, i })).filter(({ x }) => x.vivo && x !== f);
+  $("#trocarLista").classList.toggle("on", !!mostra);
+  $("#trocarLista").innerHTML = lista.map(({ x, i }, k) => `<div class="opc" data-troca="${i}"><kbd>${k + 1}</kbd>${miniHTML(x.id, x.nv)}<div class="hpmini"><i style="width:${x.hp / x.max * 100}%"></i></div>${Math.round(x.hp)}/${x.max}</div>`).join("") +
+    (jogo.estado === "troca" ? "" : `<button class="btn fraco" data-a="cancelarTroca" style="align-self:center">Cancelar</button>`);
+}
+$("#acoes").addEventListener("click", async e => {
+  if (ocupado || modoReplay || !jogo || jogo.estado === "fim") return;
+  const b = e.target.closest("[data-a]"), t = e.target.closest("[data-troca]");
+  if (b && b.dataset.a === "cancelarTroca") { desenharTrocar(false); return; }
+  let acao = null;
+  if (t) { if (jogo.estado === "troca") acao = { tipo: "entrar", idx: +t.dataset.troca }; }   // só escolhe quem entra quando uma carta cai
+  else if (b && !b.disabled) acao = { tipo: b.dataset.a };
+  if (!acao) return;
+  SOM.tocar("clique");
+  ocupado = true; $("#acoes").style.opacity = .55; $("#acoes").classList.remove("trocando");
+  $("#botoes").innerHTML = ""; $("#trocarLista").classList.remove("on");
+  $("#pergunta").innerHTML = "⏳ Turno rolando...";
+  const minha = idPartida;
+  await mostrar(jogo.jogar(acao), minha);
+  if (minha !== idPartida) return;
+  ocupado = false; $("#acoes").style.opacity = 1;
+  if (jogo.estado !== "fim") desenharAcoes();
+});
+
+// abertura "VOCÊ VS RIVAL" (dura ~1,9 s)
+function introVS(nomeRival) {
+  const d = document.createElement("div");
+  d.className = "intro-vs";
+  d.innerHTML = `<div class="metade m1"><span>VOCÊ</span></div><div class="metade m2"><span></span></div><div class="vs-meio">VS</div>`;
+  d.querySelector(".m2 span").textContent = nomeRival.toUpperCase();
+  document.body.append(d);
+  SOM.tocar("entra"); setTimeout(() => SOM.tocar("ultAcerta"), 450);
+  return new Promise(r => setTimeout(() => { d.remove(); r(); }, 1900));
+}
+// faixa que cruza a arena: "SUA VEZ!" / "SUA CARTA CAIU!"
+function bannerTurno(txt, queda) {
+  const b = $("#bannerTurno");
+  b.querySelector("span").textContent = txt;
+  b.classList.toggle("queda", !!queda); b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
+}
+
+// ATALHOS DE TECLADO na luta: 1 = ataque, 2 = técnica, 3 = ultimate, 4 = defender (ou escolher quem entra)
+document.addEventListener("keydown", e => {
+  if (!$("#arena").offsetParent || ocupado || modoReplay || !jogo || jogo.estado === "fim" || e.target.tagName === "INPUT") return;
+  const n = +e.key; if (!n) return;
+  const alvo = jogo.estado === "troca" ? document.querySelectorAll("#trocarLista .opc")[n - 1] : document.querySelectorAll("#botoes .acao")[n - 1];
+  if (alvo && !alvo.disabled) alvo.click();
+});
+
+// começa uma partida (ou um replay)
+async function comecar(p, replay = false) {
+  partida = p; modoReplay = replay; idPartida++; const minha = idPartida;
+  SOM.musica(true);   // começa a música de batalha
+  $("#fim").classList.remove("on");
+  $("#montar").style.display = "none"; $("#arena").style.display = "block";
+  $("#log").innerHTML = ""; $("#ladoA").innerHTML = ""; $("#ladoB").innerHTML = ""; $("#botoes").innerHTML = ""; $("#trocarLista").classList.remove("on");
+  $("#nomeB").textContent = p.nomeB.toUpperCase();
+  $("#pergunta").innerHTML = replay ? "🔁 <b>Replay</b>" : "⏳ Preparando...";
+  $("#descricao").innerHTML = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  jogo = criarJogo(p.timeA, p.timeB, p.semente);
+  ocupado = true;
+  await introVS(p.nomeB);
+  if (minha !== idPartida) return;
+  await mostrar(jogo.iniciar(), minha);
+  if (replay) {
+    for (const a of p.acoes) { if (minha !== idPartida || jogo.estado === "fim") break; await mostrar(jogo.jogar(a), minha); }
+    return;
+  }
+  if (minha !== idPartida) return;
+  ocupado = false;
+  if (jogo.estado !== "fim") desenharAcoes();
+}
+
+/* =========================================================
+   TELA DE VENCEDOR / DERROTA
+   ========================================================= */
+function telaFim(venc) {
+  const ganhou = venc === "A";
+  SOM.musica(false); SOM.tocar(ganhou ? "vitoria" : "derrota");
+  const { T, turnos } = jogo.estatisticas();
+  if (!modoReplay) partida.acoes = jogo.acoes.slice();
+  const mvp = [...(ganhou ? T.A : T.B)].sort((a, b) => b.danoFeito - a.danoFeito)[0];
+  const feito = T.A.reduce((s, f) => s + f.danoFeito, 0), levado = T.A.reduce((s, f) => s + f.danoLevado, 0);
+  const sobrou = T.A.filter(f => f.vivo).length;
+  $("#fim").className = "fim on " + (ganhou ? "ganhou" : "perdeu");
+  $("#fimTitulo").textContent = ganhou ? "VITÓRIA!" : "DERROTA";
+  $("#fimSub").textContent = ganhou ? `Você venceu ${partida.nomeB} em ${turnos} turnos!` : `${partida.nomeB} venceu desta vez...`;
+  $("#fimMvp").innerHTML = `<div class="selo">⭐ MVP${ganhou ? "" : " do rival"}</div><div class="grande r-${mvp.c.rar}"><img src="${IMG + mvp.c.img}" alt=""></div><div class="nome-mvp">${mvp.c.nome}<small>${mvp.danoFeito} de dano causado</small></div>`;
+  $("#fimNumeros").innerHTML = `<div><b>${turnos}</b><span>turnos</span></div><div><b>${feito}</b><span>dano causado</span></div><div><b>${levado}</b><span>dano recebido</span></div><div><b>${sobrou}/5</b><span>cartas de pé</span></div>`;
+  $("#fimPontos").textContent = modoReplay ? "🔁 Fim do replay" : ganhou ? "🏆 +3 pontos no ranking" : "Nenhuma carta perdida. Tente de novo!";
+  if (ganhou) for (let i = 0; i < 90; i++) {
+    const c = document.createElement("div"); c.className = "confete";
+    c.style.left = Math.random() * 100 + "vw"; c.style.background = ["#FDAC2F", "#fff3c4", "#4aa3ff", "#b26bff", "#3ddc84", "#ff5fa2"][i % 6];
+    c.style.animationDuration = 2.5 + Math.random() * 2.5 + "s"; c.style.animationDelay = Math.random() * 1.2 + "s";
+    document.body.append(c); setTimeout(() => c.remove(), 6500);
+  }
+}
+
+/* =========================================================
+   ORDEM DE BATALHA: você vê o time do rival e arruma a ordem das suas cartas
+   ========================================================= */
+let rivalDaVez = null, escolhida = null;
+function novaPartida() {
+  // sorteia o rival e abre a tela de ordem
+  rivalDaVez = { time: sortearTime(CARTAS.map(c => c.id)).map(id => ({ id, nivel: 1 + Math.floor(Math.random() * 6) })),
+                 nome: NOMES_RIVAIS[Math.floor(Math.random() * NOMES_RIVAIS.length)] };
+  idPartida++; ocupado = false; escolhida = null;
+  $("#fim").classList.remove("on"); $("#montar").style.display = "none"; $("#arena").style.display = "none"; $("#ordem").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  desenharOrdem();
+}
+function desenharOrdem() {
+  $("#ordemNomeRival").textContent = rivalDaVez.nome;
+  // o time do rival fica ESCONDIDO até a luta começar (para ninguém montar a ordem "colando" do rival)
+  $("#ordemRival").innerHTML = rivalDaVez.time.map(() => `<div class="mini oculta"><span>?</span></div>`).join("");
+  const papeis = ["tanque", "2º", "3º", "4º", "último"];
+  $("#ordemMeu").innerHTML = meuTime.map((id, i) => `<div class="ordem-slot ${escolhida === i ? "escolhida" : ""}" data-o="${i}" draggable="true">
+      <div class="num">${i + 1}º</div>${miniHTML(id, nivelDe(MINHA[id]))}<div class="papel">${papeis[i]}</div></div>`).join("");
+}
+function trocarOrdem(i, j) { if (i === j) return; [meuTime[i], meuTime[j]] = [meuTime[j], meuTime[i]]; escolhida = null; desenharOrdem(); desenharTime(); }
+// tocar em uma e depois em outra = trocam de lugar
+$("#ordemMeu").addEventListener("click", e => {
+  const s = e.target.closest("[data-o]"); if (!s) return;
+  const i = +s.dataset.o;
+  if (escolhida === null) { escolhida = i; desenharOrdem(); } else trocarOrdem(escolhida, i);
+});
+// arrastar (no computador)
+$("#ordemMeu").addEventListener("dragstart", e => { const s = e.target.closest("[data-o]"); if (s) e.dataTransfer.setData("text/plain", s.dataset.o); });
+$("#ordemMeu").addEventListener("dragover", e => { const s = e.target.closest("[data-o]"); if (s) { e.preventDefault(); document.querySelectorAll(".ordem-slot.alvo").forEach(x => x.classList.remove("alvo")); s.classList.add("alvo"); } });
+$("#ordemMeu").addEventListener("drop", e => { const s = e.target.closest("[data-o]"); if (!s) return; e.preventDefault(); trocarOrdem(+e.dataTransfer.getData("text/plain"), +s.dataset.o); });
+$("#ordemMeu").addEventListener("dragend", () => document.querySelectorAll(".ordem-slot.alvo").forEach(x => x.classList.remove("alvo")));
+$("#btnComecar").onclick = () => {
+  $("#ordem").style.display = "none";
+  comecar({ timeA: meuTime.map(id => ({ id, nivel: MINHA[id] })), timeB: rivalDaVez.time, semente: Math.floor(Math.random() * 1e9), nomeB: rivalDaVez.nome, acoes: [] });
 };
-$("#btnVoltar").onclick = () => { rodando++; $("#arena").style.display = "none"; $("#montar").style.display = "block"; history.replaceState(null, "", location.pathname); };
-$("#btnReplay").onclick = () => ultima && assistir(ultima);
-$("#btnPular").onclick = () => { pulando = true; };
-$("#btnVel").onclick = () => { vel = vel === 1 ? 2 : vel === 2 ? 4 : 1; $("#btnVel").textContent = vel === 1 ? "⏩ 2x" : vel === 2 ? "⏩ 4x" : "▶ 1x"; };
-// link do replay: guarda os 2 times e a semente no endereço
+$("#btnOutroRival").onclick = novaPartida;
+$("#btnOrdemVoltar").onclick = () => voltar();
+
+/* ---------- botões gerais ---------- */
+function voltar() { SOM.musica(false); idPartida++; ocupado = false; $("#fim").classList.remove("on"); $("#arena").style.display = "none"; $("#ordem").style.display = "none"; $("#montar").style.display = "block"; history.replaceState(null, "", location.pathname); }
+$("#btnBatalhar").onclick = novaPartida;
+$("#btnDeNovo").onclick = () => meuTime.length === 5 ? novaPartida() : voltar();
+$("#btnReplay").onclick = () => partida && comecar(partida, true);
+$("#btnTime").onclick = voltar;
+$("#btnDesistir").onclick = () => { if (modoReplay || confirm("Desistir da batalha?")) voltar(); };
+$("#btnVel").onclick = () => { vel = vel === 1 ? 2 : vel === 2 ? 3 : 1; $("#btnVel").textContent = vel === 1 ? "⏩ Rápido" : vel === 2 ? "⏩ Muito rápido" : "▶ Normal"; };
+// link do replay: times + semente + suas jogadas, tudo no endereço
 $("#btnLink").onclick = () => {
-  if (!ultima) return;
+  if (!partida) return;
   const cod = t => t.map(x => x.id + "." + x.nivel).join(",");
-  const url = location.origin + location.pathname + `#r=${cod(ultima.timeA)}|${cod(ultima.timeB)}|${ultima.semente}`;
+  const jog = partida.acoes.map(a => ({ golpe: "g", tecnica: "t", ultimate: "u", defender: "d", trocar: "x", entrar: "e" }[a.tipo] + (a.idx ?? ""))).join("");
+  const url = location.origin + location.pathname + `#r=${cod(partida.timeA)}|${cod(partida.timeB)}|${partida.semente}|${jog}|${encodeURIComponent(partida.nomeB)}`;
   navigator.clipboard.writeText(url).then(() => { $("#btnLink").textContent = "✓ Link copiado!"; setTimeout(() => $("#btnLink").textContent = "🔗 Copiar link do replay", 1800); });
 };
+
+desenharFiltros(); desenharTime();
 // abriu por um link de replay?
-const rep = location.hash.match(/^#r=([^|]+)\|([^|]+)\|(\d+)/);
-const dec = s => decodeURIComponent(s).split(",").map(x => { const [id, nv] = x.split("."); return { id, nivel: +nv }; }).filter(x => PORID[x.id]);
-desenharTime();
-if (rep) { ultima = { timeA: dec(rep[1]), timeB: dec(rep[2]), semente: +rep[3], nomeB: "Rival" }; assistir(ultima); }
+const rep = location.hash.match(/^#r=([^|]+)\|([^|]+)\|(\d+)\|([a-z0-9]*)\|?(.*)$/);
+if (rep) {
+  const dec = s => decodeURIComponent(s).split(",").map(x => { const [id, nv] = x.split("."); return { id, nivel: +nv }; }).filter(x => PORID[x.id]);
+  const mapa = { g: "golpe", t: "tecnica", u: "ultimate", d: "defender", x: "trocar", e: "entrar" };
+  const acoes = [...rep[4].matchAll(/([a-z])(\d?)/g)].map(m => ({ tipo: mapa[m[1]], ...(m[2] !== "" ? { idx: +m[2] } : {}) }));
+  comecar({ timeA: dec(rep[1]), timeB: dec(rep[2]), semente: +rep[3], acoes, nomeB: decodeURIComponent(rep[5] || "Rival") }, true);
+}
 </script>
 </body>
 </html>
