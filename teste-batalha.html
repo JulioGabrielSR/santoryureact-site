@@ -500,6 +500,18 @@
   .grande.pxcarta { border: 0; box-shadow: 0 0 18px color-mix(in srgb, var(--cor) 55%, transparent); }
   .grande.px.copia, .grande.pxcarta.copia { filter: hue-rotate(250deg) saturate(1.4); }
   .grande.px.parado, .grande.pxcarta.parado { filter: grayscale(.6) hue-rotate(180deg); }
+  /* lutadores em pé em cima do chão; as vidas ficam DENTRO do chão, lá embaixo */
+  .palco.pixel { --chao: 122px; }
+  .palco.pixel .canto, .palco.pixel #cantoA, .palco.pixel #cantoB { top: auto; bottom: var(--chao); transform: none; gap: 0; }
+  .palco.pixel #cantoA { left: 7%; } .palco.pixel #cantoB { right: 7%; }
+  .palco.pixel .canto .hud { position: absolute; top: calc(100% + 12px); }
+  .palco.pixel #cantoA .hud { left: 0; } .palco.pixel #cantoB .hud { right: 0; }
+  @media (max-width: 820px) { .palco.pixel .canto .hud { width: 210px; } }   /* tela média: as duas vidas não se encostam */
+  @media (max-width: 600px) {
+    .palco.pixel { --chao: 114px; height: 372px; }   /* espaço para a vida + os efeitos (chips) caberem no chão */
+    .palco.pixel #cantoA { left: 3%; } .palco.pixel #cantoB { right: 3%; }
+    .palco.pixel .canto .hud { top: calc(100% + 6px); width: 158px; }
+  }
   .grande.px.defende { box-shadow: none; filter: drop-shadow(0 0 4px #7cc8ff) drop-shadow(0 0 10px #7cc8ff); }
 
   .acao .info { display: none; }
@@ -1526,40 +1538,136 @@ function poseLado(l, pose, ms) {
 // respiração dos bonecos parados
 setInterval(() => { respiraPx ^= 1; for (const l of ["A", "B"]) if (PX[l].P && PX[l].pose === "parado") pintaLado(l); }, 450);
 
-// CENÁRIO: noite de Natal com neve. O chão fica na altura dos pés dos lutadores.
-const cenaPx = { W: 256, H: 0, CHAO: 0, fundo: null, neve: [] };
+// CENÁRIO: santuário numa noite de Natal (céu, lua, Tóquio ao longe, torii, lanternas, árvore, boneco de neve).
+// Fica em 2 camadas paradas (fundo e frente) + coisas que mexem (estrelas, nuvens, luzes, neve).
+// Cada "pixel" do cenário = 3 pixels da tela. O chão começa nos pés dos lutadores.
+const cenaPx = { W: 0, H: 0, CHAO: 0, fundo: null, frente: null };
 function montaCenario() {
   const palco = $("#palco"), pr = palco.getBoundingClientRect(), la = $("#ladoA").getBoundingClientRect();
   if (!pr.width || !la.height) return false;
-  const W = 256, H = Math.round(W * pr.height / pr.width);
-  const CHAO = Math.min(H - 6, Math.round((la.bottom - pr.top) / pr.height * H) - 1);
-  if (cenaPx.H === H && cenaPx.CHAO === CHAO && cenaPx.fundo) return true;
-  Object.assign(cenaPx, { H, CHAO });
+  const PXT = 3, W = Math.round(pr.width / PXT), H = Math.round(pr.height / PXT);
+  const CHAO = Math.round((la.bottom - pr.top) / PXT);
+  if (cenaPx.W === W && cenaPx.H === H && cenaPx.CHAO === CHAO && cenaPx.fundo) return true;
   const cv = $("#cenaPx"); cv.width = W; cv.height = H;
-  const f = document.createElement("canvas"); f.width = W; f.height = H;
-  const g = f.getContext("2d"), r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
-  const cores = ["#0b1030", "#0f1640", "#141d52", "#1a2563", "#202d74"], faixa = Math.ceil(CHAO / cores.length);
-  cores.forEach((cor, i) => r(0, i * faixa, W, faixa, cor));                                   // céu em faixas
-  for (let i = 0; i < 40; i++) r((i * 97) % W, (i * 53) % Math.max(10, CHAO - 30), 1, 1, i % 3 ? "#8fa0e0" : "#fff");   // estrelas
-  const ly = Math.max(9, CHAO - 90);
-  for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) if (x * x + y * y <= 49) r(200 + x, ly + y, 1, 1, "#f4f1d0");   // lua
-  r(196, ly - 3, 3, 2, "#d9d4a8"); r(202, ly + 3, 2, 2, "#d9d4a8");
-  for (let x = 0; x < W; x++) { const h = 18 + Math.round(10 * Math.sin(x / 23) + 6 * Math.sin(x / 9)); r(x, CHAO - 14 - h, 1, h + 14, "#111842"); }   // montanhas
-  // torii (portão) no meio
-  r(108, CHAO - 54, 40, 4, "#b02a36"); r(106, CHAO - 56, 44, 2, "#7d1c26"); r(112, CHAO - 46, 32, 3, "#b02a36");
-  r(114, CHAO - 52, 4, 52, "#8a1e2a"); r(138, CHAO - 52, 4, 52, "#8a1e2a");
-  // árvore de Natal
-  const ax = 88, ay = CHAO - 48;
-  for (let i = 0; i < 6; i++) r(ax - i * 2, ay + i * 7, 6 + i * 4, 8, i % 2 ? "#1f7a3a" : "#26904a");
-  r(ax, CHAO - 6, 6, 6, "#5a3426"); r(ax + 1, ay - 4, 4, 4, "#ffcf3f");
-  [[-2, 10, "#ff4a5a"], [6, 18, "#4ab0ff"], [-6, 26, "#ffcf3f"], [8, 33, "#ff4a5a"], [0, 38, "#4ab0ff"]].forEach(([x, y, c]) => r(ax + x, ay + y, 2, 2, c));
-  // chão de neve
-  r(0, CHAO, W, H - CHAO, "#dfe8ff");
-  for (let x = 0; x < W; x += 16) r(x, CHAO + 8, 1, H, "#b8c6ef");
-  for (let y = CHAO + 8; y < H; y += 9) r(0, y, W, 1, "#b8c6ef");
-  r(0, CHAO, W, 2, "#ffffff");
-  cenaPx.fundo = f;
-  cenaPx.neve = Array.from({ length: 45 }, () => ({ x: Math.random() * W, y: Math.random() * CHAO, v: .12 + Math.random() * .25 }));
+  let semente = 7; const sorte = () => (semente = semente * 16807 % 2147483647) / 2147483647;   // sorteio sempre igual
+  const nova = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); return [c, g, (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }]; };
+  const BAYER = [[0, .5], [.75, .25]];                       // "pontilhado" para degradê em pixel
+  const C = { W, H, CHAO, estrelas: [], nuvens: [], janelas: [], luzesArvore: [], lanternas: [], brilhos: [], neve: [] };
+
+  // ---------- FUNDO: céu, lua, estrelas paradas ----------
+  const [fc, fg, fr] = nova();
+  const ceu = ["#060a1f", "#0a102e", "#0f173d", "#141f4c", "#1a285a", "#223368", "#2c3f77", "#384c84"];
+  for (let y = 0; y < CHAO; y++) {
+    const t = y / CHAO * (ceu.length - 1), i = Math.floor(t), f = t - i;
+    for (let x = 0; x < W; x++) fr(x, y, 1, 1, f > BAYER[y % 2][x % 2] ? ceu[Math.min(i + 1, ceu.length - 1)] : ceu[i]);
+  }
+  const mx = Math.round(W * .8), my = Math.max(12, Math.round(CHAO * .22));
+  for (let y = -15; y <= 15; y++) for (let x = -15; x <= 15; x++) {   // brilho da lua
+    const d = Math.sqrt(x * x + y * y);
+    if (d > 9 && d <= 15 && (d < 12 ? (x + y) % 2 === 0 : (x % 2 === 0 && y % 2 === 0))) fr(mx + x, my + y, 1, 1, "#33478a");
+  }
+  for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y <= 81) fr(mx + x, my + y, 1, 1, x + y > 8 ? "#e4dcb2" : "#fbf6dc");
+  [[-3, -3, 3], [2, 1, 2], [-4, 3, 2], [4, -4, 1]].forEach(([x, y, t]) => fr(mx + x, my + y, t, t, "#ddd4a6"));
+  for (let i = 0; i < 70; i++) C.estrelas.push({ x: Math.floor(sorte() * W), y: Math.floor(sorte() * CHAO * .6), fase: sorte() * 6, vel: .5 + sorte() * 2, grande: sorte() < .1 });
+  for (let i = 0; i < 4; i++) C.nuvens.push({ x: sorte() * W, y: 6 + sorte() * CHAO * .35, v: .03 + sorte() * .05, t: 10 + Math.floor(sorte() * 14) });
+
+  // ---------- FRENTE: montanhas, cidade, morros, santuário, chão ----------
+  const [nc, ng, nr] = nova();
+  const hz = CHAO - 10;                                          // linha do horizonte
+  // montanhas longe (com neve no topo)
+  for (let x = 0; x < W; x++) {
+    const h = Math.round(22 + 12 * Math.sin(x / 19 + 1) + 7 * Math.sin(x / 7.3) + 4 * Math.sin(x / 3.1));
+    nr(x, hz - h, 1, h + 10, "#1b275c");
+    if (h > 28) nr(x, hz - h, 1, Math.min(4, h - 27), "#8d9fd6");
+    else nr(x, hz - h, 1, 1, "#2a3a75");
+  }
+  // cidade de Tóquio ao longe (prédios com janelas acesas)
+  let bx = 0;
+  while (bx < W) {
+    const bw = 4 + Math.floor(sorte() * 7), bh = 6 + Math.floor(sorte() * 16);
+    nr(bx, hz - bh, bw, bh + 10, "#131b4a"); nr(bx, hz - bh, 1, bh, "#1a2457");
+    for (let y = hz - bh + 2; y < hz - 1; y += 3) for (let x = bx + 1; x < bx + bw - 1; x += 2)
+      if (sorte() < .35) C.janelas.push({ x, y, cor: sorte() < .8 ? "#ffd66b" : "#8fd0ff", fase: sorte() * 100 });
+    bx += bw + (sorte() < .3 ? 1 : 0);
+  }
+  // Torre de Tóquio
+  const tx = Math.round(W * .64), tt = hz - 44;
+  for (let y = 0; y < 44; y++) {
+    const larg = Math.max(1, Math.round(1 + y * y / 150)), cor = Math.floor(y / 6) % 2 ? "#f3efe6" : "#d8452f";
+    nr(tx - larg, tt + y, 1, 1, cor); nr(tx + larg, tt + y, 1, 1, cor);
+    if (y % 6 === 0 || y > 40) nr(tx - larg, tt + y, larg * 2 + 1, 1, cor);
+  }
+  nr(tx, tt - 6, 1, 6, "#f3efe6"); nr(tx - 3, tt + 16, 7, 2, "#ffd66b"); nr(tx - 6, tt + 30, 13, 2, "#ffd66b");
+  C.torre = { x: tx, y: tt - 7 };
+  // morros perto com pinheiros
+  for (let x = 0; x < W; x++) { const h = Math.round(6 + 4 * Math.sin(x / 13) + 2 * Math.sin(x / 5)); nr(x, CHAO - h, 1, h, "#0d1435"); }
+  for (let i = 0; i < W / 9; i++) {
+    const px = Math.floor(sorte() * W), ph = 9 + Math.floor(sorte() * 9), base = CHAO - 3;
+    for (let k = 0; k < ph; k++) { const l = Math.floor((k + 2) / 2.4); nr(px - l, base - ph + k, l * 2 + 1, 1, "#0a1030"); if (k % 3 === 0) nr(px - l, base - ph + k, 1, 1, "#b8c7ef"); }
+  }
+  const meio = Math.round(W / 2);
+  // árvore de Natal (lado esquerdo) com presentes
+  const ax = meio - 62;
+  if (ax > 10) {
+    const topo = CHAO - 44;
+    for (let k = 0; k < 40; k++) {
+      const l = Math.floor((k % 13) * .6 + Math.floor(k / 13) * 3 + 2);
+      nr(ax - l, topo + k, l * 2 + 1, 1, k % 13 < 3 ? "#2a9c56" : "#1d7a40");
+      nr(ax - l, topo + k, 2, 1, "#14582e");
+      if (k % 13 === 12) nr(ax - l, topo + k, l * 2 + 1, 1, "#e8efff");   // neve nas bordas
+    }
+    nr(ax - 1, CHAO - 4, 3, 4, "#5a3426");
+    [[-9, 33, "#d83a4a", "#ffd66b"], [4, 34, "#3a7bd8", "#f3efe6"], [10, 36, "#e0b030", "#d83a4a"]].forEach(([dx, dy, c, f]) => {
+      nr(ax + dx, topo + dy, 6, CHAO - topo - dy, c); nr(ax + dx + 2, topo + dy, 1, CHAO - topo - dy, f); nr(ax + dx, topo + dy + 1, 6, 1, f);
+    });
+    for (let i = 0; i < 16; i++) { const k = 4 + Math.floor(sorte() * 34), l = Math.floor((k % 13) * .6 + Math.floor(k / 13) * 3 + 1); C.luzesArvore.push({ x: ax - l + Math.floor(sorte() * (l * 2)), y: topo + k, fase: i }); }
+    C.estrelaArvore = { x: ax, y: topo - 3 };
+  }
+  // boneco de neve (lado direito)
+  const bxn = meio + 62;
+  if (bxn < W - 10) {
+    const b = CHAO;
+    for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (x * x + y * y <= 36) nr(bxn + x, b - 7 + y, 1, 1, x > 2 ? "#b8c7ef" : "#eef3ff");
+    for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (x * x + y * y <= 16) nr(bxn + x, b - 17 + y, 1, 1, x > 1 ? "#b8c7ef" : "#eef3ff");
+    nr(bxn - 4, b - 13, 9, 2, "#d83a4a"); nr(bxn + 2, b - 12, 2, 4, "#d83a4a");    // cachecol
+    nr(bxn - 1, b - 19, 1, 1, "#111"); nr(bxn + 2, b - 19, 1, 1, "#111"); nr(bxn + 4, b - 17, 3, 1, "#f08a2a");   // olhos e nariz
+    nr(bxn - 4, b - 22, 8, 1, "#111"); nr(bxn - 3, b - 27, 6, 5, "#111"); nr(bxn - 3, b - 23, 6, 1, "#d83a4a");   // cartola
+    nr(bxn - 9, b - 10, 3, 1, "#5a3426"); nr(bxn - 11, b - 11, 2, 1, "#5a3426"); nr(bxn + 7, b - 10, 3, 1, "#5a3426");   // braços de galho
+    nr(bxn, b - 9, 1, 1, "#111"); nr(bxn, b - 6, 1, 1, "#111");
+  }
+  // torii (portão) no meio, com neve e corda sagrada
+  const tl = 24, ty = CHAO - 46;
+  nr(meio - tl - 5, ty, tl * 2 + 10, 3, "#2a0f14"); nr(meio - tl - 7, ty - 2, 4, 3, "#2a0f14"); nr(meio + tl + 3, ty - 2, 4, 3, "#2a0f14");
+  nr(meio - tl - 4, ty - 1, tl * 2 + 8, 1, "#eef3ff");                           // neve no topo
+  nr(meio - tl - 3, ty + 3, tl * 2 + 6, 3, "#b0242f"); nr(meio - tl - 3, ty + 5, tl * 2 + 6, 1, "#7a1520");
+  nr(meio - 3, ty + 6, 6, 6, "#2a0f14"); nr(meio - 2, ty + 7, 4, 4, "#ffd66b");   // placa
+  nr(meio - tl + 2, ty + 13, tl * 2 - 4, 3, "#b0242f"); nr(meio - tl + 2, ty + 12, tl * 2 - 4, 1, "#eef3ff");
+  for (const lx of [meio - tl + 6, meio + tl - 10]) { nr(lx, ty + 6, 4, CHAO - ty - 6, "#b0242f"); nr(lx + 3, ty + 6, 1, CHAO - ty - 6, "#7a1520"); nr(lx - 1, CHAO - 3, 6, 3, "#1a1a26"); }
+  for (let x = meio - tl + 10; x < meio + tl - 10; x++) nr(x, ty + 18 + Math.round(2 * Math.sin((x - meio + tl - 10) / (tl * 2 - 20) * Math.PI)), 1, 2, "#d9c08a");   // corda
+  for (const sx of [meio - 9, meio, meio + 9]) { nr(sx, ty + 21, 2, 2, "#fff"); nr(sx + 1, ty + 23, 2, 2, "#fff"); nr(sx, ty + 25, 2, 2, "#fff"); }
+  // lanternas de pedra dos dois lados do torii
+  for (const lx of [meio - tl - 14, meio + tl + 10]) {
+    nr(lx - 1, CHAO - 4, 7, 4, "#6c7699"); nr(lx + 1, CHAO - 12, 3, 8, "#7d87aa");
+    nr(lx - 1, CHAO - 19, 7, 7, "#6c7699"); nr(lx + 1, CHAO - 17, 3, 3, "#ffcf6b");
+    nr(lx - 3, CHAO - 22, 11, 3, "#59627f"); nr(lx - 2, CHAO - 23, 9, 1, "#eef3ff"); nr(lx + 1, CHAO - 25, 3, 2, "#59627f");
+    C.lanternas.push({ x: lx + 2, y: CHAO - 16 });
+  }
+  // chão de neve (luz azulada da noite), com caminho de pedras no meio
+  const chao = ["#e6eeff", "#c9d6f5", "#b3c3ec", "#9eb0e0", "#8a9dd2"];
+  for (let y = CHAO; y < H; y++) {
+    const t = Math.min(1, (y - CHAO) / Math.max(1, H - CHAO)) * (chao.length - 1), i = Math.floor(t), f = t - i;
+    for (let x = 0; x < W; x++) nr(x, y, 1, 1, f > BAYER[y % 2][x % 2] ? chao[Math.min(i + 1, chao.length - 1)] : chao[i]);
+  }
+  nr(0, CHAO, W, 1, "#ffffff");
+  for (let y = CHAO + 2; y < H; y += 4) {                         // pedras do caminho (abre em perspectiva)
+    const lw = 10 + (y - CHAO) * 1.6;
+    for (let x = meio - lw; x < meio + lw; x += 7) if (sorte() < .8) { nr(x, y, 6, 3, "#8794c4"); nr(x, y, 6, 1, "#a3afd8"); }
+  }
+  for (let i = 0; i < W / 6; i++) { const x = Math.floor(sorte() * W), y = CHAO + 1 + Math.floor(sorte() * (H - CHAO)); nr(x, y, 2, 1, "#f4f7ff"); }   // montinhos
+  for (let i = 0; i < 30; i++) C.brilhos.push({ x: Math.floor(sorte() * W), y: CHAO + 1 + Math.floor(sorte() * (H - CHAO - 1)), fase: sorte() * 9 });
+  for (let i = 0; i < Math.round(W * .35); i++) C.neve.push({ x: sorte() * W, y: sorte() * CHAO, v: .1 + sorte() * .35, perto: sorte() < .25 });
+
+  Object.assign(cenaPx, C, { fundo: fc, frente: nc, estrelaCadente: null });
   return true;
 }
 let quadroPx = 0;
@@ -1567,14 +1675,41 @@ let quadroPx = 0;
   requestAnimationFrame(animaCenario);
   if (!$("#palco").offsetParent) return;                       // arena fora da tela: não gasta nada
   if (quadroPx++ % 30 === 0 && !montaCenario()) return;        // confere o tamanho de vez em quando
-  if (!cenaPx.fundo) return;
-  const g = $("#cenaPx").getContext("2d");
-  g.drawImage(cenaPx.fundo, 0, 0);
-  g.fillStyle = "#fff";
-  for (const n of cenaPx.neve) {                               // neve caindo
-    n.y += n.v; n.x += Math.sin(t / 900 + n.y / 20) * .12;
-    if (n.y > cenaPx.CHAO) { n.y = -2; n.x = Math.random() * cenaPx.W; }
-    g.fillRect(Math.round(n.x), Math.round(n.y), 1, 1);
+  const C = cenaPx; if (!C.fundo) return;
+  const g = $("#cenaPx").getContext("2d"), s = t / 1000;
+  const r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  g.drawImage(C.fundo, 0, 0);
+  for (const e of C.estrelas) {                                // estrelas piscando
+    const b = Math.sin(s * e.vel + e.fase);
+    if (b > -.3) r(e.x, e.y, 1, 1, b > .6 ? "#ffffff" : "#8fa0e0");
+    if (e.grande && b > .5) { r(e.x - 1, e.y, 3, 1, "#c9d6ff"); r(e.x, e.y - 1, 1, 3, "#c9d6ff"); r(e.x, e.y, 1, 1, "#fff"); }
+  }
+  if (!C.estrelaCadente && Math.random() < .002) C.estrelaCadente = { x: Math.random() * C.W * .7, y: Math.random() * C.CHAO * .3, v: 0 };
+  if (C.estrelaCadente) {                                      // estrela cadente de vez em quando
+    const e = C.estrelaCadente; e.v++;
+    for (let k = 0; k < 6; k++) r(e.x + e.v * 2 - k * 2, e.y + e.v - k, 1, 1, k ? "#8fa0e0" : "#fff");
+    if (e.v > 30) C.estrelaCadente = null;
+  }
+  for (const n of C.nuvens) {                                  // nuvens passando
+    n.x += n.v; if (n.x > C.W + 20) n.x = -n.t * 2;
+    r(n.x, n.y, n.t, 3, "#26346c"); r(n.x + 3, n.y - 2, n.t - 6, 2, "#2c3c78"); r(n.x + 5, n.y - 3, n.t - 11, 1, "#33458a");
+  }
+  g.drawImage(C.frente, 0, 0);
+  for (const j of C.janelas) if (Math.sin(s * .3 + j.fase) > -.6) r(j.x, j.y, 1, 1, j.cor);   // janelas acendendo e apagando
+  if (C.torre && Math.sin(s * 3) > 0) r(C.torre.x, C.torre.y, 1, 1, "#ff3048");             // luz da torre
+  for (const l of C.lanternas) {                                // fogo das lanternas tremendo
+    const f = Math.sin(s * 9 + l.x) > 0;
+    r(l.x - 1, l.y - 1, 3, 3, f ? "#ffcf6b" : "#ffb03a"); r(l.x, l.y, 1, 1, "#fff6d0");
+    if (f) { r(l.x - 3, l.y, 1, 1, "#ffcf6b"); r(l.x + 3, l.y, 1, 1, "#ffcf6b"); }
+  }
+  const cores = ["#ff4a5a", "#ffd66b", "#4ab0ff", "#7dff8a", "#ff7ae0"];
+  C.luzesArvore.forEach((l, i) => r(l.x, l.y, 1, 1, cores[(i + Math.floor(s * 2)) % cores.length]));   // pisca-pisca
+  if (C.estrelaArvore) { const e = C.estrelaArvore, b = Math.sin(s * 4) > 0; r(e.x - 1, e.y, 3, 3, "#ffd66b"); if (b) { r(e.x - 3, e.y + 1, 7, 1, "#fff2a8"); r(e.x + 1 - 1, e.y - 2, 1, 7, "#fff2a8"); } }
+  for (const b of C.brilhos) if (Math.sin(s * 2 + b.fase) > .9) r(b.x, b.y, 1, 1, "#ffffff");     // neve brilhando no chão
+  for (const n of C.neve) {                                    // neve caindo (a de perto é maior e mais rápida)
+    n.y += n.v * (n.perto ? 2 : 1); n.x += Math.sin(s + n.y / 15) * .15;
+    if (n.y > C.CHAO + (n.perto ? 6 : 0)) { n.y = -2; n.x = Math.random() * C.W; }
+    r(n.x, n.y, n.perto ? 2 : 1, n.perto ? 2 : 1, n.perto ? "#ffffff" : "#c9d6f5");
   }
 })(0);
 
