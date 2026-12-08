@@ -1475,7 +1475,9 @@ PVP.sortearOponente = async () => {
   const { data, error } = await sb.from("batalha_defesas").select("*").limit(2000);
   if (error) throw error;
   const porPessoa = {};
-  (data || []).filter(r => r.nick !== meuNick).forEach(r => (porPessoa[r.nick] = porPessoa[r.nick] || []).push(r));
+  // contas que NUNCA aparecem como rival (ex.: a conta do canal)
+  const FORA_DA_LISTA = ["santoryureact"];
+  (data || []).filter(r => r.nick !== meuNick && !FORA_DA_LISTA.includes(String(r.nick || "").toLowerCase())).forEach(r => (porPessoa[r.nick] = porPessoa[r.nick] || []).push(r));
   for (const nick of Object.keys(porPessoa).sort(() => Math.random() - .5)) {
     const { data: col } = await sb.from("coleta").select("card_id").eq("nick", nick).limit(10000);
     const qtd = {}; (col || []).forEach(c => qtd[c.card_id] = (qtd[c.card_id] || 0) + 1);
@@ -5223,7 +5225,9 @@ PVP.sortearOponente = async () => {
   const { data, error } = await sb.from("batalha_defesas").select("*").limit(2000);
   if (error) throw error;
   const porPessoa = {};
-  (data || []).filter(r => r.nick !== meuNick).forEach(r => (porPessoa[r.nick] = porPessoa[r.nick] || []).push(r));
+  // contas que NUNCA aparecem como rival (ex.: a conta do canal)
+  const FORA_DA_LISTA = ["santoryureact"];
+  (data || []).filter(r => r.nick !== meuNick && !FORA_DA_LISTA.includes(String(r.nick || "").toLowerCase())).forEach(r => (porPessoa[r.nick] = porPessoa[r.nick] || []).push(r));
   for (const nick of Object.keys(porPessoa).sort(() => Math.random() - .5)) {
     const { data: col } = await sb.from("coleta").select("card_id").eq("nick", nick).limit(10000);
     const qtd = {}; (col || []).forEach(c => qtd[c.card_id] = (qtd[c.card_id] || 0) + 1);
