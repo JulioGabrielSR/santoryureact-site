@@ -493,6 +493,7 @@
   /* ===== ARENA PIXEL: cenário e bonecos em pixel art (o resto da tela continua igual) ===== */
   .cena-px { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
   .palco.pixel .luz, .palco.pixel .particulas, .palco.pixel .vs, .palco.pixel::before { display: none; }
+  .fx-px { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
   .lutador.px .pedestal { display: none; }
   .lutador.px .inclina { transform: none !important; animation: none; }
   .grande.px, .grande.pxcarta { aspect-ratio: auto; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: 0; }
@@ -671,6 +672,7 @@
       <!-- cada "canto" tem a carta e, logo embaixo, a vida dela. Você à esquerda, o rival à direita -->
       <div class="canto" id="cantoA"><div class="lutador" id="ladoA"></div><div class="hud" id="hudA"></div></div>
       <div class="canto" id="cantoB"><div class="lutador" id="ladoB"></div><div class="hud" id="hudB"></div></div>
+      <canvas class="fx-px" id="fxPx"></canvas>   <!-- efeitos das habilidades em pixel -->
       <div class="banner-turno" id="bannerTurno"><span></span></div>
     </div>
     <div class="acoes" id="acoes">
@@ -1711,8 +1713,150 @@ let quadroPx = 0;
     if (n.y > C.CHAO + (n.perto ? 6 : 0)) { n.y = -2; n.x = Math.random() * C.W; }
     r(n.x, n.y, n.perto ? 2 : 1, n.perto ? 2 : 1, n.perto ? "#ffffff" : "#c9d6f5");
   }
+  desenhaFx();
 })(0);
 
+
+/* =========================================================
+   EFEITOS DAS HABILIDADES (pixel art) — por enquanto só Yuji de Natal e Gojo.
+   Cada efeito é uma função que desenha um "quadro" (k vai de 0 a 1 ao longo da duração).
+   Para dar efeito a outro personagem: crie as funções e coloque em FX_PERSONAGEM.
+   ========================================================= */
+let EFEITOS = [], FAGULHAS = [];
+const fxg = () => $("#fxPx").getContext("2d");
+// posição do lutador do lado l, em "pixels do cenário"
+function posLado(l) {
+  const pr = $("#palco").getBoundingClientRect(), el = $("#lado" + l + " .grande") || $("#lado" + l), e = el.getBoundingClientRect();
+  return { x: (e.left + e.width / 2 - pr.left) / 3, y: (e.top + e.height * .45 - pr.top) / 3, pe: (e.bottom - pr.top) / 3, topo: (e.top - pr.top) / 3 };
+}
+const idLado = l => PX[l] && PX[l].c ? PX[l].c.id : "";
+function novoFx(dur, desenho) { EFEITOS.push({ t: 0, dur, desenho }); }
+function fagulhas(x, y, cores, n, forca = 1.6, peso = .05) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = .4 + Math.random() * forca;
+    FAGULHAS.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .4, peso, cor: cores[i % cores.length], vida: 18 + Math.random() * 20, tam: Math.random() < .3 ? 2 : 1 });
+  }
+}
+// desenhos básicos
+function anel(g, x, y, raio, cor, esp = 1) { g.strokeStyle = cor; g.lineWidth = esp; g.beginPath(); g.arc(x, y, Math.max(.5, raio), 0, Math.PI * 2); g.stroke(); }
+function bola(g, x, y, raio, cor) { g.fillStyle = cor; g.beginPath(); g.arc(x, y, Math.max(.5, raio), 0, Math.PI * 2); g.fill(); }
+function raio(g, x, y, ang, comp, cor) {      // raio torto (Black Flash)
+  g.strokeStyle = cor; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y);
+  for (let i = 1; i <= 5; i++) { const d = comp * i / 5; g.lineTo(x + Math.cos(ang) * d + (Math.random() - .5) * 6, y + Math.sin(ang) * d + (Math.random() - .5) * 6); }
+  g.stroke();
+}
+function estouro(x, y, cores, tam = 12) {     // soco: estrela de impacto + onda
+  novoFx(14, (g, k) => {
+    const t = Math.sin(k * Math.PI) * tam;
+    g.fillStyle = cores[0];
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + .2; g.fillRect(Math.round(x + Math.cos(a) * t * (i % 2 ? .5 : 1)), Math.round(y + Math.sin(a) * t * (i % 2 ? .5 : 1)), 2, 2); }
+    bola(g, x, y, (1 - k) * tam * .45, cores[1] || cores[0]);
+    g.globalAlpha = 1 - k; anel(g, x, y, k * tam * 1.6, cores[0], 2); g.globalAlpha = 1;
+  });
+  fagulhas(x, y, cores, 10);
+}
+
+// ---------- YUJI DE NATAL ----------
+const FX_YUJI = {
+  golpe(a, b) {
+    novoFx(8, (g, k) => { g.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 4; i++) { const yy = Math.round(b.y - 8 + i * 5), x0 = a.x + (b.x - a.x) * k; g.fillRect(Math.round(x0 - 14), yy, 10, 1); } });   // linhas de velocidade
+    estouro(b.x, b.y, ["#ffffff", "#ffd66b", "#ff4a5a"]);
+  },
+  tecnica(a, b) {                              // Saco de Presentes: presentes voando
+    const cores = [["#d83a4a", "#ffd66b"], ["#2fa35a", "#f3efe6"], ["#3a7bd8", "#ff7ae0"]], estourou = [];
+    cores.forEach(([c, f], i) => novoFx(34, (g, k) => {
+      const kk = Math.min(1, Math.max(0, k * 1.3 - i * .12)); if (kk <= 0) return;
+      const x = a.x + (b.x - a.x) * kk, y = a.y + (b.y - a.y) * kk - Math.sin(kk * Math.PI) * (18 + i * 6);
+      if (kk < 1) { g.fillStyle = c; g.fillRect(Math.round(x - 2), Math.round(y - 2), 5, 5); g.fillStyle = f; g.fillRect(Math.round(x), Math.round(y - 2), 1, 5); g.fillRect(Math.round(x - 2), Math.round(y), 5, 1); g.fillRect(Math.round(x - 1), Math.round(y - 4), 3, 2); }
+      else if (!estourou[i]) { estourou[i] = 1; fagulhas(b.x, b.y, ["#ff4a5a", "#ffd66b", "#4ab0ff", "#7dff8a", "#ff7ae0", "#fff"], 16, 1.8, .07); }
+    }));
+    fagulhas(a.x, a.topo, ["#ffd66b", "#fff"], 8, .8, -.02);   // brilho do bônus no Yuji
+  },
+  tecImpacto(a, b) { estouro(b.x, b.y, ["#ffd66b", "#ff4a5a", "#2fa35a"], 10); },
+  ult(a, b) {                                  // Black Flash: tela escura, raios pretos e vermelhos
+    novoFx(30, (g, k, W, H) => {
+      g.fillStyle = k < .15 ? "rgba(0,0,0,.75)" : k < .25 ? "rgba(255,30,60,.45)" : `rgba(0,0,0,${.45 * (1 - k)})`;
+      g.fillRect(0, 0, W, H);
+      if (k > .1 && k < .8) for (let i = 0; i < 9; i++) { const ang = i / 9 * Math.PI * 2 + k * 3; raio(g, b.x, b.y, ang, 14 + Math.random() * 18, i % 2 ? "#ff3048" : "#000"); }
+      g.globalAlpha = Math.max(0, 1 - k); anel(g, b.x, b.y, k * 50, "#000", 3); anel(g, b.x, b.y, k * 38, "#ff3048", 2); g.globalAlpha = 1;
+      bola(g, b.x, b.y, (1 - k) * 7, k < .5 ? "#000" : "#ff3048");
+    });
+    fagulhas(b.x, b.y, ["#000", "#ff3048", "#000", "#fff"], 34, 2.6);
+  },
+};
+
+// ---------- GOJO ----------
+const FX_GOJO = {
+  golpe(a, b) {                                // some e aparece: rastro azul + impacto
+    fagulhas(a.x, a.y, ["#7fd0ff", "#ffffff"], 10, .8, -.02);
+    novoFx(10, (g, k) => { g.globalAlpha = 1 - k; anel(g, a.x, a.y, 4 + k * 10, "#7fd0ff", 1); g.globalAlpha = 1; });
+    estouro(b.x, b.y, ["#ffffff", "#7fd0ff", "#3b6fd8"]);
+  },
+  tecnica(a, b) {                              // Azul: bola azul que puxa tudo para dentro
+    novoFx(40, (g, k) => {
+      const rr = 2 + Math.sin(Math.min(1, k * 1.4) * Math.PI / 2) * 7;
+      g.globalAlpha = .35; bola(g, b.x, b.y, rr + 4, "#3b6fd8"); g.globalAlpha = 1;
+      bola(g, b.x, b.y, rr, "#4ab0ff"); bola(g, b.x - rr * .3, b.y - rr * .3, rr * .45, "#bfe6ff");
+      anel(g, b.x, b.y, rr + 3 + Math.sin(k * 20) * 1.5, "#bfe6ff", 1);
+      for (let i = 0; i < 10; i++) {               // fagulhas sendo sugadas
+        const a2 = i / 10 * Math.PI * 2 + k * 6, d = (1 - ((k * 3 + i / 10) % 1)) * 26 + rr;
+        g.fillStyle = i % 2 ? "#4ab0ff" : "#ffffff"; g.fillRect(Math.round(b.x + Math.cos(a2) * d), Math.round(b.y + Math.sin(a2) * d), 1, 1);
+      }
+    });
+  },
+  tecImpacto(a, b) { novoFx(12, (g, k) => { g.globalAlpha = 1 - k; anel(g, b.x, b.y, 12 - k * 11, "#4ab0ff", 2); bola(g, b.x, b.y, 2, "#fff"); g.globalAlpha = 1; }); fagulhas(b.x, b.y, ["#4ab0ff", "#fff"], 12, 1.2); },
+  ult(a, b) {                                  // Vazio Infinito: o domínio cobre a arena de estrelas
+    const estrelas = Array.from({ length: 70 }, () => ({ a: Math.random() * Math.PI * 2, d: Math.random() * 10, v: .6 + Math.random() * 2.2, c: Math.random() < .2 ? "#c9a0ff" : Math.random() < .3 ? "#7fd0ff" : "#ffffff" }));
+    novoFx(95, (g, k, W, H) => {
+      const max = Math.hypot(W, H);
+      const raioDom = k < .2 ? k / .2 * max : k > .85 ? (1 - (k - .85) / .15) * max : max;
+      g.save(); g.beginPath(); g.arc(a.x, a.y, raioDom, 0, Math.PI * 2); g.clip();
+      const gr = g.createRadialGradient(a.x, a.y, 2, a.x, a.y, max); gr.addColorStop(0, "#2a1060"); gr.addColorStop(.4, "#0a0420"); gr.addColorStop(1, "#000");
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      for (const e of estrelas) {                 // estrelas correndo para fora (a "informação infinita")
+        e.d += e.v; if (e.d > max) e.d = Math.random() * 6;
+        g.fillStyle = e.c; const x = a.x + Math.cos(e.a) * e.d, y = a.y + Math.sin(e.a) * e.d;
+        g.fillRect(Math.round(x), Math.round(y), e.d > 40 ? 2 : 1, 1);
+      }
+      g.globalAlpha = .5 + Math.sin(k * 40) * .2; anel(g, b.x, b.y, 9, "#c9a0ff", 1); g.globalAlpha = 1;   // inimigo preso
+      g.restore();
+      if (k < .2) { g.globalAlpha = .8; anel(g, a.x, a.y, raioDom, "#ffffff", 2); g.globalAlpha = 1; }
+    });
+  },
+  bloqueio(b) {                                // passiva Infinito: barreira azul segura o golpe
+    novoFx(22, (g, k) => {
+      g.globalAlpha = 1 - k;
+      for (let i = 0; i < 3; i++) anel(g, b.x, b.y, 10 + i * 4 + k * 4, i % 2 ? "#bfe6ff" : "#4ab0ff", 1);
+      g.globalAlpha = 1;
+    });
+  },
+};
+const FX_PERSONAGEM = { "yuji-natal": FX_YUJI, gojo: FX_GOJO };
+
+// chamados pela animação da luta
+function fxTecnica(l) {
+  const fx = FX_PERSONAGEM[idLado(l)]; if (!fx || !fx.tecnica) return;
+  fx.tecnica(posLado(l), posLado(l === "A" ? "B" : "A"));
+}
+function fxAtaque(p) {
+  const alvo = posLado(p.alvo);
+  if (p.dano === 0 && p.hab === "Infinito" && FX_PERSONAGEM[idLado(p.alvo)] === FX_GOJO) FX_GOJO.bloqueio(alvo);
+  const fx = FX_PERSONAGEM[idLado(p.lado)]; if (!fx || p.tipo === "dot") return;
+  const a = posLado(p.lado);
+  if (p.tipo === "ult") fx.ult(a, alvo);
+  else if (p.dano > 0) (p.tipo === "tec" ? fx.tecImpacto : fx.golpe)(a, alvo);
+}
+// desenha todos os efeitos (chamado a cada quadro pelo cenário)
+function desenhaFx() {
+  const cv = $("#fxPx"), W = cenaPx.W, H = cenaPx.H; if (!W) return;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext("2d"); g.clearRect(0, 0, W, H);
+  if (!EFEITOS.length && !FAGULHAS.length) return;
+  EFEITOS = EFEITOS.filter(e => e.t < e.dur);
+  for (const e of EFEITOS) { e.desenho.call(e, g, e.t / e.dur, W, H); e.t++; }
+  FAGULHAS = FAGULHAS.filter(f => f.vida-- > 0);
+  for (const f of FAGULHAS) { f.x += f.vx; f.y += f.vy; f.vy += f.peso; g.fillStyle = f.cor; g.fillRect(Math.round(f.x), Math.round(f.y), f.tam, f.tam); }
+}
 function desenharLado(l, est, animar) {
   desenharBanco(l, est);
   const caixa = $("#lado" + l), hud = $("#hud" + l), a = est.a;
@@ -2009,13 +2153,14 @@ async function mostrar(passos, minha) {
     if (p.t === "escolhaTroca") { logar(p.txt, "h"); continue; }
     if (p.t === "cai") { SOM.tocar("cai"); poseLado(p.lado, "ko"); anima($("#lado" + p.lado + " .grande"), "cai"); logar(p.txt); await espera(750); desenharLado("A", p.foto.A); desenharLado("B", p.foto.B); continue; }
     if (p.t === "ultimate") { logar(p.txt, "h"); SOM.tocar("ultCorte"); poseLado(p.lado, "carrega", 2400); await cortarCena(p.lado, p.nomeHab); continue; }
-    if (p.t === "tecnica") { logar(p.txt); SOM.tocar("tecnica"); poseLado(p.lado, "tras", 700); balao(p.lado, "✨ " + p.nomeHab, true); await espera(600); continue; }
+    if (p.t === "tecnica") { logar(p.txt); SOM.tocar("tecnica"); poseLado(p.lado, "tras", 700); fxTecnica(p.lado); balao(p.lado, "✨ " + p.nomeHab, true); await espera(600); continue; }
     if (p.foto) { desenharLado("A", p.foto.A, p.t === "entra" && p.lado === "A"); desenharLado("B", p.foto.B, p.t === "entra" && p.lado === "B"); $("#turnoTxt").textContent = p.foto.turno; }
     logar(p.txt);
     if (p.t === "ataque") {
       if (!p.semBater) { poseLado(p.lado, "soco", 450); anima($("#lado" + p.lado + " .grande"), "bate-" + p.lado); await espera(170); }
       anima($("#lado" + p.alvo + " .grande"), "apanha");
       if (p.dano > 0) poseLado(p.alvo, "dano", 420);
+      fxAtaque(p);
       SOM.tocar(p.dano === 0 ? "bloqueio" : p.tipo === "ult" ? "ultAcerta" : p.tipo === "tec" ? "tecAcerta" : p.tipo === "dot" ? "dot" : "golpe", p.crit);
       numero(p.alvo, p.dano, p.dano === 0 ? "zero" : "", p.crit);
       if (p.dano > 0 && p.tipo !== "dot") {
