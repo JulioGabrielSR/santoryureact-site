@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <!-- visual do site (topo, rodapé, cores, fontes). Os estilos da coleção vêm depois. -->
-<link rel="stylesheet" href="estilo.css?v=20261207a">
+<link rel="stylesheet" href="estilo.css?v=20261208a">
 <!--
   COLEÇÃO SANTORYU (login da Twitch + Supabase). Usa o topo, rodapé e cores do site (estilo.css + app.js).
   As classes que tinham o mesmo nome no site ganharam "cc-" na frente (ex.: .cc-hero) e o card virou ".carta".
@@ -859,6 +859,31 @@
   .como-item { transition: transform .3s, border-color .3s, box-shadow .3s; }
   .como-item:hover { transform: translateY(-4px); border-color: rgba(123,77,255,.5); box-shadow: 0 10px 30px rgba(0,0,0,.3), 0 0 20px rgba(123,77,255,.15); }
 
+  /* ---------- CABEÇALHO IGUAL AO DA BATALHA DE CARDS (08/12/2026) ----------
+     Tudo centralizado: selo, título em uma linha, texto e a barra de abas em "pílula" logo abaixo.
+     A vitrine de cartas do lado foi tirada para ficar igual. */
+  .cc-hero, body:not(.na-loja) .cc-hero { display: block; text-align: center; min-height: 0; padding: 34px 10px 8px; }
+  .cc-hero .hero-texto { display: block; text-align: center; }
+  .cc-hero::before { left: 15%; width: 70%; }
+  .cc-hero .vitrine { display: none !important; }
+  .cc-hero .cc-selo { color: #FDAC2F; background: rgba(253,172,47,.12); border: 1px solid rgba(253,172,47,.6); }
+  .cc-hero h1, body:not(.na-loja) .cc-hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(38px, 7vw, 60px); line-height: 1.05; font-weight: 900; margin-top: 16px; letter-spacing: -1px; }
+  .cc-hero h1 br { display: none; }
+  .cc-hero h1 em::before { content: " "; }
+  .cc-hero p, body:not(.na-loja) .cc-hero p { display: block; opacity: .8; margin: 12px auto 0; font-size: 17px; max-width: 520px; line-height: 1.5; }
+  .cc-hero .cc-contagem { justify-content: center; }
+  .cc-hero .conta { justify-content: center; }
+  /* abas: barra do tamanho do conteúdo, centralizada; aba ativa dourada com texto escuro */
+  .abas { width: fit-content; max-width: 100%; margin: 6px auto 22px; padding: 6px; gap: 6px; }
+  .abas a { color: #ffd27a; opacity: .75; font-weight: 700; font-size: 15px; }
+  .abas a.ativa, .abas.com-luz a.ativa { opacity: 1; background: #FDAC2F; color: #081B40; }
+  .abas .abas-luz { display: none; }
+  .abas a svg { width: 20px; height: 20px; }
+  @media (max-width: 760px) {
+    .cc-hero h1, body:not(.na-loja) .cc-hero h1 { font-size: 38px; }
+    .abas { width: auto; margin: 0; }   /* no celular continua a barra fixa embaixo da tela */
+  }
+
 </style>
 </head>
 <body data-pagina="colecao">
@@ -978,7 +1003,7 @@
 </div>
 
 <script src="dados.js?v=20261207a"></script>
-<script src="app.js?v=20261207a"></script>
+<script src="app.js?v=20261208a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {   // tudo da coleção fica aqui dentro (separado do app.js do site)

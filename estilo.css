@@ -80,9 +80,9 @@ html { scroll-behavior: smooth; }
    mas os efeitos de passar o mouse continuam, só que mais rápidos. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  /* a página da Coleção fica de fora: as animações das cartas e pacotes fazem parte da brincadeira */
-  body:not([data-pagina="colecao"]) *, body:not([data-pagina="colecao"]) *::before, body:not([data-pagina="colecao"]) *::after { animation: none !important; }
-  body:not([data-pagina="colecao"]) * { transition-duration: .15s !important; }
+  /* as páginas da Coleção e da Batalha ficam de fora: as animações das cartas e das lutas fazem parte da brincadeira */
+  body:not([data-pagina="colecao"]):not([data-pagina="batalha"]) *, body:not([data-pagina="colecao"]):not([data-pagina="batalha"]) *::before, body:not([data-pagina="colecao"]):not([data-pagina="batalha"]) *::after { animation: none !important; }
+  body:not([data-pagina="colecao"]):not([data-pagina="batalha"]) * { transition-duration: .15s !important; }
   .podio-lugar .nome-rgb, .coroa-rgb, .podio .lugar-1::before { animation: rgb-anda 3s linear infinite !important; }   /* o RGB do 1º lugar gira sempre */
 }
 body {
@@ -1234,7 +1234,7 @@ html.tema-noite body::before {
   html.tema-natal .natal-boneco { animation: boneco 4s ease-in-out infinite !important; }
   html.tema-natal .natal-boneco .braco { animation: tchau 1.6s ease-in-out infinite !important; }
   html.tema-natal .natal-presentes.pulou { animation: presentePula .6s cubic-bezier(.3,1.6,.5,1) !important; }
-  html.tema-natal .confete { animation: confeteVoa 1.6s cubic-bezier(.2,.7,.4,1) forwards !important; }
+  html.tema-natal body > .confete { animation: confeteVoa 1.6s cubic-bezier(.2,.7,.4,1) forwards !important; }
   html.tema-natal .natal-cartao-fundo { animation: cartaoFundo .3s ease !important; }
   html.tema-natal .natal-cartao-fundo.saindo { animation: cartaoFundo .3s ease reverse forwards !important; }
   html.tema-natal .natal-cartao { animation: cartaoEntra .6s cubic-bezier(.3,1.5,.5,1) !important; }
