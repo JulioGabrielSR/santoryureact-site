@@ -857,11 +857,11 @@ const CARTAS = [
     tecnica: { nome: "Água-viva", txt: "140% de dano e veneno por 4 turnos.", cd: 2, fx: { dano: 1.4, veneno: 4 } },
     ultimate: { nome: "Moon Dregs", txt: "200% de dano e veneno forte.", fx: { dano: 2.0, veneno: 5 } } },
   // ---------- ESPECIAL ----------
-  { id: "yuji-natal", nome: "Yuji de Natal", img: "yuji.png", rar: "especial", atq: 76, def: 38, vida: 390, vel: 88,
+  { id: "yuji-natal", nome: "Yuji de Natal", img: "yuji.png", rar: "especial", atq: 79, def: 39, vida: 400, vel: 90,
     desc: "Edição especial de Natal! O Yuji pronto para distribuir presentes... e socos.",
     passiva: { nome: "Presente", txt: "Ao entrar, sorteia +10% de ataque, defesa ou vida para o time." },
-    tecnica: { nome: "Saco de Presentes", txt: "Sorteia um bônus para o time e causa 80% de dano.", cd: 3, fx: { dano: .8, presente: true } },
-    ultimate: { nome: "Black Flash Natalino", txt: "150% de dano.", fx: { dano: 1.5 } } }
+    tecnica: { nome: "Saco de Presentes", txt: "Sorteia um bônus para o time e causa 100% de dano.", cd: 3, fx: { dano: 1.0, presente: true } },
+    ultimate: { nome: "Black Flash Natalino", txt: "210% de dano.", fx: { dano: 2.1 } } }
 ];
 const PORID = Object.fromEntries(CARTAS.map(c => [c.id, c]));
 
