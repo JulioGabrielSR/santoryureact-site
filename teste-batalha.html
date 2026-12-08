@@ -386,7 +386,7 @@
   .ult::before { content: ""; position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.07) 0 4deg, transparent 4deg 14deg); animation: giraVs 6s linear infinite; }
   .ult .faixa { position: absolute; left: -10%; right: -10%; top: 30%; height: 40%; transform: rotate(-8deg); background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 85%, #000), color-mix(in srgb, var(--cor) 35%, #000));
     box-shadow: 0 0 80px var(--cor), inset 0 4px 0 rgba(255,255,255,.4), inset 0 -4px 0 rgba(0,0,0,.4); animation: faixa 1.7s cubic-bezier(.2,.9,.3,1) forwards; overflow: hidden; }
-  .ult .faixa img { position: absolute; right: 8%; top: -30%; width: 46%; height: 160%; object-fit: cover; object-position: top; transform: rotate(8deg); -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+  .ult .faixa img { position: absolute; right: 8%; top: 0; width: 46%; height: 100%; object-fit: cover; object-position: center 22%;   /* mostra o ROSTO (antes a parte de cima ficava cortada fora da faixa) */ transform: rotate(8deg); -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
   .ult .faixa .txt { position: absolute; left: 12%; top: 50%; transform: translateY(-50%) rotate(8deg); }
   .ult .faixa small { display: block; font-size: 14px; letter-spacing: 4px; color: #fff; opacity: .85; }
   .ult .faixa strong { display: block; font-family: var(--titulo); font-weight: 400; font-size: clamp(26px, 5vw, 52px); color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.5); font-style: italic; }
@@ -708,38 +708,38 @@ const IMG = location.pathname.includes("/teste-colecao/") ? "../site/personagens
    ========================================================= */
 const CARTAS = [
   // ---------- LENDÁRIOS ----------
-  { id: "gojo", nome: "Gojo", img: "gojo.png", rar: "lendario", atq: 74, def: 43, vida: 385, vel: 95,
+  { id: "gojo", nome: "Gojo", img: "gojo.png", rar: "lendario", atq: 88, def: 40, vida: 365, vel: 95,
     desc: "O feiticeiro mais forte da atualidade. Professor da Escola Jujutsu de Tóquio, quase impossível de tocar.",
     passiva: { nome: "Infinito", txt: "15% de chance de não receber dano de golpes e técnicas." },
     tecnica: { nome: "Azul", txt: "Puxa o inimigo: 120% de dano e 35% de chance de atordoar.", cd: 2, fx: { dano: 1.2, atordoa: .35 } },
-    ultimate: { nome: "Vazio Infinito", txt: "Expansão de Domínio: 140% de dano e o inimigo fica atordoado.", fx: { dano: 1.4, atordoa: 1 } } },
-  { id: "sukuna", nome: "Sukuna", img: "sukuna.png", rar: "lendario", atq: 87, def: 35, vida: 390, vel: 90,
+    ultimate: { nome: "Vazio Infinito", txt: "Expansão de Domínio: 120% de dano e o inimigo fica atordoado.", fx: { dano: 1.2, atordoa: 1 } } },
+  { id: "sukuna", nome: "Sukuna", img: "sukuna.png", rar: "lendario", atq: 92, def: 35, vida: 384, vel: 90,
     desc: "O Rei das Maldições. Cruel e poderoso, corta tudo à sua volta.",
     passiva: { nome: "Corte Invisível", txt: "Golpes e técnicas também cortam a próxima carta inimiga (10% do dano)." },
     tecnica: { nome: "Desmantelar", txt: "110% de dano e o inimigo sangra por 3 turnos.", cd: 2, fx: { dano: 1.1, sangra: 3 } },
     ultimate: { nome: "Santuário Malevolente", txt: "Expansão de Domínio: 140% de dano e 25% do dano em TODAS as cartas do banco inimigo.", fx: { dano: 1.4, banco: .25 } } },
-  { id: "yuta", nome: "Yuta", img: "yuta.jpg", rar: "lendario", atq: 75, def: 39, vida: 390, vel: 85,
+  { id: "yuta", nome: "Yuta", img: "yuta.jpg", rar: "lendario", atq: 88, def: 37, vida: 372, vel: 85,
     desc: "Feiticeiro de grau especial ligado à Rika. Copia técnicas e tem energia quase sem fim.",
     passiva: { nome: "Rika", txt: "Na 1ª vez que cair, a Rika traz ele de volta com 20% da vida." },
     tecnica: { nome: "Proteção da Rika", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
     ultimate: { nome: "Amor Verdadeiro", txt: "A Rika se liberta: 190% de dano.", fx: { dano: 1.9 } } },
   // ---------- ÉPICOS ----------
-  { id: "toji", nome: "Toji", img: "toji.jpg", rar: "epico", atq: 93, def: 30, vida: 365, vel: 98,
+  { id: "toji", nome: "Toji", img: "toji.jpg", rar: "epico", atq: 86, def: 30, vida: 387, vel: 98,
     desc: "O Assassino de Feiticeiros. Nasceu sem energia amaldiçoada, mas com um corpo fora do normal.",
-    passiva: { nome: "Restrição Celestial", txt: "Ignora 30% da defesa, o escudo e as proteções do inimigo (fura o Infinito!)." },
+    passiva: { nome: "Restrição Celestial", txt: "Ignora 50% da defesa, o escudo e as proteções do inimigo (fura o Infinito!)." },
     tecnica: { nome: "Nuvem Invertida", txt: "100% de dano.", cd: 2, fx: { dano: 1.0 } },
     ultimate: { nome: "Lança Celestial", txt: "150% de dano e apaga os bônus e o escudo do inimigo.", fx: { dano: 1.5, limpa: true } } },
-  { id: "geto", nome: "Geto", img: "geto.png", rar: "epico", atq: 78, def: 43, vida: 410, vel: 80,
+  { id: "geto", nome: "Geto", img: "geto.png", rar: "epico", atq: 82, def: 43, vida: 416, vel: 80,
     desc: "Antigo melhor amigo do Gojo. Absorve maldições e as usa como armas.",
     passiva: { nome: "Maldição Guardada", txt: "Ao entrar na luta, solta uma maldição que causa 50% de dano." },
     tecnica: { nome: "Invocar Maldição", txt: "100% de dano e envenena por 3 turnos.", cd: 2, fx: { dano: 1.0, veneno: 3 } },
     ultimate: { nome: "Uzumaki", txt: "Junta todas as maldições num redemoinho: 200% de dano.", fx: { dano: 2.0 } } },
-  { id: "todo", nome: "Todo", img: "todo.png", rar: "epico", atq: 79, def: 44, vida: 400, vel: 82,
+  { id: "todo", nome: "Todo", img: "todo.png", rar: "epico", atq: 83, def: 44, vida: 394, vel: 82,
     desc: "Grandalhão da Escola de Kyoto. Luta por diversão e considera o Yuji seu melhor amigo.",
     passiva: { nome: "Melhor Amigo", txt: "+20% de ataque se o Yuji estiver no time." },
     tecnica: { nome: "Boogie Woogie", txt: "Bate palmas e confunde: 60% de dano e 70% de chance de atordoar.", cd: 3, fx: { dano: .6, atordoa: .7 } },
     ultimate: { nome: "Black Flash do Todo", txt: "210% de dano.", fx: { dano: 2.1 } } },
-  { id: "hakari", nome: "Hakari", img: "hakari.jpg", rar: "epico", atq: 73, def: 43, vida: 440, vel: 78,
+  { id: "hakari", nome: "Hakari", img: "hakari.jpg", rar: "epico", atq: 80, def: 43, vida: 428, vel: 78,
     desc: "Apostador nato. Sua técnica é um jogo de sorte que pode deixá-lo quase imortal.",
     passiva: { nome: "Sorte Grande", txt: "9% de chance por turno de curar a vida toda." },
     tecnica: { nome: "Aposta", txt: "50% de chance: 180% de dano. 50% de chance: só 50%.", cd: 2, fx: { aposta: true } },
@@ -775,7 +775,7 @@ const CARTAS = [
     passiva: { nome: "Cérebro", txt: "Ao entrar, copia a passiva da carta inimiga da frente." },
     tecnica: { nome: "Manipulação", txt: "90% de dano e 60% de chance de atordoar.", cd: 3, fx: { dano: .9, atordoa: .6 } },
     ultimate: { nome: "Anti-Gravidade", txt: "180% de dano, envenena e queima.", fx: { dano: 1.8, veneno: 3, queima: 2 } } },
-  { id: "jogo", nome: "Jogo", img: "jogo.png", rar: "raro", atq: 91, def: 32, vida: 410, vel: 80,
+  { id: "jogo", nome: "Jogo", img: "jogo.png", rar: "raro", atq: 82, def: 32, vida: 447, vel: 80,
     desc: "Maldição nascida do medo da terra e dos vulcões. Esquentado em todos os sentidos.",
     passiva: { nome: "Calor", txt: "15% de chance de queimar o inimigo a cada golpe." },
     tecnica: { nome: "Chamas", txt: "100% de dano e queima por 3 turnos.", cd: 2, fx: { dano: 1.0, queima: 3 } },
@@ -786,12 +786,12 @@ const CARTAS = [
     tecnica: { nome: "Flor", txt: "140% de dano e cura 20% da vida.", cd: 2, fx: { dano: 1.4, cura: .2 } },
     ultimate: { nome: "Jardim Amaldiçoado", txt: "150% de dano, cura 25% e o inimigo perde 25% de ataque por 3 turnos.", fx: { dano: 1.5, cura: .25, debuffAtq: .25 } } },
   // ---------- COMUNS ----------
-  { id: "megumi", nome: "Megumi", img: "megumi.png", rar: "comum", atq: 74, def: 44, vida: 390, vel: 78,
+  { id: "megumi", nome: "Megumi", img: "megumi.png", rar: "comum", atq: 70, def: 44, vida: 397, vel: 78,
     desc: "Usa sombras para invocar shikigamis. Sério e muito inteligente.",
     passiva: { nome: "Cachorro Divino", txt: "20% de chance de um cachorro morder junto (50% de dano)." },
     tecnica: { nome: "Cães Divinos", txt: "2 mordidas de 70% de dano.", cd: 2, fx: { dano: .7, golpes: 2 } },
     ultimate: { nome: "Mahoraga", txt: "Invoca o shikigami mais forte: 220% de dano.", fx: { dano: 2.2 } } },
-  { id: "nobara", nome: "Nobara", img: "nobara.png", rar: "comum", atq: 83, def: 37, vida: 395, vel: 76,
+  { id: "nobara", nome: "Nobara", img: "nobara.png", rar: "comum", atq: 72, def: 37, vida: 435, vel: 76,
     desc: "Feiticeira de martelo e pregos. Corajosa e cheia de atitude.",
     passiva: { nome: "Ressonância", txt: "25% de chance de acertar também a próxima carta inimiga (40%)." },
     tecnica: { nome: "Prego", txt: "110% de dano e sangramento.", cd: 2, fx: { dano: 1.1, sangra: 3 } },
@@ -801,7 +801,7 @@ const CARTAS = [
     passiva: { nome: "Três Núcleos", txt: "Quando cai, volta 1 vez com 35% da vida." },
     tecnica: { nome: "Núcleo Gorila", txt: "140% de dano que atravessa escudo.", cd: 2, fx: { dano: 1.4, quebraEscudo: true } },
     ultimate: { nome: "Troca de Núcleo", txt: "Cura 40% e ganha +30% de defesa por 3 turnos.", fx: { cura: .4, buffDef: [.3, 3], semDano: true } } },
-  { id: "inumaki", nome: "Inumaki", img: "inumaki.png", rar: "comum", atq: 75, def: 37, vida: 380, vel: 84,
+  { id: "inumaki", nome: "Inumaki", img: "inumaki.png", rar: "comum", atq: 70, def: 37, vida: 406, vel: 84,
     desc: "Usa a Fala Amaldiçoada: tudo que diz vira ordem. Por isso só fala nomes de ingredientes de onigiri.",
     passiva: { nome: "Voz", txt: "12% de chance de atordoar a cada golpe." },
     tecnica: { nome: "Não se mexa", txt: "80% de dano e 75% de chance de atordoar.", cd: 3, fx: { dano: .8, atordoa: .75 } },
@@ -811,7 +811,7 @@ const CARTAS = [
     passiva: { nome: "Domínio Simples", txt: "Ao entrar, desliga a passiva do inimigo por 2 turnos." },
     tecnica: { nome: "Saque Rápido", txt: "140% de dano. Sempre age primeiro.", cd: 2, fx: { dano: 1.4, prioridade: true } },
     ultimate: { nome: "Domínio Simples Total", txt: "120% de dano, bloqueia passiva e técnica do inimigo por 3 turnos e ganha escudo de 30%.", fx: { dano: 1.2, bloqueia: 3, escudo: .3 } } },
-  { id: "mai", nome: "Mai", img: "mai.jpg", rar: "comum", atq: 78, def: 38, vida: 390, vel: 80,
+  { id: "mai", nome: "Mai", img: "mai.jpg", rar: "comum", atq: 71, def: 38, vida: 411, vel: 80,
     desc: "Irmã gêmea da Maki. Usa armas de fogo e cria balas com energia amaldiçoada.",
     passiva: { nome: "Tiro Extra", txt: "20% de chance de dar um tiro extra (50% de dano)." },
     tecnica: { nome: "Tiro Certeiro", txt: "120% de dano que não pode ser desviado.", cd: 2, fx: { dano: 1.2, garantido: true } },
@@ -846,7 +846,7 @@ const CARTAS = [
     passiva: { nome: "Novo Estilo", txt: "O 1º golpe que recebe de cada inimigo tira só metade." },
     tecnica: { nome: "Batoujutsu", txt: "170% de dano.", cd: 2, fx: { dano: 1.7 } },
     ultimate: { nome: "Defesa Perfeita", txt: "+60% de defesa por 3 turnos e 130% de dano.", fx: { dano: 1.3, buffDef: [.6, 3] } } },
-  { id: "uraume", nome: "Uraume", img: "uraume.jpg", rar: "comum", atq: 79, def: 42, vida: 390, vel: 77,
+  { id: "uraume", nome: "Uraume", img: "uraume.jpg", rar: "comum", atq: 71, def: 42, vida: 413, vel: 77,
     desc: "Servo fiel do Sukuna. Congela tudo com gelo amaldiçoado.",
     passiva: { nome: "Frio", txt: "Cada golpe tira 5% do ataque do inimigo." },
     tecnica: { nome: "Gelo", txt: "120% de dano e -20% de ataque do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.2, debuffAtq: .2 } },
@@ -857,11 +857,11 @@ const CARTAS = [
     tecnica: { nome: "Água-viva", txt: "140% de dano e veneno por 4 turnos.", cd: 2, fx: { dano: 1.4, veneno: 4 } },
     ultimate: { nome: "Moon Dregs", txt: "200% de dano e veneno forte.", fx: { dano: 2.0, veneno: 5 } } },
   // ---------- ESPECIAL ----------
-  { id: "yuji-natal", nome: "Yuji de Natal", img: "yuji.png", rar: "especial", atq: 79, def: 39, vida: 400, vel: 90,
+  { id: "yuji-natal", nome: "Yuji de Natal", img: "yuji.png", rar: "especial", atq: 96, def: 37, vida: 360, vel: 90,
     desc: "Edição especial de Natal! O Yuji pronto para distribuir presentes... e socos.",
     passiva: { nome: "Presente", txt: "Ao entrar, sorteia +10% de ataque, defesa ou vida para o time." },
-    tecnica: { nome: "Saco de Presentes", txt: "Sorteia um bônus para o time e causa 100% de dano.", cd: 3, fx: { dano: 1.0, presente: true } },
-    ultimate: { nome: "Black Flash Natalino", txt: "210% de dano.", fx: { dano: 2.1 } } }
+    tecnica: { nome: "Saco de Presentes", txt: "Sorteia um bônus para o time e causa 80% de dano.", cd: 3, fx: { dano: .8, presente: true } },
+    ultimate: { nome: "Black Flash Natalino", txt: "170% de dano.", fx: { dano: 1.7 } } }
 ];
 const PORID = Object.fromEntries(CARTAS.map(c => [c.id, c]));
 
@@ -1008,7 +1008,7 @@ function criarJogo(timeA, timeB, semente) {
     }
     let atq = stat(at, "atq");
     if (temP(at, "yuki") || o.massa) atq *= 1 + .35 * at.F * (at.hp / at.max);
-    const def = o.ignoraDef ? 0 : stat(df, "def") * (toji ? .7 : 1);   // Toji ignora 30% da defesa
+    const def = o.ignoraDef ? 0 : stat(df, "def") * (toji ? .5 : 1);   // Toji ignora 50% da defesa
     let d = atq * 2.2 * mult * (100 / (100 + def)) * (0.9 + rnd() * 0.2) * caos();
     if (temP(at, "nanami") && df.hp < df.max * .5) { d *= 1 + .5 * at.F; o.crit = true; }
     if (o.critBaixa && df.hp < df.max * o.critBaixa) { d *= 2; o.crit = true; }
