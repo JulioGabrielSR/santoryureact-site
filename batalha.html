@@ -467,6 +467,16 @@
 @keyframes introFundo { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes entraEsq { 0% { transform: translateX(-100%); } 20% { transform: translateX(0); } 80% { transform: translateX(2%); } 100% { transform: translateX(-100%); } }
 @keyframes entraDir { 0% { transform: translateX(100%); } 20% { transform: translateX(0); } 80% { transform: translateX(-2%); } 100% { transform: translateX(100%); } }
+#batalha .intro-vs .metade span { overflow-wrap: anywhere; line-height: 1.05; }
+@media (max-width: 700px) {
+#batalha .intro-vs .metade { left: 0; right: 0; width: 100%; height: 55%; font-size: clamp(24px, 8.5vw, 44px); }
+#batalha .intro-vs .metade span { padding: 0 8%; }
+#batalha .intro-vs .m1 { top: 0; bottom: auto; clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%); animation-name: entraCima; }
+#batalha .intro-vs .m2 { top: auto; bottom: 0; clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%); animation-name: entraBaixo; }
+#batalha .intro-vs .vs-meio { font-size: clamp(64px, 22vw, 110px); }
+}
+@keyframes entraCima { 0% { transform: translateY(-100%); } 20% { transform: translateY(0); } 80% { transform: translateY(2%); } 100% { transform: translateY(-100%); } }
+@keyframes entraBaixo { 0% { transform: translateY(100%); } 20% { transform: translateY(0); } 80% { transform: translateY(-2%); } 100% { transform: translateY(100%); } }
 @keyframes vsBate { 0%, 15% { transform: scale(4); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 85% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(.5); opacity: 0; } }
 #batalha .acoes { margin-top: 14px; display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: stretch; transition: opacity .2s; }
 #batalha .acoes-esq { min-width: 0; background: var(--vidro); border: 1px solid var(--borda); border-radius: 10px; padding: 14px; }
