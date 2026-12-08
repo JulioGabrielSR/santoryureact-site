@@ -887,8 +887,7 @@
           <div class="mini-tit">Combos</div>
           <div class="combos" id="combos"></div>
           <div class="deck-botoes">
-            <button class="btn btn-principal grande-btn" id="btnBatalhar" disabled>Contra bot</button>
-            <button class="btn btn-principal grande-btn" id="btnPvp" disabled>Contra pessoa</button>
+            <button class="btn btn-principal grande-btn" id="btnBatalhar" disabled>Batalhar</button>
             <button class="btn btn-principal grande-btn" id="btnSalvarDef" hidden>Salvar deck</button>
             <button class="btn fraco" id="btnApagarDef" hidden>Apagar deck</button>
             <button class="btn fraco" id="btnAleatorio">Aleatório</button>
@@ -1270,7 +1269,8 @@ const FICHAS_VITORIA_DIA = 5, FICHAS_MISSAO = 2, PRECO_PACOTE = 3;
 const MISSOES = [
   { id: "vencer3",  txt: "Vença 3 lutas",                     meta: 3,    conta: R => R.ganhou ? 1 : 0 },
   { id: "lutar5",   txt: "Jogue 5 lutas",                     meta: 5,    conta: R => 1 },
-  { id: "pessoa1",  txt: "Vença 1 luta contra uma pessoa",    meta: 1,    conta: R => R.ganhou && R.modo === "pvp" ? 1 : 0 },
+  // (o id continua "pessoa1" porque o Supabase só aceita esses ids; a missão agora é vencer sem perder carta)
+  { id: "pessoa1",  txt: "Vença sem perder nenhuma carta",    meta: 1,    conta: R => R.ganhou && R.sobrou >= 5 ? 1 : 0 },
   { id: "ult5",     txt: "Use 5 ultimates",                   meta: 5,    conta: R => R.cont.ult },
   { id: "derruba8", txt: "Derrube 8 cartas inimigas",         meta: 8,    conta: R => R.derrubadas },
   { id: "dano3000", txt: "Cause 3.000 de dano",               meta: 3000, conta: R => R.dano },
@@ -2323,9 +2323,8 @@ function desenharTime() {
   $("#combos").innerHTML = COMBOS.map(c => `<span class="combo ${ativos.includes(c.nome) ? "on" : ""}" title="${c.ids.map(i => PORID[i].nome).join(" + ")}">${ativos.includes(c.nome) ? "" : ""}${c.nome}: ${c.txt}</span>`).join("");
   const def = editDef !== null;
   $("#btnBatalhar").hidden = def;
-  $("#btnBatalhar").disabled = $("#btnPvp").disabled = meuTime.length < 5;
-  $("#btnBatalhar").textContent = meuTime.length < 5 ? `Faltam ${5 - meuTime.length} cartas` : "Contra bot";
-  $("#btnPvp").hidden = def || meuTime.length < 5;
+  $("#btnBatalhar").disabled = meuTime.length < 5;
+  $("#btnBatalhar").textContent = meuTime.length < 5 ? `Faltam ${5 - meuTime.length} cartas` : "Batalhar";
   $("#btnSalvarDef").hidden = !def; $("#btnApagarDef").hidden = !def || !defs[editDef];
   $("#btnSalvarDef").disabled = meuTime.length < 5 || !PVP.logado();
   $("#btnSalvarDef").textContent = meuTime.length < 5 ? `Faltam ${5 - meuTime.length} cartas` : `Salvar Deck ${editDef + 1}`;
@@ -5066,22 +5065,22 @@ function poeAvatar(el, foto, emoji) {
   el.classList.toggle("duplo", fotos.length > 1);
   if (fotos.length) fotos.forEach(f => { const im = new Image(); im.src = f; im.alt = ""; el.append(im); }); else el.innerHTML = ICO.pessoa;
 }
-let modoAtual = "bot";   // "bot" ou "pvp" (contra o deck de uma pessoa)
-async function novaPartida(modo) {
-  if (typeof modo === "string") modoAtual = modo;
+let modoAtual = "bot";   // "bot" ou "pvp" (contra o deck de uma pessoa) — o jogador NÃO escolhe nem fica sabendo
+const CHANCE_PESSOA = .5;  // chance de cair contra o deck de defesa de uma pessoa (se existir algum)
+async function novaPartida() {
   avisoDeck("");
-  if (modoAtual === "pvp") {
-    // sorteia uma pessoa e um dos decks de defesa dela
-    const btn = $("#btnPvp"); btn.textContent = "Procurando..."; btn.disabled = true;
-    let op = null; try { op = await PVP.sortearOponente(); } catch (e) {}
-    btn.textContent = "Contra pessoa"; btn.disabled = meuTime.length < 5;
-    if (!op) {
-      if ($("#fim").classList.contains("on")) voltar();
-      avisoDeck("Ainda não tem ninguém com deck de defesa salvo. Lute contra um bot por enquanto.");
-      return;
-    }
-    rivalDaVez = { pessoa: true, nome: op.nome, foto: op.foto, time: op.time,
-                   bot: { nome: op.nome, av: "", estilo: "esperto", frase: `Você vai enfrentar um dos decks de defesa de ${op.nome}.` } };
+  // sorteio escondido: pessoa ou bot (o chefão de teste ?chefe sempre é bot)
+  let op = null;
+  if (!FORCA_CHEFE && Math.random() < CHANCE_PESSOA) {
+    const btn = $("#btnBatalhar"); btn.textContent = "Procurando rival..."; btn.disabled = true;
+    try { op = await PVP.sortearOponente(); } catch (e) {}
+    btn.textContent = "Batalhar"; btn.disabled = meuTime.length < 5;
+  }
+  modoAtual = op ? "pvp" : "bot";
+  if (op) {
+    // deck de defesa de uma pessoa (sem foto = foto aleatória, igual aos bots, para não dar pista)
+    rivalDaVez = { pessoa: true, nome: op.nome, foto: op.foto || fotoAleatoria(), time: op.time,
+                   bot: { nome: op.nome, av: "", estilo: "esperto", frase: "" } };
   } else {
     // sorteia um bot (diferente do último)
     // TESTE (só no PC): abrir a página com ?chefe no fim do endereço = toda luta contra bot é contra o chefão
@@ -5102,7 +5101,7 @@ function desenharOrdem() {
   $("#ordem").classList.toggle("chefe", chefe);
   $("#ordemNomeRival").textContent = rivalDaVez.nome;
   poeAvatar($("#ordemAvRival"), rivalDaVez.foto, b.av);
-  $("#ordemInfoRival").textContent = rivalDaVez.pessoa ? "Deck de defesa" : chefe ? "DESAFIO ESPECIAL · CHEFÃO" : "";
+  $("#ordemInfoRival").textContent = chefe ? "DESAFIO ESPECIAL · CHEFÃO" : "";   // nada que diga se é bot ou pessoa
   // chefão: só a frase de ameaça (vermelha), sem a frase comum
   $("#ordemFrase").textContent = chefe ? "" : rivalDaVez.pessoa ? b.frase : `${b.nome}: “${b.frase}”`;
   // frase de ameaça do chefão: grande e vermelha
@@ -5132,8 +5131,7 @@ $("#btnOrdemVoltar").onclick = () => voltar();
 
 /* ---------- botões gerais ---------- */
 function voltar() { SOM.musica(false); idPartida++; ocupado = false; $("#fim").classList.remove("on"); $("#arena").style.display = "none"; $("#ordem").style.display = "none"; $("#montar").style.display = "block"; history.replaceState(null, "", location.pathname); }
-$("#btnBatalhar").onclick = () => novaPartida("bot");
-$("#btnPvp").onclick = () => novaPartida("pvp");
+$("#btnBatalhar").onclick = () => novaPartida();
 $("#btnDeNovo").onclick = () => meuTime.length === 5 ? novaPartida() : voltar();
 $("#btnReplay").onclick = () => partida && comecar(partida, true);
 $("#btnTime").onclick = voltar;
