@@ -1470,6 +1470,22 @@ const GOJO = {
           carrega (mãos pra frente), dano, ko (caído)
    ========================================================= */
 const cache = {};   // desenhos já prontos (não redesenha à toa)
+// clareia (n > 0) ou escurece (n < 0) uma cor "#rrggbb"
+function tom(cor, n) {
+  if (!/^#[0-9a-f]{6}$/i.test(cor)) return cor;
+  const v = [1, 3, 5].map(k => Math.max(0, Math.min(255, parseInt(cor.substr(k, 2), 16) + n)));
+  return "#" + v.map(x => x.toString(16).padStart(2, "0")).join("");
+}
+// contorno escuro em volta do boneco (deixa com cara de jogo)
+function contorno(c) {
+  const g = c.getContext("2d"), W = c.width, H = c.height, d = g.getImageData(0, 0, W, H), a = d.data, out = new Uint8ClampedArray(a);
+  const cheio = (x, y) => x >= 0 && y >= 0 && x < W && y < H && a[(y * W + x) * 4 + 3] > 100;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (cheio(x, y)) continue;
+    if (cheio(x - 1, y) || cheio(x + 1, y) || cheio(x, y - 1) || cheio(x, y + 1)) { const i = (y * W + x) * 4; out[i] = 14; out[i + 1] = 11; out[i + 2] = 26; out[i + 3] = 255; }
+  }
+  d.data.set(out); g.putImageData(d, 0, 0);
+}
 function sprite(P, pose, b = 0) {
   const chave = P.id + pose + b;
   if (cache[chave]) return cache[chave];
@@ -1485,37 +1501,61 @@ function sprite(P, pose, b = 0) {
   c.width = 32; c.height = 40;
   const r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
   const passo = pose === "soco" || pose === "carrega";
-  const M = P.mao || P.pele;   // cor da mão (o Panda tem pata preta, o Mechamaru é de metal)
+  const M = P.mao || P.pele;                         // cor da mão (o Panda tem pata preta, o Mechamaru é de metal)
+  const luz = tom(P.roupa, 26), sombra = P.roupaS, calcaS = tom(P.calca, -22), luzPele = tom(P.pele, 14);
 
-  // pernas
-  if (passo) { r(9, 30, 3, 7, P.calca); r(18, 30, 3, 7, P.calca); r(8, 37, 4, 2, P.sapato); r(18, 37, 4, 2, P.sapato); }
-  else       { r(11, 30, 3, 7, P.calca); r(16, 30, 3, 7, P.calca); r(11, 37, 4, 2, P.sapato); r(16, 37, 4, 2, P.sapato); }
+  // pernas (a de trás é mais escura) + sapatos com brilho
+  const pernas = passo ? [[9, 8], [18, 18]] : [[11, 11], [16, 16]];
+  pernas.forEach(([x, sx], i) => {
+    r(x, 30, 3, 7, i ? P.calca : calcaS); r(x + 2, 31, 1, 6, i ? calcaS : tom(calcaS, -12));
+    r(sx, 37, 4, 2, P.sapato); r(sx + 1, 37, 2, 1, tom(P.sapato, 40));
+  });
 
   // braço de trás (fica atrás do corpo)
-  if (pose === "tras") { r(5, 21 + b, 6, 3, P.roupa); r(2, 20 + b, 4, 4, M); }   // puxando o soco
-  if (pose === "soco") { r(7, 21 + b, 3, 5, P.roupaS); r(7, 26 + b, 3, 2, P.peleS); }
-  else                 { r(8, 20 + b, 2, 7, P.roupaS); r(8, 27 + b, 2, 2, P.peleS); }
+  if (pose === "tras") { r(5, 21 + b, 6, 3, P.roupa); r(5, 21 + b, 6, 1, luz); r(2, 20 + b, 4, 4, M); r(2, 23 + b, 4, 1, tom(M, -20)); }   // puxando o soco
+  if (pose === "soco") { r(7, 21 + b, 3, 5, sombra); r(7, 26 + b, 3, 2, P.peleS); }
+  else                 { r(8, 20 + b, 2, 7, sombra); r(8, 27 + b, 2, 2, P.peleS); }
 
-  // corpo
-  r(10, 19 + b, 11, 11, P.roupa); r(10, 19 + b, 2, 11, P.roupaS);
+  // corpo com luz em cima e sombra atrás
+  r(10, 19 + b, 11, 11, P.roupa);
+  r(10, 19 + b, 2, 11, sombra); r(12, 19 + b, 8, 1, luz); r(20, 20 + b, 1, 9, luz);
+  r(12, 28 + b, 8, 1, sombra);                       // dobra na cintura
   P.roupaExtra(r, b);
-  r(14, 18 + b, 3, 2, P.peleS);                    // pescoço
+  r(14, 18 + b, 3, 2, P.peleS);                      // pescoço
 
-  // cabeça
-  r(11, 9 + b, 10, 10, P.pele);
-  r(11, 13 + b, 2, 3, P.peleS);                    // orelha
-  r(12, 18 + b, 8, 1, P.peleS);                    // queixo
-  if (pose === "dano") { r(15, 14 + b, 2, 1, P.olho); r(18, 14 + b, 2, 1, P.olho); r(17, 17 + b, 3, 1, "#7a2a2a"); }  // olhos fechados + boca aberta
-  else { r(16, 13 + b, 1, 2, P.olho); r(19, 13 + b, 1, 2, P.olho); r(18, 17 + b, 2, 1, P.peleS); }
+  // cabeça arredondada
+  r(11, 9 + b, 10, 9, P.pele); r(12, 18 + b, 8, 1, P.pele);
+  r(19, 10 + b, 1, 1, luzPele); r(20, 11 + b, 1, 3, luzPele);   // luz na testa/bochecha
+  r(21, 14 + b, 1, 2, P.pele);                       // nariz (de perfil)
+  r(11, 13 + b, 2, 3, P.peleS); r(12, 14 + b, 1, 1, tom(P.peleS, -25));   // orelha
+  r(11, 17 + b, 1, 1, P.peleS); r(12, 18 + b, 3, 1, P.peleS);             // sombra do queixo
+  if (pose === "dano") {                             // olhos apertados (> <) + boca aberta
+    r(15, 13 + b, 2, 1, "#1a1418"); r(16, 14 + b, 1, 1, "#1a1418"); r(18, 13 + b, 2, 1, "#1a1418"); r(18, 14 + b, 1, 1, "#1a1418");
+    r(18, 16 + b, 2, 2, "#5a1a22"); r(18, 16 + b, 2, 1, "#ffffff");
+  } else {                                           // olhos de anime: cílio, branco, íris com brilho
+    r(15, 12 + b, 2, 1, "#1a1418"); r(18, 12 + b, 3, 1, "#1a1418");
+    r(15, 13 + b, 1, 2, "#ffffff"); r(16, 13 + b, 1, 2, P.olho);
+    r(18, 13 + b, 1, 2, "#ffffff"); r(19, 13 + b, 2, 2, P.olho); r(19, 13 + b, 1, 1, tom(P.olho, 90));
+    r(18, 17 + b, 2, 1, tom(P.peleS, -30));
+  }
   P.rosto(r, b, pose);
   P.cabelo(r, b);
 
-  // braço da frente
-  if (pose === "baixo")   { r(20, 20 + b, 3, 7, P.roupa); r(20, 27 + b, 3, 2, M); }
-  if (pose === "bolso")   { r(19, 20 + b, 3, 7, P.roupa); r(19, 26 + b, 3, 1, P.roupaS); }
-  if (pose === "soco")    { r(20, 21 + b, 8, 3, P.roupa); r(27, 20 + b, 4, 4, M); r(27, 21 + b, 1, 2, P.peleS); if (P.arma) P.arma(r, b); }
-  if (pose === "carrega") { r(20, 21 + b, 6, 3, P.roupa); r(25, 19 + b, 3, 3, M); r(25, 23 + b, 3, 2, M); }
-  if (pose === "dano")    { r(21, 18 + b, 3, 5, P.roupa); r(22, 16 + b, 2, 2, M); }
+  // braço da frente (com punho da manga)
+  if (pose === "baixo")   { r(20, 20 + b, 3, 7, P.roupa); r(20, 20 + b, 3, 1, luz); r(20, 26 + b, 3, 1, sombra); r(20, 27 + b, 3, 2, M); }
+  if (pose === "bolso")   { r(19, 20 + b, 3, 7, P.roupa); r(19, 20 + b, 3, 1, luz); r(19, 26 + b, 3, 1, sombra); }
+  if (pose === "soco")    { r(20, 21 + b, 8, 3, P.roupa); r(20, 21 + b, 8, 1, luz); r(26, 21 + b, 1, 3, sombra); r(27, 20 + b, 4, 4, M); r(27, 21 + b, 1, 2, P.peleS); r(30, 20 + b, 1, 1, tom(M, 25)); if (P.arma) P.arma(r, b); }
+  if (pose === "carrega") { r(20, 21 + b, 6, 3, P.roupa); r(20, 21 + b, 6, 1, luz); r(25, 19 + b, 3, 3, M); r(25, 23 + b, 3, 2, M); }
+  if (pose === "dano")    { r(21, 18 + b, 3, 5, P.roupa); r(21, 18 + b, 1, 5, luz); r(22, 16 + b, 2, 2, M); }
+  if (P.extra) P.extra(r, b, pose);                  // detalhes especiais do personagem
+  // brilho no topo do cabelo (pontilhado, estilo pixel art)
+  const im = g.getImageData(0, 0, 32, 40), dd = im.data;
+  for (let x = 11; x <= 21; x++) for (let y = 0; y < 12; y++) {
+    const k = (y * 32 + x) * 4;
+    if (dd[k + 3] > 100) { if ((x + y) % 3) for (let n = 0; n < 3; n++) dd[k + n] = Math.min(255, dd[k + n] + 45); break; }
+  }
+  g.putImageData(im, 0, 0);
+  contorno(c);
   return cache[chave] = c;
 }
 // ---------- PEÇAS PRONTAS (para montar os outros bonecos) ----------
@@ -1536,6 +1576,7 @@ const SUKUNA = { id: "sukuna", parado: "baixo", pele: "#f3c69f", peleS: "#d49a73
   roupa: "#ebe6da", roupaS: "#c9c3b5", calca: "#d8d2c4", sapato: "#3a2a1a",
   cabelo(r, b) { const c = "#f39aa8"; r(10, 6 + b, 11, 5, c); r(12, 4 + b, 2, 2, c); r(15, 3 + b, 2, 3, c); r(18, 4 + b, 2, 2, c); r(20, 6 + b, 2, 2, c); r(10, 10 + b, 2, 5, "#5a3426"); },
   roupaExtra: KIMONO("#2a2a2a"),
+  extra(r, b, pose) { if (pose === "baixo") { r(20, 22 + b, 3, 1, "#1a1a1a"); r(20, 24 + b, 3, 1, "#1a1a1a"); } },   // tatuagens no braço
   rosto(r, b) { r(16, 15 + b, 2, 1, "#1a1a1a"); r(19, 15 + b, 2, 1, "#1a1a1a"); r(16, 11 + b, 1, 1, "#c0182a"); r(19, 11 + b, 1, 1, "#c0182a"); r(13, 12 + b, 1, 4, "#1a1a1a"); } };
 const YUTA = { id: "yuta", parado: "baixo", pele: "#f1cfb0", peleS: "#cfa684", olho: "#2a2a3a",
   roupa: "#e9ecf2", roupaS: "#c2c8d6", calca: "#e2e6ee", sapato: "#22222a",
@@ -1575,6 +1616,7 @@ const MAKI = { id: "maki", parado: "baixo", pele: "#f1cba6", peleS: "#cfa27e", o
 const MAHITO = { id: "mahito", parado: "baixo", pele: "#e8d6c8", peleS: "#c4ae9e", olho: "#5aa0d0",
   roupa: "#3a3a4a", roupaS: "#262634", calca: "#2a2a38", sapato: "#1a1a22",
   cabelo(r, b) { const c = "#7d8fa8"; r(10, 6 + b, 12, 5, c); r(8, 10 + b, 4, 9, c); r(18, 10 + b, 3, 3, c); r(12, 5 + b, 6, 1, "#9aaac0"); },
+  extra(r, b, pose) { if (pose === "baixo") { r(21, 21 + b, 1, 5, "#3a2a3a"); r(20, 23 + b, 3, 1, "#3a2a3a"); } },   // costuras no braço
   roupaExtra(r, b) { r(13, 20 + b, 1, 8, "#5a5a6e"); r(12, 22 + b, 3, 1, "#5a5a6e"); r(12, 26 + b, 3, 1, "#5a5a6e"); r(17, 21 + b, 3, 1, "#5a5a6e"); },
   rosto(r, b) { r(13, 10 + b, 1, 8, "#3a2a3a"); r(12, 12 + b, 3, 1, "#3a2a3a"); r(12, 15 + b, 3, 1, "#3a2a3a"); r(19, 13 + b, 1, 2, "#c0d0e0"); r(17, 17 + b, 4, 1, "#7a5a6a"); } };
 const CHOSO = { id: "choso", parado: "baixo", pele: "#eac4a2", peleS: "#c89c7a", olho: "#3a1a1a",
