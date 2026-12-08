@@ -490,6 +490,18 @@
   @keyframes cair { to { transform: translateY(110vh) rotate(720deg); } }
 
   /* ================= CELULAR / TABLET ================= */
+  /* ===== ARENA PIXEL: cenário e bonecos em pixel art (o resto da tela continua igual) ===== */
+  .cena-px { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
+  .palco.pixel .luz, .palco.pixel .particulas, .palco.pixel .vs, .palco.pixel::before { display: none; }
+  .lutador.px .pedestal { display: none; }
+  .lutador.px .inclina { transform: none !important; animation: none; }
+  .grande.px, .grande.pxcarta { aspect-ratio: auto; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: 0; }
+  .grande.px { border: 0; background: none; box-shadow: none; overflow: visible; }
+  .grande.pxcarta { border: 0; box-shadow: 0 0 18px color-mix(in srgb, var(--cor) 55%, transparent); }
+  .grande.px.copia, .grande.pxcarta.copia { filter: hue-rotate(250deg) saturate(1.4); }
+  .grande.px.parado, .grande.pxcarta.parado { filter: grayscale(.6) hue-rotate(180deg); }
+  .grande.px.defende { box-shadow: none; filter: drop-shadow(0 0 4px #7cc8ff) drop-shadow(0 0 10px #7cc8ff); }
+
   .acao .info { display: none; }
   .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
   #descricao.pisca { animation: piscaDesc .5s; }
@@ -639,7 +651,8 @@
       </div>
       <div class="placa-jog rival"><div class="avatar">👤</div><div><div class="jog" id="nomeB">Rival</div><div class="banco" id="bancoB"></div></div></div>
     </div>
-    <div class="palco" id="palco">
+    <div class="palco pixel" id="palco">
+      <canvas class="cena-px" id="cenaPx"></canvas>   <!-- cenário em pixel art (noite de Natal) -->
       <div class="luz l1"></div><div class="luz l2"></div>
       <div class="particulas" id="particulas"></div>
       <div class="vs">VS</div>
@@ -1373,6 +1386,198 @@ $("#particulas").innerHTML = Array.from({ length: 22 }, () => `<i style="left:${
 function desenharBanco(l, est) {
   $("#banco" + l).innerHTML = est.fila.map(x => `<div class="mini r-${PORID[x.id].rar} ${x.vivo ? "" : "caiu"} ${x.ativa && x.vivo ? "ativa" : ""}"><img src="${IMG + PORID[x.id].img}" alt="">${x.vivo ? `<span class="vida-mini" style="width:${x.pct * 100}%"></span>` : ""}</div>`).join("");
 }
+/* =========================================================
+   ARENA PIXEL
+   - BONECOS: personagens que já têm boneco em pixel art (os outros
+     aparecem com a arte da carta pixelada até ganharem boneco).
+   - Para fazer um boneco novo: copie o YUJI ou o GOJO, mude as cores
+     e o cabelo, e coloque em BONECOS com o id da carta.
+   ========================================================= */
+const YUJI = {
+  id: "yuji", nome: "YUJI DE NATAL", parado: "baixo",
+  pele: "#f3c69f", peleS: "#d49a73", olho: "#5a2a1a",
+  roupa: "#27305c", roupaS: "#171d3c", calca: "#1b2040", sapato: "#e3243b",
+  cabelo(r, b) {
+    r(10, 8 + b, 11, 3, "#f08a9a");                 // cabelo rosa
+    r(17, 11 + b, 3, 1, "#f08a9a"); r(19, 10 + b, 2, 2, "#f08a9a");   // franja
+    r(10, 11 + b, 2, 4, "#5a3426");                 // raiz escura do lado
+    // gorro de Natal
+    r(11, 4 + b, 9, 4, "#d42035"); r(13, 2 + b, 6, 2, "#d42035");
+    r(8, 3 + b, 5, 2, "#d42035");                   // ponta caindo para trás
+    r(11, 4 + b, 2, 3, "#a3182a");                  // sombra
+    r(5, 3 + b, 3, 3, "#ffffff");                   // pompom
+    r(10, 7 + b, 12, 2, "#ffffff");                 // barra branca
+  },
+  roupaExtra(r, b) {
+    r(10, 19 + b, 11, 2, "#e3243b"); r(10, 19 + b, 3, 4, "#e3243b");  // capuz vermelho
+    r(10, 29 + b, 11, 1, "#ffffff");                // barra de pelinho (Natal)
+    r(16, 22 + b, 1, 6, "#e3243b");                 // zíper
+  },
+  rosto() {},
+};
+const GOJO = {
+  id: "gojo", nome: "GOJO", parado: "bolso",
+  pele: "#f6d3b5", peleS: "#dcae8c", olho: "#3b6fd8",
+  roupa: "#151b33", roupaS: "#0b0f1f", calca: "#121729", sapato: "#0a0a0a",
+  cabelo(r, b) {
+    const c = "#f3f6ff", s = "#b9c4e6";
+    r(10, 5 + b, 12, 6, c);                          // cabelo branco
+    r(11, 3 + b, 2, 2, c); r(14, 2 + b, 2, 3, c); r(17, 2 + b, 2, 3, c); r(20, 3 + b, 2, 3, c);   // espetado
+    r(22, 5 + b, 2, 2, c); r(8, 6 + b, 2, 3, c);
+    r(10, 9 + b, 12, 1, s); r(14, 4 + b, 1, 3, s); r(18, 4 + b, 1, 3, s);   // sombra
+    r(10, 11 + b, 2, 4, c);                          // lateral
+  },
+  roupaExtra(r, b) {
+    r(11, 18 + b, 9, 3, "#0b0f1f");                 // gola alta
+    r(16, 21 + b, 1, 7, "#2b3560");                 // zíper
+  },
+  rosto(r, b) {
+    r(11, 12 + b, 11, 3, "#0b0b0f");                // venda preta
+    r(9, 12 + b, 2, 2, "#0b0b0f");                  // nó da venda
+    r(14, 11 + b, 2, 2, "#f3f6ff"); r(18, 11 + b, 1, 2, "#f3f6ff");   // cabelo caindo na venda
+  },
+};
+
+/* =========================================================
+   2) DESENHAR O BONECO numa pose (resultado fica guardado)
+   poses: baixo, bolso (mãos no bolso), tras (preparando), soco,
+          carrega (mãos pra frente), dano, ko (caído)
+   ========================================================= */
+const cache = {};   // desenhos já prontos (não redesenha à toa)
+function sprite(P, pose, b = 0) {
+  const chave = P.id + pose + b;
+  if (cache[chave]) return cache[chave];
+  const c = document.createElement("canvas");
+  const g = c.getContext("2d");
+  if (pose === "ko") {
+    // caído = boneco de "dano" deitado de costas
+    c.width = 40; c.height = 40;
+    g.translate(0, 48); g.rotate(-Math.PI / 2);
+    g.drawImage(sprite(P, "dano", 0), 0, 0);
+    return cache[chave] = c;
+  }
+  c.width = 32; c.height = 40;
+  const r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
+  const passo = pose === "soco" || pose === "carrega";
+
+  // pernas
+  if (passo) { r(9, 30, 3, 7, P.calca); r(18, 30, 3, 7, P.calca); r(8, 37, 4, 2, P.sapato); r(18, 37, 4, 2, P.sapato); }
+  else       { r(11, 30, 3, 7, P.calca); r(16, 30, 3, 7, P.calca); r(11, 37, 4, 2, P.sapato); r(16, 37, 4, 2, P.sapato); }
+
+  // braço de trás (fica atrás do corpo)
+  if (pose === "tras") { r(5, 21 + b, 6, 3, P.roupa); r(2, 20 + b, 4, 4, P.pele); }   // puxando o soco
+  if (pose === "soco") { r(7, 21 + b, 3, 5, P.roupaS); r(7, 26 + b, 3, 2, P.peleS); }
+  else                 { r(8, 20 + b, 2, 7, P.roupaS); r(8, 27 + b, 2, 2, P.peleS); }
+
+  // corpo
+  r(10, 19 + b, 11, 11, P.roupa); r(10, 19 + b, 2, 11, P.roupaS);
+  P.roupaExtra(r, b);
+  r(14, 18 + b, 3, 2, P.peleS);                    // pescoço
+
+  // cabeça
+  r(11, 9 + b, 10, 10, P.pele);
+  r(11, 13 + b, 2, 3, P.peleS);                    // orelha
+  r(12, 18 + b, 8, 1, P.peleS);                    // queixo
+  if (pose === "dano") { r(15, 14 + b, 2, 1, P.olho); r(18, 14 + b, 2, 1, P.olho); r(17, 17 + b, 3, 1, "#7a2a2a"); }  // olhos fechados + boca aberta
+  else { r(16, 13 + b, 1, 2, P.olho); r(19, 13 + b, 1, 2, P.olho); r(18, 17 + b, 2, 1, P.peleS); }
+  P.rosto(r, b, pose);
+  P.cabelo(r, b);
+
+  // braço da frente
+  if (pose === "baixo")   { r(20, 20 + b, 3, 7, P.roupa); r(20, 27 + b, 3, 2, P.pele); }
+  if (pose === "bolso")   { r(19, 20 + b, 3, 7, P.roupa); r(19, 26 + b, 3, 1, P.roupaS); }
+  if (pose === "soco")    { r(20, 21 + b, 8, 3, P.roupa); r(27, 20 + b, 4, 4, P.pele); r(27, 21 + b, 1, 2, P.peleS); }
+  if (pose === "carrega") { r(20, 21 + b, 6, 3, P.roupa); r(25, 19 + b, 3, 3, P.pele); r(25, 23 + b, 3, 2, P.pele); }
+  if (pose === "dano")    { r(21, 18 + b, 3, 5, P.roupa); r(22, 16 + b, 2, 2, P.pele); }
+  return cache[chave] = c;
+}
+const BONECOS = { "yuji-natal": YUJI, gojo: GOJO };
+const CORES_RAR = { comum: "#b9c0cc", raro: "#4aa3ff", epico: "#b26bff", lendario: "#FDAC2F", especial: "#ff5fa2" };
+const PX = { A: {}, B: {} };          // o que está desenhado em cada lado
+let respiraPx = 0;
+const escalaPx = () => matchMedia("(max-width: 600px)").matches ? 4 : 5;   // tamanho do "pixel" na tela
+
+// desenha o lutador do lado l (boneco na pose atual, ou carta pixelada)
+function pintaLado(l) {
+  const st = PX[l], el = st.el; if (!el) return;
+  const g = el.getContext("2d");
+  if (st.P) {
+    const pose = st.pose === "parado" ? st.P.parado : st.pose;
+    const img = sprite(st.P, pose, st.pose === "parado" ? respiraPx : 0);
+    el.width = img.width; el.height = 40; el.style.width = img.width * escalaPx() + "px";
+    g.clearRect(0, 0, el.width, el.height); g.save();
+    if (l === "B") { g.translate(el.width, 0); g.scale(-1, 1); }   // o rival olha para a esquerda
+    g.drawImage(img, 0, 0); g.restore();
+  } else {
+    // carta pixelada: a arte reduzida para 24x36 "pixels" e ampliada
+    el.width = 24; el.height = 36; el.style.width = 24 * (escalaPx() === 4 ? 5 : 8) + "px";   // mesmo tamanho das cartas antigas (celular 120px, PC 192px)
+    const im = new Image();
+    im.onload = () => { g.imageSmoothingEnabled = true; g.fillStyle = CORES_RAR[st.c.rar]; g.fillRect(0, 0, 24, 36); g.drawImage(im, 1, 1, 22, 34); };
+    im.src = IMG + st.c.img;
+  }
+}
+// muda a pose por um tempo (ms) e depois volta a ficar parado
+function poseLado(l, pose, ms) {
+  const st = PX[l]; if (!st || !st.P) return;
+  clearTimeout(st.timer);
+  st.pose = pose; pintaLado(l);
+  if (ms) st.timer = setTimeout(() => { if (PX[l] === st) { st.pose = "parado"; pintaLado(l); } }, ms);
+}
+// respiração dos bonecos parados
+setInterval(() => { respiraPx ^= 1; for (const l of ["A", "B"]) if (PX[l].P && PX[l].pose === "parado") pintaLado(l); }, 450);
+
+// CENÁRIO: noite de Natal com neve. O chão fica na altura dos pés dos lutadores.
+const cenaPx = { W: 256, H: 0, CHAO: 0, fundo: null, neve: [] };
+function montaCenario() {
+  const palco = $("#palco"), pr = palco.getBoundingClientRect(), la = $("#ladoA").getBoundingClientRect();
+  if (!pr.width || !la.height) return false;
+  const W = 256, H = Math.round(W * pr.height / pr.width);
+  const CHAO = Math.min(H - 6, Math.round((la.bottom - pr.top) / pr.height * H) - 1);
+  if (cenaPx.H === H && cenaPx.CHAO === CHAO && cenaPx.fundo) return true;
+  Object.assign(cenaPx, { H, CHAO });
+  const cv = $("#cenaPx"); cv.width = W; cv.height = H;
+  const f = document.createElement("canvas"); f.width = W; f.height = H;
+  const g = f.getContext("2d"), r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
+  const cores = ["#0b1030", "#0f1640", "#141d52", "#1a2563", "#202d74"], faixa = Math.ceil(CHAO / cores.length);
+  cores.forEach((cor, i) => r(0, i * faixa, W, faixa, cor));                                   // céu em faixas
+  for (let i = 0; i < 40; i++) r((i * 97) % W, (i * 53) % Math.max(10, CHAO - 30), 1, 1, i % 3 ? "#8fa0e0" : "#fff");   // estrelas
+  const ly = Math.max(9, CHAO - 90);
+  for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) if (x * x + y * y <= 49) r(200 + x, ly + y, 1, 1, "#f4f1d0");   // lua
+  r(196, ly - 3, 3, 2, "#d9d4a8"); r(202, ly + 3, 2, 2, "#d9d4a8");
+  for (let x = 0; x < W; x++) { const h = 18 + Math.round(10 * Math.sin(x / 23) + 6 * Math.sin(x / 9)); r(x, CHAO - 14 - h, 1, h + 14, "#111842"); }   // montanhas
+  // torii (portão) no meio
+  r(108, CHAO - 54, 40, 4, "#b02a36"); r(106, CHAO - 56, 44, 2, "#7d1c26"); r(112, CHAO - 46, 32, 3, "#b02a36");
+  r(114, CHAO - 52, 4, 52, "#8a1e2a"); r(138, CHAO - 52, 4, 52, "#8a1e2a");
+  // árvore de Natal
+  const ax = 88, ay = CHAO - 48;
+  for (let i = 0; i < 6; i++) r(ax - i * 2, ay + i * 7, 6 + i * 4, 8, i % 2 ? "#1f7a3a" : "#26904a");
+  r(ax, CHAO - 6, 6, 6, "#5a3426"); r(ax + 1, ay - 4, 4, 4, "#ffcf3f");
+  [[-2, 10, "#ff4a5a"], [6, 18, "#4ab0ff"], [-6, 26, "#ffcf3f"], [8, 33, "#ff4a5a"], [0, 38, "#4ab0ff"]].forEach(([x, y, c]) => r(ax + x, ay + y, 2, 2, c));
+  // chão de neve
+  r(0, CHAO, W, H - CHAO, "#dfe8ff");
+  for (let x = 0; x < W; x += 16) r(x, CHAO + 8, 1, H, "#b8c6ef");
+  for (let y = CHAO + 8; y < H; y += 9) r(0, y, W, 1, "#b8c6ef");
+  r(0, CHAO, W, 2, "#ffffff");
+  cenaPx.fundo = f;
+  cenaPx.neve = Array.from({ length: 45 }, () => ({ x: Math.random() * W, y: Math.random() * CHAO, v: .12 + Math.random() * .25 }));
+  return true;
+}
+let quadroPx = 0;
+(function animaCenario(t) {
+  requestAnimationFrame(animaCenario);
+  if (!$("#palco").offsetParent) return;                       // arena fora da tela: não gasta nada
+  if (quadroPx++ % 30 === 0 && !montaCenario()) return;        // confere o tamanho de vez em quando
+  if (!cenaPx.fundo) return;
+  const g = $("#cenaPx").getContext("2d");
+  g.drawImage(cenaPx.fundo, 0, 0);
+  g.fillStyle = "#fff";
+  for (const n of cenaPx.neve) {                               // neve caindo
+    n.y += n.v; n.x += Math.sin(t / 900 + n.y / 20) * .12;
+    if (n.y > cenaPx.CHAO) { n.y = -2; n.x = Math.random() * cenaPx.W; }
+    g.fillRect(Math.round(n.x), Math.round(n.y), 1, 1);
+  }
+})(0);
+
 function desenharLado(l, est, animar) {
   desenharBanco(l, est);
   const caixa = $("#lado" + l), hud = $("#hud" + l), a = est.a;
@@ -1382,8 +1587,12 @@ function desenharLado(l, est, animar) {
   const c = PORID[a.copia || a.id], pct = Math.max(0, a.hp / a.max * 100), chave = a.id + (a.copia ? ">" + a.copia : "");
   const atual = caixa.querySelector(".grande");
   if (!atual || atual.dataset.id !== chave || animar) {
-    caixa.className = "lutador r-" + c.rar;
-    caixa.innerHTML = `<div class="pedestal"></div><div class="inclina"><div class="grande r-${c.rar} ${animar || a.copia ? "entra" : ""} ${a.copia ? "copia" : ""}" data-id="${chave}"><img src="${IMG + c.img}" alt="">${a.copia ? `<span class="selo-copia">🌀 Mahito</span>` : ""}</div></div>`;
+    caixa.className = "lutador px r-" + c.rar;
+    // ARENA PIXEL: quem tem boneco (BONECOS) aparece pixelado; os outros aparecem com a carta pixelada
+    const tipoPx = BONECOS[c.id] ? "px" : "pxcarta";
+    caixa.innerHTML = `<div class="pedestal"></div><div class="inclina"><canvas class="grande ${tipoPx} r-${c.rar} ${animar || a.copia ? "entra" : ""} ${a.copia ? "copia" : ""}" data-id="${chave}"></canvas>${a.copia ? `<span class="selo-copia">🌀 Mahito</span>` : ""}</div>`;
+    PX[l] = { P: BONECOS[c.id] || null, c, pose: "parado", el: caixa.querySelector(".grande") };
+    pintaLado(l);
     hud.className = "hud r-" + c.rar;
     hud.innerHTML = `<div class="linha1"><b>${a.copia ? "Mahito → " + c.nome : c.nome}</b><span class="nvh">Nv ${a.nv}</span></div>
       <div class="barra"><i class="atraso"></i><i class="vida"></i><div class="escudo"></div><span></span></div>
@@ -1663,14 +1872,15 @@ async function mostrar(passos, minha) {
     if (p.t === "turno") { logar(`— Turno ${p.n} —`, "turno"); continue; }
     if (p.t === "fim") { await espera(600); if (minha === idPartida) telaFim(p.venc); return; }
     if (p.t === "escolhaTroca") { logar(p.txt, "h"); continue; }
-    if (p.t === "cai") { SOM.tocar("cai"); anima($("#lado" + p.lado + " .grande"), "cai"); logar(p.txt); await espera(750); desenharLado("A", p.foto.A); desenharLado("B", p.foto.B); continue; }
-    if (p.t === "ultimate") { logar(p.txt, "h"); SOM.tocar("ultCorte"); await cortarCena(p.lado, p.nomeHab); continue; }
-    if (p.t === "tecnica") { logar(p.txt); SOM.tocar("tecnica"); balao(p.lado, "✨ " + p.nomeHab, true); await espera(600); continue; }
+    if (p.t === "cai") { SOM.tocar("cai"); poseLado(p.lado, "ko"); anima($("#lado" + p.lado + " .grande"), "cai"); logar(p.txt); await espera(750); desenharLado("A", p.foto.A); desenharLado("B", p.foto.B); continue; }
+    if (p.t === "ultimate") { logar(p.txt, "h"); SOM.tocar("ultCorte"); poseLado(p.lado, "carrega", 2400); await cortarCena(p.lado, p.nomeHab); continue; }
+    if (p.t === "tecnica") { logar(p.txt); SOM.tocar("tecnica"); poseLado(p.lado, "tras", 700); balao(p.lado, "✨ " + p.nomeHab, true); await espera(600); continue; }
     if (p.foto) { desenharLado("A", p.foto.A, p.t === "entra" && p.lado === "A"); desenharLado("B", p.foto.B, p.t === "entra" && p.lado === "B"); $("#turnoTxt").textContent = p.foto.turno; }
     logar(p.txt);
     if (p.t === "ataque") {
-      if (!p.semBater) { anima($("#lado" + p.lado + " .grande"), "bate-" + p.lado); await espera(170); }
+      if (!p.semBater) { poseLado(p.lado, "soco", 450); anima($("#lado" + p.lado + " .grande"), "bate-" + p.lado); await espera(170); }
       anima($("#lado" + p.alvo + " .grande"), "apanha");
+      if (p.dano > 0) poseLado(p.alvo, "dano", 420);
       SOM.tocar(p.dano === 0 ? "bloqueio" : p.tipo === "ult" ? "ultAcerta" : p.tipo === "tec" ? "tecAcerta" : p.tipo === "dot" ? "dot" : "golpe", p.crit);
       numero(p.alvo, p.dano, p.dano === 0 ? "zero" : "", p.crit);
       if (p.dano > 0 && p.tipo !== "dot") {
