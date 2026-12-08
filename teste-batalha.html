@@ -1419,308 +1419,629 @@ function desenharBanco(l, est) {
    - Para fazer um boneco novo: copie o YUJI ou o GOJO, mude as cores
      e o cabelo, e coloque em BONECOS com o id da carta.
    ========================================================= */
-const YUJI = {
-  id: "yuji", nome: "YUJI DE NATAL", parado: "baixo",
-  pele: "#f3c69f", peleS: "#d49a73", olho: "#5a2a1a",
-  roupa: "#27305c", roupaS: "#171d3c", calca: "#1b2040", sapato: "#e3243b",
-  cabelo(r, b) {
-    r(10, 8 + b, 11, 3, "#f08a9a");                 // cabelo rosa
-    r(17, 11 + b, 3, 1, "#f08a9a"); r(19, 10 + b, 2, 2, "#f08a9a");   // franja
-    r(10, 11 + b, 2, 4, "#5a3426");                 // raiz escura do lado
-    // gorro de Natal
-    r(11, 4 + b, 9, 4, "#d42035"); r(13, 2 + b, 6, 2, "#d42035");
-    r(8, 3 + b, 5, 2, "#d42035");                   // ponta caindo para trás
-    r(11, 4 + b, 2, 3, "#a3182a");                  // sombra
-    r(5, 3 + b, 3, 3, "#ffffff");                   // pompom
-    r(10, 7 + b, 12, 2, "#ffffff");                 // barra branca
-  },
-  roupaExtra(r, b) {
-    r(10, 19 + b, 11, 2, "#e3243b"); r(10, 19 + b, 3, 4, "#e3243b");  // capuz vermelho
-    r(10, 29 + b, 11, 1, "#ffffff");                // barra de pelinho (Natal)
-    r(16, 22 + b, 1, 6, "#e3243b");                 // zíper
-  },
-  rosto() {},
-};
-const GOJO = {
-  id: "gojo", nome: "GOJO", parado: "bolso",
-  pele: "#f6d3b5", peleS: "#dcae8c", olho: "#3b6fd8",
-  roupa: "#151b33", roupaS: "#0b0f1f", calca: "#121729", sapato: "#0a0a0a",
-  cabelo(r, b) {
-    const c = "#f3f6ff", s = "#b9c4e6";
-    r(10, 5 + b, 12, 6, c);                          // cabelo branco
-    r(11, 3 + b, 2, 2, c); r(14, 2 + b, 2, 3, c); r(17, 2 + b, 2, 3, c); r(20, 3 + b, 2, 3, c);   // espetado
-    r(22, 5 + b, 2, 2, c); r(8, 6 + b, 2, 3, c);
-    r(10, 9 + b, 12, 1, s); r(14, 4 + b, 1, 3, s); r(18, 4 + b, 1, 3, s);   // sombra
-    r(10, 11 + b, 2, 4, c);                          // lateral
-  },
-  roupaExtra(r, b) {
-    r(11, 18 + b, 9, 3, "#0b0f1f");                 // gola alta
-    r(16, 21 + b, 1, 7, "#2b3560");                 // zíper
-  },
-  rosto(r, b) {
-    r(11, 12 + b, 11, 3, "#0b0b0f");                // venda preta
-    r(9, 12 + b, 2, 2, "#0b0b0f");                  // nó da venda
-    r(14, 11 + b, 2, 2, "#f3f6ff"); r(18, 11 + b, 1, 2, "#f3f6ff");   // cabelo caindo na venda
-  },
-};
-
 /* =========================================================
-   2) DESENHAR O BONECO numa pose (resultado fica guardado)
-   poses: baixo, bolso (mãos no bolso), tras (preparando), soco,
-          carrega (mãos pra frente), dano, ko (caído)
+   BONECOS PIXEL ART 48x64
+   Cada boneco é montado com formas (retângulo, elipse, polígono,
+   "linha grossa"). Depois o código pinta sozinho:
+   - luz em cima e na frente, sombra atrás e embaixo;
+   - linha escura entre partes (braço na frente do corpo etc.);
+   - brilho no cabelo e contorno colorido em volta.
+   Coordenadas: x de 0 a 47 (o boneco olha para a DIREITA),
+   y de 0 a 63 (o pé encosta em y = 63).
+   Cabeça: crânio em volta de (24,17); rosto na frente (x 27 a 35).
    ========================================================= */
-const cache = {};   // desenhos já prontos (não redesenha à toa)
-// clareia (n > 0) ou escurece (n < 0) uma cor "#rrggbb"
-function tom(cor, n) {
-  if (!/^#[0-9a-f]{6}$/i.test(cor)) return cor;
-  const v = [1, 3, 5].map(k => Math.max(0, Math.min(255, parseInt(cor.substr(k, 2), 16) + n)));
-  return "#" + v.map(x => x.toString(16).padStart(2, "0")).join("");
+const BW = 48, BH = 64;
+const hex6 = c => /^#[0-9a-f]{3}$/i.test(c) ? "#" + [...c.slice(1)].map(x => x + x).join("") : c.slice(0, 7);
+// mistura duas cores (t = 0 → a, t = 1 → b)
+function misturar(a, b, t) {
+  a = hex6(a); b = hex6(b);
+  const pa = [1, 3, 5].map(k => parseInt(a.substr(k, 2), 16)), pb = [1, 3, 5].map(k => parseInt(b.substr(k, 2), 16));
+  return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("");
 }
-// contorno escuro em volta do boneco (deixa com cara de jogo)
-function contorno(c) {
-  const g = c.getContext("2d"), W = c.width, H = c.height, d = g.getImageData(0, 0, W, H), a = d.data, out = new Uint8ClampedArray(a);
-  const cheio = (x, y) => x >= 0 && y >= 0 && x < W && y < H && a[(y * W + x) * 4 + 3] > 100;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (cheio(x, y)) continue;
-    if (cheio(x - 1, y) || cheio(x + 1, y) || cheio(x, y - 1) || cheio(x, y + 1)) { const i = (y * W + x) * 4; out[i] = 14; out[i + 1] = 11; out[i + 2] = 26; out[i + 3] = 255; }
-  }
-  d.data.set(out); g.putImageData(d, 0, 0);
+// clareia (n > 0) ou escurece (n < 0)
+function tom(cor, n) { return n > 0 ? misturar(cor, "#ffffff", n / 255) : misturar(cor, "#000000", -n / 255); }
+
+// ---------- "papel" onde o boneco é montado ----------
+function criaDesenho() {
+  const M = new Int16Array(BW * BH).fill(-1);   // material de cima (inclui detalhes)
+  const B = new Int16Array(BW * BH).fill(-1);   // material de baixo (sem os detalhes chapados)
+  const mats = [], chaves = {};
+  let atual = 0, grupo = 1, ox = 0, oy = 0, limY = 99;
+  const d = {
+    M, B, mats,
+    grupo(n) { grupo = n; },
+    desl(x, y) { ox = x; oy = y; },
+    corte(y) { limY = y; },                          // não pinta abaixo de y (para "cortar" formas)
+    mat(cor, plano) {
+      cor = hex6(cor);
+      const k = cor + (plano ? "p" : "") + grupo;
+      if (chaves[k] === undefined) { mats.push({ cor, plano, grupo, ordem: mats.length }); chaves[k] = mats.length - 1; }
+      atual = chaves[k];
+    },
+    px(x, y, cor, plano) {
+      if (cor) d.mat(cor, plano);
+      x = Math.floor(x + ox); y = Math.floor(y + oy);
+      if (x < 0 || y < 0 || x >= BW || y >= BH || y - oy > limY) return;
+      const i = y * BW + x;
+      if (mats[atual].plano) { if (B[i] !== -1) M[i] = atual; }   // detalhe só pinta em cima de algo
+      else { M[i] = atual; B[i] = atual; }
+    },
+    ret(x, y, w, h, cor, plano) { if (cor) d.mat(cor, plano); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d.px(x + i, y + j); },
+    elip(cx, cy, rx, ry, cor, plano) {
+      if (cor) d.mat(cor, plano);
+      for (let y = Math.floor(cy - ry) - 1; y <= cy + ry + 1; y++) for (let x = Math.floor(cx - rx) - 1; x <= cx + rx + 1; x++) {
+        const a = (x + .5 - cx) / rx, b = (y + .5 - cy) / ry; if (a * a + b * b <= 1.08) d.px(x, y);
+      }
+    },
+    poli(pts, cor, plano) {
+      if (cor) d.mat(cor, plano);
+      const ys = pts.map(p => p[1]);
+      for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
+        const yc = y + .5, xs = [];
+        for (let i = 0; i < pts.length; i++) {
+          const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
+          if ((ay <= yc && by > yc) || (by <= yc && ay > yc)) xs.push(ax + (yc - ay) / (by - ay) * (bx - ax));
+        }
+        xs.sort((a, b) => a - b);
+        for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x < Math.round(xs[k + 1]); x++) d.px(x, y);
+      }
+    },
+    // "linha grossa" (cápsula) de (x1,y1) até (x2,y2) com raio r — braços, pernas, armas
+    linha(x1, y1, x2, y2, r, cor, plano) {
+      if (cor) d.mat(cor, plano);
+      const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1;
+      for (let y = Math.floor(Math.min(y1, y2) - r) - 1; y <= Math.max(y1, y2) + r + 1; y++)
+        for (let x = Math.floor(Math.min(x1, x2) - r) - 1; x <= Math.max(x1, x2) + r + 1; x++) {
+          const px = x + .5, py = y + .5, t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L));
+          const ex = px - (x1 + t * dx), ey = py - (y1 + t * dy);
+          if (ex * ex + ey * ey <= r * r) d.px(x, y);
+        }
+    },
+    tri(a, b, c, cor, plano) { d.poli([a, b, c], cor, plano); },
+  };
+  return d;
 }
-function sprite(P, pose, b = 0) {
-  const chave = P.id + pose + b;
-  if (cache[chave]) return cache[chave];
-  const c = document.createElement("canvas");
-  const g = c.getContext("2d");
-  if (pose === "ko") {
-    // caído = boneco de "dano" deitado de costas
-    c.width = 40; c.height = 40;
-    g.translate(0, 48); g.rotate(-Math.PI / 2);
-    g.drawImage(sprite(P, "dano", 0), 0, 0);
-    return cache[chave] = c;
+
+// ---------- pinta luz, sombra, linhas, brilho do cabelo e contorno ----------
+function pintar(d, g, corCabelo) {
+  const { M, B, mats } = d, img = g.createImageData(BW, BH), px = img.data, final = new Array(BW * BH).fill(null);
+  const em = (x, y) => (x < 0 || y < 0 || x >= BW || y >= BH) ? -1 : B[y * BW + x];
+  const ESCURO = "#120c1e", LUZ = "#fff3d6", SOMBRA = "#2b1d52";
+  const cab = corCabelo ? hex6(corCabelo) : null;
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+    const i = y * BW + x, m = B[i]; if (m === -1) continue;
+    const top = mats[M[i]];
+    if (top.plano) { final[i] = top.cor; continue; }
+    const mt = mats[m], cor = mt.cor;
+    const viz = [em(x, y - 1), em(x - 1, y), em(x + 1, y), em(x, y + 1)];
+    const frente = n => n !== -1 && n !== m && mats[n].ordem > mt.ordem;
+    let c = cor;
+    if (viz.some(n => frente(n) && mats[n].grupo !== mt.grupo)) c = misturar(cor, ESCURO, .6);          // linha entre partes
+    else if (frente(viz[0])) c = misturar(cor, SOMBRA, .38);                                            // sombra de quem está em cima
+    else if (viz[1] === -1 || em(x - 2, y) === -1 || viz[3] === -1) c = misturar(cor, SOMBRA, .3);     // costas e base na sombra
+    else if (viz[0] === -1 || viz[2] === -1 || (viz[0] !== m && !frente(viz[0]))) c = misturar(cor, LUZ, .26);   // luz em cima e na frente
+    final[i] = c;
   }
-  c.width = 32; c.height = 40;
-  const r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(x, y, w, h); };
-  const passo = pose === "soco" || pose === "carrega";
-  const M = P.mao || P.pele;                         // cor da mão (o Panda tem pata preta, o Mechamaru é de metal)
-  const luz = tom(P.roupa, 26), sombra = P.roupaS, calcaS = tom(P.calca, -22), luzPele = tom(P.pele, 14);
-
-  // pernas (a de trás é mais escura) + sapatos com brilho
-  const pernas = passo ? [[9, 8], [18, 18]] : [[11, 11], [16, 16]];
-  pernas.forEach(([x, sx], i) => {
-    r(x, 30, 3, 7, i ? P.calca : calcaS); r(x + 2, 31, 1, 6, i ? calcaS : tom(calcaS, -12));
-    r(sx, 37, 4, 2, P.sapato); r(sx + 1, 37, 2, 1, tom(P.sapato, 40));
-  });
-
-  // braço de trás (fica atrás do corpo)
-  if (pose === "tras") { r(5, 21 + b, 6, 3, P.roupa); r(5, 21 + b, 6, 1, luz); r(2, 20 + b, 4, 4, M); r(2, 23 + b, 4, 1, tom(M, -20)); }   // puxando o soco
-  if (pose === "soco") { r(7, 21 + b, 3, 5, sombra); r(7, 26 + b, 3, 2, P.peleS); }
-  else                 { r(8, 20 + b, 2, 7, sombra); r(8, 27 + b, 2, 2, P.peleS); }
-
-  // corpo com luz em cima e sombra atrás
-  r(10, 19 + b, 11, 11, P.roupa);
-  r(10, 19 + b, 2, 11, sombra); r(12, 19 + b, 8, 1, luz); r(20, 20 + b, 1, 9, luz);
-  r(12, 28 + b, 8, 1, sombra);                       // dobra na cintura
-  P.roupaExtra(r, b);
-  r(14, 18 + b, 3, 2, P.peleS);                      // pescoço
-
-  // cabeça arredondada
-  r(11, 9 + b, 10, 9, P.pele); r(12, 18 + b, 8, 1, P.pele);
-  r(19, 10 + b, 1, 1, luzPele); r(20, 11 + b, 1, 3, luzPele);   // luz na testa/bochecha
-  r(21, 14 + b, 1, 2, P.pele);                       // nariz (de perfil)
-  r(11, 13 + b, 2, 3, P.peleS); r(12, 14 + b, 1, 1, tom(P.peleS, -25));   // orelha
-  r(11, 17 + b, 1, 1, P.peleS); r(12, 18 + b, 3, 1, P.peleS);             // sombra do queixo
-  if (pose === "dano") {                             // olhos apertados (> <) + boca aberta
-    r(15, 13 + b, 2, 1, "#1a1418"); r(16, 14 + b, 1, 1, "#1a1418"); r(18, 13 + b, 2, 1, "#1a1418"); r(18, 14 + b, 1, 1, "#1a1418");
-    r(18, 16 + b, 2, 2, "#5a1a22"); r(18, 16 + b, 2, 1, "#ffffff");
-  } else {                                           // olhos de anime: cílio, branco, íris com brilho
-    r(15, 12 + b, 2, 1, "#1a1418"); r(18, 12 + b, 3, 1, "#1a1418");
-    r(15, 13 + b, 1, 2, "#ffffff"); r(16, 13 + b, 1, 2, P.olho);
-    r(18, 13 + b, 1, 2, "#ffffff"); r(19, 13 + b, 2, 2, P.olho); r(19, 13 + b, 1, 1, tom(P.olho, 90));
-    r(18, 17 + b, 2, 1, tom(P.peleS, -30));
+  // brilho do cabelo (faixa pontilhada que acompanha a curva do cabelo)
+  if (cab) for (let x = 18; x < 40; x++) {
+    let y0 = -1;
+    for (let y = 0; y < 30; y++) if (B[y * BW + x] !== -1) { y0 = y; break; }
+    if (y0 < 0 || mats[B[y0 * BW + x]].cor !== cab || mats[B[y0 * BW + x]].grupo !== 2) continue;
+    for (const y of [y0 + 2, y0 + 3]) {
+      const i = y * BW + x;
+      if (B[i] !== -1 && mats[B[i]].cor === cab && !mats[M[i]].plano && (x + y) % 4) final[i] = misturar(cab, "#ffffff", .55);
+    }
   }
-  P.rosto(r, b, pose);
-  P.cabelo(r, b);
-
-  // braço da frente (com punho da manga)
-  if (pose === "baixo")   { r(20, 20 + b, 3, 7, P.roupa); r(20, 20 + b, 3, 1, luz); r(20, 26 + b, 3, 1, sombra); r(20, 27 + b, 3, 2, M); }
-  if (pose === "bolso")   { r(19, 20 + b, 3, 7, P.roupa); r(19, 20 + b, 3, 1, luz); r(19, 26 + b, 3, 1, sombra); }
-  if (pose === "soco")    { r(20, 21 + b, 8, 3, P.roupa); r(20, 21 + b, 8, 1, luz); r(26, 21 + b, 1, 3, sombra); r(27, 20 + b, 4, 4, M); r(27, 21 + b, 1, 2, P.peleS); r(30, 20 + b, 1, 1, tom(M, 25)); if (P.arma) P.arma(r, b); }
-  if (pose === "carrega") { r(20, 21 + b, 6, 3, P.roupa); r(20, 21 + b, 6, 1, luz); r(25, 19 + b, 3, 3, M); r(25, 23 + b, 3, 2, M); }
-  if (pose === "dano")    { r(21, 18 + b, 3, 5, P.roupa); r(21, 18 + b, 1, 5, luz); r(22, 16 + b, 2, 2, M); }
-  if (P.extra) P.extra(r, b, pose);                  // detalhes especiais do personagem
-  // brilho no topo do cabelo (pontilhado, estilo pixel art)
-  const im = g.getImageData(0, 0, 32, 40), dd = im.data;
-  for (let x = 11; x <= 21; x++) for (let y = 0; y < 12; y++) {
-    const k = (y * 32 + x) * 4;
-    if (dd[k + 3] > 100) { if ((x + y) % 3) for (let n = 0; n < 3; n++) dd[k + n] = Math.min(255, dd[k + n] + 45); break; }
+  // contorno colorido (cor do vizinho bem escurecida)
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+    const i = y * BW + x; if (B[i] !== -1) continue;
+    let viz = -1;
+    for (const [a, b] of [[x, y + 1], [x - 1, y], [x + 1, y], [x, y - 1]]) if (em(a, b) !== -1) { viz = b * BW + a; break; }
+    if (viz >= 0) final[i] = misturar(final[viz], ESCURO, .72);
   }
-  g.putImageData(im, 0, 0);
-  contorno(c);
-  return cache[chave] = c;
+  for (let i = 0; i < BW * BH; i++) if (final[i]) {
+    const c = final[i];
+    px[i * 4] = parseInt(c.substr(1, 2), 16); px[i * 4 + 1] = parseInt(c.substr(3, 2), 16); px[i * 4 + 2] = parseInt(c.substr(5, 2), 16); px[i * 4 + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
 }
-// ---------- PEÇAS PRONTAS (para montar os outros bonecos) ----------
-// uniformes
-const UNI_TOQUIO = (r, b) => { r(11, 18 + b, 9, 2, "#111630"); [21, 24, 27].forEach(y => r(16, y + b, 1, 1, "#d9b24a")); };
-const SAIA = cor => (r, b) => { r(9, 27 + b, 13, 4, cor); r(9, 30 + b, 13, 1, "#00000044"); };
-const TERNO = (camisa, gravata) => (r, b) => { r(14, 19 + b, 4, 6, camisa); r(15, 20 + b, 2, 7, gravata); r(13, 19 + b, 1, 4, "#00000033"); r(18, 19 + b, 1, 4, "#00000033"); };
-const KIMONO = (faixa) => (r, b) => { r(14, 19 + b, 4, 2, "#00000022"); for (let i = 0; i < 6; i++) r(13 + i, 19 + b + i, 1, 1, "#00000033"); r(10, 25 + b, 11, 2, faixa); };
-// rostos
-const OCULOS = cor => (r, b) => { r(15, 12 + b, 3, 1, cor); r(18, 12 + b, 3, 1, cor); r(15, 13 + b, 1, 2, cor); r(17, 13 + b, 2, 1, cor); r(20, 13 + b, 1, 2, cor); };
-const OCULOS_ESCUROS = (r, b) => { r(15, 12 + b, 6, 3, "#111"); r(16, 12 + b, 1, 1, "#555"); r(19, 12 + b, 1, 1, "#555"); };
-const nada = () => {};
-// armas (aparecem no soco)
-const ESPADA = (lamina = "#dfe6ef", cabo = "#3a2a1a") => (r, b) => { r(28, 7 + b, 2, 13, lamina); r(29, 7 + b, 1, 13, "#ffffff"); r(27, 19 + b, 4, 1, "#d9b24a"); r(28, 20 + b, 2, 2, cabo); };
-const LANCA = (r, b) => { r(28, 4 + b, 1, 17, "#5a4030"); r(27, 1 + b, 3, 4, "#dfe6ef"); r(28, 0 + b, 1, 1, "#fff"); };
 
-const SUKUNA = { id: "sukuna", parado: "baixo", pele: "#f3c69f", peleS: "#d49a73", olho: "#c0182a",
-  roupa: "#ebe6da", roupaS: "#c9c3b5", calca: "#d8d2c4", sapato: "#3a2a1a",
-  cabelo(r, b) { const c = "#f39aa8"; r(10, 6 + b, 11, 5, c); r(12, 4 + b, 2, 2, c); r(15, 3 + b, 2, 3, c); r(18, 4 + b, 2, 2, c); r(20, 6 + b, 2, 2, c); r(10, 10 + b, 2, 5, "#5a3426"); },
-  roupaExtra: KIMONO("#2a2a2a"),
-  extra(r, b, pose) { if (pose === "baixo") { r(20, 22 + b, 3, 1, "#1a1a1a"); r(20, 24 + b, 3, 1, "#1a1a1a"); } },   // tatuagens no braço
-  rosto(r, b) { r(16, 15 + b, 2, 1, "#1a1a1a"); r(19, 15 + b, 2, 1, "#1a1a1a"); r(16, 11 + b, 1, 1, "#c0182a"); r(19, 11 + b, 1, 1, "#c0182a"); r(13, 12 + b, 1, 4, "#1a1a1a"); } };
-const YUTA = { id: "yuta", parado: "baixo", pele: "#f1cfb0", peleS: "#cfa684", olho: "#2a2a3a",
-  roupa: "#e9ecf2", roupaS: "#c2c8d6", calca: "#e2e6ee", sapato: "#22222a",
-  cabelo(r, b) { const c = "#1a1a22"; r(10, 7 + b, 11, 4, c); r(16, 11 + b, 5, 2, c); r(10, 11 + b, 2, 4, c); r(19, 9 + b, 3, 2, c); },
-  roupaExtra(r, b) { r(11, 18 + b, 9, 2, "#c2c8d6"); r(16, 21 + b, 1, 7, "#aab2c4"); },
-  rosto(r, b) { r(16, 15 + b, 1, 1, "#cfa684"); r(19, 15 + b, 1, 1, "#cfa684"); }, arma: ESPADA() };
-const TOJI = { id: "toji", parado: "baixo", pele: "#eec29c", peleS: "#cb9a72", olho: "#3a7a4a",
-  roupa: "#1e1e24", roupaS: "#121216", calca: "#d8d8d0", sapato: "#222",
-  cabelo(r, b) { const c = "#141418"; r(10, 7 + b, 11, 4, c); r(18, 11 + b, 3, 1, c); r(10, 11 + b, 2, 3, c); r(12, 6 + b, 3, 1, c); },
-  roupaExtra(r, b) { r(12, 22 + b, 7, 1, "#2a2a32"); r(15, 23 + b, 1, 5, "#2a2a32"); },
-  rosto(r, b) { r(19, 16 + b, 1, 2, "#c98a7a"); r(20, 16 + b, 1, 1, "#c98a7a"); }, arma: (r, b) => { r(28, 12 + b, 1, 9, "#c9c9d6"); r(27, 10 + b, 3, 3, "#8a8f98"); } };
-const GETO = { id: "geto", parado: "baixo", pele: "#f0cba8", peleS: "#cfa27e", olho: "#2a2018",
-  roupa: "#1d1d24", roupaS: "#111116", calca: "#1d1d24", sapato: "#5a4a3a",
-  cabelo(r, b) { const c = "#141418"; r(10, 7 + b, 11, 4, c); r(8, 4 + b, 5, 4, c); r(20, 10 + b, 1, 6, c); r(10, 11 + b, 2, 3, c); },
-  roupaExtra(r, b) { for (let i = 0; i < 10; i++) r(11 + i, 19 + b + i, 2, 1, "#6b6b78"); },
-  rosto(r, b) { r(12, 15 + b, 1, 3, "#d9b24a"); r(16, 13 + b, 2, 1, "#2a2018"); r(19, 13 + b, 2, 1, "#2a2018"); } };
-const TODO = { id: "todo", parado: "baixo", pele: "#e0a878", peleS: "#c08658", olho: "#2a1a10",
-  roupa: "#e0a878", roupaS: "#c08658", calca: "#1c2340", sapato: "#222",
-  cabelo(r, b) { const c = "#2a2420"; r(11, 7 + b, 9, 3, c); r(13, 4 + b, 3, 3, c); r(10, 9 + b, 2, 4, c); },
-  roupaExtra(r, b) { r(10, 19 + b, 2, 11, "#1c2340"); r(19, 19 + b, 2, 11, "#1c2340"); r(15, 22 + b, 1, 6, "#c08658"); r(13, 24 + b, 5, 1, "#c08658"); },
-  rosto(r, b) { r(18, 11 + b, 1, 5, "#a86a4a"); r(15, 12 + b, 3, 1, "#2a1a10"); r(19, 12 + b, 2, 1, "#2a1a10"); } };
-const HAKARI = { id: "hakari", parado: "baixo", pele: "#efc6a0", peleS: "#cc9c76", olho: "#2a2a2a",
-  roupa: "#20263a", roupaS: "#141826", calca: "#20263a", sapato: "#e8e8e8",
-  cabelo(r, b) { const c = "#9aa0aa"; r(10, 7 + b, 11, 4, c); r(7, 10 + b, 4, 2, c); r(10, 11 + b, 2, 3, c); r(18, 6 + b, 3, 2, c); },
-  roupaExtra(r, b) { r(14, 19 + b, 4, 10, "#ececec"); r(14, 22 + b, 4, 1, "#d9b24a"); },
-  rosto(r, b) { r(15, 12 + b, 3, 1, "#2a2a2a"); r(19, 12 + b, 2, 1, "#2a2a2a"); r(18, 17 + b, 3, 1, "#a86a5a"); } };
-const NANAMI = { id: "nanami", parado: "baixo", pele: "#f1cba6", peleS: "#cfa27e", olho: "#3a3a3a",
-  roupa: "#d8c49a", roupaS: "#b8a478", calca: "#d8c49a", sapato: "#3a2a1a",
-  cabelo(r, b) { const c = "#e8c66a"; r(10, 7 + b, 11, 4, c); r(17, 10 + b, 4, 2, c); r(10, 11 + b, 2, 3, c); r(15, 7 + b, 1, 3, "#c9a64a"); },
-  roupaExtra: (r, b) => { TERNO("#3a5a9a", "#d9a440")(r, b); [21, 23, 25].forEach(y => r(15, y + b, 1, 1, "#5a3a1a")); },
-  rosto(r, b) { r(15, 12 + b, 6, 1, "#3a3a3a"); r(15, 13 + b, 2, 2, "#6fb59a"); r(19, 13 + b, 2, 2, "#6fb59a"); },
-  arma: (r, b) => { r(28, 9 + b, 2, 11, "#e8e0c8"); [11, 14, 17].forEach(y => r(28, y + b, 2, 1, "#a87a4a")); } };
-const MAKI = { id: "maki", parado: "baixo", pele: "#f1cba6", peleS: "#cfa27e", olho: "#3a2a18",
-  roupa: "#1c2340", roupaS: "#121731", calca: "#1c2340", sapato: "#222",
-  cabelo(r, b) { const c = "#2c4a3a"; r(10, 7 + b, 11, 4, c); r(6, 9 + b, 5, 3, c); r(17, 10 + b, 4, 1, c); r(10, 11 + b, 2, 3, c); },
-  roupaExtra: UNI_TOQUIO, rosto: OCULOS("#1a1a1a"), arma: LANCA };
-const MAHITO = { id: "mahito", parado: "baixo", pele: "#e8d6c8", peleS: "#c4ae9e", olho: "#5aa0d0",
-  roupa: "#3a3a4a", roupaS: "#262634", calca: "#2a2a38", sapato: "#1a1a22",
-  cabelo(r, b) { const c = "#7d8fa8"; r(10, 6 + b, 12, 5, c); r(8, 10 + b, 4, 9, c); r(18, 10 + b, 3, 3, c); r(12, 5 + b, 6, 1, "#9aaac0"); },
-  extra(r, b, pose) { if (pose === "baixo") { r(21, 21 + b, 1, 5, "#3a2a3a"); r(20, 23 + b, 3, 1, "#3a2a3a"); } },   // costuras no braço
-  roupaExtra(r, b) { r(13, 20 + b, 1, 8, "#5a5a6e"); r(12, 22 + b, 3, 1, "#5a5a6e"); r(12, 26 + b, 3, 1, "#5a5a6e"); r(17, 21 + b, 3, 1, "#5a5a6e"); },
-  rosto(r, b) { r(13, 10 + b, 1, 8, "#3a2a3a"); r(12, 12 + b, 3, 1, "#3a2a3a"); r(12, 15 + b, 3, 1, "#3a2a3a"); r(19, 13 + b, 1, 2, "#c0d0e0"); r(17, 17 + b, 4, 1, "#7a5a6a"); } };
-const CHOSO = { id: "choso", parado: "baixo", pele: "#eac4a2", peleS: "#c89c7a", olho: "#3a1a1a",
-  roupa: "#d8d2c8", roupaS: "#b8b0a4", calca: "#2a2830", sapato: "#1a1a1a",
-  cabelo(r, b) { const c = "#141418"; r(10, 7 + b, 11, 4, c); r(7, 5 + b, 4, 4, c); r(20, 4 + b, 3, 4, c); r(10, 11 + b, 2, 4, c); },
-  roupaExtra(r, b) { r(14, 19 + b, 4, 1, "#9a2030"); r(10, 26 + b, 11, 2, "#5a3a5a"); },
-  rosto(r, b) { r(15, 14 + b, 6, 1, "#5a2028"); r(15, 12 + b, 6, 1, "#00000033"); } };
-const YUKI = { id: "yuki", parado: "baixo", pele: "#f4d0ae", peleS: "#d4a886", olho: "#7a4a2a",
-  roupa: "#2a2a30", roupaS: "#1a1a20", calca: "#3a3a50", sapato: "#1a1a1a",
-  cabelo(r, b) { const c = "#f2d26a"; r(10, 6 + b, 12, 5, c); r(8, 9 + b, 4, 14, c); r(18, 10 + b, 3, 3, c); r(12, 6 + b, 5, 1, "#fff0a8"); },
-  roupaExtra(r, b) { r(14, 19 + b, 4, 3, "#f4d0ae"); r(10, 25 + b, 11, 1, "#d9b24a"); },
-  rosto(r, b) { r(18, 17 + b, 2, 1, "#c0605a"); } };
-const KENJAKU = { id: "kenjaku", parado: "baixo", pele: "#f0cba8", peleS: "#cfa27e", olho: "#2a2018",
-  roupa: "#2a2030", roupaS: "#18121e", calca: "#2a2030", sapato: "#5a4a3a",
+// ---------- PEÇAS PRONTAS ----------
+// cabelo básico: cúpula + parte de trás + franja com pontas [x, y da ponta]
+function cabeloBase(d, cor, o = {}) {
+  const nuca = o.nuca || 23;
+  d.corte(o.corte || 12); d.elip(24, 16, 10.5, 9.5, cor); d.corte(99);   // topo
+  d.poli([[13.5, 13], [21, 9], [20, 17], [18.5, nuca], [15, nuca], [13.3, 19]], cor);   // trás (atrás da orelha)
+  if (o.pontas) {
+    const t = o.pontas.slice().sort((a, b) => b[0] - a[0]), pts = [[19, 9], [32, 8.5], [35.5, 12]];
+    t.forEach(([x, y], k) => { pts.push([x + 1.6, y]); pts.push([x - 1, y]); if (k < t.length - 1) pts.push([(x + t[k + 1][0]) / 2, o.vale || 13.5]); });
+    pts.push([20, 14]);
+    d.poli(pts, cor);
+  }
+  if (o.costeleta !== false) d.poli([[20, 13], [23, 13], [22.5, 20], [21, 22], [20.5, 18]], cor);   // costeleta na frente da orelha
+}
+const espetos = (d, cor, lista) => lista.forEach(([a, b, c]) => d.tri(a, b, c, cor));
+// roupas
+const golaAlta = (cor) => d => d.poli([[19.5, 27], [29.5, 27], [31.5, 33], [18, 33]], cor);
+const botoes = (cor, x = 26, ys = [36, 40, 44]) => d => ys.forEach(y => d.px(x, y, cor, true));
+const ziper = (cor, x = 26) => d => d.ret(x, 33, 1, 13, cor, true);
+const saia = cor => d => { d.poli([[15, 43], [34, 43], [37.5, 52], [12, 52]], tom(cor, 14)); [17, 22, 27, 32].forEach(x => d.linha(x + 1, 44, x + (x - 24) * .25, 51.5, .5, tom(cor, -30), true)); };   // saia com pregas
+const kimono = (pele, faixa, gola = "#ffffff") => d => {
+  d.poli([[21, 30], [29, 30], [25, 38]], pele);                       // decote em V
+  d.linha(21, 30, 25.5, 38.5, .6, gola, true); d.linha(29, 30, 25.5, 38.5, .6, tom(gola, -40), true);
+  d.ret(14, 40, 21, 4, faixa);                                         // faixa na cintura
+};
+const terno = (camisa, gravata, padrao) => d => {
+  d.poli([[21.5, 30], [29.5, 30], [27.5, 46], [23.5, 46]], camisa);    // camisa
+  d.poli([[24.5, 31], [26.5, 31], [27, 41], [25.5, 43.5], [24, 41]], gravata);
+  if (padrao) [[25, 34], [26, 37], [25, 40]].forEach(([x, y]) => d.px(x, y, padrao, true));
+  d.linha(21.5, 30, 23.5, 40, .6, "#000000", true); d.linha(29.5, 30, 27.5, 40, .6, "#000000", true);   // lapelas
+};
+const oculos = cor => d => { d.ret(27, 17, 6, 1, cor, true); d.ret(32, 18, 1, 3, cor, true); d.ret(28, 22, 4, 1, tom(cor, 60), true); d.ret(20, 17, 4, 1, cor, true); d.ret(24, 18, 3, 1, cor, true); d.ret(20, 22, 3, 1, tom(cor, 60), true); };
+// armas (aparecem no soco, saindo do punho em ~(44,34))
+const katana = (lamina = "#dfe7f0") => d => { d.linha(44.5, 33, 46, 6, 1, lamina); d.ret(42, 31, 6, 1, "#d9b24a"); d.linha(44.5, 36, 44.5, 38, 1, "#3a2a2a"); };
+const bainhaCostas = (cor = "#2a2030") => d => { d.linha(11, 27, 31, 50, 1.4, cor); d.linha(8, 23, 11, 27, 1.2, "#d9cfb8"); };
+
+// ---------- OS 30 PERSONAGENS ----------
+const YUJI = { id: "yuji", nome: "YUJI DE NATAL", parado: "baixo",
+  pele: "#f2c49c", olho: "#6a3a22", cabeloCor: "#f28ca0", roupa: "#27305e", calca: "#1c2242", sapato: "#e3243b",
+  cabelo(d) {
+    const c = this.cabeloCor;
+    d.poli([[13.5, 13], [21, 10], [20, 17], [18.5, 22], [15, 22], [13.3, 18]], "#5a3428");     // nuca raspada escura
+    cabeloBase(d, c, { pontas: [[35, 18], [32, 16.5], [29, 18], [26, 16.5], [23, 17]], costeleta: false, nuca: 14, vale: 14.5 });
+    // gorro de Natal
+    d.poli([[14, 11], [34, 10], [31, 3], [24, 0.5], [17, 2]], "#d42035");
+    d.poli([[17, 2], [24, .5], [15, 1.5], [9, 6], [11.5, 7.5]], "#d42035");
+    d.elip(8.5, 7, 2.8, 2.8, "#ffffff");
+    d.poli([[13, 9.5], [35, 8.5], [35.5, 12], [13, 13]], "#f4f4f4");
+  },
+  veste(d) {
+    d.poli([[16, 30], [24, 33], [32, 30], [31, 34], [24, 36.5], [17, 34]], "#e3243b");   // capuz vermelho
+    ziper("#c9cfe0")(d);
+    d.ret(15, 44, 20, 3, "#f4f4f4");                                                     // barra de pelinho
+  } };
+
+const GOJO = { id: "gojo", nome: "GOJO", parado: "bolso", olhos: "nenhum",
+  pele: "#f7d6b8", olho: "#3b6fd8", cabeloCor: "#eef3ff", roupa: "#171d36", calca: "#141a2c", sapato: "#0c0c10",
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { costeleta: false, nuca: 21, corte: 16 });
+    espetos(d, c, [[[14, 14], [19, 9], [9, 4]], [[17, 10], [22, 7], [15, 0]], [[21, 8], [27, 7], [23, 0]],
+      [[25, 7], [31, 9], [31, 0]], [[29, 8], [34, 12], [38, 3]], [[32, 11], [35, 15], [41, 9]]]);
+    // venda preta (com o cabelo caindo por cima)
+    d.poli([[16, 16], [35.5, 15.5], [35.5, 20.5], [16, 21]], "#121218");
+    d.poli([[13, 16], [17, 16], [16, 21], [11, 24], [10.5, 22]], "#121218");          // nó e pontas
+    espetos(d, c, [[[25, 14], [29, 14], [27, 18]], [[29, 14], [33, 14], [31.5, 17.5]], [[21, 14], [25, 14], [22.5, 17]]]);
+    d.ret(28, 24, 3, 1, "#c9917a", true);                                              // boca
+  },
+  veste: d => { golaAlta("#0e1224")(d); ziper("#3a4678")(d); } };
+
+const SUKUNA = { id: "sukuna", parado: "baixo", olhos: "bravo",
+  pele: "#f2c49c", olho: "#d01a2e", cabeloCor: "#f396a6", roupa: "#ebe6da", calca: "#d6d0c2", sapato: "#3a2a1a", mangaLarga: true,
+  cabelo(d) {
+    const c = this.cabeloCor;
+    d.poli([[13.5, 13], [21, 10], [20, 17], [18.5, 22], [15, 22], [13.3, 18]], "#5a3428");
+    d.corte(13); d.elip(24, 15, 10.5, 9, c); d.corte(99);
+    espetos(d, c, [[[14, 13], [20, 8], [8, 6]], [[17, 9], [23, 7], [12, 1]], [[21, 8], [28, 7], [19, 0]],
+      [[26, 7], [32, 10], [28, 1]], [[30, 9], [34, 13], [36, 5]]]);
+  },
+  rosto(d) {
+    const K = "#1a1220", R = "#d01a2e";
+    d.ret(28, 23, 4, 1, K, true); d.ret(21, 23, 3, 1, K, true);                          // marcas embaixo dos olhos
+    d.px(29, 23, R, true); d.px(22, 23, R, true);                                          // olhos extras
+    d.ret(25, 13, 5, 1, K, true); d.ret(26, 12, 3, 1, K, true);                          // marca na testa
+    d.ret(28, 25, 5, 1, "#5a1a22", true); d.px(29, 25, "#ffffff", true); d.px(31, 25, "#ffffff", true);   // sorriso
+  },
+  veste: kimono("#f2c49c", "#26232a") };
+
+const YUTA = { id: "yuta", parado: "baixo",
+  pele: "#f1d0b2", olho: "#2b2b44", cabeloCor: "#1b1b24", roupa: "#e9edf4", calca: "#dfe4ee", sapato: "#20202a",
+  costas: bainhaCostas(),
+  cabelo(d) { cabeloBase(d, this.cabeloCor, { pontas: [[35, 18], [32, 20], [29, 17], [26, 19], [23, 16]], nuca: 25 });
+    espetos(d, this.cabeloCor, [[[14, 12], [18, 9], [11, 8]], [[13.5, 18], [15, 14], [10, 19]]]); },
+  rosto(d) { d.ret(28, 22, 3, 1, "#b88f90", true); d.ret(21, 22, 2, 1, "#b88f90", true); },   // olheiras
+  veste: d => { golaAlta("#cfd5e2")(d); botoes("#aab2c4")(d); },
+  arma: katana() };
+
+const TOJI = { id: "toji", parado: "baixo", olhos: "fino", largo: 1,
+  pele: "#eec09a", olho: "#3d8a52", cabeloCor: "#16161b", roupa: "#1f1f27", calca: "#dcdcd2", sapato: "#26262c", manga: "#eec09a",
+  cabelo(d) { cabeloBase(d, this.cabeloCor, { pontas: [[33, 15], [30, 17], [27, 14], [24, 16]], nuca: 22 });
+    espetos(d, this.cabeloCor, [[[15, 11], [20, 8], [12, 7]]]); },
+  rosto(d) { d.ret(32, 24, 1, 2, "#b0705a", true); d.px(33, 25, "#b0705a", true); d.ret(28, 25, 3, 1, "#a8706a", true); },   // cicatriz na boca
+  veste(d) { d.ret(20, 35, 10, 1, "#15151b", true); d.ret(25, 36, 1, 6, "#15151b", true); d.ret(15, 44, 20, 3, "#4a4048"); },   // peitoral + cinto
+  arma: d => { d.linha(44.5, 31, 46, 17, 1, "#c9cad8"); d.ret(42, 31, 5, 1, "#8a8f98"); d.linha(46, 17, 46.5, 14, .6, "#ffffff"); } };
+
+const GETO = { id: "geto", parado: "baixo", olhos: "fino", mangaLarga: true,
+  pele: "#f0caa8", olho: "#2a2018", cabeloCor: "#16161b", roupa: "#1e1e27", calca: "#1e1e27", sapato: "#5a4a3a",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { nuca: 22 });
+    d.elip(17, 8, 4.5, 4, c); d.ret(17, 10, 3, 1, "#3a3a46");                           // coque
+    d.poli([[29, 9], [34, 10], [34.5, 25], [32.5, 27], [31.5, 19], [29, 13]], c);        // franja comprida
+    d.elip(19.5, 25, 1.6, 1.6, "#d9b24a"); d.px(19, 24, "#3a2a10", true);                // alargador
+  },
+  veste: d => d.poli([[15.5, 31], [20.5, 31], [34, 45], [29.5, 47.5]], "#8a7a4a") };   // manto de monge (kesa)
+
+const TODO = { id: "todo", parado: "baixo", olhos: "bravo", largo: 2,
+  pele: "#dfa678", olho: "#2a1a10", cabeloCor: "#2a2420", roupa: "#1d2442", calca: "#1d2442", sapato: "#222228",
+  cabelo(d) { const c = this.cabeloCor;
+    d.corte(13); d.elip(24, 16, 10, 9, c); d.corte(99);
+    d.poli([[13.5, 12], [20, 9], [19, 17], [17.5, 21], [14.5, 21], [13.3, 17]], c);
+    d.elip(21, 5, 3.5, 3, c); d.ret(20, 7, 3, 1, "#b02a2a");                             // coquinho
+  },
+  rosto(d) { d.ret(30, 15, 1, 9, "#a8664a", true); },                                    // cicatriz no olho
+  veste(d) { d.poli([[21, 31], [30, 31], [30, 46], [21.5, 46]], "#dfa678");               // peito de fora (jaqueta aberta)
+    d.ret(23, 37, 6, 1, "#b8805a", true); d.ret(25, 38, 1, 6, "#b8805a", true); d.ret(23, 41, 6, 1, "#b8805a", true); } };
+
+const HAKARI = { id: "hakari", parado: "baixo", olhos: "fino",
+  pele: "#efc6a0", olho: "#2a2a2a", cabeloCor: "#a6acb8", roupa: "#1f2539", calca: "#1f2539", sapato: "#ececec",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { costeleta: true, nuca: 23 });
+    d.poli([[20, 9], [30, 6], [37, 9], [35, 12], [28, 10], [22, 12]], c);                // topete
+    d.poli([[13.5, 16], [16, 22], [11, 27], [10, 25]], c);                                // rabinho
+    d.px(20, 24, "#d9b24a"); d.px(20, 25, "#d9b24a");                                     // brinco
+  },
+  rosto(d) { d.ret(28, 25, 3, 1, "#a86a5a", true); d.px(31, 24, "#a86a5a", true); },      // sorriso de lado
+  veste(d) { d.poli([[21, 30], [29, 30], [28, 46], [22, 46]], "#ececec"); d.ret(23, 33, 4, 1, "#d9b24a", true); } };
+
+const NANAMI = { id: "nanami", parado: "baixo", olhos: "nenhum",
+  pele: "#f1cba6", olho: "#2f4f3f", cabeloCor: "#e9c46a", roupa: "#d6c296", calca: "#d6c296", sapato: "#3a2a1a",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[35, 14], [32, 15], [29, 14]], nuca: 22 });
+    d.ret(23, 9, 1, 4, tom(c, -50), true);                                                // risca do cabelo
+  },
+  rosto(d) {   // óculos-máscara verde
+    d.poli([[19, 17], [35, 16.5], [35, 21], [19, 21.5]], "#3a3a3a");
+    d.ret(27, 17.5, 5, 3, "#6fc2a2", true); d.ret(20, 18, 4, 2, "#6fc2a2", true); d.px(28, 18, "#d8fff0", true);
+    [21, 25, 29, 33].forEach(x => d.px(x, 21, "#d9b24a", true));
+    d.ret(28, 25, 3, 1, "#a8806a", true);
+  },
+  veste: terno("#3a5a9a", "#d9a440", "#5a3a1a"),
+  arma: d => { d.linha(44.5, 31, 45.5, 15, 1.7, "#e8e2cc"); [28, 24, 20].forEach(y => d.px(45, y, "#a87a4a", true)); } };
+
+const MAKI = { id: "maki", parado: "baixo",
+  pele: "#f1cba6", olho: "#4a3418", cabeloCor: "#2f5442", roupa: "#1d2340", calca: "#1d2340", sapato: "#222228",
+  costas: d => { d.linha(8, 20, 34, 56, .9, "#5a4030"); d.tri([5, 14], [9, 17], [7, 22], "#dfe6ef"); },
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[34, 15], [31, 16], [28, 15], [25, 16]], nuca: 22 });
+    d.poli([[15, 11], [12, 12], [6, 22], [8, 27], [12, 20]], c); d.ret(13, 11, 2, 2, "#c02a3a");   // rabo de cavalo
+  },
+  rosto: oculos("#1a1a1a"),
+  veste: d => { golaAlta("#141a30")(d); botoes("#d9b24a")(d); },
+  arma: d => { d.linha(44.5, 44, 44.5, 6, .9, "#5a4030"); d.tri([43, 7], [46, 7], [44.5, 0], "#dfe6ef"); } };
+
+const MAHITO = { id: "mahito", parado: "baixo",
+  pele: "#e6d4c6", olho: "#6aaee0", cabeloCor: "#7f93ad", roupa: "#3b3b4c", calca: "#2b2b3a", sapato: "#1a1a22",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[33, 14], [30, 16]], nuca: 30, costeleta: false });
+    d.poli([[13, 14], [19, 12], [20, 26], [16, 33], [12, 31]], c);                       // cabelo comprido atrás
+    d.poli([[30, 10], [34, 11], [34, 20], [32, 23], [31, 16]], c);                        // mecha da frente
+  },
+  rosto(d) { const K = "#4a3040";
+    d.ret(26, 12, 1, 16, K, true); [14, 17, 20, 23, 26].forEach(y => d.ret(25, y, 3, 1, K, true));   // costura no rosto
+    d.ret(28, 19, 2, 2, "#b9c7d8", true);                                                 // olho de outra cor
+    d.ret(29, 25, 3, 1, "#7a5a6a", true);
+  },
+  veste(d) { d.ret(17, 34, 6, 5, "#50506a"); d.ret(27, 39, 6, 5, "#45455a");
+    d.ret(23, 33, 1, 12, "#1e1e28", true); [35, 38, 41].forEach(y => d.ret(22, y, 3, 1, "#1e1e28", true)); } };
+
+const CHOSO = { id: "choso", parado: "baixo", olhos: "fino",
+  pele: "#e9c3a1", olho: "#3d1c1c", cabeloCor: "#16161b", roupa: "#d9d3c9", calca: "#2a2830", sapato: "#1a1a1a",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[33, 14], [30, 15], [27, 14]], nuca: 23 });
+    espetos(d, c, [[[14, 10], [19, 8], [10, 0]], [[26, 7], [31, 8], [32, -1]]]);        // os dois "chifrinhos" de cabelo
+    d.ret(13, 6, 3, 2, "#c9c0b0"); d.ret(28, 4, 3, 2, "#c9c0b0");
+  },
+  rosto(d) { d.ret(20, 21, 16, 1, "#7a2030", true); d.px(34, 22, "#7a2030", true); },                                    // faixa de sangue no nariz
+  veste(d) { d.poli([[15, 31], [21, 31], [21, 47], [17, 47]], "#5a3a5a"); d.poli([[29, 31], [34, 31], [32, 47], [29, 47]], "#5a3a5a"); d.ret(21, 31, 8, 2, "#9a2030"); } };
+
+const YUKI = { id: "yuki", parado: "baixo",
+  pele: "#f4d0ae", olho: "#7a4a2a", cabeloCor: "#f2d36c", roupa: "#26262e", calca: "#3a3a52", sapato: "#1a1a1a",
+  cabelo(d) { const c = this.cabeloCor;
+    d.poli([[13, 12], [20, 10], [21, 30], [17, 42], [10, 40], [11, 26]], c);              // cabelo longo atrás
+    cabeloBase(d, c, { pontas: [[35, 16], [32, 14], [29, 15]], nuca: 26 });
+    d.poli([[31, 10], [35, 12], [35.5, 26], [33.5, 29], [32, 20]], c);
+  },
+  rosto(d) { d.ret(29, 25, 2, 1, "#c0605a", true); },
+  veste(d) { d.poli([[21, 30], [29, 30], [25, 36]], "#f4d0ae"); d.ret(15, 44, 20, 2, "#d9b24a"); ziper("#55555e", 25)(d); } };
+
+const KENJAKU = { id: "kenjaku", parado: "baixo", olhos: "fino", mangaLarga: true,
+  pele: "#f0caa8", olho: "#2a2018", cabeloCor: "#16161b", roupa: "#2a2030", calca: "#2a2030", sapato: "#5a4a3a",
   cabelo: GETO.cabelo,
-  roupaExtra(r, b) { for (let i = 0; i < 10; i++) r(11 + i, 19 + b + i, 2, 1, "#c9b07a"); },
-  rosto(r, b) { r(12, 10 + b, 9, 1, "#5a3a3a"); [13, 15, 17, 19].forEach(x => r(x, 9 + b, 1, 3, "#5a3a3a")); r(16, 13 + b, 2, 1, "#2a2018"); r(19, 13 + b, 2, 1, "#2a2018"); } };
-const JOGO = { id: "jogo", parado: "baixo", pele: "#e8dcc0", peleS: "#c4b494", olho: "#111",
-  roupa: "#c9a45a", roupaS: "#9a7a3a", calca: "#c9a45a", sapato: "#3a2a1a",
-  cabelo(r, b) { r(12, 4 + b, 8, 5, "#3a2a24"); r(13, 3 + b, 6, 1, "#3a2a24"); r(14, 2 + b, 4, 1, "#3a2a24"); r(14, 1 + b, 4, 2, "#ff7a2a"); r(15, 0 + b, 2, 1, "#ffd66b"); r(13, 6 + b, 1, 2, "#ff7a2a"); },
-  roupaExtra(r, b) { r(10, 25 + b, 11, 2, "#b02a2a"); r(14, 19 + b, 4, 2, "#e8dcc0"); },
-  rosto(r, b) { r(15, 12 + b, 6, 4, "#e8dcc0"); r(16, 12 + b, 4, 3, "#ffffff"); r(18, 13 + b, 1, 1, "#111"); r(16, 17 + b, 4, 1, "#3a2a24"); r(16, 16 + b, 1, 1, "#3a2a24"); } };
-const HANAMI = { id: "hanami", parado: "baixo", pele: "#d8d8d0", peleS: "#a8a8a0", olho: "#d8d8d0",
-  roupa: "#ece8dc", roupaS: "#c8c2b4", calca: "#ece8dc", sapato: "#8a8a80",
-  cabelo(r, b) { r(11, 8 + b, 10, 2, "#d8d8d0"); r(13, 9 + b, 6, 1, "#6a6a62"); },
-  roupaExtra(r, b) { r(10, 24 + b, 11, 2, "#3a3a3a"); r(8, 21 + b, 2, 6, "#5a7a3a"); },
-  rosto(r, b) {
-    r(15, 12 + b, 6, 4, "#d8d8d0"); r(16, 15 + b, 1, 2, "#3a3a3a"); r(19, 15 + b, 1, 2, "#3a3a3a");
-    [[18, 12], [19, 11], [20, 10], [21, 9], [22, 8]].forEach(([x, y]) => r(x, y + b, 1, 1, "#7a5a3a")); r(22, 7 + b, 2, 1, "#5aa050"); r(23, 8 + b, 1, 1, "#5aa050");
-    [[16, 12], [16, 11], [15, 10], [15, 9]].forEach(([x, y]) => r(x, y + b, 1, 1, "#7a5a3a")); r(14, 8 + b, 2, 1, "#5aa050"); } };
-const MEGUMI = { id: "megumi", parado: "baixo", pele: "#f2cdac", peleS: "#cfa684", olho: "#2a3a5a",
-  roupa: "#1c2340", roupaS: "#121731", calca: "#1c2340", sapato: "#222",
-  cabelo(r, b) { const c = "#141420"; r(10, 5 + b, 12, 6, c); [[9, 3, 3], [12, 2, 3], [15, 1, 4], [18, 2, 3], [21, 4, 3]].forEach(([x, y, h]) => r(x, y + b, 2, h, c)); r(22, 7 + b, 2, 2, c); r(9, 8 + b, 2, 6, c); },
-  roupaExtra: UNI_TOQUIO, rosto: nada };
-const NOBARA = { id: "nobara", parado: "baixo", pele: "#f4d0ae", peleS: "#d4a886", olho: "#6a3a1a",
-  roupa: "#1c2340", roupaS: "#121731", calca: "#1a1a22", sapato: "#3a2a1a",
-  cabelo(r, b) { const c = "#e2793a"; r(10, 7 + b, 11, 4, c); r(10, 10 + b, 2, 8, c); r(16, 10 + b, 5, 2, c); r(20, 10 + b, 1, 5, c); },
-  roupaExtra: (r, b) => { UNI_TOQUIO(r, b); SAIA("#1c2340")(r, b); },
-  rosto: nada, arma: (r, b) => { r(28, 13 + b, 1, 8, "#7a5a3a"); r(26, 10 + b, 6, 4, "#8a8f98"); r(26, 10 + b, 6, 1, "#c9ced8"); } };
-const PANDA = { id: "panda", parado: "baixo", pele: "#f4f4f0", peleS: "#d0d0c8", olho: "#fff", mao: "#1e1e22",
-  roupa: "#1e1e22", roupaS: "#141418", calca: "#1e1e22", sapato: "#1e1e22",
-  cabelo(r, b) { r(10, 6 + b, 3, 3, "#1e1e22"); r(18, 6 + b, 3, 3, "#1e1e22"); },
-  roupaExtra(r, b) { r(12, 21 + b, 8, 8, "#f4f4f0"); },
-  rosto(r, b) { r(15, 12 + b, 3, 3, "#1e1e22"); r(18, 12 + b, 3, 3, "#1e1e22"); r(16, 13 + b, 1, 1, "#fff"); r(19, 13 + b, 1, 1, "#fff"); r(17, 16 + b, 3, 1, "#1e1e22"); } };
-const INUMAKI = { id: "inumaki", parado: "baixo", pele: "#f4d6b8", peleS: "#d4ae8e", olho: "#7a5ab0",
-  roupa: "#1c2340", roupaS: "#121731", calca: "#1c2340", sapato: "#222",
-  cabelo(r, b) { const c = "#e8e0c8"; r(10, 6 + b, 12, 5, c); r(11, 4 + b, 2, 2, c); r(15, 4 + b, 3, 2, c); r(19, 5 + b, 2, 2, c); r(10, 11 + b, 2, 3, c); },
-  roupaExtra: UNI_TOQUIO,
-  rosto(r, b) { r(12, 16 + b, 9, 3, "#1c2340"); r(16, 16 + b, 1, 3, "#d9b24a"); } };
-const MIWA = { id: "miwa", parado: "baixo", pele: "#f4d0ae", peleS: "#d4a886", olho: "#2a4a8a",
-  roupa: "#22232e", roupaS: "#16161e", calca: "#1a1a22", sapato: "#3a2a1a",
-  cabelo(r, b) { const c = "#4a7ad0"; r(10, 6 + b, 12, 5, c); r(8, 10 + b, 4, 14, c); r(17, 10 + b, 4, 2, c); r(12, 6 + b, 5, 1, "#7aa0e8"); },
-  roupaExtra: (r, b) => { r(14, 19 + b, 3, 3, "#f0f0f0"); SAIA("#22232e")(r, b); }, rosto: nada, arma: ESPADA() };
-const MAI = { id: "mai", parado: "baixo", pele: "#f4d0ae", peleS: "#d4a886", olho: "#2a2a2a",
-  roupa: "#22232e", roupaS: "#16161e", calca: "#1a1a22", sapato: "#3a2a1a",
-  cabelo(r, b) { const c = "#141420"; r(10, 7 + b, 11, 4, c); r(19, 10 + b, 2, 8, c); r(10, 10 + b, 2, 5, c); r(16, 10 + b, 3, 1, c); },
-  roupaExtra: (r, b) => { r(14, 19 + b, 3, 2, "#f0f0f0"); SAIA("#22232e")(r, b); }, rosto: nada,
-  arma: (r, b) => { r(29, 19 + b, 3, 2, "#3a3a44"); r(28, 21 + b, 2, 2, "#5a4030"); } };
-const MOMO = { id: "momo", parado: "baixo", pele: "#f6d6b6", peleS: "#d6ae8e", olho: "#5a3a2a",
-  roupa: "#2a2238", roupaS: "#1a1424", calca: "#1a1a22", sapato: "#5a3a2a",
-  cabelo(r, b) { const c = "#f0d070"; r(10, 7 + b, 11, 4, c); r(6, 10 + b, 4, 7, c); r(17, 10 + b, 4, 2, c); r(10, 11 + b, 2, 3, c); },
-  roupaExtra: (r, b) => { r(14, 19 + b, 3, 2, "#e8c0d8"); SAIA("#2a2238")(r, b); }, rosto: nada,
-  arma: (r, b) => { r(29, 10 + b, 1, 14, "#8a6a40"); r(28, 23 + b, 3, 5, "#d9b24a"); } };
-const KAMO = { id: "kamo", parado: "baixo", pele: "#f1cba6", peleS: "#cfa27e", olho: "#2a2018",
-  roupa: "#2a2440", roupaS: "#1a162a", calca: "#2a2440", sapato: "#1a1a1a",
-  cabelo(r, b) { const c = "#141418"; r(10, 7 + b, 11, 4, c); r(7, 8 + b, 4, 2, c); r(10, 11 + b, 2, 3, c); },
-  roupaExtra(r, b) { r(13, 19 + b, 5, 2, "#ecebe4"); r(10, 25 + b, 11, 1, "#9a2030"); },
-  rosto(r, b) { r(16, 13 + b, 2, 1, "#2a2018"); r(19, 13 + b, 2, 1, "#2a2018"); r(16, 15 + b, 1, 2, "#b02030"); r(19, 15 + b, 1, 2, "#b02030"); } };
-const MECHAMARU = { id: "mechamaru", parado: "baixo", pele: "#9aa4b4", peleS: "#6c7688", olho: "#ff3048", mao: "#6c7688",
-  roupa: "#7a8496", roupaS: "#5a6478", calca: "#5a6478", sapato: "#3a4250",
-  cabelo(r, b) { r(10, 7 + b, 12, 3, "#6c7688"); r(12, 4 + b, 1, 3, "#3a4250"); r(19, 4 + b, 1, 3, "#3a4250"); r(12, 3 + b, 1, 1, "#ff3048"); r(19, 3 + b, 1, 1, "#ff3048"); },
-  roupaExtra(r, b) { r(14, 22 + b, 3, 3, "#4ab0ff"); r(10, 24 + b, 11, 1, "#3a4250"); r(12, 19 + b, 1, 10, "#9aa4b4"); },
-  rosto(r, b) { r(13, 12 + b, 8, 3, "#1a1e28"); r(18, 13 + b, 2, 1, "#ff3048"); r(15, 17 + b, 5, 1, "#3a4250"); },
-  arma: (r, b) => { r(28, 19 + b, 4, 5, "#3a4250"); r(31, 20 + b, 1, 3, "#4ab0ff"); } };
-const IJICHI = { id: "ijichi", parado: "baixo", pele: "#f1cba6", peleS: "#cfa27e", olho: "#3a3a3a",
-  roupa: "#1e1e26", roupaS: "#121218", calca: "#1e1e26", sapato: "#111",
-  cabelo(r, b) { const c = "#1a1a22"; r(10, 7 + b, 11, 4, c); r(16, 10 + b, 5, 1, c); r(10, 11 + b, 2, 3, c); r(14, 7 + b, 1, 3, "#33333d"); },
-  roupaExtra: TERNO("#f0f0f0", "#3a3a5a"), rosto: OCULOS("#2a2a2a") };
-const YAGA = { id: "yaga", parado: "baixo", pele: "#e2b088", peleS: "#c08c66", olho: "#111",
-  roupa: "#2a2a30", roupaS: "#1a1a20", calca: "#2a2a30", sapato: "#111",
-  cabelo(r, b) { r(11, 8 + b, 10, 2, "#2a2420"); r(11, 9 + b, 1, 3, "#2a2420"); },
-  roupaExtra(r, b) { r(14, 19 + b, 4, 3, "#4a4a56"); },
-  rosto(r, b) { OCULOS_ESCUROS(r, b); r(15, 17 + b, 6, 2, "#2a2420"); r(16, 16 + b, 4, 1, "#2a2420"); } };
-const KUSAKABE = { id: "kusakabe", parado: "baixo", pele: "#e8bf98", peleS: "#c49870", olho: "#2a2a2a",
-  roupa: "#2c2c34", roupaS: "#1c1c22", calca: "#2c2c34", sapato: "#111",
-  cabelo(r, b) { const c = "#1a1a1e"; r(10, 7 + b, 11, 3, c); r(10, 10 + b, 2, 3, c); },
-  roupaExtra: TERNO("#e8e8e8", "#2c2c34"),
-  rosto(r, b) { r(16, 17 + b, 5, 2, "#00000022"); r(15, 12 + b, 3, 1, "#2a2a2a"); r(19, 12 + b, 2, 1, "#2a2a2a"); }, arma: ESPADA() };
-const URAUME = { id: "uraume", parado: "baixo", pele: "#f4dcc6", peleS: "#d4b8a0", olho: "#7a6aa0",
-  roupa: "#f0eee8", roupaS: "#cfcac0", calca: "#f0eee8", sapato: "#8a8a8a",
-  cabelo(r, b) { const c = "#f0f0f6"; r(10, 7 + b, 11, 4, c); r(10, 10 + b, 2, 7, c); r(16, 10 + b, 5, 2, c); r(19, 10 + b, 2, 4, c); },
-  roupaExtra: KIMONO("#9ad0ff"), rosto: nada };
-const JUNPEI = { id: "junpei", parado: "baixo", pele: "#f1cba6", peleS: "#cfa27e", olho: "#3a2a2a",
-  roupa: "#1a1a24", roupaS: "#101018", calca: "#1a1a24", sapato: "#222",
-  cabelo(r, b) { const c = "#2a2028"; r(10, 7 + b, 11, 4, c); r(17, 10 + b, 4, 6, c); r(10, 11 + b, 2, 4, c); },
-  roupaExtra: UNI_TOQUIO, rosto: nada };
+  rosto(d) { d.ret(21, 13, 10, 1, "#6a3a3a", true); [22, 24, 26, 28, 30].forEach(x => d.ret(x, 12, 1, 3, "#6a3a3a", true)); d.ret(28, 25, 3, 1, "#a86a5a", true); },
+  veste: d => d.poli([[15.5, 31], [20.5, 31], [34, 45], [29.5, 47.5]], "#c9b07a") };
+
+const JOGO = { id: "jogo", parado: "baixo", olhos: "nenhum",
+  pele: "#e3d7bc", olho: "#111111", roupa: "#c9a45a", calca: "#c9a45a", sapato: "#3a2a1a", mangaLarga: true,
+  cabeca(d) {   // cabeça de vulcão com um olho só
+    d.poli([[15, 27], [34, 27], [35, 20], [31, 7], [28, 3], [20, 3], [17, 7], [14, 20]], this.pele);
+    d.elip(24, 3.5, 4.5, 1.6, "#3a2a24");
+    d.poli([[21, 3], [27, 3], [26, 0], [22, 0]], "#ff7a2a"); d.ret(23, 0, 2, 2, "#ffd66b");
+    d.elip(28.5, 15, 3.5, 3.5, "#ffffff", true); d.elip(29.5, 15, 1.6, 1.6, "#111111", true); d.px(30, 14, "#ffffff", true);
+    d.ret(23, 22, 11, 3, "#2a1a14", true); [24, 27, 30, 33].forEach(x => d.px(x, 22, "#f0e8d0", true));
+    d.ret(18, 12, 3, 5, "#3a2a24", true);
+  },
+  veste: d => { d.ret(14, 40, 21, 4, "#b02a2a"); d.poli([[21, 30], [29, 30], [25, 37]], "#e3d7bc"); } };
+
+const HANAMI = { id: "hanami", parado: "baixo", olhos: "nenhum", largo: 1, mangaLarga: true,
+  pele: "#d9d7cd", olho: "#d9d7cd", roupa: "#ece8dc", calca: "#ece8dc", sapato: "#8a8a80",
+  cabeca(d) {
+    d.elip(24, 16, 9.5, 10.5, this.pele); d.poli([[16, 20], [34, 17], [35, 22], [32, 26], [27, 29], [21, 28.5], [17, 25]], this.pele);
+    const K = "#2e2e2e";
+    d.ret(17, 9, 10, 1, K, true); d.ret(19, 12, 1, 5, K, true); d.ret(17, 23, 6, 1, K, true);   // desenhos pretos
+    d.ret(28, 24, 4, 2, "#3a3a3a", true); d.ret(28, 24, 4, 1, "#f0f0e8", true);
+    // galhos saindo dos olhos
+    d.linha(29, 19, 37, 12, .8, "#6b4f36"); d.linha(37, 12, 40, 11, .7, "#6b4f36"); d.elip(41, 10, 2, 1.6, "#5aa050");
+    d.linha(22, 19, 18, 8, .8, "#6b4f36"); d.elip(17.5, 6.5, 2, 1.6, "#5aa050");
+  },
+  veste(d) { d.ret(14, 40, 21, 4, "#3a3a3a"); d.poli([[15, 30], [22, 30], [20, 47], [15, 47]], "#5a7a3a"); } };
+
+const MEGUMI = { id: "megumi", parado: "baixo", olhos: "bravo",
+  pele: "#f2cdac", olho: "#24365a", cabeloCor: "#15151f", roupa: "#1d2340", calca: "#1d2340", sapato: "#222228",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[34, 16], [31, 17], [28, 15], [25, 16]], nuca: 23 });
+    espetos(d, c, [[[13, 15], [16, 10], [6, 9]], [[14, 11], [19, 8], [8, 2]], [[18, 9], [23, 7], [15, 0]], [[22, 8], [27, 7], [23, -1]],
+      [[26, 7], [31, 8], [31, 0]], [[29, 8], [34, 11], [38, 2]], [[32, 10], [35, 14], [42, 8]], [[13.5, 19], [15, 15], [8, 18]]]);
+  },
+  veste: d => { golaAlta("#141a30")(d); botoes("#d9b24a")(d); } };
+
+const NOBARA = { id: "nobara", parado: "baixo",
+  pele: "#f4d0ae", olho: "#6a3a1a", cabeloCor: "#d9773a", roupa: "#1d2340", calca: "#1a1a22", sapato: "#3a2a1a",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[34, 15], [31, 14], [28, 15]], nuca: 27 });
+    d.poli([[13, 14], [20, 12], [21, 28], [14, 28]], c);                                  // corte chanel
+    d.poli([[31, 10], [35, 12], [35.5, 26], [33, 27], [32, 19]], c);
+  },
+  rosto(d) { d.ret(29, 25, 2, 1, "#c0605a", true); },
+  veste: d => { golaAlta("#141a30")(d); botoes("#d9b24a")(d, 26, [36, 40]); saia("#1d2340")(d); },
+  arma: d => { d.linha(44.5, 38, 44.5, 24, .9, "#7a5a3a"); d.ret(41, 19, 8, 5, "#8a8f98"); } };
+
+const PANDA = { id: "panda", parado: "baixo", olhos: "nenhum", largo: 2,
+  pele: "#f4f4f0", olho: "#ffffff", mao: "#1f1f24", roupa: "#1f1f24", calca: "#1f1f24", sapato: "#1f1f24",
+  cabeca(d) {
+    d.elip(17, 9, 3.5, 3.5, "#1f1f24"); d.elip(30, 8, 3.5, 3.5, "#1f1f24");             // orelhas
+    d.elip(24.5, 17.5, 10.5, 10, this.pele);
+    d.elip(29.5, 19, 2.8, 2.4, "#1f1f24", true); d.elip(21.5, 19, 2.3, 2.4, "#1f1f24", true);   // manchas dos olhos
+    d.px(30, 18, "#ffffff", true); d.px(22, 18, "#ffffff", true);
+    d.elip(33, 22.5, 1.8, 1.2, "#1f1f24", true); d.ret(30, 25, 3, 1, "#1f1f24", true);
+  },
+  veste: d => d.elip(25, 40, 7, 6.5, "#f4f4f0") };
+
+const INUMAKI = { id: "inumaki", parado: "baixo",
+  pele: "#f4d6b8", olho: "#8c6ac0", cabeloCor: "#e9e2cc", roupa: "#1d2340", calca: "#1d2340", sapato: "#222228",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[34, 15], [31, 16], [28, 14], [25, 15]], nuca: 22 });
+    espetos(d, c, [[[14, 12], [19, 8], [10, 5]], [[19, 8], [25, 7], [17, 2]], [[25, 7], [31, 9], [29, 2]]]);
+    d.poli([[19.5, 23], [35.5, 22], [34, 31], [19, 31]], "#1d2340");                    // gola alta tampando a boca
+    d.ret(27, 23, 1, 8, "#d9b24a", true);
+  },
+  veste: d => { golaAlta("#141a30")(d); botoes("#d9b24a")(d); } };
+
+const MIWA = { id: "miwa", parado: "baixo",
+  pele: "#f4d0ae", olho: "#2a4a8a", cabeloCor: "#4b7bd2", roupa: "#22232e", calca: "#1a1a22", sapato: "#3a2a1a",
+  cabelo(d) { const c = this.cabeloCor;
+    d.poli([[13, 12], [20, 10], [21, 30], [18, 42], [11, 41], [11, 24]], c);
+    cabeloBase(d, c, { pontas: [[35, 17], [32, 17], [29, 17], [26, 17], [23, 16]], nuca: 28, vale: 15 });
+  },
+  rosto(d) { d.ret(29, 25, 2, 1, "#c0605a", true); },
+  veste: d => { d.poli([[21, 30], [29, 30], [25, 35]], "#f0f0f0"); d.ret(24, 32, 3, 2, "#4b7bd2"); saia("#22232e")(d); },
+  arma: katana() };
+
+const MAI = { id: "mai", parado: "baixo", olhos: "fino",
+  pele: "#f4d0ae", olho: "#2a2a2a", cabeloCor: "#16161f", roupa: "#22232e", calca: "#1a1a22", sapato: "#3a2a1a",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[33, 14], [30, 15], [27, 14]], nuca: 22 });
+    d.poli([[31, 10], [35.5, 12], [36, 32], [33.5, 34], [32, 22]], c);                    // mecha comprida na frente
+  },
+  rosto(d) { d.ret(29, 25, 2, 1, "#c0605a", true); },
+  veste: d => { d.poli([[21, 30], [29, 30], [25, 35]], "#f0f0f0"); saia("#22232e")(d); },
+  arma: d => { d.ret(43, 30, 5, 3, "#3a3a44"); d.ret(46, 29, 2, 1, "#3a3a44"); d.ret(43, 33, 2, 3, "#5a4030"); } };
+
+const MOMO = { id: "momo", parado: "baixo",
+  pele: "#f6d6b6", olho: "#5a3a2a", cabeloCor: "#f0d070", roupa: "#2b2339", calca: "#1a1a22", sapato: "#5a3a2a",
+  costas: d => { d.linha(9, 22, 33, 56, .9, "#8a6a40"); d.poli([[30, 50], [36, 56], [33, 62], [27, 58]], "#d9b24a"); },
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[34, 15], [31, 16], [28, 15], [25, 16]], nuca: 24 });
+    d.poli([[15, 14], [18, 18], [14, 34], [10, 36], [11, 26]], c); d.ret(15, 14, 3, 2, "#e86aa0");   // maria-chiquinha
+  },
+  rosto(d) { d.ret(29, 25, 2, 1, "#c0605a", true); },
+  veste: d => { d.poli([[21, 30], [29, 30], [25, 35]], "#e8c0d8"); saia("#2b2339")(d); },
+  arma: d => { d.linha(44.5, 46, 44.5, 10, .9, "#8a6a40"); d.poli([[42, 46], [47, 46], [48, 53], [41, 53]], "#d9b24a"); } };
+
+const KAMO = { id: "kamo", parado: "baixo", olhos: "fechado", mangaLarga: true,
+  pele: "#f1cba6", olho: "#2a2018", cabeloCor: "#16161b", roupa: "#4a3a6a", calca: "#2a2440", sapato: "#1a1a1a",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[33, 14], [30, 13], [27, 14]], nuca: 24 });
+    d.poli([[14, 16], [17, 20], [12, 30], [9, 28]], c); d.ret(14, 18, 3, 2, "#ecebe4");    // cabelo preso
+  },
+  rosto(d) { d.ret(29, 25, 2, 1, "#a86a5a", true); },
+  veste: d => { d.poli([[20, 30], [30, 30], [26, 37], [24, 37]], "#ecebe4"); d.ret(14, 40, 21, 3, "#9a2030"); } };
+
+const MECHAMARU = { id: "mechamaru", parado: "baixo", olhos: "nenhum", largo: 2,
+  pele: "#9aa4b4", olho: "#ff3048", mao: "#6c7688", roupa: "#7a8496", calca: "#5a6478", sapato: "#3a4250",
+  cabeca(d) {
+    d.linha(18, 9, 16, 2, .7, "#3a4250"); d.linha(29, 9, 31, 2, .7, "#3a4250"); d.px(16, 1, "#ff3048"); d.px(31, 1, "#ff3048");   // antenas
+    d.poli([[15, 10], [19, 7], [30, 7], [34, 10], [35, 25], [31, 28], [18, 28], [14, 24]], this.pele);
+    d.poli([[19, 15], [35, 15], [35, 21], [19, 21]], "#1a1e28");                          // visor
+    d.ret(29, 17, 3, 2, "#ff3048", true); d.px(30, 17, "#ffc0c8", true);
+    d.ret(24, 24, 9, 1, "#3a4250", true); d.ret(17, 11, 1, 12, "#6c7688", true);
+  },
+  veste(d) { d.elip(25, 38, 3, 3, "#4ab0ff"); d.px(24, 37, "#d0f0ff", true); d.ret(14, 44, 22, 2, "#3a4250"); d.elip(17, 32, 4, 3, "#9aa4b4"); d.elip(33, 32, 4, 3, "#9aa4b4"); },
+  arma: d => { d.ret(40, 30, 8, 7, "#3a4250"); d.ret(46, 31, 2, 5, "#4ab0ff"); } };
+
+const IJICHI = { id: "ijichi", parado: "baixo",
+  pele: "#f1cba6", olho: "#3a3a3a", cabeloCor: "#1b1b22", roupa: "#1e1e26", calca: "#1e1e26", sapato: "#111111",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[34, 14], [31, 13]], nuca: 22 });
+    d.ret(22, 9, 1, 4, tom(c, 40), true);
+  },
+  rosto(d) { oculos("#3a3a3a")(d); d.ret(28, 23, 3, 1, "#c4a088", true); d.ret(28, 25, 3, 1, "#a8806a", true); },
+  veste: terno("#f0f0f0", "#3a3a5a") };
+
+const YAGA = { id: "yaga", parado: "baixo", olhos: "nenhum", largo: 2,
+  pele: "#e0ac84", olho: "#111111", cabeloCor: "#2a2420", roupa: "#2a2a30", calca: "#2a2a30", sapato: "#111111",
+  cabelo(d) { const c = this.cabeloCor;
+    d.corte(11); d.elip(24, 16, 10, 9.5, c); d.corte(99);                                // cabelo raspadinho
+    d.poli([[13.5, 11], [20, 9], [19, 15], [14, 16]], c);
+  },
+  rosto(d) {
+    d.poli([[19, 17], [35, 16.5], [35, 20.5], [32, 21], [27, 20.5], [19, 20.5]], "#111111");   // óculos escuros
+    d.px(31, 17, "#6a6a7a", true); d.px(24, 17, "#6a6a7a", true);
+    d.poli([[25, 23], [34, 23], [33, 28.5], [27, 29], [25, 26]], "#2a2420");             // barba
+    d.ret(28, 24, 4, 1, "#7a4a3a", true);
+  },
+  veste: d => { d.poli([[21, 30], [29, 30], [27, 36], [23, 36]], "#4a4a56"); } };
+
+const KUSAKABE = { id: "kusakabe", parado: "baixo", olhos: "fino",
+  pele: "#e6bd96", olho: "#2a2a2a", cabeloCor: "#1a1a1e", roupa: "#2c2c34", calca: "#2c2c34", sapato: "#111111",
+  cabelo(d) { cabeloBase(d, this.cabeloCor, { pontas: [[33, 13], [30, 14], [27, 13]], nuca: 22 }); },
+  rosto(d) { d.ret(27, 25, 6, 3, "#c79e80", true); d.ret(28, 25, 3, 1, "#8a5a4a", true); d.ret(28, 22, 4, 1, "#c79e80", true); },   // barba por fazer
+  veste: terno("#e8e8e8", "#2c2c34"),
+  arma: katana() };
+
+const URAUME = { id: "uraume", parado: "baixo", olhos: "fino", mangaLarga: true,
+  pele: "#f6e0cc", olho: "#8a76b0", cabeloCor: "#f0f0f6", roupa: "#efede6", calca: "#efede6", sapato: "#8a8a8a",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[35, 17], [32, 17], [29, 16], [26, 17], [23, 16]], nuca: 26, vale: 15 });
+    d.poli([[13, 14], [20, 12], [21, 27], [14, 27]], c);
+  },
+  veste: kimono("#f6e0cc", "#9ad0ff", "#c9d6e6") };
+
+const JUNPEI = { id: "junpei", parado: "baixo",
+  pele: "#f1cba6", olho: "#3a2a2a", cabeloCor: "#2a2028", roupa: "#1a1a24", calca: "#1a1a24", sapato: "#222228",
+  cabelo(d) { const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[33, 15], [30, 17], [27, 16]], nuca: 24 });
+    d.poli([[26, 9], [35, 11], [35.5, 24], [33, 25], [30, 22], [27, 15]], c);           // franja tampando o olho
+  },
+  veste: d => { golaAlta("#101018")(d); botoes("#d9b24a")(d); } };
+
 const BONECOS = { "yuji-natal": YUJI, gojo: GOJO, sukuna: SUKUNA, yuta: YUTA, toji: TOJI, geto: GETO, todo: TODO, hakari: HAKARI,
   nanami: NANAMI, maki: MAKI, mahito: MAHITO, choso: CHOSO, yuki: YUKI, kenjaku: KENJAKU, jogo: JOGO, hanami: HANAMI,
   megumi: MEGUMI, nobara: NOBARA, panda: PANDA, inumaki: INUMAKI, miwa: MIWA, mai: MAI, momo: MOMO, kamo: KAMO,
   mechamaru: MECHAMARU, ijichi: IJICHI, yaga: YAGA, kusakabe: KUSAKABE, uraume: URAUME, junpei: JUNPEI };
+
+/* =========================================================
+   DESENHAR O BONECO numa pose (o resultado fica guardado)
+   poses: baixo, bolso (mãos no bolso), tras (preparando), soco,
+          carrega (mãos pra frente), dano, ko (caído)
+   ========================================================= */
+const cache = {};
+// inclinação do corpo em cada pose: ox/oy movem o tronco e a cabeça; passo abre as pernas
+const POSES = {
+  baixo: { ox: 0, oy: 0 }, bolso: { ox: 0, oy: 0 }, tras: { ox: -1, oy: 1, passo: 1 },
+  soco: { ox: 2, oy: 1, passo: 1 }, carrega: { ox: 1, oy: 0, passo: 1 }, dano: { ox: -3, oy: 1, dano: 1 },
+};
+// braços: [ombro, cotovelo, mão] + tipo da mão
+const BRACO_FRENTE = {
+  baixo: [[31, 33], [32, 39], [32.5, 44], "aberta"], bolso: [[31, 33], [33.5, 39], [30, 43], null],
+  tras: [[31, 33], [28, 41], [25, 36], "punho"], soco: [[31, 33], [37, 34], [42, 34], "punho"],
+  carrega: [[31, 33], [36, 36], [40, 35], "aberta"], dano: [[31, 33], [35, 28], [37, 24], "aberta"],
+};
+const BRACO_TRAS = {
+  baixo: [[18, 33], [16.5, 39], [16.5, 44], "aberta"], bolso: [[18, 33], [15.5, 39], [18, 43], null],
+  tras: [[18, 33], [12, 35], [7, 34], "punho"], soco: [[18, 33], [15, 40], [20, 38], "punho"],
+  carrega: [[18, 33], [27, 37], [36, 38], "aberta"], dano: [[18, 33], [13, 38], [10, 42], "aberta"],
+};
+
+function braco(d, P, [a, b, c, mao], tras) {
+  const manga = P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
+  const r = P.mangaLarga ? 3 : 2.6;
+  d.linha(a[0], a[1], b[0], b[1], r, cor);
+  d.linha(b[0], b[1], c[0], c[1], P.mangaLarga ? 2.7 : 2.4, cor);
+  if (!mao) return;
+  if (!tras && P.arma && mao === "punho" && c[0] > 40) P.arma(d);
+  const pele = P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .2) : pele;
+  const hx = c[0] + (c[0] - b[0]) * .25, hy = c[1] + (c[1] - b[1]) * .25;
+  d.elip(hx, hy, mao === "punho" ? 2.9 : 2.4, mao === "punho" ? 2.9 : 2.6, corMao);
+  if (mao === "punho") d.ret(Math.floor(hx), Math.floor(hy) - 1, 1, 3, misturar(corMao, "#000000", .25), true);
+}
+
+function olhos(d, P, pose) {
+  const L = "#1a1220", W = "#ffffff", I = hex6(P.olho), Ie = misturar(I, "#000000", .45), Ic = misturar(I, "#ffffff", .4);
+  const boca = misturar(P.pele, "#5a1a22", .55), sobr = misturar(P.cabeloCor || "#2a2020", "#000000", .3);
+  if (pose === "dano") {   // olhos apertados (> <) e boca aberta
+    d.ret(28, 19, 4, 1, L, true); d.px(31, 18, L, true); d.px(31, 20, L, true);
+    d.ret(21, 19, 3, 1, L, true); d.px(21, 18, L, true); d.px(21, 20, L, true);
+    d.ret(28, 24, 3, 2, "#5a1a22", true); d.ret(28, 24, 3, 1, "#ffffff", true);
+    return;
+  }
+  const tipo = P.olhos || "normal";
+  if (tipo === "nenhum") return;
+  if (tipo === "fechado") { d.ret(27, 20, 5, 1, L, true); d.ret(21, 20, 3, 1, L, true); }
+  else if (tipo === "fino") {
+    d.ret(27, 19, 5, 1, L, true); d.ret(29, 20, 2, 1, Ie, true); d.px(28, 20, W, true);
+    d.ret(21, 19, 3, 1, L, true); d.px(22, 20, Ie, true);
+  } else {
+    d.ret(27, 18, 5, 1, L, true); d.px(32, 17, L, true);                                   // cílios
+    d.ret(28, 19, 1, 3, W, true); d.ret(31, 19, 1, 2, W, true);
+    d.ret(29, 19, 2, 1, Ie, true); d.ret(29, 20, 2, 2, I, true); d.px(30, 21, Ic, true); d.px(29, 20, W, true);   // íris com brilho
+    d.ret(29, 22, 2, 1, misturar(P.pele, L, .3), true);
+    d.ret(21, 18, 3, 1, L, true); d.px(21, 19, W, true); d.ret(22, 19, 2, 1, Ie, true); d.ret(22, 20, 2, 1, I, true); d.px(22, 20, Ic, true);
+  }
+  // sobrancelhas
+  if (tipo === "bravo") { d.ret(27, 16, 2, 1, sobr, true); d.ret(29, 17, 3, 1, sobr, true); d.ret(21, 17, 2, 1, sobr, true); }
+  else { d.ret(27, 16, 4, 1, sobr, true); d.ret(21, 16, 2, 1, sobr, true); }
+  d.ret(29, 25, 2, 1, boca, true);
+}
+
+function desenhaBoneco(d, P, pose, b) {
+  const Q = POSES[pose] || POSES.baixo, ox = Q.ox, oy = Q.oy + b, w = P.largo || 0;
+  const pele = hex6(P.pele), peleS = misturar(pele, "#5a2a3a", .22);
+  // 0) coisas nas costas e braço de trás
+  d.grupo(0); d.desl(ox, oy);
+  if (P.costas) P.costas(d);
+  braco(d, P, BRACO_TRAS[pose] || BRACO_TRAS.baixo, true);
+  // 1) pernas (a de trás mais escura) e sapatos
+  d.grupo(1); d.desl(0, 0);
+  const pes = Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]];
+  pes.forEach(([hx, fx], i) => {
+    const cal = i ? P.calca : misturar(P.calca, "#1a1030", .25), sap = i ? P.sapato : misturar(P.sapato, "#1a1030", .25);
+    d.linha(hx, 45, fx, 58.5, 2.7, cal);
+    d.poli([[fx - 3, 58.5], [fx + 2.5, 58.5], [fx + 4.5, 61], [fx + 4.5, 63], [fx - 3, 63]], sap);
+  });
+  // 2) tronco + pescoço + roupa
+  d.desl(ox, oy);
+  d.ret(22, 26, 5, 6, peleS);
+  d.poli([[16 - w, 30], [32 + w, 30], [34.5 + w, 34], [33 + w, 47], [16 - w, 47], [14 - w, 34]], P.roupa);
+  if (P.veste) P.veste.call(P, d);                     // detalhes da roupa
+  // 3) cabeça
+  d.grupo(2);
+  if (P.cabeca) P.cabeca.call(P, d);
+  else {
+    d.elip(24, 17, 9, 9.5, pele);
+    d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], pele);
+    d.elip(19.5, 21, 2, 2.6, misturar(pele, "#5a2a3a", .12));                            // orelha
+    d.px(19, 21, peleS, true);
+    d.px(34, 22, peleS, true);                                                            // nariz
+    olhos(d, P, pose);
+    if (P.rosto) P.rosto.call(P, d, pose);
+    if (P.cabelo) P.cabelo.call(P, d);
+  }
+  // 4) braço da frente
+  d.grupo(3);
+  braco(d, P, BRACO_FRENTE[pose] || BRACO_FRENTE.baixo, false);
+  if (P.extra) P.extra.call(P, d, pose);
+}
+
+function sprite(P, pose, b = 0) {
+  const chave = P.id + pose + b;
+  if (cache[chave]) return cache[chave];
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  if (pose === "ko") {   // caído = boneco de "dano" deitado de costas
+    c.width = BH; c.height = BH;
+    g.translate(0, BH); g.rotate(-Math.PI / 2);
+    g.drawImage(sprite(P, "dano", 0), 0, 0);
+    return cache[chave] = c;
+  }
+  c.width = BW; c.height = BH;
+  const d = criaDesenho();
+  desenhaBoneco(d, P, pose, b);
+  pintar(d, g, P.cabeloCor);
+  return cache[chave] = c;
+}
 const CORES_RAR = { comum: "#b9c0cc", raro: "#4aa3ff", epico: "#b26bff", lendario: "#FDAC2F", especial: "#ff5fa2" };
 const PX = { A: {}, B: {} };          // o que está desenhado em cada lado
 let respiraPx = 0;
-const escalaPx = () => matchMedia("(max-width: 600px)").matches ? 4 : 5;   // tamanho do "pixel" na tela
+const escalaPx = () => matchMedia("(max-width: 600px)").matches ? 2.5 : 3;   // tamanho do "pixel" na tela
 
 // desenha o lutador do lado l (boneco na pose atual, ou carta pixelada)
 function pintaLado(l) {
@@ -1729,13 +2050,13 @@ function pintaLado(l) {
   if (st.P) {
     const pose = st.pose === "parado" ? st.P.parado : st.pose;
     const img = sprite(st.P, pose, st.pose === "parado" ? respiraPx : 0);
-    el.width = img.width; el.height = 40; el.style.width = img.width * escalaPx() + "px";
+    el.width = img.width; el.height = img.height; el.style.width = img.width * escalaPx() + "px";
     g.clearRect(0, 0, el.width, el.height); g.save();
     if (l === "B") { g.translate(el.width, 0); g.scale(-1, 1); }   // o rival olha para a esquerda
     g.drawImage(img, 0, 0); g.restore();
   } else {
     // carta pixelada: a arte reduzida para 24x36 "pixels" e ampliada
-    el.width = 24; el.height = 36; el.style.width = 24 * (escalaPx() === 4 ? 5 : 8) + "px";   // mesmo tamanho das cartas antigas (celular 120px, PC 192px)
+    el.width = 24; el.height = 36; el.style.width = 24 * (escalaPx() < 3 ? 5 : 8) + "px";   // mesmo tamanho das cartas antigas (celular 120px, PC 192px)
     const im = new Image();
     im.onload = () => { g.imageSmoothingEnabled = true; g.fillStyle = CORES_RAR[st.c.rar]; g.fillRect(0, 0, 24, 36); g.drawImage(im, 1, 1, 22, 34); };
     im.src = IMG + st.c.img;
