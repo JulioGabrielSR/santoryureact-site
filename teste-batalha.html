@@ -587,6 +587,17 @@
     .fim .numeros { grid-template-columns: repeat(2, 1fr); }
     .btn.grande-btn { font-size: 16px; padding: 14px 26px; }
   }
+  /* bots: frase do rival e ranking */
+  .bot-frase { text-align: center; font-style: italic; opacity: .85; margin: 6px 0 12px; font-size: 14px; }
+  .ranking { margin-top: 18px; border-top: 1px solid #ffffff1a; padding-top: 12px; }
+  .ranking h3 { font-size: 14px; letter-spacing: 1px; margin: 0 0 8px; }
+  .ranking h3 small { font-weight: 400; opacity: .6; letter-spacing: 0; }
+  .ranking ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
+  .ranking li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: #ffffff0d; font-size: 13px; }
+  .ranking li .pos { width: 22px; opacity: .7; font-weight: 700; }
+  .ranking li .pts { margin-left: auto; font-weight: 700; color: #FDAC2F; }
+  .ranking li.eu { background: #4aa3ff2e; outline: 1px solid #4aa3ff; }
+  .ranking li.rival { outline: 1px solid #e04a5a; }
 </style>
 </head>
 <body>
@@ -641,16 +652,18 @@
         </div>
         <div class="vs-grande"><span>VS</span></div>
         <div class="lado-ordem rival">
-          <div class="placa"><div class="avatar">👤</div><div><b id="ordemNomeRival">Rival</b><small>Time escondido até a luta</small></div></div>
+          <div class="placa"><div class="avatar" id="ordemAvRival">👤</div><div><b id="ordemNomeRival">Rival</b><small id="ordemInfoRival">Time escondido até a luta</small></div></div>
           <div class="ordem-rival" id="ordemRival"></div>
         </div>
       </div>
+      <div class="bot-frase" id="ordemFrase"></div>
       <div class="ordem-dica">Arraste as cartas (ou toque em uma e depois em outra) para trocar de lugar. A <b>1ª</b> entra primeiro e é o tanque (+10% de defesa).<br>Depois de começar, não dá para trocar: a carta só sai quando cair, e aí você escolhe quem entra.</div>
       <div class="ordem-botoes">
         <button class="btn btn-principal grande-btn" id="btnComecar">⚔️ Começar a luta!</button>
         <button class="btn fraco" id="btnOutroRival">🔀 Outro rival</button>
         <button class="btn fraco" id="btnOrdemVoltar">← Mudar deck</button>
       </div>
+      <div class="ranking" id="ranking"></div>
     </div>
   </section>
 
@@ -662,7 +675,7 @@
       <div class="centro-topo">
         <div class="turno-hex"><small>TURNO</small><b id="turnoTxt">1</b></div>
       </div>
-      <div class="placa-jog rival"><div class="avatar">👤</div><div><div class="jog" id="nomeB">Rival</div><div class="banco" id="bancoB"></div></div></div>
+      <div class="placa-jog rival"><div class="avatar" id="avB">👤</div><div><div class="jog" id="nomeB">Rival</div><div class="banco" id="bancoB"></div></div></div>
     </div>
     <div class="palco pixel" id="palco">
       <canvas class="cena-px" id="cenaPx"></canvas>   <!-- cenário em pixel art (noite de Natal) -->
@@ -902,7 +915,55 @@ const COMBOS = [
   { nome: "Escola de Kyoto",  ids: ["mai", "miwa", "momo", "kamo", "mechamaru"], min: 3, txt: "+8% em tudo (com os 5: +15%)", bonus: { tudo: .08, tudo5: .15 } },
   { nome: "Desastres",        ids: ["jogo", "hanami", "mahito"], min: 3, txt: "+12% de ataque",              bonus: { atq: .12 } }
 ];
-const NOMES_RIVAIS = ["Rival_do_Chat", "MestreDasCartas", "ColecionadorX", "Feiticeiro_Grau1", "SemSorteNoGacha", "ReiDoPacoteGratis"];
+/* =========================================================
+   BOTS: rivais do computador, cada um com deck, nível e jeito de jogar.
+   estilo: normal, agressivo, defensivo, esperto, caotico
+   deck: as 5 cartas (null = sorteia um time) · niveis: [mínimo, máximo]
+   pontos: pontos iniciais no ranking · peso: chance de aparecer
+   ========================================================= */
+const BOTS = [
+  { nome: "Rival_do_Chat", av: "💬", estilo: "normal", niveis: [1, 3], deck: null, pontos: 40, peso: 3, frase: "Entrei só pra testar o jogo kkk" },
+  { nome: "SemSorteNoGacha", av: "🎲", estilo: "caotico", niveis: [1, 4], deck: null, pontos: 25, peso: 3, frase: "Eu aperto qualquer botão e vejo no que dá." },
+  { nome: "ReiDoPacoteGratis", av: "👑", estilo: "agressivo", niveis: [2, 5], deck: null, pontos: 55, peso: 3, frase: "Nunca gastei um real e vou te amassar." },
+  { nome: "ColecionadorX", av: "🗃️", estilo: "normal", niveis: [3, 6], deck: null, pontos: 70, peso: 2, frase: "Tenho todas as cartas. Todas." },
+  { nome: "Panda_Fofinho", av: "🐼", estilo: "defensivo", niveis: [2, 5], deck: ["panda", "maki", "inumaki", "yuta", "yaga"], pontos: 80, peso: 2, frase: "Salmão! (tradução: boa sorte)" },
+  { nome: "Kyoto_Forever", av: "⛩️", estilo: "defensivo", niveis: [3, 6], deck: ["mechamaru", "mai", "miwa", "momo", "kamo"], pontos: 90, peso: 2, frase: "Kyoto é melhor que Tóquio e eu vou provar." },
+  { nome: "MaldiçãoSuprema", av: "👹", estilo: "agressivo", niveis: [4, 7], deck: ["jogo", "hanami", "mahito", "kenjaku", "sukuna"], pontos: 110, peso: 2, frase: "Humanos são só alvos." },
+  { nome: "Feiticeiro_Grau1", av: "🔮", estilo: "esperto", niveis: [4, 7], deck: ["todo", "megumi", "nobara", "choso", "yuji-natal"], pontos: 120, peso: 2, frase: "Black Flash é questão de treino." },
+  { nome: "MestreDasCartas", av: "🎩", estilo: "esperto", niveis: [5, 8], deck: ["geto", "hakari", "nanami", "toji", "gojo"], pontos: 150, peso: 1, frase: "Já calculei a sua derrota." },
+  { nome: "Papai_Noel_JJK", av: "🎅", estilo: "esperto", niveis: [6, 10], deck: ["todo", "choso", "toji", "yuji-natal", "gojo"], pontos: 180, peso: 1, frase: "Ho ho ho! Você foi um feiticeiro bonzinho este ano?" },
+];
+const ESTILO_NOME = { normal: "⚖️ Equilibrado", agressivo: "🔥 Agressivo", defensivo: "🛡️ Defensivo", esperto: "🧠 Esperto", caotico: "🎲 Caótico" };
+// ranking (fica salvo neste aparelho)
+const RANK_CHAVE = "santoryu-batalha-ranking";
+function lerRanking() {
+  let R = null; try { R = JSON.parse(localStorage.getItem(RANK_CHAVE)); } catch (e) {}
+  R = R || { voce: 0, v: 0, d: 0, bots: {} };
+  BOTS.forEach(b => { if (R.bots[b.nome] == null) R.bots[b.nome] = b.pontos; });
+  return R;
+}
+function registrarResultado(nomeBot, ganhou) {
+  const R = lerRanking(); if (R.bots[nomeBot] == null) return null;
+  if (ganhou) { R.voce += 15; R.v++; R.bots[nomeBot] = Math.max(0, R.bots[nomeBot] - 5); }
+  else { R.voce = Math.max(0, R.voce - 5); R.d++; R.bots[nomeBot] += 8; }
+  try { localStorage.setItem(RANK_CHAVE, JSON.stringify(R)); } catch (e) {}
+  return R;
+}
+function listaRanking() {
+  const R = lerRanking();
+  return [{ nome: "Você", av: "🛡️", pts: R.voce, eu: true }, ...BOTS.map(b => ({ nome: b.nome, av: b.av, pts: R.bots[b.nome] }))].sort((a, b) => b.pts - a.pts);
+}
+function rankingHTML(rival) {
+  const R = lerRanking();
+  return `<h3>🏆 RANKING DA TEMPORADA <small>· você: ${R.v} vitórias, ${R.d} derrotas</small></h3><ol>` + listaRanking().map((x, i) =>
+    `<li class="${x.eu ? "eu" : x.nome === rival ? "rival" : ""}"><span class="pos">${i + 1}º</span><span>${x.av}</span><span>${x.nome}</span><span class="pts">${x.pts}</span></li>`).join("") + "</ol>";
+}
+function sortearBot(evitar) {
+  const lista = BOTS.filter(b => b.nome !== evitar), total = lista.reduce((s, b) => s + b.peso, 0);
+  let x = Math.random() * total;
+  for (const b of lista) { x -= b.peso; if (x < 0) return b; }
+  return lista[0];
+}
 
 /* ---------- sorteio com "semente" (a mesma semente + as mesmas escolhas = a mesma batalha: é o que faz o replay) ---------- */
 function gerador(semente) {
@@ -927,7 +988,7 @@ function combosAtivos(ids) {
                     ou, quando uma carta sua cai, {tipo:"entrar", idx}
    Cada chamada devolve a lista de "passos" que a animação mostra. O rival (B) é o computador.
    ========================================================= */
-function criarJogo(timeA, timeB, semente) {
+function criarJogo(timeA, timeB, semente, estiloB) {
   const rnd = gerador(semente);
   const chance = p => rnd() < p;
   let passos = [];
@@ -1163,18 +1224,55 @@ function criarJogo(timeA, timeB, semente) {
     if (fx.proximo && total) { const p = banco(df.lado)[0]; if (p) { const d2 = Math.max(1, Math.round(total * fx.proximo)); p.hp -= d2; f.danoFeito += d2; passo({ t: "info", txt: `🔨 A ressonância acerta ${nome(p)}: ${d2}.` }); checaQueda(p); } }
   }
 
-  // o computador escolhe a ação do rival
+  // o computador escolhe a ação do rival (cada bot tem um jeito de jogar)
   function ia(f) {
-    const df = ativo[outro(f.lado)];
-    if (f.energia >= 100) return { tipo: "ultimate" };
-    const fx = f.c.tecnica.fx;
-    if (!f.cd && !f.semTecnica) {
+    const df = ativo[outro(f.lado)], fx = f.c.tecnica.fx, est = estiloB || "normal";
+    const podeTec = !f.cd && !f.semTecnica, cheia = f.energia >= 100, perigo = df && df.energia >= 100;
+    if (est === "caotico") {                       // aperta qualquer botão
+      const ops = ["golpe", "golpe", "defender"];
+      if (podeTec) ops.push("tecnica", "tecnica");
+      if (cheia) ops.push("ultimate", "ultimate", "ultimate");
+      return { tipo: ops[Math.floor(rnd() * ops.length)] };
+    }
+    if (est === "agressivo") {                     // só ataca, quase nunca se cura e nunca defende
+      if (cheia) return { tipo: "ultimate" };
+      if (podeTec && !fx.semDano) return { tipo: "tecnica" };
+      if (podeTec && (fx.cura || fx.curaTime) && f.hp < f.max * .3) return { tipo: "tecnica" };
+      if (podeTec && fx.semDano && (fx.atordoa || fx.debuffDef || fx.buffAtq) && chance(.6)) return { tipo: "tecnica" };
+      return { tipo: "golpe" };
+    }
+    if (est === "defensivo") {                     // se protege e se cura cedo
+      if (perigo && f.hp < f.max * .6 && chance(.7)) return { tipo: "defender" };
+      if (cheia) return { tipo: "ultimate" };
+      if (podeTec && (fx.cura || fx.curaTime || fx.escudo || fx.esquiva) && f.hp < f.max * .8) return { tipo: "tecnica" };
+      if (podeTec && !fx.semDano && chance(.6)) return { tipo: "tecnica" };
+      if (podeTec && fx.semDano && chance(.5)) return { tipo: "tecnica" };
+      if (chance(.08)) return { tipo: "defender" };
+      return { tipo: "golpe" };
+    }
+    if (est === "esperto") {                       // pensa antes de jogar
+      const ultFx = (f.c.ultimate && f.c.ultimate.fx) || {};
+      const acaba = df && df.hp < df.max * .12;     // um golpe já derruba: guarda a ultimate
+      if (cheia && !(acaba && !ultFx.semDano)) return { tipo: "ultimate" };
+      if (perigo && f.hp < f.max * .55 && chance(.75)) return { tipo: "defender" };   // o rival vai soltar a ultimate
+      if (podeTec) {
+        if ((fx.cura || fx.curaTime) && f.hp < f.max * .6) return { tipo: "tecnica" };
+        if ((fx.escudo || fx.esquiva) && fx.semDano && (perigo || f.hp < f.max * .7)) return { tipo: "tecnica" };
+        if (fx.atordoa && df && df.energia >= 70) return { tipo: "tecnica" };            // atordoa antes da ultimate dele
+        if (!fx.semDano && !acaba) return { tipo: "tecnica" };
+        if (fx.semDano && !(fx.cura || fx.curaTime || fx.escudo || fx.esquiva) && chance(.6)) return { tipo: "tecnica" };
+      }
+      return { tipo: "golpe" };
+    }
+    // normal
+    if (cheia) return { tipo: "ultimate" };
+    if (podeTec) {
       if ((fx.cura || fx.curaTime) && f.hp < f.max * .55) return { tipo: "tecnica" };
       if ((fx.escudo || fx.esquiva) && fx.semDano && f.hp < f.max * .7 && chance(.6)) return { tipo: "tecnica" };
       if (!fx.semDano && chance(.8)) return { tipo: "tecnica" };
       if (fx.semDano && fx.atordoa && chance(.5)) return { tipo: "tecnica" };
     }
-    if (f.hp < f.max * .3 && df && df.energia >= 100 && chance(.6)) return { tipo: "defender" };
+    if (f.hp < f.max * .3 && perigo && chance(.6)) return { tipo: "defender" };
     if (chance(.06)) return { tipo: "defender" };
     return { tipo: "golpe" };
   }
@@ -2072,136 +2170,531 @@ function poseLado(l, pose, ms) {
 // respiração dos bonecos parados
 setInterval(() => { respiraPx ^= 1; for (const l of ["A", "B"]) if (PX[l].P && PX[l].pose === "parado") pintaLado(l); }, 450);
 
-// CENÁRIO: santuário numa noite de Natal (céu, lua, Tóquio ao longe, torii, lanternas, árvore, boneco de neve).
-// Fica em 2 camadas paradas (fundo e frente) + coisas que mexem (estrelas, nuvens, luzes, neve).
+// CENÁRIOS (MAPAS): um mapa de Natal é sorteado a cada batalha.
+// Cada mapa tem: nome, montar() (desenha as camadas paradas: fundo e frente)
+// e as partes que mexem: atras() (entre o fundo e a frente) e frente() (por cima de tudo).
 // Cada "pixel" do cenário = 3 pixels da tela. O chão começa nos pés dos lutadores.
 const cenaPx = { W: 0, H: 0, CHAO: 0, fundo: null, frente: null };
+const MAPAS = {};
+let mapaAtual = "santuario";
+function sortearMapa() {
+  const ks = Object.keys(MAPAS);
+  mapaAtual = ks[Math.floor(Math.random() * ks.length)];
+  cenaPx.fundo = null;                                         // força redesenhar
+  return MAPAS[mapaAtual].nome;
+}
+// ---------- peças de desenho usadas pelos mapas ----------
+const BAYER = [[0, .5], [.75, .25]];                           // "pontilhado" para degradê em pixel
+function degrade(r, x0, y0, w, y1, cores) {
+  for (let y = y0; y < y1; y++) {
+    const t = (y - y0) / Math.max(1, y1 - y0 - 1) * (cores.length - 1), i = Math.floor(t), f = t - i;
+    for (let x = x0; x < x0 + w; x++) r(x, y, 1, 1, f > BAYER[y % 2][x % 2] ? cores[Math.min(i + 1, cores.length - 1)] : cores[i]);
+  }
+}
+function pinheiro(r, x, base, alt, cor, neve, sombra) {
+  const s = Math.ceil(alt / 3);
+  for (let k = 0; k < alt; k++) {
+    const l = Math.floor((k % s) * .6 + Math.floor(k / s) * 1.5 + 1), y = base - alt + k;
+    r(x - l, y, l * 2 + 1, 1, cor);
+    if (sombra) r(x + 1, y, l, 1, sombra);
+    if (neve && k % s === 0) r(x - l, y, l * 2 + 1, 1, neve);
+  }
+  r(x, base, 1, 2, "#3a2418");
+}
+// árvore de Natal grande, com festão, bolas, pisca-pisca e estrela (as luzes piscam no animarArvore)
+function arvoreNatal(r, C, sorte, ax, base, alt) {
+  const s = Math.ceil(alt / 3), topo = base - alt - 3;
+  const larg = k => Math.floor((k % s) * .7 + Math.floor(k / s) * s * .32 + 2);
+  for (let k = 0; k < alt; k++) {
+    const l = larg(k), y = topo + k;
+    r(ax - l, y, l * 2 + 1, 1, k % s < 3 ? "#2a9c56" : "#1d7a40");
+    r(ax - l, y, 2, 1, "#14582e"); r(ax + l, y, 1, 1, "#3ab866");
+    if (k % s === s - 1) r(ax - l, y, l * 2 + 1, 1, "#e8efff");                       // neve nas pontas
+    if (k % s === Math.floor(s / 2)) for (let x = -l + 1; x < l; x += 2) r(ax + x, y + Math.round(x * .12), 1, 1, "#ffd66b");   // festão
+  }
+  r(ax - 2, base - 3, 5, 3, "#5a3426");
+  for (let i = 0; i < alt * .3; i++) { const k = 4 + Math.floor(sorte() * (alt - 6)), l = larg(k) - 1; r(ax - l + Math.floor(sorte() * (l * 2)), topo + k, 2, 2, ["#d83a4a", "#3a7bd8", "#e0b030", "#c060e0"][i % 4]); }
+  for (let i = 0; i < alt * .55; i++) { const k = 3 + Math.floor(sorte() * (alt - 4)), l = larg(k) - 1; C.luzesArvore.push({ x: ax - l + Math.floor(sorte() * (l * 2 + 1)), y: topo + k, fase: i }); }
+  C.estrelaArvore = { x: ax, y: topo - 2 };
+}
+function presente(r, x, base, w, h, cor, fita) {
+  r(x, base - h, w, h, cor); r(x, base - h, 1, h, "#00000033");
+  r(x + Math.floor(w / 2), base - h, 1, h, fita); r(x, base - h + 1, w, 1, fita);
+  r(x + Math.floor(w / 2) - 1, base - h - 1, 3, 1, fita);
+}
+// ---------- partes que mexem (repetidas em vários mapas) ----------
+const CORES_PISCA = ["#ff4a5a", "#ffd66b", "#4ab0ff", "#7dff8a", "#ff7ae0"];
+function animEstrelas(C, s, r) {
+  for (const e of C.estrelas) {
+    const b = Math.sin(s * e.vel + e.fase);
+    if (b > -.3) r(e.x, e.y, 1, 1, b > .6 ? "#ffffff" : "#8fa0e0");
+    if (e.grande && b > .5) { r(e.x - 1, e.y, 3, 1, "#c9d6ff"); r(e.x, e.y - 1, 1, 3, "#c9d6ff"); r(e.x, e.y, 1, 1, "#fff"); }
+  }
+}
+function animJanelas(C, s, r) { for (const j of C.janelas) if (Math.sin(s * .3 + j.fase) > -.6) r(j.x, j.y, 1, 1, j.cor); }
+function animArvore(C, s, r) {
+  C.luzesArvore.forEach((l, i) => r(l.x, l.y, 1, 1, CORES_PISCA[(i + Math.floor(s * 2)) % CORES_PISCA.length]));
+  if (C.estrelaArvore) { const e = C.estrelaArvore, b = Math.sin(s * 4) > 0; r(e.x - 1, e.y, 3, 3, "#ffd66b"); if (b) { r(e.x - 3, e.y + 1, 7, 1, "#fff2a8"); r(e.x, e.y - 2, 1, 7, "#fff2a8"); } }
+}
+function animLampadas(C, s, r) { C.lampadas.forEach((l, i) => { const c = CORES_PISCA[(i + Math.floor(s * 3)) % CORES_PISCA.length]; r(l.x, l.y, 1, 2, c); if ((i + Math.floor(s * 3)) % 3 === 0) r(l.x - 1, l.y + 1, 3, 1, c); }); }
+function animBrilhos(C, s, r, cor = "#ffffff") { for (const b of C.brilhos) if (Math.sin(s * 2 + b.fase) > .9) r(b.x, b.y, 1, 1, cor); }
+function animNeve(C, s, r) {
+  for (const n of C.neve) {                                    // a neve de perto é maior e mais rápida
+    n.y += n.v * (n.perto ? 2 : 1); n.x += Math.sin(s + n.y / 15) * .15;
+    if (n.y > C.CHAO + (n.perto ? 6 : 0)) { n.y = -2; n.x = Math.random() * C.W; }
+    r(n.x, n.y, n.perto ? 2 : 1, n.perto ? 2 : 1, n.perto ? "#ffffff" : "#c9d6f5");
+  }
+}
+function criaNeve(C, sorte, qtd) { for (let i = 0; i < qtd; i++) C.neve.push({ x: sorte() * C.W, y: sorte() * C.CHAO, v: .1 + sorte() * .35, perto: sorte() < .25 }); }
+
+// =========================================================
+// MAPA 1: SANTUÁRIO (céu, lua, Tóquio ao longe, torii, lanternas, árvore, boneco de neve)
+// =========================================================
+MAPAS.santuario = {
+  nome: "Santuário Nevado",
+  montar({ W, H, CHAO, nova, sorte, C }) {
+    // ---------- FUNDO: céu, lua, estrelas paradas ----------
+    const [fc, fg, fr] = nova();
+    const ceu = ["#060a1f", "#0a102e", "#0f173d", "#141f4c", "#1a285a", "#223368", "#2c3f77", "#384c84"];
+    for (let y = 0; y < CHAO; y++) {
+      const t = y / CHAO * (ceu.length - 1), i = Math.floor(t), f = t - i;
+      for (let x = 0; x < W; x++) fr(x, y, 1, 1, f > BAYER[y % 2][x % 2] ? ceu[Math.min(i + 1, ceu.length - 1)] : ceu[i]);
+    }
+    const mx = Math.round(W * .8), my = Math.max(12, Math.round(CHAO * .22));
+    for (let y = -15; y <= 15; y++) for (let x = -15; x <= 15; x++) {   // brilho da lua
+      const d = Math.sqrt(x * x + y * y);
+      if (d > 9 && d <= 15 && (d < 12 ? (x + y) % 2 === 0 : (x % 2 === 0 && y % 2 === 0))) fr(mx + x, my + y, 1, 1, "#33478a");
+    }
+    for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y <= 81) fr(mx + x, my + y, 1, 1, x + y > 8 ? "#e4dcb2" : "#fbf6dc");
+    [[-3, -3, 3], [2, 1, 2], [-4, 3, 2], [4, -4, 1]].forEach(([x, y, t]) => fr(mx + x, my + y, t, t, "#ddd4a6"));
+    for (let i = 0; i < 70; i++) C.estrelas.push({ x: Math.floor(sorte() * W), y: Math.floor(sorte() * CHAO * .6), fase: sorte() * 6, vel: .5 + sorte() * 2, grande: sorte() < .1 });
+    for (let i = 0; i < 4; i++) C.nuvens.push({ x: sorte() * W, y: 6 + sorte() * CHAO * .35, v: .03 + sorte() * .05, t: 10 + Math.floor(sorte() * 14) });
+
+    // ---------- FRENTE: montanhas, cidade, morros, santuário, chão ----------
+    const [nc, ng, nr] = nova();
+    const hz = CHAO - 10;                                          // linha do horizonte
+    // montanhas longe (com neve no topo)
+    for (let x = 0; x < W; x++) {
+      const h = Math.round(22 + 12 * Math.sin(x / 19 + 1) + 7 * Math.sin(x / 7.3) + 4 * Math.sin(x / 3.1));
+      nr(x, hz - h, 1, h + 10, "#1b275c");
+      if (h > 28) nr(x, hz - h, 1, Math.min(4, h - 27), "#8d9fd6");
+      else nr(x, hz - h, 1, 1, "#2a3a75");
+    }
+    // cidade de Tóquio ao longe (prédios com janelas acesas)
+    let bx = 0;
+    while (bx < W) {
+      const bw = 4 + Math.floor(sorte() * 7), bh = 6 + Math.floor(sorte() * 16);
+      nr(bx, hz - bh, bw, bh + 10, "#131b4a"); nr(bx, hz - bh, 1, bh, "#1a2457");
+      for (let y = hz - bh + 2; y < hz - 1; y += 3) for (let x = bx + 1; x < bx + bw - 1; x += 2)
+        if (sorte() < .35) C.janelas.push({ x, y, cor: sorte() < .8 ? "#ffd66b" : "#8fd0ff", fase: sorte() * 100 });
+      bx += bw + (sorte() < .3 ? 1 : 0);
+    }
+    // Torre de Tóquio
+    const tx = Math.round(W * .64), tt = hz - 44;
+    for (let y = 0; y < 44; y++) {
+      const larg = Math.max(1, Math.round(1 + y * y / 150)), cor = Math.floor(y / 6) % 2 ? "#f3efe6" : "#d8452f";
+      nr(tx - larg, tt + y, 1, 1, cor); nr(tx + larg, tt + y, 1, 1, cor);
+      if (y % 6 === 0 || y > 40) nr(tx - larg, tt + y, larg * 2 + 1, 1, cor);
+    }
+    nr(tx, tt - 6, 1, 6, "#f3efe6"); nr(tx - 3, tt + 16, 7, 2, "#ffd66b"); nr(tx - 6, tt + 30, 13, 2, "#ffd66b");
+    C.torre = { x: tx, y: tt - 7 };
+    // morros perto com pinheiros
+    for (let x = 0; x < W; x++) { const h = Math.round(6 + 4 * Math.sin(x / 13) + 2 * Math.sin(x / 5)); nr(x, CHAO - h, 1, h, "#0d1435"); }
+    for (let i = 0; i < W / 9; i++) {
+      const px = Math.floor(sorte() * W), ph = 9 + Math.floor(sorte() * 9), base = CHAO - 3;
+      for (let k = 0; k < ph; k++) { const l = Math.floor((k + 2) / 2.4); nr(px - l, base - ph + k, l * 2 + 1, 1, "#0a1030"); if (k % 3 === 0) nr(px - l, base - ph + k, 1, 1, "#b8c7ef"); }
+    }
+    const meio = Math.round(W / 2);
+    // árvore de Natal (lado esquerdo) com presentes
+    const ax = meio - 62;
+    if (ax > 10) {
+      const topo = CHAO - 44;
+      for (let k = 0; k < 40; k++) {
+        const l = Math.floor((k % 13) * .6 + Math.floor(k / 13) * 3 + 2);
+        nr(ax - l, topo + k, l * 2 + 1, 1, k % 13 < 3 ? "#2a9c56" : "#1d7a40");
+        nr(ax - l, topo + k, 2, 1, "#14582e");
+        if (k % 13 === 12) nr(ax - l, topo + k, l * 2 + 1, 1, "#e8efff");   // neve nas bordas
+      }
+      nr(ax - 1, CHAO - 4, 3, 4, "#5a3426");
+      [[-9, 33, "#d83a4a", "#ffd66b"], [4, 34, "#3a7bd8", "#f3efe6"], [10, 36, "#e0b030", "#d83a4a"]].forEach(([dx, dy, c, f]) => {
+        nr(ax + dx, topo + dy, 6, CHAO - topo - dy, c); nr(ax + dx + 2, topo + dy, 1, CHAO - topo - dy, f); nr(ax + dx, topo + dy + 1, 6, 1, f);
+      });
+      for (let i = 0; i < 16; i++) { const k = 4 + Math.floor(sorte() * 34), l = Math.floor((k % 13) * .6 + Math.floor(k / 13) * 3 + 1); C.luzesArvore.push({ x: ax - l + Math.floor(sorte() * (l * 2)), y: topo + k, fase: i }); }
+      C.estrelaArvore = { x: ax, y: topo - 3 };
+    }
+    // boneco de neve (lado direito)
+    const bxn = meio + 62;
+    if (bxn < W - 10) {
+      const b = CHAO;
+      for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (x * x + y * y <= 36) nr(bxn + x, b - 7 + y, 1, 1, x > 2 ? "#b8c7ef" : "#eef3ff");
+      for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (x * x + y * y <= 16) nr(bxn + x, b - 17 + y, 1, 1, x > 1 ? "#b8c7ef" : "#eef3ff");
+      nr(bxn - 4, b - 13, 9, 2, "#d83a4a"); nr(bxn + 2, b - 12, 2, 4, "#d83a4a");    // cachecol
+      nr(bxn - 1, b - 19, 1, 1, "#111"); nr(bxn + 2, b - 19, 1, 1, "#111"); nr(bxn + 4, b - 17, 3, 1, "#f08a2a");   // olhos e nariz
+      nr(bxn - 4, b - 22, 8, 1, "#111"); nr(bxn - 3, b - 27, 6, 5, "#111"); nr(bxn - 3, b - 23, 6, 1, "#d83a4a");   // cartola
+      nr(bxn - 9, b - 10, 3, 1, "#5a3426"); nr(bxn - 11, b - 11, 2, 1, "#5a3426"); nr(bxn + 7, b - 10, 3, 1, "#5a3426");   // braços de galho
+      nr(bxn, b - 9, 1, 1, "#111"); nr(bxn, b - 6, 1, 1, "#111");
+    }
+    // torii (portão) no meio, com neve e corda sagrada
+    const tl = 24, ty = CHAO - 46;
+    nr(meio - tl - 5, ty, tl * 2 + 10, 3, "#2a0f14"); nr(meio - tl - 7, ty - 2, 4, 3, "#2a0f14"); nr(meio + tl + 3, ty - 2, 4, 3, "#2a0f14");
+    nr(meio - tl - 4, ty - 1, tl * 2 + 8, 1, "#eef3ff");                           // neve no topo
+    nr(meio - tl - 3, ty + 3, tl * 2 + 6, 3, "#b0242f"); nr(meio - tl - 3, ty + 5, tl * 2 + 6, 1, "#7a1520");
+    nr(meio - 3, ty + 6, 6, 6, "#2a0f14"); nr(meio - 2, ty + 7, 4, 4, "#ffd66b");   // placa
+    nr(meio - tl + 2, ty + 13, tl * 2 - 4, 3, "#b0242f"); nr(meio - tl + 2, ty + 12, tl * 2 - 4, 1, "#eef3ff");
+    for (const lx of [meio - tl + 6, meio + tl - 10]) { nr(lx, ty + 6, 4, CHAO - ty - 6, "#b0242f"); nr(lx + 3, ty + 6, 1, CHAO - ty - 6, "#7a1520"); nr(lx - 1, CHAO - 3, 6, 3, "#1a1a26"); }
+    for (let x = meio - tl + 10; x < meio + tl - 10; x++) nr(x, ty + 18 + Math.round(2 * Math.sin((x - meio + tl - 10) / (tl * 2 - 20) * Math.PI)), 1, 2, "#d9c08a");   // corda
+    for (const sx of [meio - 9, meio, meio + 9]) { nr(sx, ty + 21, 2, 2, "#fff"); nr(sx + 1, ty + 23, 2, 2, "#fff"); nr(sx, ty + 25, 2, 2, "#fff"); }
+    // lanternas de pedra dos dois lados do torii
+    for (const lx of [meio - tl - 14, meio + tl + 10]) {
+      nr(lx - 1, CHAO - 4, 7, 4, "#6c7699"); nr(lx + 1, CHAO - 12, 3, 8, "#7d87aa");
+      nr(lx - 1, CHAO - 19, 7, 7, "#6c7699"); nr(lx + 1, CHAO - 17, 3, 3, "#ffcf6b");
+      nr(lx - 3, CHAO - 22, 11, 3, "#59627f"); nr(lx - 2, CHAO - 23, 9, 1, "#eef3ff"); nr(lx + 1, CHAO - 25, 3, 2, "#59627f");
+      C.lanternas.push({ x: lx + 2, y: CHAO - 16 });
+    }
+    // chão de neve (luz azulada da noite), com caminho de pedras no meio
+    const chao = ["#e6eeff", "#c9d6f5", "#b3c3ec", "#9eb0e0", "#8a9dd2"];
+    for (let y = CHAO; y < H; y++) {
+      const t = Math.min(1, (y - CHAO) / Math.max(1, H - CHAO)) * (chao.length - 1), i = Math.floor(t), f = t - i;
+      for (let x = 0; x < W; x++) nr(x, y, 1, 1, f > BAYER[y % 2][x % 2] ? chao[Math.min(i + 1, chao.length - 1)] : chao[i]);
+    }
+    nr(0, CHAO, W, 1, "#ffffff");
+    for (let y = CHAO + 2; y < H; y += 4) {                         // pedras do caminho (abre em perspectiva)
+      const lw = 10 + (y - CHAO) * 1.6;
+      for (let x = meio - lw; x < meio + lw; x += 7) if (sorte() < .8) { nr(x, y, 6, 3, "#8794c4"); nr(x, y, 6, 1, "#a3afd8"); }
+    }
+    for (let i = 0; i < W / 6; i++) { const x = Math.floor(sorte() * W), y = CHAO + 1 + Math.floor(sorte() * (H - CHAO)); nr(x, y, 2, 1, "#f4f7ff"); }   // montinhos
+    for (let i = 0; i < 30; i++) C.brilhos.push({ x: Math.floor(sorte() * W), y: CHAO + 1 + Math.floor(sorte() * (H - CHAO - 1)), fase: sorte() * 9 });
+    for (let i = 0; i < Math.round(W * .35); i++) C.neve.push({ x: sorte() * W, y: sorte() * CHAO, v: .1 + sorte() * .35, perto: sorte() < .25 });
+    return { fundo: fc, frente: nc };
+  },
+  atras(g, C, s, r) {
+    animEstrelas(C, s, r);
+    if (!C.estrelaCadente && Math.random() < .002) C.estrelaCadente = { x: Math.random() * C.W * .7, y: Math.random() * C.CHAO * .3, v: 0 };
+    if (C.estrelaCadente) {                                    // estrela cadente de vez em quando
+      const e = C.estrelaCadente; e.v++;
+      for (let k = 0; k < 6; k++) r(e.x + e.v * 2 - k * 2, e.y + e.v - k, 1, 1, k ? "#8fa0e0" : "#fff");
+      if (e.v > 30) C.estrelaCadente = null;
+    }
+    for (const n of C.nuvens) {                                // nuvens passando
+      n.x += n.v; if (n.x > C.W + 20) n.x = -n.t * 2;
+      r(n.x, n.y, n.t, 3, "#26346c"); r(n.x + 3, n.y - 2, n.t - 6, 2, "#2c3c78"); r(n.x + 5, n.y - 3, n.t - 11, 1, "#33458a");
+    }
+  },
+  frente(g, C, s, r) {
+    animJanelas(C, s, r);
+    if (C.torre && Math.sin(s * 3) > 0) r(C.torre.x, C.torre.y, 1, 1, "#ff3048");           // luz da torre
+    for (const l of C.lanternas) {                              // fogo das lanternas tremendo
+      const f = Math.sin(s * 9 + l.x) > 0;
+      r(l.x - 1, l.y - 1, 3, 3, f ? "#ffcf6b" : "#ffb03a"); r(l.x, l.y, 1, 1, "#fff6d0");
+      if (f) { r(l.x - 3, l.y, 1, 1, "#ffcf6b"); r(l.x + 3, l.y, 1, 1, "#ffcf6b"); }
+    }
+    animArvore(C, s, r); animBrilhos(C, s, r); animNeve(C, s, r);
+  },
+};
+
+// =========================================================
+// MAPA 2: SHIBUYA DE NATAL (cidade à noite, telões, neon, varal de luzes, árvore gigante)
+// =========================================================
+MAPAS.cidade = {
+  nome: "Shibuya de Natal",
+  montar({ W, H, CHAO, nova, sorte, C }) {
+    const meio = Math.round(W / 2), hz = CHAO - 3;
+    const [fc, , fr] = nova();
+    degrade(fr, 0, 0, W, CHAO, ["#0d0622", "#160a31", "#21103f", "#2d154d", "#3b1b59", "#4b2264", "#5d2a6d", "#70336f"]);
+    for (let i = 0; i < 30; i++) C.estrelas.push({ x: Math.floor(sorte() * W), y: Math.floor(sorte() * CHAO * .35), fase: sorte() * 6, vel: .5 + sorte() * 2, grande: sorte() < .08 });
+    const [nc, , nr] = nova();
+    // prédios ao longe
+    let bx = 0;
+    while (bx < W) {
+      const bw = 5 + Math.floor(sorte() * 9), bh = Math.round(CHAO * .22 + sorte() * CHAO * .38);
+      nr(bx, hz - bh, bw, bh + 3, "#1c1238"); nr(bx, hz - bh, bw, 1, "#2c1d50"); nr(bx, hz - bh, 1, bh, "#24184a");
+      if (sorte() < .3) { nr(bx + Math.floor(bw / 2), hz - bh - 4, 1, 4, "#2c1d50"); C.janelas.push({ x: bx + Math.floor(bw / 2), y: hz - bh - 5, cor: "#ff3048", fase: sorte() * 100 }); }   // antena
+      for (let y = hz - bh + 2; y < hz - 2; y += 3) for (let x = bx + 1; x < bx + bw - 1; x += 2)
+        if (sorte() < .4) C.janelas.push({ x, y, cor: sorte() < .7 ? "#ffcf7a" : "#ff9ad0", fase: sorte() * 100 });
+      bx += bw + 1;
+    }
+    // árvore gigante na praça (no meio)
+    const alt = Math.min(64, Math.round(CHAO * .66));
+    arvoreNatal(nr, C, sorte, meio, CHAO - 2, alt);
+    nr(meio - 9, CHAO - 4, 19, 3, "#4a3a5a"); nr(meio - 9, CHAO - 4, 19, 1, "#eef3ff");                  // base da árvore
+    presente(nr, meio - 16, CHAO - 1, 6, 5, "#d83a4a", "#ffd66b"); presente(nr, meio + 10, CHAO - 1, 7, 4, "#3a7bd8", "#f3efe6"); presente(nr, meio - 9, CHAO - 1, 5, 3, "#e0b030", "#d83a4a");
+    // prédios perto (esquerda e direita) com telão e letreiro de neon
+    C.telas = []; C.neons = [];
+    for (const lado of [0, 1]) {
+      const bw = Math.round(W * .2), x0 = lado ? W - bw : 0, top = Math.round(CHAO * .1);
+      nr(x0, top, bw, CHAO - top, "#251a44");
+      for (let y = top + 3; y < CHAO - 2; y += 4) nr(x0, y, bw, 1, "#2c2050");
+      nr(lado ? x0 : x0 + bw - 2, top, 2, CHAO - top, "#3a2c62"); nr(x0, top, bw, 2, "#eef3ff");    // quina iluminada e neve no telhado
+      const tw = Math.round(bw * .62), th = Math.round(CHAO * .18), tx = x0 + Math.round((bw - tw) / 2), ty = top + 6;
+      nr(tx - 1, ty - 1, tw + 2, th + 2, "#0c0818"); C.telas.push({ x: tx, y: ty, w: tw, h: th, lado });
+      const nx = lado ? x0 + 4 : x0 + bw - 9, nh = Math.round(CHAO * .3);
+      nr(nx - 1, ty + th + 5, 6, nh + 2, "#120c24"); C.neons.push({ x: nx, y: ty + th + 6, h: nh, cor: lado ? "#4af0ff" : "#ff4a8a", fase: sorte() * 9 });
+      for (let y = ty + th + 6; y < CHAO - 6; y += 5) for (let x = x0 + (lado ? 12 : 3); x < x0 + bw - (lado ? 3 : 12); x += 4)
+        if (sorte() < .55) { nr(x - 1, y - 1, 3, 3, "#160f2c"); C.janelas.push({ x, y, cor: "#ffd66b", fase: sorte() * 100 }); }
+      nr(x0 + (lado ? 2 : bw - 16), CHAO - 12, 14, 12, "#3a2a5a"); nr(x0 + (lado ? 4 : bw - 14), CHAO - 10, 10, 10, "#ffcf7a");   // vitrine da loja
+      nr(x0 + (lado ? 2 : bw - 16), CHAO - 14, 14, 2, "#d83a4a");
+    }
+    // varal de luzes ligando os dois prédios
+    C.lampadas = [];
+    for (const [y0, sag] of [[Math.round(CHAO * .16), 10], [Math.round(CHAO * .34), 7]]) {
+      const x0 = Math.round(W * .2), x1 = W - x0;
+      for (let x = x0; x <= x1; x++) {
+        const t = (x - x0) / (x1 - x0), y = Math.round(y0 + Math.sin(t * Math.PI) * sag);
+        nr(x, y, 1, 1, "#141020");
+        if ((x - x0) % 5 === 2) C.lampadas.push({ x, y: y + 1 });
+      }
+    }
+    // postes com guirlanda
+    for (const lx of [Math.round(W * .28), W - Math.round(W * .28)]) {
+      nr(lx, CHAO - 34, 2, 34, "#2e2e40"); nr(lx - 1, CHAO - 3, 4, 3, "#1a1a26");
+      nr(lx - 3, CHAO - 38, 8, 4, "#3a3a4e"); nr(lx - 3, CHAO - 39, 8, 1, "#eef3ff");
+      for (let a = 0; a < 14; a++) { const an = a / 14 * Math.PI * 2; nr(lx + Math.round(Math.cos(an) * 3), CHAO - 24 + Math.round(Math.sin(an) * 3), 2, 1, "#1d7a40"); }
+      nr(lx, CHAO - 21, 2, 2, "#d83a4a");
+      C.lanternas.push({ x: lx + 1, y: CHAO - 36 });
+    }
+    // rua com neve e faixa de pedestre
+    degrade(nr, 0, CHAO, W, H, ["#d7dcf0", "#b8bedb", "#9ca2c6", "#868cb4", "#71769e"]);
+    nr(0, CHAO, W, 1, "#ffffff"); nr(0, CHAO + 3, W, 1, "#7d83ab");
+    for (let y = CHAO + 5; y < H - 1; y++) { const sp = 7 + (y - CHAO) * .3; for (let i = -5; i <= 5; i++) nr(meio + i * sp - sp * .3, y, Math.max(2, sp * .55), 1, "#eef1fb"); }   // faixa de pedestre
+    for (let i = 0; i < W / 5; i++) { const x = Math.floor(sorte() * W), y = CHAO + 1 + Math.floor(sorte() * (H - CHAO)); nr(x, y, 3, 1, "#f4f7ff"); }
+    for (let i = 0; i < 24; i++) C.brilhos.push({ x: Math.floor(sorte() * W), y: CHAO + 1 + Math.floor(sorte() * (H - CHAO - 1)), fase: sorte() * 9 });
+    criaNeve(C, sorte, Math.round(W * .3));
+    return { fundo: fc, frente: nc };
+  },
+  atras(g, C, s, r) { animEstrelas(C, s, r); },
+  frente(g, C, s, r) {
+    animJanelas(C, s, r);
+    const fundos = ["#d83a4a", "#1d7a40", "#2a4ad8", "#a040c0"];
+    for (const t of C.telas) {                                   // telões trocando de imagem
+      const q = (Math.floor(s / 2.5) + t.lado) % 4;
+      r(t.x, t.y, t.w, t.h, fundos[q]);
+      for (let i = 0; i < 8; i++) r(t.x + (i * 7 + Math.floor(s * 4)) % t.w, t.y + (i * 5 + Math.floor(s * 6)) % t.h, 1, 1, "#ffffff");   // neve no telão
+      const cx = t.x + Math.floor(t.w / 2), cy = t.y + Math.floor(t.h / 2);
+      if (q % 2) { r(cx - 1, cy - 4, 3, 2, "#ffd66b"); for (let k = 0; k < 6; k++) r(cx - k, cy - 2 + k, k * 2 + 1, 1, "#2a9c56"); }   // arvorezinha
+      else { r(cx - 4, cy - 1, 9, 3, "#ffffff"); r(cx - 1, cy - 4, 3, 9, "#ffffff"); r(cx - 1, cy - 1, 3, 3, fundos[q]); }      // presente/estrela
+      r(t.x, t.y + ((Math.floor(s * 20)) % t.h), t.w, 1, "#ffffff22");                                        // linha de TV
+    }
+    for (const n of C.neons) {                                   // neon piscando
+      const liga = Math.sin(s * 6 + n.fase) > -.85;
+      for (let y = 0; y < n.h; y += 5) { r(n.x, n.y + y, 4, 3, liga ? n.cor : "#2a2040"); if (liga) r(n.x + 1, n.y + y + 1, 2, 1, "#ffffff"); }
+    }
+    animLampadas(C, s, r);
+    for (const l of C.lanternas) { r(l.x - 2, l.y, 5, 2, Math.sin(s * 5 + l.x) > -.9 ? "#fff0c0" : "#c9b48a"); }
+    animArvore(C, s, r); animBrilhos(C, s, r); animNeve(C, s, r);
+  },
+};
+
+// =========================================================
+// MAPA 3: POLO NORTE (aurora boreal, floresta de pinheiros, cabana, lago congelado, trenó passando)
+// =========================================================
+MAPAS.aurora = {
+  nome: "Polo Norte",
+  montar({ W, H, CHAO, nova, sorte, C }) {
+    const meio = Math.round(W / 2);
+    const [fc, , fr] = nova();
+    degrade(fr, 0, 0, W, CHAO, ["#01040f", "#030a1f", "#06122e", "#0a1c3c", "#0f2848", "#153452", "#1c405c"]);
+    for (let i = 0; i < 110; i++) C.estrelas.push({ x: Math.floor(sorte() * W), y: Math.floor(sorte() * CHAO * .75), fase: sorte() * 6, vel: .5 + sorte() * 2, grande: sorte() < .1 });
+    const [nc, , nr] = nova();
+    // montanhas com neve
+    for (let x = 0; x < W; x++) {
+      const h = Math.round(24 + 13 * Math.sin(x / 23 + 2) + 6 * Math.sin(x / 9) + 2 * Math.sin(x / 3.7)), b = CHAO - 8;
+      nr(x, b - h, 1, h + 8, "#1f3358");
+      const desce = Math.sin((x + 1) / 23 + 2) * 13 + Math.sin((x + 1) / 9) * 6 < Math.sin(x / 23 + 2) * 13 + Math.sin(x / 9) * 6;
+      nr(x, b - h, 1, Math.min(6, Math.max(2, h - 20)), desce ? "#b9cbe9" : "#eaf2ff");
+    }
+    // floresta de pinheiros (duas fileiras)
+    for (let x = -4; x < W + 4; x += 6) pinheiro(nr, x + Math.floor(sorte() * 3), CHAO - 9, 12 + Math.floor(sorte() * 8), "#123048", "#a9c4e4");
+    for (let x = -2; x < W + 4; x += 5) pinheiro(nr, x + Math.floor(sorte() * 3), CHAO - 4, 16 + Math.floor(sorte() * 12), "#0b2232", "#dfeaff", "#081a26");
+    // monte de neve na beira do lago
+    for (let x = 0; x < W; x++) { const h = Math.round(5 + 2 * Math.sin(x / 11) + Math.sin(x / 4)); nr(x, CHAO - h, 1, h, "#e4eeff"); nr(x, CHAO - h, 1, 1, "#ffffff"); }
+    // cabana de madeira
+    const cx = meio - Math.round(W * .17), cb = CHAO - 2;
+    if (cx > 18) {
+      for (let y = cb - 16; y < cb; y += 2) { nr(cx - 14, y, 28, 2, (y / 2) % 2 ? "#6a3a22" : "#5a2e1a"); nr(cx - 15, y, 1, 2, "#8a5a3a"); nr(cx + 14, y, 1, 2, "#8a5a3a"); }
+      nr(cx + 4, cb - 11, 6, 11, "#3a1e12"); nr(cx + 8, cb - 6, 1, 1, "#ffd66b");                          // porta
+      for (let a = 0; a < 12; a++) { const an = a / 12 * Math.PI * 2; nr(cx + 7 + Math.round(Math.cos(an) * 2), cb - 9 + Math.round(Math.sin(an) * 2), 1, 1, "#1d7a40"); }   // guirlanda
+      nr(cx - 10, cb - 13, 9, 7, "#2a160c"); C.janelaCabana = { x: cx - 9, y: cb - 12, w: 7, h: 5 };       // janela
+      nr(cx + 6, cb - 30, 4, 10, "#7a3a2a"); nr(cx + 5, cb - 31, 6, 2, "#eef3ff"); C.chamine = { x: cx + 8, y: cb - 32 };   // chaminé
+      for (let k = 0; k < 12; k++) { const w = 38 - k * 3; nr(cx - w / 2, cb - 17 - k, w, 1, k < 2 ? "#5a4a5a" : k % 3 ? "#eef3ff" : "#d6e2f8"); }   // telhado com neve
+      for (let i = 0; i < 6; i++) nr(cx - 16 + i * 6, cb - 17, 1, 2 + (i % 3), "#d6f0ff");                  // pingentes de gelo
+    }
+    // poste listrado do Polo Norte com placa
+    const px = meio + Math.round(W * .2);
+    if (px < W - 22) {
+      for (let y = CHAO - 32; y < CHAO; y++) nr(px, y, 3, 1, (y >> 1) % 2 ? "#d83a4a" : "#f4f4f4");
+      for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y <= 5) nr(px + 1 + x, CHAO - 35 + y, 1, 1, x > 0 ? "#e0b030" : "#ffd66b");
+      nr(px + 3, CHAO - 26, 17, 7, "#7a4a2a"); nr(px + 3, CHAO - 26, 17, 1, "#eef3ff"); nr(px + 19, CHAO - 25, 2, 5, "#7a4a2a");
+      [[5, 0], [7, 1], [9, 2], [11, 1], [13, 0], [15, 1]].forEach(([x, y]) => nr(px + x, CHAO - 24 + y, 1, 2, "#f4e8c8"));   // "letreiro"
+      presente(nr, px - 9, CHAO - 1, 6, 5, "#2fa35a", "#d83a4a"); presente(nr, px + 6, CHAO - 1, 5, 4, "#d83a4a", "#ffd66b");
+    }
+    // lago congelado
+    degrade(nr, 0, CHAO, W, H, ["#d8f0ff", "#b8e0fa", "#9acdf2", "#7fb8e6", "#6aa4d8"]);
+    nr(0, CHAO, W, 2, "#ffffff");
+    for (let i = 0; i < 7; i++) {                                // rachaduras no gelo
+      let x = sorte() * W, y = CHAO + 4 + sorte() * (H - CHAO - 8);
+      for (let k = 0; k < 14; k++) { nr(x, y, 1, 1, k % 2 ? "#eaf7ff" : "#5f97c8"); x += 1 + Math.round(sorte()); y += Math.round(sorte() * 2 - 1); }
+    }
+    for (let y = CHAO + 4; y < H; y += 3) nr(meio - 40 + (y % 7) * 9, y, 12 + (y % 5) * 3, 1, "#e8f6ff");   // reflexo da luz
+    for (let i = 0; i < 40; i++) C.brilhos.push({ x: Math.floor(sorte() * W), y: CHAO + 2 + Math.floor(sorte() * (H - CHAO - 2)), fase: sorte() * 9 });
+    criaNeve(C, sorte, Math.round(W * .2));
+    return { fundo: fc, frente: nc };
+  },
+  atras(g, C, s, r) {
+    animEstrelas(C, s, r);
+    // aurora boreal: faixas verdes e roxas ondulando
+    for (const [base, cores, vel, alt] of [[.12, ["#c08cff", "#4dffb8", "#1fa07a"], .6, 16], [.28, ["#ff7ad0", "#a06aff", "#4a3aa0"], -.45, 10]]) {
+      for (let x = 0; x < C.W; x++) {
+        const y0 = C.CHAO * base + Math.sin(x / 23 + s * vel) * 8 + Math.sin(x / 9 - s * vel * 1.4) * 3;
+        const h = alt + Math.sin(x / 15 + s * .8) * alt * .4, forca = (Math.sin(x / 31 + s * .4) + 1) / 2;
+        for (let k = 0; k < h; k++) {
+          const t = k / h;
+          if (((x * 7 + k * 3 + Math.floor(s * 5)) % 7) / 7 > forca * (1 - t) * 1.5) continue;
+          r(x, y0 + k, 1, 1, t < .2 ? cores[0] : t < .6 ? cores[1] : cores[2]);
+        }
+      }
+    }
+    // trenó do Papai Noel passando de vez em quando
+    if (!C.treno && Math.random() < .0015) C.treno = { x: -40, y: C.CHAO * .1 + Math.random() * 12 };
+    if (C.treno) {
+      const t = C.treno; t.x += .6; const y = Math.round(t.y + Math.sin(t.x / 8) * 2);
+      for (let i = 0; i < 3; i++) { const rx = t.x + 14 + i * 7; r(rx, y + 1, 4, 2, "#8a5a3a"); r(rx + 3, y, 2, 1, "#8a5a3a"); r(rx, y + 3, 1, 1, "#5a3a2a"); r(rx + 3, y + 3, 1, 1, "#5a3a2a"); r(rx + 3, y - 1, 1, 1, "#c9a07a"); }
+      r(t.x + 33, y, 1, 1, Math.sin(s * 8) > 0 ? "#ff3048" : "#ff8090");                                       // nariz vermelho
+      r(t.x, y + 1, 9, 3, "#d83a4a"); r(t.x - 1, y + 4, 11, 1, "#ffd66b"); r(t.x + 3, y - 1, 3, 2, "#d83a4a"); r(t.x + 3, y - 2, 3, 1, "#ffffff");   // trenó + Papai Noel
+      for (let k = 1; k < 8; k++) if ((k + Math.floor(s * 10)) % 3) r(t.x - k * 3, y + 4 + (k % 2), 1, 1, "#fff2a8");   // rastro brilhante
+      if (t.x > C.W + 40) C.treno = null;
+    }
+  },
+  frente(g, C, s, r) {
+    if (C.janelaCabana) {                                       // janela da cabana com luz de lareira
+      const j = C.janelaCabana, f = Math.sin(s * 7) > 0;
+      r(j.x, j.y, j.w, j.h, f ? "#ffc04a" : "#ffad30"); r(j.x + 3, j.y, 1, j.h, "#2a160c"); r(j.x, j.y + 2, j.w, 1, "#2a160c");
+    }
+    if (C.chamine) for (let i = 0; i < 6; i++) {                // fumaça subindo
+      const t = (s * .35 + i / 6) % 1, x = C.chamine.x + Math.sin(t * 6 + i) * 2 + t * 8, y = C.chamine.y - t * 26, tam = 1 + Math.round(t * 3);
+      r(x, y, tam, tam, t < .6 ? "#a8b4cc" : "#6a7898");
+    }
+    animArvore(C, s, r); animBrilhos(C, s, r, "#ffffff"); animNeve(C, s, r);
+  },
+};
+
+// =========================================================
+// MAPA 4: OFICINA DO PAPAI NOEL (lareira, meias, árvore, prateleira de brinquedos, neve na janela)
+// =========================================================
+MAPAS.oficina = {
+  nome: "Oficina do Papai Noel",
+  montar({ W, H, CHAO, nova, sorte, C }) {
+    const meio = Math.round(W / 2);
+    const [fc, , fr] = nova();
+    // parede de tábuas
+    for (let x = 0; x < W; x++) {
+      const tab = Math.floor(x / 9);
+      fr(x, 0, 1, CHAO, tab % 2 ? "#4a2a1c" : "#53301f");
+      if (x % 9 === 0) fr(x, 0, 1, CHAO, "#2e180f"); else if (x % 9 === 1) fr(x, 0, 1, CHAO, "#62392a");
+    }
+    for (let i = 0; i < W / 4; i++) fr(Math.floor(sorte() * W), Math.floor(sorte() * CHAO), 2, 1, "#3a2016");   // nós da madeira
+    fr(0, 0, W, 5, "#2e180f"); fr(0, 5, W, 1, "#62392a");                                                     // viga do teto
+    // janela (lá fora: noite com neve)
+    const jw = Math.round(W * .18), jh = Math.round(CHAO * .38), jx = meio - Math.round(jw / 2), jy = Math.round(CHAO * .16);
+    degrade(fr, jx, jy, jw, jy + jh, ["#070c26", "#0f1a44", "#1c2d66", "#2a3f80"]);
+    for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) if (x * x + y * y <= 9) fr(jx + jw - 7 + x, jy + 6 + y, 1, 1, "#fbf6dc");   // lua
+    for (let x = jx; x < jx + jw; x += 5) pinheiro(fr, x + 2, jy + jh - 1, 6 + Math.floor(sorte() * 6), "#0a1838", "#c9d6f5");
+    fr(jx, jy + jh - 2, jw, 2, "#e6eeff");
+    C.janelaOf = { x: jx, y: jy, w: jw, h: jh }; C.neveJanela = [];
+    for (let i = 0; i < 18; i++) C.neveJanela.push({ x: jx + sorte() * jw, y: jy + sorte() * jh, v: .15 + sorte() * .3 });
+    const [nc, , nr] = nova();
+    // moldura da janela (por cima da neve)
+    nr(jx - 3, jy - 3, jw + 6, 3, "#7a4a2a"); nr(jx - 3, jy + jh, jw + 6, 3, "#7a4a2a"); nr(jx - 3, jy, 3, jh, "#7a4a2a"); nr(jx + jw, jy, 3, jh, "#7a4a2a");
+    nr(jx + Math.floor(jw / 2) - 1, jy, 2, jh, "#7a4a2a"); nr(jx, jy + Math.floor(jh / 2) - 1, jw, 2, "#7a4a2a");
+    nr(jx - 4, jy + jh + 2, jw + 8, 2, "#eef3ff"); nr(jx - 3, jy - 3, jw + 6, 1, "#9a6a42");
+    // varal de luzes no teto
+    C.lampadas = [];
+    for (let x = 2; x < W - 2; x++) { const y = 7 + Math.round(Math.abs(Math.sin(x / 20)) * 6); nr(x, y, 1, 1, "#1d4a2a"); if (x % 5 === 2) C.lampadas.push({ x, y: y + 1 }); }
+    // lareira de pedra (esquerda)
+    const lx = meio - Math.round(W * .22), lw = 38, lh = 32, base = CHAO;
+    if (lx - lw / 2 > 2) {
+      for (let y = base - lh; y < base; y++) for (let x = lx - lw / 2; x < lx + lw / 2; x++) {
+        const linha = Math.floor((y - base + lh) / 3), junta = (y - base + lh) % 3 === 0 || (x + (linha % 2) * 3) % 6 === 0;
+        nr(x, y, 1, 1, junta ? "#4e4a58" : (x + linha) % 5 ? "#8a8494" : "#9a94a4");
+      }
+      nr(lx - 11, base - 20, 22, 20, "#1a0c08"); nr(lx - 9, base - 22, 18, 2, "#1a0c08");                // boca da lareira
+      nr(lx - 8, base - 3, 16, 3, "#5a3220"); nr(lx - 6, base - 5, 12, 2, "#6a3c26");                     // lenha
+      nr(lx - lw / 2 - 3, base - lh - 4, lw + 6, 4, "#5a3220"); nr(lx - lw / 2 - 3, base - lh - 4, lw + 6, 1, "#7a4a2a");   // prateleira
+      [["#d83a4a", -13], ["#2fa35a", -3], ["#3a7bd8", 7]].forEach(([c, dx]) => {                       // meias penduradas
+        nr(lx + dx, base - lh, 5, 8, c); nr(lx + dx - 2, base - lh + 6, 4, 3, c); nr(lx + dx, base - lh, 5, 2, "#f4f4f4");
+      });
+      C.velas = [{ x: lx - 15, y: base - lh - 10 }, { x: lx + 14, y: base - lh - 9 }];
+      for (const v of C.velas) nr(v.x, v.y + 2, 2, base - lh - 4 - v.y - 2, "#f4ecd8");
+      C.lareira = { x: lx, y: base - 3 };
+      for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; nr(lx + Math.round(Math.cos(an) * 5), base - lh - 15 + Math.round(Math.sin(an) * 5), 2, 1, "#1d7a40"); }   // guirlanda na parede
+      nr(lx - 1, base - lh - 11, 3, 2, "#d83a4a");
+    }
+    // árvore de Natal (direita) com presentes
+    const ax = meio + Math.round(W * .25);
+    if (ax < W - 16) {
+      arvoreNatal(nr, C, sorte, ax, CHAO, Math.min(58, Math.round(CHAO * .62)));
+      presente(nr, ax - 15, CHAO, 7, 6, "#d83a4a", "#ffd66b"); presente(nr, ax - 6, CHAO, 6, 4, "#3a7bd8", "#f3efe6"); presente(nr, ax + 5, CHAO, 8, 5, "#a040c0", "#7dff8a"); presente(nr, ax + 13, CHAO, 5, 3, "#e0b030", "#d83a4a");
+    }
+    // prateleiras de brinquedos (entre a janela e a árvore)
+    const sx = jx + jw + 7;
+    if (sx + 22 < ax - 14) for (const sy of [Math.round(CHAO * .42), Math.round(CHAO * .62)]) {
+      nr(sx, sy, 22, 2, "#3a2014"); nr(sx, sy, 22, 1, "#6a3c26");
+      nr(sx + 1, sy - 4, 4, 4, "#d83a4a"); nr(sx + 2, sy - 3, 2, 2, "#ffd66b");                         // bloquinho
+      nr(sx + 7, sy - 5, 5, 5, "#a8743a"); nr(sx + 7, sy - 7, 2, 2, "#a8743a"); nr(sx + 10, sy - 7, 2, 2, "#a8743a"); nr(sx + 8, sy - 4, 1, 1, "#111"); nr(sx + 10, sy - 4, 1, 1, "#111");   // ursinho
+      nr(sx + 14, sy - 4, 7, 3, "#3a7bd8"); nr(sx + 18, sy - 6, 2, 2, "#3a7bd8"); nr(sx + 15, sy - 1, 2, 1, "#111"); nr(sx + 19, sy - 1, 2, 1, "#111");   // trenzinho
+    }
+    // rodapé e piso de madeira
+    nr(0, CHAO - 2, W, 2, "#2e180f");
+    for (let y = CHAO; y < H; y++) {
+      const fila = Math.floor((y - CHAO) / 3);
+      nr(0, y, W, 1, fila % 2 ? "#7a4628" : "#6a3c22");
+      if ((y - CHAO) % 3 === 0) nr(0, y, W, 1, "#4a2616");
+      else for (let x = (fila * 11) % 16; x < W; x += 16) nr(x, y, 1, 1, "#4a2616");
+    }
+    // tapete vermelho com borda dourada
+    for (let y = CHAO + 3; y < H - 1; y++) {
+      const lw = Math.round(W * .22 + (y - CHAO) * 1.6);
+      nr(meio - lw, y, lw * 2, 1, "#a8202e"); nr(meio - lw, y, 2, 1, "#e0b030"); nr(meio + lw - 2, y, 2, 1, "#e0b030");
+      if (y === CHAO + 3 || y === H - 2) nr(meio - lw, y, lw * 2, 1, "#e0b030");
+      if ((y - CHAO) % 4 === 1) for (let x = meio - lw + 6; x < meio + lw - 6; x += 8) nr(x, y, 2, 1, "#d83a4a");
+    }
+    C.brasas = [];
+    return { fundo: fc, frente: nc };
+  },
+  atras(g, C, s, r) {
+    const J = C.janelaOf;                                       // neve caindo lá fora (só na janela)
+    if (J) for (const n of C.neveJanela) { n.y += n.v; n.x += Math.sin(s + n.y / 9) * .1; if (n.y > J.y + J.h - 2) { n.y = J.y; n.x = J.x + Math.random() * J.w; } r(n.x, n.y, 1, 1, "#ffffff"); }
+  },
+  frente(g, C, s, r) {
+    if (C.lareira) {                                            // fogo da lareira
+      const { x, y } = C.lareira;
+      for (let i = 0; i < 9; i++) {
+        const h = 4 + Math.round(Math.abs(Math.sin(s * 7 + i * 1.7)) * 9 + Math.abs(Math.sin(s * 13 + i)) * 3), fx = x - 8 + i * 2;
+        r(fx, y - h, 2, h, "#ff6a1a"); r(fx, y - h * .7, 2, h * .7, "#ffa030"); r(fx, y - h * .35, 2, h * .35, "#ffe08a");
+      }
+      if (Math.random() < .2) C.brasas.push({ x: x - 6 + Math.random() * 12, y: y - 10, v: .3 + Math.random() * .4, vida: 30 });
+      C.brasas = C.brasas.filter(b => { b.y -= b.v; b.x += Math.sin(b.y) * .3; return --b.vida > 0 && b.y > y - 24; });
+      for (const b of C.brasas) r(b.x, b.y, 1, 1, b.vida > 15 ? "#ffd66b" : "#ff6a1a");
+      const brilho = Math.sin(s * 9) > 0 ? "#ff9a3a" : "#ff8a2a";   // luz do fogo no chão
+      for (let k = 0; k < 10; k++) r(x - 12 + ((k * 7 + Math.floor(s * 6)) % 24), y + 5 + (k % 3) * 2, 1, 1, brilho);
+    }
+    if (C.velas) for (const v of C.velas) { const f = Math.sin(s * 11 + v.x) > 0; r(v.x, v.y, 2, 2, f ? "#ffd66b" : "#ffb03a"); r(v.x + (f ? 0 : 1), v.y - 1, 1, 1, "#fff2c0"); }
+    animLampadas(C, s, r); animArvore(C, s, r);
+  },
+};
+
 function montaCenario() {
   const palco = $("#palco"), pr = palco.getBoundingClientRect(), la = $("#ladoA").getBoundingClientRect();
   if (!pr.width || !la.height) return false;
   const PXT = 3, W = Math.round(pr.width / PXT), H = Math.round(pr.height / PXT);
   const CHAO = Math.round((la.bottom - pr.top) / PXT);
-  if (cenaPx.W === W && cenaPx.H === H && cenaPx.CHAO === CHAO && cenaPx.fundo) return true;
+  if (cenaPx.W === W && cenaPx.H === H && cenaPx.CHAO === CHAO && cenaPx.fundo && cenaPx.mapa === mapaAtual) return true;
   const cv = $("#cenaPx"); cv.width = W; cv.height = H;
   let semente = 7; const sorte = () => (semente = semente * 16807 % 2147483647) / 2147483647;   // sorteio sempre igual
   const nova = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); return [c, g, (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }]; };
-  const BAYER = [[0, .5], [.75, .25]];                       // "pontilhado" para degradê em pixel
-  const C = { W, H, CHAO, estrelas: [], nuvens: [], janelas: [], luzesArvore: [], lanternas: [], brilhos: [], neve: [] };
-
-  // ---------- FUNDO: céu, lua, estrelas paradas ----------
-  const [fc, fg, fr] = nova();
-  const ceu = ["#060a1f", "#0a102e", "#0f173d", "#141f4c", "#1a285a", "#223368", "#2c3f77", "#384c84"];
-  for (let y = 0; y < CHAO; y++) {
-    const t = y / CHAO * (ceu.length - 1), i = Math.floor(t), f = t - i;
-    for (let x = 0; x < W; x++) fr(x, y, 1, 1, f > BAYER[y % 2][x % 2] ? ceu[Math.min(i + 1, ceu.length - 1)] : ceu[i]);
-  }
-  const mx = Math.round(W * .8), my = Math.max(12, Math.round(CHAO * .22));
-  for (let y = -15; y <= 15; y++) for (let x = -15; x <= 15; x++) {   // brilho da lua
-    const d = Math.sqrt(x * x + y * y);
-    if (d > 9 && d <= 15 && (d < 12 ? (x + y) % 2 === 0 : (x % 2 === 0 && y % 2 === 0))) fr(mx + x, my + y, 1, 1, "#33478a");
-  }
-  for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) if (x * x + y * y <= 81) fr(mx + x, my + y, 1, 1, x + y > 8 ? "#e4dcb2" : "#fbf6dc");
-  [[-3, -3, 3], [2, 1, 2], [-4, 3, 2], [4, -4, 1]].forEach(([x, y, t]) => fr(mx + x, my + y, t, t, "#ddd4a6"));
-  for (let i = 0; i < 70; i++) C.estrelas.push({ x: Math.floor(sorte() * W), y: Math.floor(sorte() * CHAO * .6), fase: sorte() * 6, vel: .5 + sorte() * 2, grande: sorte() < .1 });
-  for (let i = 0; i < 4; i++) C.nuvens.push({ x: sorte() * W, y: 6 + sorte() * CHAO * .35, v: .03 + sorte() * .05, t: 10 + Math.floor(sorte() * 14) });
-
-  // ---------- FRENTE: montanhas, cidade, morros, santuário, chão ----------
-  const [nc, ng, nr] = nova();
-  const hz = CHAO - 10;                                          // linha do horizonte
-  // montanhas longe (com neve no topo)
-  for (let x = 0; x < W; x++) {
-    const h = Math.round(22 + 12 * Math.sin(x / 19 + 1) + 7 * Math.sin(x / 7.3) + 4 * Math.sin(x / 3.1));
-    nr(x, hz - h, 1, h + 10, "#1b275c");
-    if (h > 28) nr(x, hz - h, 1, Math.min(4, h - 27), "#8d9fd6");
-    else nr(x, hz - h, 1, 1, "#2a3a75");
-  }
-  // cidade de Tóquio ao longe (prédios com janelas acesas)
-  let bx = 0;
-  while (bx < W) {
-    const bw = 4 + Math.floor(sorte() * 7), bh = 6 + Math.floor(sorte() * 16);
-    nr(bx, hz - bh, bw, bh + 10, "#131b4a"); nr(bx, hz - bh, 1, bh, "#1a2457");
-    for (let y = hz - bh + 2; y < hz - 1; y += 3) for (let x = bx + 1; x < bx + bw - 1; x += 2)
-      if (sorte() < .35) C.janelas.push({ x, y, cor: sorte() < .8 ? "#ffd66b" : "#8fd0ff", fase: sorte() * 100 });
-    bx += bw + (sorte() < .3 ? 1 : 0);
-  }
-  // Torre de Tóquio
-  const tx = Math.round(W * .64), tt = hz - 44;
-  for (let y = 0; y < 44; y++) {
-    const larg = Math.max(1, Math.round(1 + y * y / 150)), cor = Math.floor(y / 6) % 2 ? "#f3efe6" : "#d8452f";
-    nr(tx - larg, tt + y, 1, 1, cor); nr(tx + larg, tt + y, 1, 1, cor);
-    if (y % 6 === 0 || y > 40) nr(tx - larg, tt + y, larg * 2 + 1, 1, cor);
-  }
-  nr(tx, tt - 6, 1, 6, "#f3efe6"); nr(tx - 3, tt + 16, 7, 2, "#ffd66b"); nr(tx - 6, tt + 30, 13, 2, "#ffd66b");
-  C.torre = { x: tx, y: tt - 7 };
-  // morros perto com pinheiros
-  for (let x = 0; x < W; x++) { const h = Math.round(6 + 4 * Math.sin(x / 13) + 2 * Math.sin(x / 5)); nr(x, CHAO - h, 1, h, "#0d1435"); }
-  for (let i = 0; i < W / 9; i++) {
-    const px = Math.floor(sorte() * W), ph = 9 + Math.floor(sorte() * 9), base = CHAO - 3;
-    for (let k = 0; k < ph; k++) { const l = Math.floor((k + 2) / 2.4); nr(px - l, base - ph + k, l * 2 + 1, 1, "#0a1030"); if (k % 3 === 0) nr(px - l, base - ph + k, 1, 1, "#b8c7ef"); }
-  }
-  const meio = Math.round(W / 2);
-  // árvore de Natal (lado esquerdo) com presentes
-  const ax = meio - 62;
-  if (ax > 10) {
-    const topo = CHAO - 44;
-    for (let k = 0; k < 40; k++) {
-      const l = Math.floor((k % 13) * .6 + Math.floor(k / 13) * 3 + 2);
-      nr(ax - l, topo + k, l * 2 + 1, 1, k % 13 < 3 ? "#2a9c56" : "#1d7a40");
-      nr(ax - l, topo + k, 2, 1, "#14582e");
-      if (k % 13 === 12) nr(ax - l, topo + k, l * 2 + 1, 1, "#e8efff");   // neve nas bordas
-    }
-    nr(ax - 1, CHAO - 4, 3, 4, "#5a3426");
-    [[-9, 33, "#d83a4a", "#ffd66b"], [4, 34, "#3a7bd8", "#f3efe6"], [10, 36, "#e0b030", "#d83a4a"]].forEach(([dx, dy, c, f]) => {
-      nr(ax + dx, topo + dy, 6, CHAO - topo - dy, c); nr(ax + dx + 2, topo + dy, 1, CHAO - topo - dy, f); nr(ax + dx, topo + dy + 1, 6, 1, f);
-    });
-    for (let i = 0; i < 16; i++) { const k = 4 + Math.floor(sorte() * 34), l = Math.floor((k % 13) * .6 + Math.floor(k / 13) * 3 + 1); C.luzesArvore.push({ x: ax - l + Math.floor(sorte() * (l * 2)), y: topo + k, fase: i }); }
-    C.estrelaArvore = { x: ax, y: topo - 3 };
-  }
-  // boneco de neve (lado direito)
-  const bxn = meio + 62;
-  if (bxn < W - 10) {
-    const b = CHAO;
-    for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) if (x * x + y * y <= 36) nr(bxn + x, b - 7 + y, 1, 1, x > 2 ? "#b8c7ef" : "#eef3ff");
-    for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if (x * x + y * y <= 16) nr(bxn + x, b - 17 + y, 1, 1, x > 1 ? "#b8c7ef" : "#eef3ff");
-    nr(bxn - 4, b - 13, 9, 2, "#d83a4a"); nr(bxn + 2, b - 12, 2, 4, "#d83a4a");    // cachecol
-    nr(bxn - 1, b - 19, 1, 1, "#111"); nr(bxn + 2, b - 19, 1, 1, "#111"); nr(bxn + 4, b - 17, 3, 1, "#f08a2a");   // olhos e nariz
-    nr(bxn - 4, b - 22, 8, 1, "#111"); nr(bxn - 3, b - 27, 6, 5, "#111"); nr(bxn - 3, b - 23, 6, 1, "#d83a4a");   // cartola
-    nr(bxn - 9, b - 10, 3, 1, "#5a3426"); nr(bxn - 11, b - 11, 2, 1, "#5a3426"); nr(bxn + 7, b - 10, 3, 1, "#5a3426");   // braços de galho
-    nr(bxn, b - 9, 1, 1, "#111"); nr(bxn, b - 6, 1, 1, "#111");
-  }
-  // torii (portão) no meio, com neve e corda sagrada
-  const tl = 24, ty = CHAO - 46;
-  nr(meio - tl - 5, ty, tl * 2 + 10, 3, "#2a0f14"); nr(meio - tl - 7, ty - 2, 4, 3, "#2a0f14"); nr(meio + tl + 3, ty - 2, 4, 3, "#2a0f14");
-  nr(meio - tl - 4, ty - 1, tl * 2 + 8, 1, "#eef3ff");                           // neve no topo
-  nr(meio - tl - 3, ty + 3, tl * 2 + 6, 3, "#b0242f"); nr(meio - tl - 3, ty + 5, tl * 2 + 6, 1, "#7a1520");
-  nr(meio - 3, ty + 6, 6, 6, "#2a0f14"); nr(meio - 2, ty + 7, 4, 4, "#ffd66b");   // placa
-  nr(meio - tl + 2, ty + 13, tl * 2 - 4, 3, "#b0242f"); nr(meio - tl + 2, ty + 12, tl * 2 - 4, 1, "#eef3ff");
-  for (const lx of [meio - tl + 6, meio + tl - 10]) { nr(lx, ty + 6, 4, CHAO - ty - 6, "#b0242f"); nr(lx + 3, ty + 6, 1, CHAO - ty - 6, "#7a1520"); nr(lx - 1, CHAO - 3, 6, 3, "#1a1a26"); }
-  for (let x = meio - tl + 10; x < meio + tl - 10; x++) nr(x, ty + 18 + Math.round(2 * Math.sin((x - meio + tl - 10) / (tl * 2 - 20) * Math.PI)), 1, 2, "#d9c08a");   // corda
-  for (const sx of [meio - 9, meio, meio + 9]) { nr(sx, ty + 21, 2, 2, "#fff"); nr(sx + 1, ty + 23, 2, 2, "#fff"); nr(sx, ty + 25, 2, 2, "#fff"); }
-  // lanternas de pedra dos dois lados do torii
-  for (const lx of [meio - tl - 14, meio + tl + 10]) {
-    nr(lx - 1, CHAO - 4, 7, 4, "#6c7699"); nr(lx + 1, CHAO - 12, 3, 8, "#7d87aa");
-    nr(lx - 1, CHAO - 19, 7, 7, "#6c7699"); nr(lx + 1, CHAO - 17, 3, 3, "#ffcf6b");
-    nr(lx - 3, CHAO - 22, 11, 3, "#59627f"); nr(lx - 2, CHAO - 23, 9, 1, "#eef3ff"); nr(lx + 1, CHAO - 25, 3, 2, "#59627f");
-    C.lanternas.push({ x: lx + 2, y: CHAO - 16 });
-  }
-  // chão de neve (luz azulada da noite), com caminho de pedras no meio
-  const chao = ["#e6eeff", "#c9d6f5", "#b3c3ec", "#9eb0e0", "#8a9dd2"];
-  for (let y = CHAO; y < H; y++) {
-    const t = Math.min(1, (y - CHAO) / Math.max(1, H - CHAO)) * (chao.length - 1), i = Math.floor(t), f = t - i;
-    for (let x = 0; x < W; x++) nr(x, y, 1, 1, f > BAYER[y % 2][x % 2] ? chao[Math.min(i + 1, chao.length - 1)] : chao[i]);
-  }
-  nr(0, CHAO, W, 1, "#ffffff");
-  for (let y = CHAO + 2; y < H; y += 4) {                         // pedras do caminho (abre em perspectiva)
-    const lw = 10 + (y - CHAO) * 1.6;
-    for (let x = meio - lw; x < meio + lw; x += 7) if (sorte() < .8) { nr(x, y, 6, 3, "#8794c4"); nr(x, y, 6, 1, "#a3afd8"); }
-  }
-  for (let i = 0; i < W / 6; i++) { const x = Math.floor(sorte() * W), y = CHAO + 1 + Math.floor(sorte() * (H - CHAO)); nr(x, y, 2, 1, "#f4f7ff"); }   // montinhos
-  for (let i = 0; i < 30; i++) C.brilhos.push({ x: Math.floor(sorte() * W), y: CHAO + 1 + Math.floor(sorte() * (H - CHAO - 1)), fase: sorte() * 9 });
-  for (let i = 0; i < Math.round(W * .35); i++) C.neve.push({ x: sorte() * W, y: sorte() * CHAO, v: .1 + sorte() * .35, perto: sorte() < .25 });
-
-  Object.assign(cenaPx, C, { fundo: fc, frente: nc, estrelaCadente: null });
+  const C = { W, H, CHAO, estrelas: [], nuvens: [], janelas: [], luzesArvore: [], lanternas: [], brilhos: [], neve: [], lampadas: [] };
+  const { fundo, frente } = MAPAS[mapaAtual].montar({ W, H, CHAO, nova, sorte, C });
+  for (const k in cenaPx) delete cenaPx[k];                    // limpa o que era do mapa anterior
+  Object.assign(cenaPx, C, { fundo, frente, mapa: mapaAtual, estrelaCadente: null, treno: null });
   return true;
 }
 let quadroPx = 0;
@@ -2209,42 +2702,13 @@ let quadroPx = 0;
   requestAnimationFrame(animaCenario);
   if (!$("#palco").offsetParent) return;                       // arena fora da tela: não gasta nada
   if (quadroPx++ % 30 === 0 && !montaCenario()) return;        // confere o tamanho de vez em quando
-  const C = cenaPx; if (!C.fundo) return;
-  const g = $("#cenaPx").getContext("2d"), s = t / 1000;
+  const C = cenaPx; if (!C.fundo) { montaCenario(); return; }
+  const M = MAPAS[C.mapa], g = $("#cenaPx").getContext("2d"), s = t / 1000;
   const r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(y), w, h); };
   g.drawImage(C.fundo, 0, 0);
-  for (const e of C.estrelas) {                                // estrelas piscando
-    const b = Math.sin(s * e.vel + e.fase);
-    if (b > -.3) r(e.x, e.y, 1, 1, b > .6 ? "#ffffff" : "#8fa0e0");
-    if (e.grande && b > .5) { r(e.x - 1, e.y, 3, 1, "#c9d6ff"); r(e.x, e.y - 1, 1, 3, "#c9d6ff"); r(e.x, e.y, 1, 1, "#fff"); }
-  }
-  if (!C.estrelaCadente && Math.random() < .002) C.estrelaCadente = { x: Math.random() * C.W * .7, y: Math.random() * C.CHAO * .3, v: 0 };
-  if (C.estrelaCadente) {                                      // estrela cadente de vez em quando
-    const e = C.estrelaCadente; e.v++;
-    for (let k = 0; k < 6; k++) r(e.x + e.v * 2 - k * 2, e.y + e.v - k, 1, 1, k ? "#8fa0e0" : "#fff");
-    if (e.v > 30) C.estrelaCadente = null;
-  }
-  for (const n of C.nuvens) {                                  // nuvens passando
-    n.x += n.v; if (n.x > C.W + 20) n.x = -n.t * 2;
-    r(n.x, n.y, n.t, 3, "#26346c"); r(n.x + 3, n.y - 2, n.t - 6, 2, "#2c3c78"); r(n.x + 5, n.y - 3, n.t - 11, 1, "#33458a");
-  }
+  M.atras(g, C, s, r);
   g.drawImage(C.frente, 0, 0);
-  for (const j of C.janelas) if (Math.sin(s * .3 + j.fase) > -.6) r(j.x, j.y, 1, 1, j.cor);   // janelas acendendo e apagando
-  if (C.torre && Math.sin(s * 3) > 0) r(C.torre.x, C.torre.y, 1, 1, "#ff3048");             // luz da torre
-  for (const l of C.lanternas) {                                // fogo das lanternas tremendo
-    const f = Math.sin(s * 9 + l.x) > 0;
-    r(l.x - 1, l.y - 1, 3, 3, f ? "#ffcf6b" : "#ffb03a"); r(l.x, l.y, 1, 1, "#fff6d0");
-    if (f) { r(l.x - 3, l.y, 1, 1, "#ffcf6b"); r(l.x + 3, l.y, 1, 1, "#ffcf6b"); }
-  }
-  const cores = ["#ff4a5a", "#ffd66b", "#4ab0ff", "#7dff8a", "#ff7ae0"];
-  C.luzesArvore.forEach((l, i) => r(l.x, l.y, 1, 1, cores[(i + Math.floor(s * 2)) % cores.length]));   // pisca-pisca
-  if (C.estrelaArvore) { const e = C.estrelaArvore, b = Math.sin(s * 4) > 0; r(e.x - 1, e.y, 3, 3, "#ffd66b"); if (b) { r(e.x - 3, e.y + 1, 7, 1, "#fff2a8"); r(e.x + 1 - 1, e.y - 2, 1, 7, "#fff2a8"); } }
-  for (const b of C.brilhos) if (Math.sin(s * 2 + b.fase) > .9) r(b.x, b.y, 1, 1, "#ffffff");     // neve brilhando no chão
-  for (const n of C.neve) {                                    // neve caindo (a de perto é maior e mais rápida)
-    n.y += n.v * (n.perto ? 2 : 1); n.x += Math.sin(s + n.y / 15) * .15;
-    if (n.y > C.CHAO + (n.perto ? 6 : 0)) { n.y = -2; n.x = Math.random() * C.W; }
-    r(n.x, n.y, n.perto ? 2 : 1, n.perto ? 2 : 1, n.perto ? "#ffffff" : "#c9d6f5");
-  }
+  M.frente(g, C, s, r);
   desenhaFx();
 })(0);
 
@@ -3186,10 +3650,13 @@ async function comecar(p, replay = false) {
   $("#montar").style.display = "none"; $("#arena").style.display = "block";
   $("#log").innerHTML = ""; $("#ladoA").innerHTML = ""; $("#ladoB").innerHTML = ""; $("#botoes").innerHTML = ""; $("#trocarLista").classList.remove("on");
   $("#nomeB").textContent = p.nomeB.toUpperCase();
+  const bot = BOTS.find(b => b.nome === p.nomeB); $("#avB").textContent = bot ? bot.av : "👤";
+  if (p.mapa && MAPAS[p.mapa]) { mapaAtual = p.mapa; cenaPx.fundo = null; } else { sortearMapa(); p.mapa = mapaAtual; }
+  logar(`🗺️ Mapa: <b>${MAPAS[mapaAtual].nome}</b>`, "h");
   $("#pergunta").innerHTML = replay ? "🔁 <b>Replay</b>" : "⏳ Preparando...";
   $("#descricao").innerHTML = "";
   window.scrollTo({ top: 0, behavior: "smooth" });
-  jogo = criarJogo(p.timeA, p.timeB, p.semente);
+  jogo = criarJogo(p.timeA, p.timeB, p.semente, p.estiloB);
   ocupado = true;
   await introVS(p.nomeB);
   if (minha !== idPartida) return;
@@ -3219,7 +3686,9 @@ function telaFim(venc) {
   $("#fimSub").textContent = ganhou ? `Você venceu ${partida.nomeB} em ${turnos} turnos!` : `${partida.nomeB} venceu desta vez...`;
   $("#fimMvp").innerHTML = `<div class="selo">⭐ MVP${ganhou ? "" : " do rival"}</div><div class="grande r-${mvp.c.rar}"><img src="${IMG + mvp.c.img}" alt=""></div><div class="nome-mvp">${mvp.c.nome}<small>${mvp.danoFeito} de dano causado</small></div>`;
   $("#fimNumeros").innerHTML = `<div><b>${turnos}</b><span>turnos</span></div><div><b>${feito}</b><span>dano causado</span></div><div><b>${levado}</b><span>dano recebido</span></div><div><b>${sobrou}/5</b><span>cartas de pé</span></div>`;
-  $("#fimPontos").textContent = modoReplay ? "🔁 Fim do replay" : ganhou ? "🏆 +3 pontos no ranking" : "Nenhuma carta perdida. Tente de novo!";
+  const R = modoReplay ? null : registrarResultado(partida.nomeB, ganhou);
+  const pos = listaRanking().findIndex(x => x.eu) + 1;
+  $("#fimPontos").textContent = modoReplay ? "🔁 Fim do replay" : !R ? "" : ganhou ? `🏆 +15 pontos no ranking · você está em ${pos}º lugar` : `−5 pontos no ranking · você está em ${pos}º lugar. Tente de novo!`;
   if (ganhou) for (let i = 0; i < 90; i++) {
     const c = document.createElement("div"); c.className = "confete";
     c.style.left = Math.random() * 100 + "vw"; c.style.background = ["#FDAC2F", "#fff3c4", "#4aa3ff", "#b26bff", "#3ddc84", "#ff5fa2"][i % 6];
@@ -3234,15 +3703,20 @@ function telaFim(venc) {
 let rivalDaVez = null, escolhida = null;
 function novaPartida() {
   // sorteia o rival e abre a tela de ordem
-  rivalDaVez = { time: sortearTime(CARTAS.map(c => c.id)).map(id => ({ id, nivel: 1 + Math.floor(Math.random() * 6) })),
-                 nome: NOMES_RIVAIS[Math.floor(Math.random() * NOMES_RIVAIS.length)] };
+  const bot = sortearBot(rivalDaVez && rivalDaVez.nome), [nMin, nMax] = bot.niveis;
+  rivalDaVez = { bot, nome: bot.nome,
+                 time: (bot.deck || sortearTime(CARTAS.map(c => c.id))).map(id => ({ id, nivel: nMin + Math.floor(Math.random() * (nMax - nMin + 1)) })) };
   idPartida++; ocupado = false; escolhida = null;
   $("#fim").classList.remove("on"); $("#montar").style.display = "none"; $("#arena").style.display = "none"; $("#ordem").style.display = "block";
   window.scrollTo({ top: 0, behavior: "smooth" });
   desenharOrdem();
 }
 function desenharOrdem() {
-  $("#ordemNomeRival").textContent = rivalDaVez.nome;
+  const b = rivalDaVez.bot;
+  $("#ordemNomeRival").textContent = b.nome; $("#ordemAvRival").textContent = b.av;
+  $("#ordemInfoRival").textContent = `${ESTILO_NOME[b.estilo]} · Nv ${b.niveis[0]} a ${b.niveis[1]} · time escondido`;
+  $("#ordemFrase").textContent = `${b.av} ${b.nome}: “${b.frase}”`;
+  $("#ranking").innerHTML = rankingHTML(b.nome);
   // o time do rival fica ESCONDIDO até a luta começar (para ninguém montar a ordem "colando" do rival)
   $("#ordemRival").innerHTML = rivalDaVez.time.map(() => `<div class="mini oculta"><span>?</span></div>`).join("");
   const papeis = ["tanque", "2º", "3º", "4º", "último"];
@@ -3263,7 +3737,7 @@ $("#ordemMeu").addEventListener("drop", e => { const s = e.target.closest("[data
 $("#ordemMeu").addEventListener("dragend", () => document.querySelectorAll(".ordem-slot.alvo").forEach(x => x.classList.remove("alvo")));
 $("#btnComecar").onclick = () => {
   $("#ordem").style.display = "none";
-  comecar({ timeA: meuTime.map(id => ({ id, nivel: MINHA[id] })), timeB: rivalDaVez.time, semente: Math.floor(Math.random() * 1e9), nomeB: rivalDaVez.nome, acoes: [] });
+  comecar({ timeA: meuTime.map(id => ({ id, nivel: MINHA[id] })), timeB: rivalDaVez.time, semente: Math.floor(Math.random() * 1e9), nomeB: rivalDaVez.nome, estiloB: rivalDaVez.bot.estilo, acoes: [] });
 };
 $("#btnOutroRival").onclick = novaPartida;
 $("#btnOrdemVoltar").onclick = () => voltar();
@@ -3281,7 +3755,7 @@ $("#btnLink").onclick = () => {
   if (!partida) return;
   const cod = t => t.map(x => x.id + "." + x.nivel).join(",");
   const jog = partida.acoes.map(a => ({ golpe: "g", tecnica: "t", ultimate: "u", defender: "d", trocar: "x", entrar: "e" }[a.tipo] + (a.idx ?? ""))).join("");
-  const url = location.origin + location.pathname + `#r=${cod(partida.timeA)}|${cod(partida.timeB)}|${partida.semente}|${jog}|${encodeURIComponent(partida.nomeB)}`;
+  const url = location.origin + location.pathname + `#r=${cod(partida.timeA)}|${cod(partida.timeB)}|${partida.semente}|${jog}|${encodeURIComponent(partida.nomeB)}|${partida.estiloB || ""}|${partida.mapa || ""}`;
   navigator.clipboard.writeText(url).then(() => { $("#btnLink").textContent = "✓ Link copiado!"; setTimeout(() => $("#btnLink").textContent = "🔗 Copiar link do replay", 1800); });
 };
 
@@ -3292,7 +3766,8 @@ if (rep) {
   const dec = s => decodeURIComponent(s).split(",").map(x => { const [id, nv] = x.split("."); return { id, nivel: +nv }; }).filter(x => PORID[x.id]);
   const mapa = { g: "golpe", t: "tecnica", u: "ultimate", d: "defender", x: "trocar", e: "entrar" };
   const acoes = [...rep[4].matchAll(/([a-z])(\d?)/g)].map(m => ({ tipo: mapa[m[1]], ...(m[2] !== "" ? { idx: +m[2] } : {}) }));
-  comecar({ timeA: dec(rep[1]), timeB: dec(rep[2]), semente: +rep[3], acoes, nomeB: decodeURIComponent(rep[5] || "Rival") }, true);
+  const [nomeR, estiloR, mapaR] = (rep[5] || "Rival").split("|");
+  comecar({ timeA: dec(rep[1]), timeB: dec(rep[2]), semente: +rep[3], acoes, nomeB: decodeURIComponent(nomeR || "Rival"), estiloB: estiloR || "normal", mapa: mapaR || "" }, true);
 }
 </script>
 </body>
