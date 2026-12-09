@@ -780,6 +780,13 @@
 #batalha .def-esc b { font-family: var(--titulo); font-weight: 400; letter-spacing: 1px; white-space: nowrap; }
 #batalha .def-esc small { display: block; font-size: 12px; opacity: .65; }
 #batalha .def-esc .def-cartas img { width: 26px; height: 36px; }
+#batalha .deck-salvo { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; min-width: 150px; }
+#batalha .deck-salvo .usar { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+#batalha .deck-salvo .usar:disabled { cursor: default; }
+#batalha .deck-salvo .def-cartas { display: flex; gap: 2px; }
+#batalha .deck-salvo .guardar { font-size: 11px; font-weight: 700; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--borda); background: rgba(255,255,255,.06); color: var(--creme); cursor: pointer; }
+#batalha .deck-salvo .guardar:hover:not(:disabled) { border-color: var(--dourado); color: var(--dourado); }
+#batalha .deck-salvo .guardar:disabled { opacity: .4; cursor: not-allowed; }
 #batalha .mini.usada img { filter: grayscale(1) brightness(.35); }
 #batalha .mini.usada::after { content: attr(data-usada); position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-12deg); z-index: 3; font-family: var(--titulo); font-size: 11px;
     background: #8a1f2b; color: #fff; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
@@ -919,6 +926,11 @@
       <div class="painel-jogo">
         <div class="ranking" id="ranking"></div>
       </div>
+    </div>
+    <!-- MEUS DECKS: 5 decks prontos (ficam salvos neste aparelho) -->
+    <div class="def-topo" id="decksTopo">
+      <p><b>Meus decks:</b> toque num deck para usar. Monte um deck aqui embaixo e aperte <b>Salvar o atual</b> para guardar.</p>
+      <div class="def-escolha" id="decksSalvos"></div>
     </div>
     <div class="def-topo" id="defTopo" hidden>
       <p>Monte até <b>3 decks de defesa</b>. Quem te desafiar enfrenta um deles (sorteado) e o computador joga por você. <b>Uma carta só pode estar em um deck</b>: as que já estão em outro aparecem bloqueadas.</p>
@@ -1643,6 +1655,33 @@ async function defesaAutomatica(ids) {
     localStorage.setItem(DEF_AUTO_CHAVE, "1");
   } catch (e) {}
 }
+/* MEUS DECKS: 5 decks prontos para batalhar, guardados neste aparelho */
+const MEUS_DECKS_CHAVE = "santoryu-batalha-meus-decks";
+function lerMeusDecks() { let d = null; try { d = JSON.parse(localStorage.getItem(MEUS_DECKS_CHAVE)); } catch (e) {} return Array.isArray(d) && d.length === 5 ? d : [null, null, null, null, null]; }
+function desenharMeusDecks() {
+  const caixa = $("#decksSalvos"); if (!caixa) return;
+  const D = lerMeusDecks();
+  caixa.innerHTML = D.map((ids, i) => {
+    const cartas = ids ? ids.map(id => PORID[id] ? `<img src="${IMG + PORID[id].img}" alt="${PORID[id].nome}" title="${PORID[id].nome}">` : "").join("") : "";
+    return `<div class="def-esc deck-salvo"><button class="usar" data-usar="${i}" ${ids ? "" : "disabled"}><div><b>Deck ${i + 1}</b><small>${ids ? "toque para usar" : "vazio"}</small></div><div class="def-cartas">${cartas}</div></button>
+      <button class="guardar" data-guardar="${i}" ${meuTime.length === 5 ? "" : "disabled"}>Salvar o atual</button></div>`;
+  }).join("");
+}
+document.getElementById("decksSalvos").addEventListener("click", e => {
+  const u = e.target.closest("[data-usar]"), g = e.target.closest("[data-guardar]");
+  const D = lerMeusDecks();
+  if (g) {
+    const i = +g.dataset.guardar; if (!deckValido(meuTime)) return;
+    if (D[i] && D[i].join() !== meuTime.join() && !confirm(`Trocar o Deck ${i + 1} pelo deck atual?`)) return;
+    D[i] = meuTime.slice(); localStorage.setItem(MEUS_DECKS_CHAVE, JSON.stringify(D));
+    desenharMeusDecks(); avisoDeck(`Deck ${i + 1} salvo!`); $("#avisoDeck").classList.add("ok");
+  } else if (u) {
+    const ids = D[+u.dataset.usar]; if (!ids) return;
+    const tenho = ids.filter(id => MINHA[id]);   // só as cartas que a pessoa ainda tem no álbum
+    meuTime = tenho; cartaAberta = null; desenharTime();
+    avisoDeck(tenho.length < ids.length ? `Faltam ${ids.length - tenho.length} cartas desse deck no seu álbum.` : "");
+  }
+});
 // desenha os 3 decks (escolher qual montar)
 function desenharDefesas() {
   const caixa = $("#defEscolha"); if (!caixa) return;
@@ -1659,6 +1698,7 @@ function abrirDef(i) {
 async function trocarAba(aba) {
   document.querySelectorAll("#abasBatalha button").forEach(b => b.classList.toggle("on", b.dataset.aba === aba));
   $("#defTopo").hidden = aba !== "defesa";
+  $("#decksTopo").hidden = aba !== "batalha";
   // na sub-aba Ranking some o deck e a coleção
   const rank = aba === "ranking", miss = aba === "missoes";
   $("#abaRanking").hidden = !rank; $("#abaMissoes").hidden = !miss;
@@ -2388,6 +2428,7 @@ function desenharColecao() {
     : `<div class="vazio-busca">Nenhuma carta encontrada </div>`;
 }
 function desenharTime() {
+  setTimeout(desenharMeusDecks);   // o botão "Salvar o atual" depende do deck estar completo
   const nomes = ["1º", "2º", "3º", "4º", "5º"];   // posição no deck (só o número)
   $("#time").innerHTML = nomes.map((n, i) => `<div class="slot" data-i="${i}"><span class="pos">${n}</span>${meuTime[i] ? miniHTML(meuTime[i], nivelDe(MINHA[meuTime[i]])) +
     `<div class="ctrl"><button data-mv="-1" title="Mover para a esquerda">◀</button><button data-rm title="Tirar do deck">✕</button><button data-mv="1" title="Mover para a direita">▶</button></div>` : `<div><span class="vazio-ic">＋</span>vazio</div>`}</div>`).join("");
