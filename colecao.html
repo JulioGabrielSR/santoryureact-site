@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <!-- visual do site (topo, rodapé, cores, fontes). Os estilos da coleção vêm depois. -->
-<link rel="stylesheet" href="estilo.css?v=20261208a">
+<link rel="stylesheet" href="estilo.css?v=20261209a">
 <!--
   COLEÇÃO SANTORYU (login da Twitch + Supabase). Usa o topo, rodapé e cores do site (estilo.css + app.js).
   As classes que tinham o mesmo nome no site ganharam "cc-" na frente (ex.: .cc-hero) e o card virou ".carta".
@@ -1247,8 +1247,15 @@ document.addEventListener("pointermove", e => {
   if (!alvoTilt) {
     const c = e.target.closest?.(".carta:not(.falta)");
     if (!c || c.closest(".abertura")) return;
-    alvoTilt = c.closest(".moldura-lend, .moldura-esp") || c;  // lendário/especial: inclina a moldura junto
-    caixaTilt = alvoTilt.getBoundingClientRect();
+    const alvo = c.closest(".moldura-lend, .moldura-esp") || c;  // lendário/especial: inclina a moldura junto
+    // mede o card PARADO (sem inclinação/animação), senão a área fica errada
+    alvo.style.transition = "none"; alvo.style.transform = "none";
+    const caixa = alvo.getBoundingClientRect();
+    alvo.style.transform = ""; alvo.offsetWidth; alvo.style.transition = "";
+    // mouse na borda, fora do card parado (só em cima da parte que estava inclinada)? não pega:
+    // era isso que fazia ele inclinar/soltar sem parar e a tela "bugar"
+    if (e.clientX < caixa.left || e.clientX > caixa.right || e.clientY < caixa.top || e.clientY > caixa.bottom) return;
+    alvoTilt = alvo; caixaTilt = caixa;
     alvoTilt.classList.add("tilt");
   }
   const x = Math.min(1, Math.max(0, (e.clientX - caixaTilt.left) / caixaTilt.width));

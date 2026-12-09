@@ -1243,3 +1243,18 @@ html.tema-noite body::before {
   html.tema-natal .natal-piada-r { animation: piadaResposta .5s ease 1.2s forwards !important; }
   html.tema-natal h1 em { animation: brilhoNatal 5s ease-in-out infinite !important; }
 }
+
+/* ===================== ANTI-TREMOR NO HOVER =====================
+   Vários itens sobem/andam alguns pixels quando o mouse passa em cima.
+   Com o mouse bem na borda, o item saía de baixo do mouse, voltava, saía...
+   e a tela ficava "bugando". Aqui, enquanto o mouse está em cima, cada item
+   ganha uma área invisível um pouco maior: ele nunca sai de baixo do mouse. */
+:where(.card, .btn, .pessoa, .linha-video, .rede, .marvel-linha, .vd-proximo, .pg-cron .dia, .rd-destaque, .chip, .lj-item,
+       .btn-ouro, .pacote, .slot-card, .degrau, .lista li, .foto-op, .frase-op, .missao, .insig, .como-item, .cc-pres-op) { position: relative; }
+.card:hover::after, .btn:hover::after, .pessoa:hover::after, .linha-video:hover::after, .rede:hover::after,
+.marvel-linha:hover::after, .pg-cron .dia:hover::after, .chip:hover::after, .lj-item:hover::after,
+.btn-ouro:hover::after, .pacote:hover::after, .slot-card:hover::after, .degrau:hover::after, .lista li:hover::after,
+.foto-op:hover::after, .frase-op:hover::after, .missao:hover::after, .como-item:hover::after, .cc-pres-op:hover::after,
+.vd-proximo:hover::before, .rd-destaque:hover::before, .insig:hover::before {
+  content: ""; position: absolute; inset: -12px; z-index: -1; background: none; border: 0; box-shadow: none; pointer-events: auto;
+}
