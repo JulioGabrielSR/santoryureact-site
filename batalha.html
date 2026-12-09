@@ -1577,6 +1577,22 @@ async function carregarDefs() {
   if (!PVP.logado()) return;
   try { defs = (await PVP.meus()).slice(); } catch (e) { avisoDeck("Não deu para carregar seus decks de defesa agora."); }
 }
+/* DECK DE DEFESA AUTOMÁTICO: quem não salvou nenhum deck de defesa passa a defender com
+   o último deck com que jogou (assim todo mundo que joga pode ser encontrado).
+   Se a pessoa salvar um deck de defesa ela mesma, o automático para de mexer. */
+const DEF_AUTO_CHAVE = "santoryu-batalha-defesa-auto";   // "1" = o deck 1 foi salvo automaticamente
+async function defesaAutomatica(ids) {
+  if (!PVP.logado() || !deckValido(ids)) return;
+  try {
+    const d = await PVP.meus();
+    const vazio = !d.some(Boolean);
+    const soAuto = localStorage.getItem(DEF_AUTO_CHAVE) === "1" && d[0] && !d[1] && !d[2];
+    if (!vazio && !soAuto) return;                                   // tem deck salvo à mão: não mexe
+    if (soAuto && d[0].join() === ids.join()) return;                // já é esse deck
+    await PVP.salvar(0, ids.slice()); defs[0] = ids.slice();
+    localStorage.setItem(DEF_AUTO_CHAVE, "1");
+  } catch (e) {}
+}
 // desenha os 3 decks (escolher qual montar)
 function desenharDefesas() {
   const caixa = $("#defEscolha"); if (!caixa) return;
@@ -1615,7 +1631,7 @@ document.getElementById("defEscolha").addEventListener("click", e => { const b =
 document.getElementById("btnSalvarDef").onclick = async () => {
   const i = editDef; if (i === null || !deckValido(meuTime)) return;
   $("#btnSalvarDef").disabled = true;
-  try { await PVP.salvar(i, meuTime.slice()); defs[i] = meuTime.slice(); avisoDeck(`Deck ${i + 1} de defesa salvo!`); $("#avisoDeck").classList.add("ok"); }
+  try { await PVP.salvar(i, meuTime.slice()); defs[i] = meuTime.slice(); localStorage.removeItem(DEF_AUTO_CHAVE); avisoDeck(`Deck ${i + 1} de defesa salvo!`); $("#avisoDeck").classList.add("ok"); }
   catch (er) { avisoDeck("Não deu para salvar o deck agora."); }
   desenharTime();
 };
@@ -5085,6 +5101,7 @@ let modoAtual = "bot";   // "bot" ou "pvp" (contra o deck de uma pessoa) — o j
 const CHANCE_PESSOA = .5;  // chance de cair contra o deck de defesa de uma pessoa (se existir algum)
 async function novaPartida() {
   avisoDeck("");
+  defesaAutomatica(meuTime);   // sem deck de defesa salvo? o deck desta luta vira a defesa (não espera terminar)
   // sorteio escondido: pessoa ou bot (o chefão de teste ?chefe sempre é bot)
   let op = null;
   if (!FORCA_CHEFE && Math.random() < CHANCE_PESSOA) {
