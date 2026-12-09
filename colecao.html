@@ -884,6 +884,31 @@
     .abas { width: auto; margin: 0; }   /* no celular continua a barra fixa embaixo da tela */
   }
 
+
+/* ===== PRESENTE (baixa de preços): pop-up gigante + escolha da lendária ===== */
+.cc-presente-fundo { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; overflow-y: auto;
+  background: radial-gradient(circle at 50% 40%, rgba(253,172,47,.25), rgba(3,8,22,.96) 65%); backdrop-filter: blur(6px); animation: ccPresEntra .35s ease; }
+@keyframes ccPresEntra { from { opacity: 0; } }
+.cc-presente-caixa { position: relative; width: min(760px, 100%); text-align: center; padding: 40px 28px 32px; border-radius: 26px;
+  background: linear-gradient(160deg, #0d2559, #081B40 60%); border: 2px solid #FDAC2F; box-shadow: 0 0 60px rgba(253,172,47,.45), inset 0 0 40px rgba(253,172,47,.08);
+  animation: ccPresPula .6s cubic-bezier(.2,1.5,.4,1); }
+@keyframes ccPresPula { from { transform: scale(.7); } }
+.cc-presente-caixa .cc-pres-ico { width: 110px; height: 110px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 50%; color: #081B40;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #FDAC2F 60%, #c97a00); box-shadow: 0 0 50px rgba(253,172,47,.8); animation: ccPresBalança 1.6s ease-in-out infinite; }
+.cc-presente-caixa .cc-pres-ico svg { width: 60px; height: 60px; }
+@keyframes ccPresBalança { 0%,100% { transform: rotate(-6deg) scale(1); } 50% { transform: rotate(6deg) scale(1.06); } }
+.cc-presente-caixa h2 { font-family: Georgia, serif; font-size: clamp(34px, 7vw, 62px); line-height: 1.05; margin: 6px 0 12px; color: #FDAC2F; text-shadow: 0 0 24px rgba(253,172,47,.6); }
+.cc-presente-caixa p { font-size: clamp(15px, 2.4vw, 19px); line-height: 1.5; opacity: .9; margin: 0 auto 22px; max-width: 560px; }
+.cc-presente-caixa p b { color: #FDAC2F; }
+.cc-presente-caixa .btn-ouro.cc-pres-btn { font-size: 22px; padding: 16px 48px; border-radius: 16px; }
+.cc-presente-caixa .cc-pres-depois { display: block; margin: 16px auto 0; background: none; border: 0; color: inherit; opacity: .55; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.cc-pres-lendarias { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 4px 0 22px; }
+.cc-pres-lendarias .cc-pres-op { width: min(190px, 40vw); padding: 0; background: none; border: 3px solid transparent; border-radius: 16px; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.cc-pres-lendarias .cc-pres-op:hover { transform: translateY(-6px); }
+.cc-pres-lendarias .cc-pres-op.on { border-color: #FDAC2F; box-shadow: 0 0 30px rgba(253,172,47,.8); transform: translateY(-6px) scale(1.04); }
+.cc-pres-lendarias .cc-pres-op > * { pointer-events: none; }
+.cc-pres-erro { color: #ff8a8a; font-weight: 700; margin-top: 12px; }
+.pacote.cc-presente { border-color: #FDAC2F; box-shadow: 0 0 40px rgba(253,172,47,.45); }
 </style>
 </head>
 <body data-pagina="colecao">
@@ -1032,6 +1057,8 @@ let ultimoGratis = 0;     // hora do último pacote grátis (ms)
 let usadosHoje = {};
 let pegouEvento = false;  // já pegou o pacote do evento que está acontecendo?      // quantos de cada pacote a pessoa já abriu hoje
 let ilimitado = false;    // conta de teste sem limites (segredo ILIMITADOS no Supabase)
+let PRESENTE = null;      // pacote "Mega de Presente" (preco null = presente desligado). Ver supabase/23-presente.sql
+let meuPresente = null;   // { lendaria, megas } se a pessoa já resgatou o presente
 const ESTRELAS = { comum: 1, raro: 2, epico: 3, lendario: 4, especial: 5 };
 
 // Começo do dia de hoje no horário de Brasília (meia-noite = 03:00 UTC)
@@ -1093,12 +1120,16 @@ async function lerConta() {
   // cria/atualiza o perfil público (nome e foto da Twitch); a vitrine não é mexida aqui
   sb.from("perfis").upsert({ user_id: eu.id, nick: eu.nick, nome: eu.nome, foto: eu.foto }, { onConflict: "user_id" }).then(() => {});
   const evAtivo = PACOTES.find(x => x.evento_inicio);
-  const [pts, g, hoje, ev] = await Promise.all([
+  const [pts, g, hoje, ev, pres, meuPres] = await Promise.all([
     sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } }),
     sb.from("gratis").select("ultimo").eq("user_id", eu.id).maybeSingle(),
     sb.from("coleta").select("pacote, quando").eq("user_id", eu.id).gte("quando", inicioDoDia().toISOString()),
-    evAtivo ? sb.from("coleta").select("id", { count: "exact", head: true }).eq("user_id", eu.id).eq("pacote", evAtivo.id).gte("quando", evAtivo.evento_inicio) : { count: 0 }
+    evAtivo ? sb.from("coleta").select("id", { count: "exact", head: true }).eq("user_id", eu.id).eq("pacote", evAtivo.id).gte("quando", evAtivo.evento_inicio) : { count: 0 },
+    sb.from("pacotes").select("*").eq("id", "presente").maybeSingle(),
+    sb.from("presentes").select("lendaria, megas").eq("user_id", eu.id).maybeSingle()
   ]);
+  PRESENTE = pres.data && pres.data.preco != null ? { ...pres.data, estilo: "mega" } : null;
+  meuPresente = meuPres.data || null;
   pegouEvento = (ev.count || 0) > 0;
   usadosHoje = {};
   (hoje.data || []).forEach(r => usadosHoje[r.pacote] = (usadosHoje[r.pacote] || 0) + 1);
@@ -1108,6 +1139,59 @@ async function lerConta() {
   ilimitado = !!pts.data?.ilimitado;
   ultimoGratis = g.data ? new Date(g.data.ultimo).getTime() : 0;
   desenharConta(); desenharLoja();
+  // presente ligado e a pessoa ainda não resgatou (e a tabela existe: sem erro) → pop-up gigante
+  if (PRESENTE && !meuPresente && !meuPres.error) mostrarPresente();
+}
+
+/* ---------- PRESENTE: pop-up gigante → escolhe 1 lendária → ganha 3 Megas de Presente ---------- */
+function mostrarPresente() {
+  if (document.querySelector(".cc-presente-fundo")) return;
+  const f = document.createElement("div");
+  f.className = "cc-presente-fundo";
+  f.innerHTML = `<div class="cc-presente-caixa">
+      <div class="cc-pres-ico">${icone("presente")}</div>
+      <h2>Resgate seu presente!</h2>
+      <p>Os pacotes ficaram mais baratos! Para agradecer quem já estava colecionando, você ganha <b>1 carta Lendária à sua escolha</b> e <b>3 Pacotes Mega grátis</b>.</p>
+      <button class="btn-ouro cc-pres-btn" id="ccPresResgatar">Resgatar</button>
+      <button class="cc-pres-depois" id="ccPresDepois">Depois</button>
+    </div>`;
+  document.body.append(f);
+  $("#ccPresDepois").onclick = () => f.remove();
+  $("#ccPresResgatar").onclick = () => escolherLendaria(f);
+}
+function escolherLendaria(f) {
+  const lendarias = CARDS.filter(c => c.raridade === "lendario");
+  let escolha = null;
+  const caixa = f.querySelector(".cc-presente-caixa");
+  caixa.innerHTML = `<h2>Escolha sua Lendária</h2>
+    <p>Toque na carta que você quer. Ela vai direto para o seu álbum.</p>
+    <div class="cc-pres-lendarias">${lendarias.map(c => `<button class="cc-pres-op" data-esc="${esc(c.id)}">${cardHTML(c, 0, false)}</button>`).join("")}</div>
+    <button class="btn-ouro cc-pres-btn" id="ccPresConfirma" disabled>Escolha uma carta</button>
+    <div class="cc-pres-erro" id="ccPresErro"></div>`;
+  caixa.querySelectorAll("[data-esc]").forEach(b => b.onclick = () => {
+    escolha = b.dataset.esc;
+    caixa.querySelectorAll("[data-esc]").forEach(x => x.classList.toggle("on", x === b));
+    const btn = $("#ccPresConfirma"); btn.disabled = false; btn.textContent = "Quero " + (porId[escolha]?.nome || "essa");
+  });
+  $("#ccPresConfirma").onclick = async () => {
+    if (!escolha) return;
+    const btn = $("#ccPresConfirma"); btn.disabled = true; btn.textContent = "Resgatando...";
+    const { data, error } = await sb.functions.invoke("abrir-pacote", { body: { acao: "presente", escolha } });
+    if (error || !data || data.erro) {
+      const msg = error ? await error.context?.json?.().catch(() => null) : data;
+      $("#ccPresErro").textContent = msg?.erro || "Não deu para resgatar agora. Tente de novo.";
+      btn.disabled = false; btn.textContent = "Tentar de novo"; return;
+    }
+    f.remove();
+    meuPresente = { lendaria: escolha, megas: data.megas ?? 3 };
+    desenharLoja();
+    avisar("Você ganhou 3 Pacotes Mega de presente! Eles estão aqui na loja, é só abrir.");
+    // mostra a lendária saindo, igual a abrir um pacote
+    sorteados = data.cards.map(id => porId[id]).filter(Boolean);
+    $("#abertura").classList.add("ativo");
+    $("#btnFechar").style.display = "none";
+    mostrarCards();
+  };
 }
 
 function desenharConta() {
@@ -1456,7 +1540,7 @@ async function atualizarListas() {
 /* ---------- Lojinha ---------- */
 // frente do pacote: raios girando + leque de cartas viradas + logo (sem personagem)
 function boosterHTML(p, grande) {
-  return `<div class="booster b-${esc(p.id)}${grande ? " grande" : ""}">
+  return `<div class="booster b-${esc(p.estilo || p.id)}${grande ? " grande" : ""}">
       <div class="tampa"></div>
       <div class="corpo">
         <span class="raios"></span><span class="leque"><i></i><i></i><i></i></span><span class="holo"></span>
@@ -1475,7 +1559,17 @@ function tempoTexto(ms) {
 }
 let abrindo = false;
 function desenharLoja() {
-  $("#loja").innerHTML = PACOTES.map(p => {
+  // Megas de Presente que a pessoa ainda tem (aparecem primeiro na loja)
+  const temPresente = eu && PRESENTE && meuPresente && meuPresente.megas > 0;
+  const presenteHTML = !temPresente ? "" : `<div class="pacote mega cc-presente">
+        <span class="tag tag-evento">${icone("presente")} PRESENTE</span><span class="tag">RARO GARANTIDO</span>
+        ${boosterHTML(PRESENTE, false)}
+        <h3>${esc(PRESENTE.nome)}</h3><p>${esc(PRESENTE.texto)}</p>
+        <div class="preco">GRÁTIS</div>
+        <div class="espera">Você tem ${meuPresente.megas}</div>
+        <button class="btn-ouro" data-presente="1" ${abrindo ? "disabled" : ""}>${abrindo ? "Abrindo..." : "Abrir"}</button>
+      </div>`;
+  $("#loja").innerHTML = presenteHTML + PACOTES.map(p => {
     const f = falta(p);
     const preco = p.preco === 0 ? "GRÁTIS" : p.preco == null ? "Em breve" : icone("moeda") + " " + p.preco.toLocaleString("pt-BR");
     const semPontos = p.preco > 0 && meusPontos != null && meusPontos < p.preco;
@@ -1497,6 +1591,7 @@ function desenharLoja() {
       </div>`;
   }).join("");
   document.querySelectorAll("[data-pacote]").forEach(b => b.onclick = () => abrirPacote(PACOTES.find(p => p.id === b.dataset.pacote)));
+  const bp = document.querySelector("[data-presente]"); if (bp) bp.onclick = () => abrirPacote(PRESENTE);
 }
 // A cada segundo, atualiza SÓ o texto do contador (redesenhar a lojinha inteira
 // reiniciava as animações dos pacotes e eles "travavam" a cada segundo).
@@ -1524,6 +1619,7 @@ async function abrirPacote(p) {
   if (p.espera_horas) ultimoGratis = Date.now();
   usadosHoje[p.id] = (usadosHoje[p.id] || 0) + 1;
   if (p.evento_inicio) pegouEvento = true;
+  if (p.id === "presente" && meuPresente) meuPresente.megas = Math.max(0, meuPresente.megas - 1);
   if (data.pontos != null) meusPontos = data.pontos;
   desenharConta(); desenharLoja();
   sorteados = data.cards.map(id => porId[id]).filter(Boolean);
