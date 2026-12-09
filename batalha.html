@@ -1316,13 +1316,13 @@ const pctV = (v, d) => v + d ? Math.round(v * 100 / (v + d)) : 0;   // % de vit�
 /* =========================================================
    RECOMPENSAS: FICHAS, MISSÕES DIÁRIAS e CONQUISTAS
    - Fichas: +1 por vitória (só as 5 primeiras vitórias do dia) e +2 por missão cumprida.
-   - Pacote de Batalha: 3 fichas = 1 carta para o álbum.
+   - Pacote de Batalha: 1 ficha = 1 carta para o álbum.
    - Missões: 3 por dia (as mesmas para todo mundo), sorteadas pela data.
    - Conquistas: a mais difícil que a pessoa tem vira o TÍTULO dela no ranking.
    Aqui no teste fica tudo neste aparelho. Na página do site o gerador troca
    as funções de RECOMP pelas do Supabase (supabase/19-batalha-recompensas.sql).
    ========================================================= */
-const FICHAS_VITORIA_DIA = 5, FICHAS_MISSAO = 2, PRECO_PACOTE = 3;
+const FICHAS_VITORIA_DIA = 5, FICHAS_MISSAO = 2, PRECO_PACOTE = 1;   // fichas do Pacote de Batalha (igual ao preco_fichas no Supabase)
 // cada missão: meta e quanto uma luta conta (R = resumo da luta, veja resumoLuta)
 const MISSOES = [
   { id: "vencer3",  txt: "Vença 3 lutas",                     meta: 3,    conta: R => R.ganhou ? 1 : 0 },
@@ -1444,8 +1444,8 @@ async function desenharMissoes() {
   caixa.innerHTML = `
     <div class="fichas-topo">
       <div class="fichas-saldo"><span>FICHAS</span><b>${E.fichas}</b><small>Vitórias que dão ficha hoje: ${Math.min(E.vitoriasDia, FICHAS_VITORIA_DIA)}/${FICHAS_VITORIA_DIA}</small></div>
-      <div class="fichas-pacote"><b>${ICO.cartas} Pacote de Batalha</b><small>${PRECO_PACOTE} fichas = 1 carta para o seu álbum</small>
-        <button class="btn btn-principal" id="btnPacoteBatalha" ${E.fichas < PRECO_PACOTE ? "disabled" : ""}>Abrir por ${PRECO_PACOTE} fichas</button>
+      <div class="fichas-pacote"><b>${ICO.cartas} Pacote de Batalha</b><small>${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""} = 1 carta para o seu álbum</small>
+        <button class="btn btn-principal" id="btnPacoteBatalha" ${E.fichas < PRECO_PACOTE ? "disabled" : ""}>Abrir por ${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""}</button>
         <div class="pacote-saiu" id="pacoteSaiu"></div></div>
     </div>
     <h3>${ICO.alvo} Missões de hoje <small>· mudam à meia-noite</small></h3>
@@ -1455,7 +1455,7 @@ async function desenharMissoes() {
   $("#btnPacoteBatalha").onclick = async () => {
     const b = $("#btnPacoteBatalha"); b.disabled = true; b.textContent = "Abrindo...";
     let r; try { r = await RECOMP.abrirPacote(); } catch (e) { r = { erro: "Não deu para abrir agora." }; }
-    if (r.erro) { $("#pacoteSaiu").textContent = r.erro; b.textContent = `Abrir por ${PRECO_PACOTE} fichas`; b.disabled = false; return; }
+    if (r.erro) { $("#pacoteSaiu").textContent = r.erro; b.textContent = `Abrir por ${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""}`; b.disabled = false; return; }
     const saiu = r.cartas.map(id => PORID[id]).filter(Boolean);
     await desenharMissoes();
     $("#pacoteSaiu").innerHTML = saiu.map(c => `<div class="saiu r-${c.rar}"><img src="${IMG + c.img}" alt=""><span>Saiu <b>${c.nome}</b>!</span></div>`).join("");
