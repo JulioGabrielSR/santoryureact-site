@@ -686,6 +686,18 @@
 #batalha .ranking li .vd { font-size: 11px; opacity: .65; white-space: nowrap; }
 #batalha .ranking li .nome-r { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; flex-direction: column; line-height: 1.15; }
 #batalha .ranking li .titulo-r { font-size: 10px; color: #FDAC2F; font-weight: 700; letter-spacing: .3px; }
+#batalha .titulo-r.boss, #batalha .conq.secreta.tem .conq-nome { font-weight: 900; text-transform: uppercase; letter-spacing: 1px;
+    background: linear-gradient(90deg, #ff2a3d, #FDAC2F, #fff3c4, #FDAC2F, #ff2a3d); background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent !important;
+    filter: drop-shadow(0 0 4px rgba(255,40,60,.8)) drop-shadow(0 0 8px rgba(253,172,47,.5)); animation: tituloBoss 2.2s linear infinite; }
+@keyframes tituloBoss { to { background-position: -200% 0; } }
+#batalha .conq.secreta.tem { background: linear-gradient(135deg, #ff2a3d22, #FDAC2F22); outline: 1px solid #ff2a3d99; box-shadow: 0 0 14px rgba(255,40,60,.35); }
+#batalha .fim.boss { background: radial-gradient(ellipse at center, rgba(120,10,25,.9), rgba(10,2,6,.96)); }
+#batalha .fim.boss h2 { font-size: clamp(30px, 7vw, 66px); line-height: 1.05; text-align: center;
+    background: linear-gradient(90deg, #ff2a3d, #FDAC2F, #fff3c4, #FDAC2F, #ff2a3d); background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 14px rgba(255,40,60,.9)) drop-shadow(0 0 30px rgba(253,172,47,.5)); animation: tituloBoss 2.2s linear infinite; }
+#batalha .fim.boss .sub { color: #ffd27a; font-weight: 800; letter-spacing: 1px; text-shadow: 0 0 10px rgba(255,40,60,.7); }
 #batalha .premio-top { display: flex; gap: 10px; align-items: center; padding: 10px 14px; margin-bottom: 14px; border-radius: 12px; background: linear-gradient(90deg, #FDAC2F2e, #FDAC2F0a); border: 1px solid #FDAC2F66; font-size: 14px; }
 #batalha .missoes h3 { font-size: 14px; letter-spacing: 1px; margin: 18px 0 8px; }
 #batalha .missoes h3 small { font-weight: 400; opacity: .65; letter-spacing: 0; }
@@ -1291,6 +1303,8 @@ const CONQUISTAS = [
   { id: "seq5",     nome: "Invencível",          dica: "Vença 5 lutas seguidas",                      tem: E => E.melhorSeq >= 5 },
   { id: "mahoraga", nome: "General Divino",      dica: "Vença uma luta em que o seu Mahoraga entrou", tem: (E, R) => R && R.ganhou && R.cont.mahoraga > 0 },
   { id: "v100",     nome: "Lenda da Arena",      dica: "Vença 100 lutas",                             tem: E => E.vitorias >= 100 },
+  // SECRETA: aparece como "???" até a pessoa conseguir. É a mais difícil = vira o título no ranking
+  { id: "boss",     nome: "Matador de Bosses",   dica: "Derrote o Boss Supremo SantoryuReact", secreta: true, tem: (E, R) => R && R.ganhou && R.chefe },
 ];
 const PORCONQ = Object.fromEntries(CONQUISTAS.map((c, i) => [c.id, { ...c, ordem: i }]));
 const tituloDe = ids => (ids || []).filter(id => PORCONQ[id]).sort((a, b) => PORCONQ[b].ordem - PORCONQ[a].ordem)[0] || null;
@@ -1344,7 +1358,7 @@ const RECOMP = {
 // resumo de uma luta que acabou (o que as missões e conquistas olham)
 function resumoLuta(ganhou) {
   const { T, turnos, cont } = jogo.estatisticas();
-  return { ganhou, modo: modoAtual, turnos, cont: cont.A, sobrou: T.A.filter(f => f.vivo).length,
+  return { ganhou, modo: modoAtual, chefe: partida.estiloB === "chefe", turnos, cont: cont.A, sobrou: T.A.filter(f => f.vivo).length,
            derrubadas: T.B.filter(f => !f.vivo).length, dano: T.A.reduce((s, f) => s + f.danoFeito, 0) };
 }
 // depois de cada luta: missões e conquistas. Devolve { fichas, missoes: [cumpridas], conquistas: [novas] }
@@ -1378,7 +1392,8 @@ async function desenharMissoes() {
       <span class="m-num">${feita ? "✓ feita" : `${v.toLocaleString("pt-BR")}/${m.meta.toLocaleString("pt-BR")}`}</span><span class="m-premio">+${FICHAS_MISSAO} fichas</span></li>`;
   }).join("");
   const conq = CONQUISTAS.map(c => { const tem = E.conquistas.includes(c.id);
-    return `<div class="conq ${tem ? "tem" : ""}"><b>${tem ? ICO.medalha : ICO.cadeado} ${c.nome}</b><small>${c.dica}</small></div>`; }).join("");
+    if (c.secreta && !tem) return `<div class="conq"><b>${ICO.cadeado} ???</b><small>???</small></div>`;   // secreta: não entrega o segredo
+    return `<div class="conq ${tem ? "tem" : ""} ${c.secreta ? "secreta" : ""}"><b>${tem ? ICO.medalha : ICO.cadeado} <span class="conq-nome">${c.nome}</span></b><small>${c.dica}</small></div>`; }).join("");
   const titulo = tituloDe(E.conquistas);
   caixa.innerHTML = `
     <div class="fichas-topo">
@@ -1526,7 +1541,7 @@ async function desenharRanking() {
   const caixa = $("#ranking"); if (!caixa) return;
   let L; try { L = await RANKING.lista(); } catch (e) { caixa.innerHTML = ""; return; }
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const linha = (x, pos) => `<li class="${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r">${esc(x.nome)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="vd">${x.v}V ${x.d}D · ${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></li>`;
+  const linha = (x, pos) => `<li class="${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r">${esc(x.nome)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="vd">${x.v}V ${x.d}D · ${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></li>`;
   let html = L.top.map((x, i) => linha(x, i + 1)).join("");
   if (L.eu && !L.top.some(x => x.eu)) html += linha({ ...L.eu, eu: true }, L.eu.pos);   // você fora do top: aparece no fim
   caixa.innerHTML = `<div class="premio-top">${ICO.coroa} <span><b>Prêmio da temporada:</b> o <b>1º lugar</b> cria a própria <b>carta personalizada</b> (visual, nome e habilidades), que entra na coleção da <b>próxima temporada</b> para todo mundo pegar!</span></div>`
@@ -5024,9 +5039,10 @@ function telaFim(venc) {
   const mvp = [...(ganhou ? T.A : T.B)].sort((a, b) => b.danoFeito - a.danoFeito)[0];
   const feito = T.A.reduce((s, f) => s + f.danoFeito, 0), levado = T.A.reduce((s, f) => s + f.danoLevado, 0);
   const sobrou = T.A.filter(f => f.vivo).length;
-  $("#fim").className = "fim on " + (ganhou ? "ganhou" : "perdeu");
-  $("#fimTitulo").textContent = ganhou ? "VITÓRIA!" : "DERROTA";
-  $("#fimSub").textContent = ganhou ? `Você venceu ${partida.nomeB} em ${turnos} turnos!` : `${partida.nomeB} venceu desta vez...`;
+  const venceuBoss = ganhou && partida.estiloB === "chefe";   // vitória contra o chefão = tela própria
+  $("#fim").className = "fim on " + (ganhou ? "ganhou" : "perdeu") + (venceuBoss ? " boss" : "");
+  $("#fimTitulo").textContent = venceuBoss ? "VOCÊ DERROTOU O BOSS SUPREMO!" : ganhou ? "VITÓRIA!" : "DERROTA";
+  $("#fimSub").textContent = venceuBoss ? `Título desbloqueado: MATADOR DE BOSSES · ${turnos} turnos` : ganhou ? `Você venceu ${partida.nomeB} em ${turnos} turnos!` : `${partida.nomeB} venceu desta vez...`;
   $("#fimMvp").innerHTML = `<div class="selo">MVP${ganhou ? "" : " do rival"}</div><div class="grande r-${mvp.c.rar}"><img src="${IMG + mvp.c.img}" alt=""></div><div class="nome-mvp">${mvp.c.nome}<small>${mvp.danoFeito} de dano causado</small></div>`;
   $("#fimNumeros").innerHTML = `<div><b>${turnos}</b><span>turnos</span></div><div><b>${feito}</b><span>dano causado</span></div><div><b>${levado}</b><span>dano recebido</span></div><div><b>${sobrou}/5</b><span>cartas de pé</span></div>`;
   $("#fimPontos").textContent = modoReplay ? "Fim do replay" : "Salvando no ranking...";
