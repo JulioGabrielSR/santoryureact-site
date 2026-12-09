@@ -126,7 +126,11 @@ const VIDEOS = [
   { titulo: "痛いの痛いの飛んでいけ / TOOBOE", link: "https://www.youtube.com/watch?v=6NsBztSGbOw", status: "em-breve", detalhe: "03:39", patrocinadoPor: "Wally" },
   { titulo: "錠剤 / TOOBOE", link: "https://www.youtube.com/watch?v=cRFSbeHXFwk", status: "em-breve", detalhe: "03:29", patrocinadoPor: "Wally" },
   { titulo: "心臓 / TOOBOE", link: "https://www.youtube.com/watch?v=pjkOB8rXs6E", status: "em-breve", detalhe: "03:58", patrocinadoPor: "Wally" },
-  { titulo: "All RWBY Openings (Volumes 1-9, Chibi, Ice Queendom)", link: "https://www.youtube.com/watch?v=c79oJA7M9ZI", status: "em-breve", detalhe: "14:31", patrocinadoPor: "Wally" }
+  { titulo: "All RWBY Openings (Volumes 1-9, Chibi, Ice Queendom)", link: "https://www.youtube.com/watch?v=c79oJA7M9ZI", status: "em-breve", detalhe: "14:31", patrocinadoPor: "Wally" },
+  { titulo: "Fechadão com o PREGUIÇOSO | Itachi é Beta", link: "https://www.youtube.com/watch?v=6zG_vBQsxWs", status: "em-breve", detalhe: "09:47", patrocinadoPor: "Rataazana" },
+  { titulo: "A Queda dos Deuses: O Evento Mais Caótico de D&D", link: "https://www.youtube.com/watch?v=HaLLR_bRfZw", status: "em-breve", detalhe: "19:53", patrocinadoPor: "ViniJk" },
+  { titulo: "Palácio de Prata | Trailer Promocional da Casa da Ganância - Um Pacto Selado pela Ganância", link: "https://www.youtube.com/watch?v=R9ujlQyw9hg", status: "em-breve", detalhe: "02:30", patrocinadoPor: "Saske" },
+  { titulo: "Zenless Zone Zero - Ver 3.4: Void Hunter & Enchainer Agent Sunbringer - Preview Showcase | PS5 Games", link: "https://www.youtube.com/watch?v=AWLoPghMI6o", status: "em-breve", detalhe: "01:23", patrocinadoPor: "Saske" }
 ];
 
 
