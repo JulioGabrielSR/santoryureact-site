@@ -683,6 +683,33 @@
 #batalha .ranking li.eu { background: #4aa3ff2e; outline: 1px solid #4aa3ff; }
 #batalha .ranking li .foto { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
 #batalha .ranking .vazio-rank { opacity: .7; font-size: 14px; }
+#batalha .rk-tabela { display: flex; flex-direction: column; gap: 6px; }
+#batalha .rk-linha { display: grid; grid-template-columns: 44px 38px minmax(0, 1fr) 46px 46px 56px 70px; align-items: center; gap: 10px;
+    padding: 8px 14px; border-radius: 12px; background: #ffffff0a; border: 1px solid #ffffff12; font-size: 14px; }
+#batalha .rk-linha.rk-cab { background: none; border: 0; padding: 0 14px 2px; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; opacity: .55; font-weight: 700; }
+#batalha .rk-linha .rk-pos { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-weight: 900; font-size: 14px; background: #ffffff10; }
+#batalha .rk-linha .foto, #batalha .rk-linha .sem-foto { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+#batalha .rk-linha .sem-foto { background: #ffffff10; }
+#batalha .rk-linha .nome-r { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#batalha .rk-linha .titulo-r { font-size: 10px; color: #FDAC2F; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; margin-top: 2px; }
+#batalha .rk-linha .rk-n { text-align: center; font-variant-numeric: tabular-nums; opacity: .8; }
+#batalha .rk-linha .pts { margin: 0; text-align: right; font-size: 18px; font-weight: 900; color: #FDAC2F; font-variant-numeric: tabular-nums; }
+#batalha .rk-linha.rk-cab .pts { font-size: 11px; color: inherit; font-weight: 700; }
+#batalha .rk-linha.top1 { background: linear-gradient(90deg, rgba(253,172,47,.22), rgba(253,172,47,.04)); border-color: rgba(253,172,47,.55); box-shadow: 0 0 18px rgba(253,172,47,.15); }
+#batalha .rk-linha.top1 .rk-pos { background: linear-gradient(135deg, #fff3c4, #FDAC2F); color: #081B40; box-shadow: 0 0 12px rgba(253,172,47,.7); }
+#batalha .rk-linha.top2 { background: linear-gradient(90deg, rgba(217,221,230,.14), rgba(217,221,230,.03)); border-color: rgba(217,221,230,.35); }
+#batalha .rk-linha.top2 .rk-pos { background: linear-gradient(135deg, #ffffff, #aab3c2); color: #081B40; }
+#batalha .rk-linha.top3 { background: linear-gradient(90deg, rgba(208,138,78,.16), rgba(208,138,78,.03)); border-color: rgba(208,138,78,.4); }
+#batalha .rk-linha.top3 .rk-pos { background: linear-gradient(135deg, #f3c08f, #b06a2f); color: #081B40; }
+#batalha .rk-linha.eu { outline: 2px solid #4aa3ff; outline-offset: -1px; background: #4aa3ff22; }
+@media (max-width: 600px) {
+#batalha .rk-linha { grid-template-columns: 34px 32px minmax(0, 1fr) 28px 28px 52px; gap: 7px; padding: 7px 9px; font-size: 13px; }
+#batalha .rk-linha .rk-pct { display: none; }
+#batalha .rk-linha .rk-pos { width: 28px; height: 28px; font-size: 12px; }
+#batalha .rk-linha .foto, #batalha .rk-linha .sem-foto { width: 32px; height: 32px; }
+#batalha .rk-linha .nome-r { font-size: 14px; }
+#batalha .rk-linha .pts { font-size: 16px; }
+}
 #batalha .ranking li .vd { font-size: 11px; opacity: .65; white-space: nowrap; }
 #batalha .ranking li .nome-r { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; flex-direction: column; line-height: 1.15; }
 #batalha .ranking li .titulo-r { font-size: 10px; color: #FDAC2F; font-weight: 700; letter-spacing: .3px; }
@@ -1603,12 +1630,13 @@ async function desenharRanking() {
   const caixa = $("#ranking"); if (!caixa) return;
   let L; try { L = await RANKING.lista(); } catch (e) { caixa.innerHTML = ""; return; }
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const linha = (x, pos) => `<li class="${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r">${esc(x.nome)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="vd">${x.v}V ${x.d}D · ${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></li>`;
+  // TABELA EM PÉ: uma linha por jogador (posição, foto, nome + título, V, D, % e pontos)
+  const linha = (x, pos) => `<div class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r">${esc(x.nome)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
   let html = L.top.map((x, i) => linha(x, i + 1)).join("");
   if (L.eu && !L.top.some(x => x.eu)) html += linha({ ...L.eu, eu: true }, L.eu.pos);   // você fora do top: aparece no fim
   caixa.innerHTML = `<div class="premio-top">${ICO.coroa} <span><b>Prêmio da temporada:</b> o <b>1º lugar</b> cria a própria <b>carta personalizada</b> (visual, nome e habilidades), que entra na coleção da <b>próxima temporada</b> para todo mundo pegar!</span></div>`
     + `<h3>${ICO.trofeu} Ranking da temporada ${L.eu ? `<small>· você: ${L.eu.v} vitórias, ${L.eu.d} derrotas</small>` : ""}</h3>`
-    + (html ? `<ol>${html}</ol>` : `<p class="vazio-rank">Ninguém batalhou ainda. Seja o primeiro!</p>`);
+    + (html ? `<div class="rk-tabela"><div class="rk-linha rk-cab"><span>#</span><span></span><span>Jogador</span><span class="rk-n">V</span><span class="rk-n">D</span><span class="rk-n rk-pct">%</span><span class="pts">Pontos</span></div>${html}</div>` : `<p class="vazio-rank">Ninguém batalhou ainda. Seja o primeiro!</p>`);
 }
 /* =========================================================
    CONTRA PESSOAS: cada pessoa salva até 3 DECKS DE DEFESA.
