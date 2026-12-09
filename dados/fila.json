@@ -875,6 +875,15 @@
       "para": "Flávia",
       "patrocinadoPor": "Kuro",
       "sinopse": "No Afeganistão dominado pelo Talibã, a jovem Parvana se disfarça de menino para sustentar a família depois que o pai é preso."
+    },
+    {
+      "titulo": "A Odisseia",
+      "capa": "capas/a-odisseia.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2026,
+      "resgatadoPor": "SantoryuGustavoPeixe",
+      "sinopse": "Depois da Guerra de Troia, o rei Odisseu enfrenta uma longa e perigosa viagem pelo mar para voltar para casa e para a família."
     }
   ]
 }
