@@ -881,7 +881,7 @@
 /* ---------- só na página do site ---------- */
 #batalha { background: none; min-height: 0; padding-bottom: 10px; position: relative; isolation: isolate; }
 /* janelas que cobrem a tela (aviso de novidades, abrir pacote): a Batalha sobe por cima do topo, da neve e do boneco de neve do site */
-#batalha:has(.aviso-novo, .revela) { z-index: 1000; }
+#batalha:has(.aviso-novo, .revela, .fim.on, .intro-vs) { z-index: 1000; }
 #batalha { line-height: normal; }   /* igual ao teste: com a altura de linha do site (1.55) os bonecos ficavam "voando" */
 #batalha .fundo { position: absolute; border-radius: 18px; }   /* o fundo fica só atrás da Batalha */
 #batalha .jogo-main { padding-top: 6px; }
@@ -1573,7 +1573,7 @@ RANKING.registrar = async ganhou => {
   const { error } = await sb.rpc("registrar_batalha", { ganhou });
   if (error) throw error;
   const L = await RANKING.lista();
-  return L.eu ? { pos: L.eu.pos } : null;
+  return L.eu ? { pos: L.eu.pos } : { fora: true };   // logado mas fora do ranking (ex.: a conta do canal)
 };
 // RECOMPENSAS de verdade (Supabase): fichas, missões e conquistas. Criado pelo supabase/19-batalha-recompensas.sql
 RECOMP.logado = () => !!meuId;
@@ -5433,6 +5433,7 @@ function telaFim(venc) {
     const R = resumoLuta(ganhou);
     RANKING.registrar(ganhou).then(info => {
       $("#fimPontos").textContent = !info ? (ganhou ? "Vitória! Entre com a Twitch para aparecer no ranking." : "Tente de novo!")
+        : info.fora ? (ganhou ? "Vitória! (esta conta fica fora do ranking)" : "Tente de novo! (esta conta fica fora do ranking)")
         : ganhou ? `+15 pontos no ranking · você está em ${info.pos}º lugar` : `−5 pontos no ranking · você está em ${info.pos}º lugar. Tente de novo!`;
     }).catch(() => { $("#fimPontos").textContent = "Não deu para salvar no ranking agora."; })
       .then(() => processarLuta(R)).then(res => {   // fichas, missões e conquistas
@@ -5573,7 +5574,7 @@ RANKING.registrar = async ganhou => {
   const { error } = await sb.rpc("registrar_batalha", { ganhou });
   if (error) throw error;
   const L = await RANKING.lista();
-  return L.eu ? { pos: L.eu.pos } : null;
+  return L.eu ? { pos: L.eu.pos } : { fora: true };   // logado mas fora do ranking (ex.: a conta do canal)
 };
 // RECOMPENSAS de verdade (Supabase): fichas, missões e conquistas. Criado pelo supabase/19-batalha-recompensas.sql
 RECOMP.logado = () => !!meuId;
