@@ -742,6 +742,58 @@
 #batalha .pacote-saiu .saiu img { width: 46px; height: 69px; object-fit: cover; border-radius: 6px; border: 2px solid currentColor; }
 #batalha .pacote-saiu .saiu span { display: block; }
 #batalha .pacote-saiu .saiu span b { display: inline; }
+#batalha .aviso-novo { position: fixed; inset: 0; z-index: 130; display: flex; padding: 16px; overflow-y: auto;   
+    background: radial-gradient(ellipse at center, rgba(60,40,5,.9), rgba(2,4,14,.97)); animation: avAparece .4s ease; }
+#batalha .aviso-novo .av-raios { position: fixed; left: 50%; top: 45%; width: 170vmax; height: 170vmax; transform: translate(-50%, -50%); pointer-events: none; opacity: .5;
+    background: repeating-conic-gradient(rgba(253,172,47,.22) 0 7deg, transparent 7deg 16deg); animation: avGira 30s linear infinite; will-change: transform; }
+#batalha .aviso-novo .av-caixa { position: relative; margin: auto; width: min(820px, 100%); display: grid; grid-template-columns: 260px 1fr; gap: 26px; align-items: center;
+    padding: 26px; border-radius: 20px; background: var(--vidro); border: 2px solid rgba(253,172,47,.55); box-shadow: 0 0 60px rgba(253,172,47,.35), 0 20px 60px rgba(0,0,0,.6); animation: avSobe .6s cubic-bezier(.2,1.3,.4,1); }
+#batalha .aviso-novo .av-topo { grid-column: 1 / -1; text-align: center; font-family: var(--titulo); font-size: clamp(18px, 3.4vw, 30px); letter-spacing: 1.5px; line-height: 1.1;
+    background: linear-gradient(90deg, #ffd27a, #FDAC2F, #fff3c8, #FDAC2F, #ffd27a); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: avBrilho 3s linear infinite; }
+#batalha .aviso-novo .av-topo small { display: block; font-family: var(--texto); font-size: 13px; letter-spacing: 4px; color: var(--creme); -webkit-text-fill-color: var(--creme); opacity: .8; margin-bottom: 6px; }
+#batalha .aviso-novo .av-carta { position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; border: 3px solid #FDAC2F;
+    box-shadow: 0 0 0 2px rgba(0,0,0,.4), 0 0 40px rgba(253,172,47,.7); animation: avFlutua 3.5s ease-in-out infinite;
+    will-change: transform; backface-visibility: hidden; transform: translateZ(0); }
+#batalha .aviso-novo .av-carta img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#batalha .aviso-novo .av-carta::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 45%; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.4), transparent); transform: translateX(-150%) skewX(-18deg); animation: avReflexo 3.2s ease-in-out infinite; }
+#batalha .aviso-novo .av-carta b { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-family: var(--titulo); font-size: 22px; text-shadow: 0 2px 6px #000; }
+#batalha .aviso-novo .av-info h3 { font-family: var(--titulo); font-weight: 400; font-size: 28px; letter-spacing: 1px; }
+#batalha .aviso-novo .av-rar { display: inline-block; margin: 4px 0 10px; padding: 3px 12px; border-radius: 999px; font-size: 12px; letter-spacing: 3px; color: #2a1a00; background: linear-gradient(90deg, #ffd27a, #FDAC2F); }
+#batalha .aviso-novo .av-desc { opacity: .85; font-size: 14px; line-height: 1.35; }
+#batalha .aviso-novo .av-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+#batalha .aviso-novo .av-stats div { text-align: center; padding: 6px 4px; border-radius: 10px; background: rgba(0,0,0,.3); border: 1px solid var(--borda); }
+#batalha .aviso-novo .av-stats span { display: block; font-size: 11px; letter-spacing: 2px; opacity: .7; }
+#batalha .aviso-novo .av-stats b { font-family: var(--titulo); font-weight: 400; font-size: 20px; color: var(--dourado2); }
+#batalha .aviso-novo .av-hab { padding: 9px 12px; margin-top: 8px; border-radius: 10px; background: rgba(0,0,0,.28); border-left: 4px solid var(--hc); font-size: 14px; line-height: 1.3; }
+#batalha .aviso-novo .av-hab em { font-style: normal; font-size: 11px; letter-spacing: 2px; color: var(--hc); }
+#batalha .aviso-novo .av-hab b { display: block; font-size: 16px; color: #fff; }
+#batalha .aviso-novo .av-hab.p { --hc: #4ad8ff; }
+#batalha .aviso-novo .av-hab.t { --hc: #3ddc84; }
+#batalha .aviso-novo .av-hab.u { --hc: #FDAC2F; }
+#batalha .aviso-novo .av-btn { grid-column: 1 / -1; justify-self: center; padding: 13px 34px; border: 0; border-radius: 12px; cursor: pointer; font-family: var(--titulo); font-size: 17px; letter-spacing: 1px;
+    color: #2a1a00; background: linear-gradient(90deg, #ffd27a, #FDAC2F); box-shadow: 0 6px 24px rgba(253,172,47,.5); transition: transform .15s; }
+#batalha .aviso-novo .av-btn:hover { transform: scale(1.05); }
+#batalha .aviso-novo .av-atual { grid-column: 1 / -1; border-top: 1px solid rgba(253,172,47,.3); padding-top: 16px; }
+#batalha .aviso-novo .av-atual h4 { font-family: var(--titulo); font-weight: 400; font-size: 18px; letter-spacing: 2px; text-align: center; color: var(--dourado2); margin-bottom: 12px; }
+#batalha .aviso-novo .av-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+#batalha .aviso-novo .av-item { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid var(--borda); }
+#batalha .aviso-novo .av-item canvas { flex: none; width: 54px; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+#batalha .aviso-novo .av-item b { display: block; font-size: 16px; color: #fff; }
+#batalha .aviso-novo .av-item ul { margin: 2px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.3; opacity: .88; }
+@keyframes avAparece { from { opacity: 0; } }
+@keyframes avSobe { from { transform: translateY(40px) scale(.9); opacity: 0; } }
+@keyframes avGira { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes avBrilho { to { background-position: -200% 0; } }
+@keyframes avFlutua { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -8px, 0); } }
+@keyframes avReflexo { 0%, 45% { transform: translateX(-150%) skewX(-18deg); } 100% { transform: translateX(330%) skewX(-18deg); } }
+@media (max-width: 700px) {
+#batalha .aviso-novo .av-caixa { grid-template-columns: 1fr; gap: 14px; padding: 18px; }
+#batalha .aviso-novo .av-carta { width: 190px; justify-self: center; }
+#batalha .aviso-novo .av-info h3 { text-align: center; font-size: 24px; }
+#batalha .aviso-novo .av-info { text-align: left; }
+#batalha .aviso-novo .av-rar { display: table; margin: 4px auto 10px; }
+}
 #batalha .revela { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(20,30,80,.92), rgba(2,4,14,.97)); cursor: pointer; animation: revelaEntra .3s ease; --rc: #FDAC2F; }
 #batalha .revela.r-comum { --rc: #9fb3c8; }
 #batalha .revela.r-raro { --rc: #4aa3ff; }
@@ -1120,6 +1172,11 @@ const CARTAS = [
     passiva: { nome: "Rika", txt: "Na 1ª vez que cair, a Rika traz ele de volta com 20% da vida." },
     tecnica: { nome: "Proteção da Rika", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
     ultimate: { nome: "Amor Verdadeiro Mútuo", txt: "Expansão de Domínio: a Rika se liberta, 170% de dano. O campo de espadas fica aberto por 3 turnos: os ataques do Yuta não podem ser desviados e, no fim de cada turno, ele pega uma espada e COPIA a técnica de um aliado vivo do time (30% de dano + o efeito extra dela: queima, veneno, sangramento, atordoar, baixar ataque/defesa ou cura).", fx: { dano: 1.7, dominio: { t: 3, dano: .3, copia: true, msg: "A espada copiada" } } } },
+  { id: "hajime", nome: "Hajime", img: "anime/hajime.jpg?v=8", rar: "lendario", atq: 90, def: 36, vida: 370, vel: 92,
+    desc: "Hajime Kashimo, feiticeiro de 400 anos atrás que voltou no Jogo do Abate. Transforma a energia amaldiçoada em eletricidade e só quer lutar contra o mais forte.",
+    passiva: { nome: "Carga Elétrica", txt: "Os golpes e técnicas do Hajime são raios: não podem ser desviados (nem esquiva, nem voo)." },
+    tecnica: { nome: "Raio Amaldiçoado", txt: "115% de dano e 30% de chance de atordoar.", cd: 2, fx: { dano: 1.15, atordoa: .3 } },
+    ultimate: { nome: "Fera Mítica Âmbar", txt: "A técnica que só pode ser usada uma vez: o corpo vira raio puro. 260% de dano ignorando a defesa e o inimigo fica atordoado, mas o corpo do Hajime se desfaz e ele perde 50% da vida.", fx: { dano: 2.6, ignoraDef: true, atordoa: 1, custoVida: .5 } } },
   // ---------- ÉPICOS ----------
   { id: "toji", nome: "Toji", img: "anime/toji.jpg?v=8", rar: "epico", atq: 86, def: 30, vida: 387, vel: 98,
     desc: "O Assassino de Feiticeiros. Nasceu sem energia amaldiçoada, mas com um corpo fora do normal.",
@@ -1192,7 +1249,7 @@ const CARTAS = [
     desc: "Usa sombras para invocar shikigamis. Sério e muito inteligente.",
     passiva: { nome: "Cachorro Divino", txt: "20% de chance de um cachorro morder junto (50% de dano)." },
     tecnica: { nome: "Cães Divinos", txt: "2 mordidas de 70% de dano.", cd: 2, fx: { dano: .7, golpes: 2 } },
-    ultimate: { nome: "Jardim de Sombras Quimera", txt: "Domínio incompleto: 100% de dano e o domínio fica aberto por 2 turnos. No fim de cada turno sai um shikigami da sombra: Cães (2 mordidas de 25%), Nue (30% e 30% de chance de atordoar) ou Sapo (20%, prende o rival: -20% de velocidade e não pode se defender). ÚLTIMO RECURSO: com menos de 25% de vida, o Megumi invoca o MAHORAGA, que entra no lugar dele por 3 turnos com metade da vida do Megumi (e muito mais força). Se um ataque não derrubar o Mahoraga, ele se adapta: da próxima vez leva só 50% desse ataque, e depois só 25%. Quando o Mahoraga cai ou o tempo acaba, o Megumi cai junto.", fx: { dano: 1.0, mahoraga: true, dominio: { t: 2, shiki: true, msg: "O shikigami" } } } },
+    ultimate: { nome: "Jardim de Sombras Quimera", txt: "Domínio incompleto: 100% de dano e o domínio fica aberto por 2 turnos. No fim de cada turno sai um shikigami da sombra: Cães (2 mordidas de 25%), Nue (30% e 30% de chance de atordoar) ou Sapo (20%, prende o rival: -20% de velocidade e não pode se defender). ÚLTIMO RECURSO: com menos de 25% de vida, o Megumi invoca o MAHORAGA, que entra no lugar dele por 3 turnos com 350 de vida (e muito mais força). Se um ataque não derrubar o Mahoraga, ele se adapta: da próxima vez leva só 50% desse ataque, e depois só 25%. Quando o Mahoraga cai ou o tempo acaba, o Megumi cai junto.", fx: { dano: 1.0, mahoraga: true, dominio: { t: 2, shiki: true, msg: "O shikigami" } } } },
   { id: "nobara", nome: "Nobara", img: "anime/nobara.jpg?v=8", rar: "comum", atq: 72, def: 37, vida: 435, vel: 76,
     desc: "Feiticeira de martelo e pregos. Corajosa e cheia de atitude.",
     passiva: { nome: "Ressonância", txt: "25% de chance de acertar também a próxima carta inimiga (40%)." },
@@ -1626,6 +1683,56 @@ function revelarCarta(c) {
   setTimeout(() => pode = true, 2100);
   d.onclick = () => { if (pode) d.remove(); };
 }
+/* =========================================================
+   AVISO DE CARTA NOVA
+   Aparece 1 vez para cada pessoa quando ela entra na Batalha.
+   Para anunciar outra carta no futuro: troque o id em CARTA_NOVA.
+   (No PC, para ver de novo: batalha-teste.html?aviso)
+   ========================================================= */
+const CARTA_NOVA = "hajime";
+// ATUALIZAÇÕES que aparecem embaixo da carta nova (boneco = id do boneco pixel que aparece do lado)
+// Ao mudar esta lista, troque também a DATA_NOVIDADES para o aviso aparecer de novo para todo mundo.
+const DATA_NOVIDADES = "20261209";
+const ATUALIZACOES = [
+  { boneco: "hajime", titulo: "Hajime", itens: ["Nova carta Lendária!", "Ataques de raio que não podem ser desviados"] },
+  { boneco: "mahoraga", titulo: "Mahoraga", itens: ["Visual novo, bem mais detalhado", "Agora é 1,5x maior na arena", "Sempre entra com 350 de vida"] },
+  { boneco: "jogo", titulo: "Jogo", itens: ["Visual novo: cabeça de vulcão", "Fogo na cratera e lava escorrendo"] },
+  { boneco: "panda", titulo: "Panda", itens: ["Visual novo: corpo de panda de verdade", "Barrigão, focinho e manchas nos olhos"] },
+];
+function avisoCartaNova() {
+  const c = PORID[CARTA_NOVA], chave = "santoryu-novidades-" + DATA_NOVIDADES;
+  const forcar = location.pathname.includes("/teste-colecao/") && new URLSearchParams(location.search).has("aviso");
+  if (!c || (!forcar && localStorage.getItem(chave))) return;
+  localStorage.setItem(chave, "1");
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x]);
+  const hab = (cls, tipo, h, extra) => `<div class="av-hab ${cls}"><em>${tipo}${extra || ""}</em><b>${esc(h.nome)}</b>${esc(h.txt)}</div>`;
+  const d = document.createElement("div");
+  d.className = "aviso-novo";
+  d.innerHTML = `<div class="av-raios"></div>
+    <div class="av-caixa">
+      <div class="av-topo"><small>NOVIDADE NA COLEÇÃO</small>NOVA CARTA LENDÁRIA ADICIONADA!</div>
+      <div class="av-carta"><img src="${IMG + c.img}" alt=""><b>${esc(c.nome)}</b></div>
+      <div class="av-info">
+        <h3>${esc(c.nome)}</h3><span class="av-rar">${(NOME_RAR[c.rar] || "").toUpperCase()}</span>
+        <p class="av-desc">${esc(c.desc)}</p>
+        <div class="av-stats"><div><span>ATAQUE</span><b>${c.atq}</b></div><div><span>DEFESA</span><b>${c.def}</b></div><div><span>VIDA</span><b>${c.vida}</b></div><div><span>VELOC.</span><b>${c.vel}</b></div></div>
+        ${hab("p", "PASSIVA", c.passiva)}${hab("t", "TÉCNICA", c.tecnica, ` · recarga ${c.tecnica.cd}`)}${hab("u", "ULTIMATE", c.ultimate)}
+      </div>
+      <div class="av-atual"><h4>ATUALIZAÇÕES</h4><div class="av-lista">${ATUALIZACOES.map((a, i) =>
+        `<div class="av-item"><canvas data-i="${i}"></canvas><div><b>${esc(a.titulo)}</b><ul>${a.itens.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></div>`).join("")}</div></div>
+      <button class="av-btn" type="button">Quero essa carta!</button>
+    </div>`;
+  $("#batalha").append(d);
+  // desenha o boneco pixel de cada atualização
+  d.querySelectorAll(".av-item canvas").forEach(cv => {
+    const P = BONECOS[ATUALIZACOES[cv.dataset.i].boneco]; if (!P) { cv.remove(); return; }
+    const img = sprite(P, P.parado || "baixo", 0);
+    cv.width = img.width; cv.height = img.height; cv.getContext("2d").drawImage(img, 0, 0);
+  });
+  SOM.tocar("ultAcerta");
+  d.querySelector(".av-btn").onclick = () => d.remove();
+  d.onclick = e => { if (e.target === d) d.remove(); };   // tocar fora da caixa também fecha
+}
 async function desenharRanking() {
   const caixa = $("#ranking"); if (!caixa) return;
   let L; try { L = await RANKING.lista(); } catch (e) { caixa.innerHTML = ""; return; }
@@ -1921,9 +2028,10 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     const toji = temP(at, "toji");
     const noDominio = J.dominio && J.dominio.dono === at && !df.domSimples;   // dentro do domínio o ataque do dono sempre acerta (menos contra o Domínio Simples)
     if (!toji && !o.semProtecao && !o.ultimate && !noDominio) {
-      if (df.esquiva && !o.garantido) { df.esquiva = false; o.msg = "esquivou"; return 0; }
+      const eletrico = temP(at, "hajime");   // Hajime: o raio não pode ser desviado
+      if (df.esquiva && !o.garantido && !eletrico) { df.esquiva = false; o.msg = "esquivou"; return 0; }
       if (temP(df, "gojo") && chance(.15 * df.F)) { o.msg = "infinito"; return 0; }
-      if (temP(df, "momo") && !o.garantido && chance(.17 * df.F)) { o.msg = "voo"; return 0; }
+      if (temP(df, "momo") && !o.garantido && !eletrico && chance(.17 * df.F)) { o.msg = "voo"; return 0; }
     }
     let atq = stat(at, "atq");
     if (temP(at, "yuki") || o.massa) atq *= 1 + .35 * at.F * (at.hp / at.max);
@@ -2279,12 +2387,12 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     });
   }
 
-  // MAHORAGA entra no lugar do Megumi: metade da vida máxima do Megumi, bem mais forte, por 3 turnos
+  // MAHORAGA entra no lugar do Megumi: sempre com 350 de vida, bem mais forte, por 3 turnos
   function invocaMahoraga(f) {
     passo({ t: "hab", lado: f.lado, hab: "MAHORAGA!", txt: `Sem saída, ${nome(f)} faz o ritual: <i>"Com este tesouro, eu invoco..."</i>` });
     f.original = { c: f.c, atq: f.atq, def: f.def, vel: f.vel, passiva: f.passiva, hp: f.hp, max: f.max, mods: f.mods, escudo: f.escudo };
     f.c = PORID.mahoraga; f.passiva = "mahoraga";
-    f.max = Math.round(f.original.max * .5); f.hp = f.max;
+    f.max = 350; f.hp = f.max;   // o Mahoraga sempre entra com 350 de vida
     f.atq = Math.round(f.original.atq * 2.2); f.def = Math.round(f.original.def * 2.5); f.vel = Math.round(f.original.vel * .9);
     f.mods = []; f.escudo = 0; f.energia = 0; f.cd = 0; f.parado = 0; f.queima = 0; f.sangra = 0; f.veneno = 0; f.preso = 0;
     f.adapta = {}; f.adaptaNova = {};
@@ -3166,7 +3274,28 @@ const MAHORAGA = { id: "mahoraga", S: 2, tamanho: 1.5, parado: "baixo",   // S: 
     if (pose === "carrega") d.poli([[41, 34], [47.9, 34.2], [47.9, 36.2], [41, 36.4]], "#eef2f8");
   } };
 
-const BONECOS = { mahoraga: MAHORAGA, "yuji-natal": YUJI, gojo: GOJO, sukuna: SUKUNA, yuta: YUTA, toji: TOJI, geto: GETO, todo: TODO, hakari: HAKARI,
+// HAJIME KASHIMO: cabelo verde-água com dois coquinhos, roupa branca larga, faixas nas canelas e o bastão vermelho
+const HAJIME = { id: "hajime", parado: "baixo",
+  pele: "#f2c9a6", olho: "#3aa58c", cabeloCor: "#7fe0c8", roupa: "#ecebf4", manga: "#ecebf4", calca: "#e2e0ee", sapato: "#a9b1c0", mangaLarga: true,
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { pontas: [[35, 18], [32, 16.5], [29, 18.5], [26, 16.5], [23, 17.5]], nuca: 22 });
+    espetos(d, c, [[[14, 13], [19, 9], [10, 6]], [[30, 9], [35, 13], [38, 7]], [[22, 8], [27, 8], [24, 3]]]);   // cabelo bagunçado
+    d.elip(19.5, 4.5, 2.2, 2.2, c); d.elip(28.5, 3.5, 2.2, 2.2, c);                     // os dois coquinhos
+    d.ret(18.5, 6, 3, 1, "#2f6b60", true); d.ret(27.5, 5, 3, 1, "#2f6b60", true);        // amarração
+  },
+  veste(d) {
+    golaAlta("#f6f5fb")(d);                                                               // gola alta branca
+    d.linha(19, 38, 31, 38, .5, "#c9c6da", true);                                         // dobra da roupa larga
+    d.linha(17, 44, 33, 44.5, .5, "#c9c6da", true);
+    [53, 55, 57].forEach(y => d.ret(14, y, 22, 1, "#fbf8ee", true));                     // faixas nas canelas
+  },
+  arma: d => { d.linha(30, 34, 47.5, 33, .9, "#d0402a"); d.ret(46, 32, 2, 2, "#e0b84e"); },   // bastão no golpe
+  extra(d, pose) {                                                                      // bastão parado, em pé ao lado
+    if (pose === "baixo") { d.linha(35, 28, 33, 62, .9, "#d0402a"); d.ret(34, 27, 2, 2, "#e0b84e"); d.ret(32, 61, 2, 2, "#e0b84e"); d.linha(34.5, 31, 34.2, 34, .9, "#3a2a2a"); }
+  } };
+
+const BONECOS = { mahoraga: MAHORAGA, hajime: HAJIME, "yuji-natal": YUJI, gojo: GOJO, sukuna: SUKUNA, yuta: YUTA, toji: TOJI, geto: GETO, todo: TODO, hakari: HAKARI,
   nanami: NANAMI, maki: MAKI, ryu: RYU, mahito: MAHITO, choso: CHOSO, yuki: YUKI, kenjaku: KENJAKU, jogo: JOGO, hanami: HANAMI,
   megumi: MEGUMI, nobara: NOBARA, panda: PANDA, inumaki: INUMAKI, miwa: MIWA, mai: MAI, momo: MOMO, kamo: KAMO,
   mechamaru: MECHAMARU, ijichi: IJICHI, yaga: YAGA, kusakabe: KUSAKABE, uraume: URAUME, junpei: JUNPEI };
@@ -4736,6 +4865,25 @@ const FX_OUTROS = {
     ult(a, b) { voa({ x: b.x, y: -14 }, b, { dur: 18, desenho: (g, x, y) => mapa(g, x, y - 10, AGUAVIVA, C_AV, 1, 3), chegou: () => explosao(b, ["#b06bff", "#5aff7a", "#3a1a5a"], 18) }); } },
 };
 const FX_PERSONAGEM = { "yuji-natal": FX_YUJI, gojo: FX_GOJO, ...FX_OUTROS };
+// HAJIME: tudo é raio (azul-claro e branco)
+function relampago(a, b, cor = "#7ff3ff", dur = 14) {                // raio torto de a até b
+  novoFx(dur, (g, k) => {
+    if (k > .85) return;
+    const pts = [[a.x, a.y]];
+    for (let i = 1; i < 8; i++) { const t = i / 8; pts.push([a.x + (b.x - a.x) * t + (Math.random() - .5) * 8, a.y + (b.y - a.y) * t + (Math.random() - .5) * 8]); }
+    pts.push([b.x, b.y]);
+    for (const [c, l] of [[cor, 3], ["#ffffff", 1]]) { g.strokeStyle = c; g.lineWidth = l; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+  });
+}
+FX_PERSONAGEM.hajime = { cor: "#7ff3ff",
+  golpe(a, b) { estouro(b.x, b.y, ["#7ff3ff", "#ffffff"], 12); fagulhas(b.x, b.y, ["#7ff3ff", "#fff"], 10, 2); },
+  tecnica(a) { aura(a, "#7ff3ff", 30); fagulhas(a.x, a.y, ["#7ff3ff", "#fff"], 12, 1.4); return 450; },
+  tecImpacto(a, b) { relampago(a, b); relampago(a, b, "#4ab0ff", 18); fagulhas(b.x, b.y, ["#7ff3ff", "#fff", "#4ab0ff"], 16, 2.2); },
+  ult(a, b) {
+    novoFx(46, (g, k, W, H) => { g.fillStyle = `rgba(127,243,255,${.25 * Math.sin(k * Math.PI)})`; g.fillRect(0, 0, W, H); });   // a tela pisca azul
+    for (let i = 0; i < 4; i++) depois(i * 120, () => relampago({ x: b.x + (Math.random() - .5) * 30, y: -5 }, { x: b.x, y: b.y }, i % 2 ? "#4ab0ff" : "#7ff3ff", 16));
+    depois(500, () => { relampago(a, b, "#ffffff", 20); explosao(b, ["#7ff3ff", "#ffffff", "#4ab0ff"], 20); fagulhas(b.x, b.y, ["#7ff3ff", "#fff"], 24, 2.6); });
+  } };
 // MAHORAGA: cortes brancos da espada; a ultimate usa a roda que já existia no Megumi
 FX_PERSONAGEM.mahoraga = { cor: "#ebe5d8",
   golpe(a, b) { cortes(b, "#ffffff", 2, 18); },
@@ -5514,6 +5662,7 @@ async function carregarAlbum() {
 }
 
 sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && !Object.keys(MINHA).length) carregarAlbum(); });
+if (!location.hash.startsWith("#r=")) setTimeout(avisoCartaNova, 700);   // carta nova (não aparece em replay)
 // abriu por um link de replay?
 const rep = location.hash.match(/^#r=([^|]+)\|([^|]+)\|(\d+)\|([a-z0-9]*)\|?(.*)$/);
 if (rep) {
