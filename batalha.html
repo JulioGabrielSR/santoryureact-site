@@ -1175,6 +1175,8 @@
 #batalha .filtros { background: none; border: 0; padding: 0; box-shadow: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 #batalha .filtros::-webkit-scrollbar { display: none; }
 #batalha .filtros > * { flex: none; }
+/* no celular, a fileira de filtros não pode alargar o painel da coleção */
+#batalha .painel-jogo, #batalha .painel-jogo > * { min-width: 0; max-width: 100%; }
 /* 4) combos: só os que importam */
 #batalha .combos .combo.resto { display: none; }
 #batalha .combos.todos .combo.resto { display: inline-block; }
