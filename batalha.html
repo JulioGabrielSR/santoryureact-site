@@ -202,6 +202,49 @@
 #batalha .combo { font-size: 12px; padding: 4px 11px; border-radius: 4px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); opacity: .5; }
 #batalha .combo.on { background: linear-gradient(90deg, var(--dourado), var(--dourado2)); color: var(--azul); opacity: 1; border-color: transparent; box-shadow: 0 0 14px rgba(253,172,47,.5); animation: comboOn .5s cubic-bezier(.2,1.5,.5,1); }
 @keyframes comboOn { from { transform: scale(.7); } }
+#batalha .em-breve { position: relative; overflow: hidden; min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 48px 20px;
+    background: radial-gradient(ellipse at 50% 40%, rgba(253,172,47,.18), transparent 60%), linear-gradient(160deg, #13265c, #0a1638); border: 1px solid rgba(253,172,47,.35); }
+#batalha .em-breve > * { position: relative; }
+#batalha .eb-luz { position: absolute; inset: -50%; background: conic-gradient(from 0deg, transparent 0 20deg, rgba(253,172,47,.08) 20deg 40deg, transparent 40deg 60deg, rgba(253,172,47,.08) 60deg 80deg, transparent 80deg 100deg,
+    rgba(253,172,47,.08) 100deg 120deg, transparent 120deg 140deg, rgba(253,172,47,.08) 140deg 160deg, transparent 160deg 180deg, rgba(253,172,47,.08) 180deg 200deg, transparent 200deg 220deg, rgba(253,172,47,.08) 220deg 240deg,
+    transparent 240deg 260deg, rgba(253,172,47,.08) 260deg 280deg, transparent 280deg 300deg, rgba(253,172,47,.08) 300deg 320deg, transparent 320deg 340deg, rgba(253,172,47,.08) 340deg 360deg); animation: ebGira 30s linear infinite; }
+@keyframes ebGira { to { transform: rotate(360deg); } }
+#batalha .eb-ic { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; color: #2a1a00;
+    background: radial-gradient(circle at 35% 30%, #fff3c4, #FDAC2F 60%, #b86a00); box-shadow: 0 0 0 6px rgba(253,172,47,.15), 0 0 40px rgba(253,172,47,.6); animation: ebFlutua 3s ease-in-out infinite; }
+#batalha .eb-ic svg { width: 36px; height: 36px; }
+@keyframes ebFlutua { 50% { transform: translateY(-8px); } }
+#batalha .em-breve small { margin-top: 8px; font-size: 13px; font-weight: 700; letter-spacing: 4px; color: var(--dourado); }
+#batalha .em-breve h2 { font-family: var(--titulo); font-size: clamp(44px, 9vw, 76px); line-height: 1; margin: 0;
+    background: linear-gradient(90deg, #FDAC2F, #fff3c4, #FDAC2F); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ebBrilho 3s linear infinite; }
+@keyframes ebBrilho { to { background-position: -200% 0; } }
+#batalha .eb-pts i { font-style: normal; display: inline-block; color: #ffd27a; -webkit-text-fill-color: #ffd27a; animation: ebPonto 1.4s ease-in-out infinite; }
+#batalha .eb-pts i:nth-child(2) { animation-delay: .2s; }
+#batalha .eb-pts i:nth-child(3) { animation-delay: .4s; }
+@keyframes ebPonto { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+#batalha .em-breve p { max-width: 420px; font-size: 16px; opacity: .8; line-height: 1.45; margin: 0; }
+#batalha .eb-trilha { display: flex; align-items: center; gap: 0; margin-top: 18px; }
+#batalha .eb-trilha i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(253,172,47,.6); background: rgba(0,0,0,.3); }
+#batalha .eb-trilha i + i { margin-left: 34px; position: relative; }
+#batalha .eb-trilha i + i::before { content: ""; position: absolute; right: 100%; top: 50%; width: 36px; height: 2px; margin-right: 0; background: rgba(253,172,47,.35); }
+#batalha .eb-trilha i:first-child { background: var(--dourado); box-shadow: 0 0 12px rgba(253,172,47,.8); }
+#batalha .combos-intro { font-size: 15px; opacity: .8; margin-bottom: 16px; }
+#batalha .lista-combos { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+#batalha .cb-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 12px; background: rgba(0,0,0,.25); border: 1px solid var(--borda); }
+#batalha .cb-card.ativo { border-color: var(--dourado); box-shadow: 0 0 18px rgba(253,172,47,.25); }
+#batalha .cb-topo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+#batalha .cb-topo b { font-family: var(--titulo); font-size: 18px; }
+#batalha .cb-bonus { flex: none; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; color: var(--azul); background: linear-gradient(90deg, var(--dourado), var(--dourado2)); }
+#batalha .cb-req { font-size: 13px; opacity: .65; margin-top: -4px; }
+#batalha .cb-pers { display: flex; gap: 8px; flex-wrap: wrap; }
+#batalha .cb-p { position: relative; width: 64px; text-align: center; }
+#batalha .cb-p img { display: block; width: 64px; height: 90px; object-fit: cover; object-position: top; border-radius: 8px; border: 2px solid var(--cor, #8a93b0); }
+#batalha .cb-p small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.1; }
+#batalha .cb-p em { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 9px; font-weight: 700; white-space: nowrap; padding: 1px 5px; border-radius: 6px; color: var(--azul); background: var(--dourado); }
+#batalha .cb-p.falta img { filter: grayscale(1) brightness(.4); }
+#batalha .cb-p.falta small { opacity: .45; }
+#batalha .cb-rodape { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; opacity: .9; min-height: 34px; }
+#batalha .cb-rodape .btn { padding: 7px 14px; font-size: 13px; }
+#batalha .cb-ok { color: var(--dourado2); font-weight: 700; }
 #batalha .deck-botoes { display: flex; gap: 10px; flex-wrap: wrap; }
 #batalha .dica { font-size: 13px; opacity: .6; line-height: 1.4; }
 #batalha .layout { display: grid; grid-template-columns: 1fr 380px; gap: 18px; align-items: start; }
@@ -812,6 +855,9 @@
 #batalha .aviso-novo .av-regras { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #batalha .aviso-novo .av-regras li { padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.25); border-left: 4px solid var(--dourado); font-size: 14px; line-height: 1.3; }
 #batalha .aviso-novo .av-regras b { color: #fff; }
+#batalha .aviso-novo .av-mais { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; font-size: 13px; }
+#batalha .aviso-novo .av-mais b { color: var(--dourado2); letter-spacing: 1px; text-transform: uppercase; font-size: 12px; }
+#batalha .aviso-novo .av-mais span { padding: 5px 12px; border-radius: 20px; background: rgba(255,255,255,.06); border: 1px solid var(--borda); }
 @keyframes avPulsa { 50% { box-shadow: 0 0 0 3px rgba(255,210,122,.9), 0 0 24px rgba(253,172,47,.6); } }
 @keyframes avSeta { 50% { transform: translateX(5px); } }
 @keyframes avDano { 0% { opacity: 0; transform: translate(-50%, 6px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -14px); } }
@@ -864,6 +910,93 @@
 #batalha .revela .carta-r .nome { font-family: var(--titulo); font-style: italic; font-size: clamp(28px, 6vw, 44px); color: #fff; text-shadow: 0 0 18px var(--rc), 0 3px 0 rgba(0,0,0,.5); animation: sobeTxt .5s .65s both; }
 #batalha .revela .carta-r small { opacity: .7; font-size: 13px; animation: sobeTxt .5s 1s both; }
 @keyframes sobeTxt { from { opacity: 0; transform: translateY(14px); } }
+#batalha .def-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+#batalha .def-info > div { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.22); }
+#batalha .def-info b { display: block; font-size: 14px; }
+#batalha .def-info small { display: block; font-size: 12px; opacity: .65; line-height: 1.3; margin-top: 2px; }
+#batalha .di-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; color: var(--dourado); background: rgba(253,172,47,.12); border: 1px solid rgba(253,172,47,.35); }
+#batalha .di-ic svg { width: 18px; height: 18px; }
+#batalha .def-escolha .def-card { flex: 1 1 200px; flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; text-align: left; }
+#batalha .def-card .dc-topo { display: flex; justify-content: space-between; align-items: center; }
+#batalha .def-card .dc-estado { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,.08); opacity: .8; }
+#batalha .def-card .dc-estado.ok { background: rgba(61,220,132,.18); color: var(--verde); opacity: 1; }
+#batalha .def-card .dc-cartas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+#batalha .def-card .dc-cartas img, #batalha .def-card .dc-vaga { width: 100%; aspect-ratio: 2/3; border-radius: 5px; object-fit: cover; object-position: top; }
+#batalha .def-card .dc-cartas img { border: 1.5px solid var(--cor, #8a93b0); }
+#batalha .def-card .dc-vaga { border: 1.5px dashed rgba(255,255,255,.15); background: rgba(0,0,0,.2); }
+#batalha .def-card > small { font-size: 12px; opacity: .6; }
+#batalha .def-card.on > small { color: var(--dourado); opacity: 1; font-weight: 700; }
+@media (max-width: 700px) {
+#batalha .def-info { grid-template-columns: 1fr; }
+}
+#batalha .fichas-saldo { justify-content: space-between; gap: 12px; background: linear-gradient(160deg, rgba(253,172,47,.16), rgba(253,172,47,.03)); border: 1px solid rgba(253,172,47,.3); }
+#batalha .fs-linha { display: flex; align-items: center; gap: 12px; }
+#batalha .fs-linha span:not(.fs-moeda) { display: block; font-size: 11px; letter-spacing: 2px; opacity: .7; }
+#batalha .fs-moeda { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; color: #6b4300; background: radial-gradient(circle at 35% 30%, #fff3c4, #FDAC2F 60%, #b86a00); box-shadow: 0 0 18px rgba(253,172,47,.45); }
+#batalha .fs-moeda svg { width: 24px; height: 24px; }
+#batalha .fs-dia { display: flex; flex-direction: column; gap: 6px; }
+#batalha .pips { display: flex; gap: 5px; }
+#batalha .pips i { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.1); }
+#batalha .pips i.on { background: linear-gradient(90deg, var(--dourado), var(--dourado2)); box-shadow: 0 0 8px rgba(253,172,47,.5); }
+#batalha .fichas-pacote { flex-direction: row; align-items: center; gap: 16px; background: linear-gradient(135deg, rgba(155,107,255,.16), rgba(74,163,255,.06)); border: 1px solid rgba(155,107,255,.3); }
+#batalha .pac-arte { flex: none; width: 78px; aspect-ratio: 2/3; border-radius: 8px; display: grid; place-items: center; text-align: center; font-family: var(--titulo); font-size: 10px; line-height: 1.15; letter-spacing: 1px; color: #fff;
+    background: linear-gradient(150deg, #9b6bff, #4a2a9e 60%, #2a1760); border: 2px solid #c9b3ff; box-shadow: 0 6px 18px rgba(0,0,0,.4), 0 0 16px rgba(155,107,255,.4); transform: rotate(-6deg); animation: pacFlutua 3s ease-in-out infinite; }
+@keyframes pacFlutua { 50% { transform: rotate(-3deg) translateY(-4px); } }
+#batalha .pac-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+#batalha .missao { gap: 12px; padding: 12px 14px; border: 1px solid transparent; }
+#batalha .missao .m-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: rgba(255,255,255,.08); }
+#batalha .missao .m-ic svg { width: 16px; height: 16px; }
+#batalha .missao.feita { border-color: rgba(61,220,132,.35); }
+#batalha .missao.feita .m-ic { background: var(--verde); color: #062b16; }
+#batalha .missao .m-barra { height: 7px; }
+#batalha .missao .m-premio { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 12px; background: rgba(253,172,47,.14); }
+#batalha .missao .m-premio svg { width: 13px; height: 13px; }
+#batalha .missao.feita .m-premio { opacity: .55; }
+#batalha .titulo-escolha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px; margin-bottom: 12px; border-radius: 12px; background: rgba(253,172,47,.08); border: 1px dashed rgba(253,172,47,.4); font-size: 14px; }
+#batalha .titulo-escolha b { color: var(--dourado); text-transform: uppercase; letter-spacing: .5px; }
+#batalha .titulo-escolha > small { flex-basis: 100%; font-size: 12px; opacity: .65; order: 3; }
+#batalha .titulo-escolha .btn { margin-left: auto; padding: 6px 14px; font-size: 12px; }
+#batalha button.conq { font: inherit; color: inherit; text-align: left; cursor: pointer; position: relative; transition: transform .15s, box-shadow .15s; }
+#batalha button.conq:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+#batalha .conq.usando { border-color: var(--dourado) !important; box-shadow: 0 0 0 1px var(--dourado), 0 0 18px rgba(253,172,47,.35); }
+#batalha .conq-uso { position: absolute; top: -8px; right: 8px; font-style: normal; font-size: 9px; font-weight: 800; letter-spacing: 1px; padding: 2px 7px; border-radius: 8px; color: #081B40; background: var(--dourado); }
+#batalha .conq-barra { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; margin: -4px 0 12px; }
+#batalha .conq-barra i { display: block; height: 100%; background: linear-gradient(90deg, var(--dourado), var(--dourado2)); }
+#batalha .conq { padding: 12px; gap: 4px; border: 1px solid rgba(255,255,255,.06); }
+#batalha .conq b svg { width: 16px; height: 16px; }
+#batalha .conq.tem { opacity: 1; background: linear-gradient(160deg, rgba(253,172,47,.2), rgba(253,172,47,.04)); outline: 0; border-color: rgba(253,172,47,.45); }
+#batalha .conq.tem b svg { color: var(--dourado); }
+#batalha .rk-voce { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 16px; border-radius: 12px; background: rgba(74,163,255,.12); border: 1px solid rgba(74,163,255,.45); }
+#batalha .rk-voce .rv-pos { font-family: var(--titulo); font-size: 26px; color: #8cc6ff; min-width: 48px; text-align: center; }
+#batalha .rk-voce b { display: block; }
+#batalha .rk-voce small { font-size: 13px; opacity: .75; }
+#batalha .podio { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 10px; margin: 6px 0 18px; }
+#batalha .pd { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; min-width: 0; }
+#batalha .pd-av { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: rgba(255,255,255,.08); border: 3px solid #aab3c2; margin-bottom: 4px; }
+#batalha .pd-av img { width: 100%; height: 100%; object-fit: cover; }
+#batalha .pd-av svg { width: 30px; height: 30px; opacity: .7; }
+#batalha .pd1 .pd-av { width: 84px; height: 84px; border-color: var(--dourado); box-shadow: 0 0 22px rgba(253,172,47,.55); }
+#batalha .pd3 .pd-av { border-color: #c98a52; }
+#batalha .pd-coroa { position: absolute; top: -20px; font-size: 22px; color: var(--dourado); filter: drop-shadow(0 0 6px rgba(253,172,47,.7)); }
+#batalha .pd-coroa svg { width: 26px; height: 26px; }
+#batalha .pd-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+#batalha .pd .titulo-r { font-size: 10px; color: var(--dourado); font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+#batalha .pd-pts { font-family: var(--titulo); font-size: 20px; color: var(--dourado); }
+#batalha .pd-pts small { font-size: 12px; opacity: .7; }
+#batalha .pd-vd { font-size: 12px; opacity: .6; }
+#batalha .pd-base { width: 100%; margin-top: 6px; border-radius: 10px 10px 4px 4px; display: grid; place-items: center; font-family: var(--titulo); font-size: 22px; color: #081B40; }
+#batalha .pd1 .pd-base { height: 74px; background: linear-gradient(180deg, #fff3c4, #FDAC2F); box-shadow: 0 0 24px rgba(253,172,47,.35); }
+#batalha .pd2 .pd-base { height: 52px; background: linear-gradient(180deg, #ffffff, #aab3c2); }
+#batalha .pd3 .pd-base { height: 38px; background: linear-gradient(180deg, #f3c08f, #b06a2f); }
+#batalha .pd.eu .pd-nome { color: #8cc6ff; }
+@media (max-width: 600px) {
+#batalha .fichas-pacote { flex-direction: column; align-items: flex-start; }
+#batalha .pd-av { width: 48px; height: 48px; }
+#batalha .pd1 .pd-av { width: 62px; height: 62px; }
+#batalha .pd-nome { font-size: 13px; }
+#batalha .pd-pts { font-size: 16px; }
+#batalha .pd-vd { display: none; }
+}
 #batalha .lista-missoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 #batalha .missao { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #ffffff0d; font-size: 14px; }
 #batalha .missao .m-txt { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -1013,6 +1146,53 @@
   #batalha .banco .mini { width: 22px; border-radius: 5px; } #batalha .banco { gap: 3px; }
   #batalha .turno-hex { width: 56px; height: 56px; } #batalha .turno-hex b { font-size: 20px; } #batalha .turno-hex small { font-size: 8px; }
 }
+
+/* ===== VISUAL LIMPO (teste) ===== */
+/* 1) topo menor; some durante a luta */
+#batalha .bt-heroi { padding: 26px 16px 10px; }
+#batalha .bt-selo { font-size: 11px; padding: 4px 12px; letter-spacing: 1.5px; }
+#batalha .bt-heroi h1 { font-size: clamp(30px, 5vw, 44px); margin-top: 10px; }
+#batalha .bt-heroi p { font-size: 15px; margin-top: 6px; opacity: .7; }
+#batalha:has(#arena[style*="block"]) .bt-heroi, #batalha:has(#ordem[style*="block"]) .bt-heroi { display: none; }
+#batalha .abas-batalha { margin-bottom: 18px; }
+/* 2) meus decks: uma fileira compacta, sem caixa grande */
+#batalha #decksTopo { background: none; border: 0; box-shadow: none; padding: 0; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#batalha #decksTopo > p { margin: 0; font-size: 14px; opacity: .8; white-space: nowrap; }
+#batalha #decksTopo { flex-wrap: nowrap; }
+#batalha #decksTopo .def-escolha { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0; min-width: 0; }
+#batalha #decksTopo .deck-salvo { flex: none; }
+#batalha .deck-salvo { min-width: 0; padding: 6px 10px; border-radius: 999px; flex-direction: row; align-items: center; }
+#batalha .deck-salvo .usar small { display: none; }
+#batalha .deck-salvo .usar:disabled { opacity: .45; }
+#batalha .deck-salvo .def-cartas img { width: 18px; height: 26px; }
+#batalha .deck-salvo .guardar { display: none; }
+#batalha #decksTopo.salvando .deck-salvo { border-color: var(--dourado); }
+#batalha #decksTopo.salvando .deck-salvo .guardar { display: inline-block; }
+#batalha #decksTopo.salvando .deck-salvo .usar { pointer-events: none; }
+/* 3) menos caixa dentro de caixa */
+#batalha .poder { background: none; border: 0; padding: 0; }
+#batalha .dica { background: none; border: 0; padding: 0; box-shadow: none; font-size: 12px; opacity: .55; }
+#batalha .filtros { background: none; border: 0; padding: 0; box-shadow: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+#batalha .filtros::-webkit-scrollbar { display: none; }
+#batalha .filtros > * { flex: none; }
+/* 4) combos: só os que importam */
+#batalha .combos .combo.resto { display: none; }
+#batalha .combos.todos .combo.resto { display: inline-block; }
+#batalha .combos .combo.quase { opacity: .85; border-style: dashed; border-color: rgba(253,172,47,.5); }
+#batalha .combos .combo.quase em { font-style: normal; color: var(--dourado); margin-left: 4px; }
+#batalha .combos .ver-todos { background: none; border: 0; color: var(--dourado); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 4px 2px; }
+#batalha .combos .sem-combo { font-size: 13px; opacity: .55; }
+/* 5) luta: registro do mesmo tamanho dos botões, sem buraco vazio */
+#batalha .descricao { min-height: 0; }
+#batalha .descricao:empty { display: none; }
+#batalha .log { height: auto; contain: size; min-height: 260px; }
+@media (max-width: 900px) { #batalha .log { contain: none; height: 220px; } }
+@media (hover: none) { #batalha .descricao .atalhos { display: none; } }
+/* Decks de Defesa: o botão de Meus decks não vale aqui */
+#batalha:has(#defTopo:not([hidden])) #btnGuardarMeu { display: none; }
+/* 6) neve de Natal passa por trás do jogo nesta página */
+body[data-pagina="batalha"] .neve { z-index: 0; }
+body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .intro-vs)) { position: relative; z-index: 1; }
 </style>
 </head>
 <body data-pagina="batalha">
@@ -1033,10 +1213,28 @@
     <div class="abas-batalha" id="abasBatalha">
       <button data-aba="batalha" class="on"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>Batalhas</button>
       <button data-aba="defesa"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Decks de Defesa</button>
+      <button data-aba="combos"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Combos</button>
       <button data-aba="missoes"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Missões</button>
       <button data-aba="ranking"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Ranking</button>
+      <button data-aba="passe"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>Passe de Batalha</button>
     </div>
     <!-- sub-aba MISSÕES: fichas, Pacote de Batalha, missões do dia e conquistas -->
+    <!-- sub-aba COMBOS: todos os combos e os personagens que cada um precisa -->
+    <div class="aba-ranking" id="abaCombos" hidden>
+      <div class="painel-jogo">
+        <p class="combos-intro">Coloque estes personagens <b>juntos no mesmo deck</b> para ganhar o bônus durante a luta.</p>
+        <div class="lista-combos" id="listaCombos"></div>
+      </div>
+    </div>
+    <!-- sub-aba PASSE DE BATALHA: ainda não existe, só o aviso "Em breve" -->
+    <div class="aba-ranking" id="abaPasse" hidden>
+      <div class="painel-jogo em-breve">
+        <span class="eb-ic" data-ic="passe"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></span>
+        <small>PASSE DE BATALHA</small>
+        <h2>Em breve<span class="eb-pts"><i>.</i><i>.</i><i>.</i></span></h2>
+        <div class="eb-trilha"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
     <div class="aba-ranking" id="abaMissoes" hidden>
       <div class="painel-jogo"><div class="missoes" id="missoes"></div></div>
     </div>
@@ -1048,11 +1246,15 @@
     </div>
     <!-- MEUS DECKS: 5 decks prontos (ficam salvos neste aparelho) -->
     <div class="def-topo" id="decksTopo">
-      <p><b>Meus decks:</b> toque num deck para usar. Monte um deck aqui embaixo e aperte <b>Salvar o atual</b> para guardar.</p>
+      <p><b>Meus decks</b></p>
       <div class="def-escolha" id="decksSalvos"></div>
     </div>
     <div class="def-topo" id="defTopo" hidden>
-      <p>Monte até <b>3 decks de defesa</b>. Quem te desafiar enfrenta um deles (sorteado) e o computador joga por você. <b>Uma carta só pode estar em um deck</b>: as que já estão em outro aparecem bloqueadas.</p>
+      <div class="def-info">
+        <div><span class="di-ic" data-ic="escudo"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><span><b>Até 3 decks de defesa</b><small>Quem te desafiar enfrenta um deles, sorteado.</small></span></div>
+        <div><span class="di-ic" data-ic="robo"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5"/></svg></span><span><b>O computador joga por você</b><small>Você defende mesmo quando não está online.</small></span></div>
+        <div><span class="di-ic" data-ic="cadeado"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span><b>1 carta, 1 deck</b><small>Cartas que já estão em outro deck ficam bloqueadas.</small></span></div>
+      </div>
       <div class="def-escolha" id="defEscolha"></div>
     </div>
     <div class="painel-jogo">
@@ -1061,13 +1263,12 @@
         <div class="time" id="time"></div>
         <div class="deck-info">
           <div class="poder"><div class="linha"><span>PODER DO DECK</span><b id="poderDeck">0</b></div><div class="poder-barra"><i id="poderBarra"></i></div></div>
-          <div class="mini-tit">Combos</div>
-          <div class="combos" id="combos"></div>
           <div class="deck-botoes">
             <button class="btn btn-principal grande-btn" id="btnBatalhar" disabled>Batalhar</button>
             <button class="btn btn-principal grande-btn" id="btnSalvarDef" hidden>Salvar deck</button>
             <button class="btn fraco" id="btnApagarDef" hidden>Apagar deck</button>
             <button class="btn fraco" id="btnAleatorio">Aleatório</button>
+            <button class="btn fraco" id="btnGuardarMeu" disabled>Salvar em Meus decks</button>
           </div>
           <div class="aviso-deck" id="avisoDeck" hidden></div>
           <div class="dica">Toque numa carta para ver tudo sobre ela. Use ◀ ▶ para mudar a ordem.<br>Regra: <b>1 Lendário + 1 Especial</b> ou <b>2 Lendários</b> (sem Especial) por deck.</div>
@@ -1179,7 +1380,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {   // tudo da batalha fica aqui dentro (separado do app.js do site)
-const ICO = {"espadas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.5 17.5 3 6V3h3l11.5 11.5\"/><path d=\"M13 19l6-6M16 16l4 4M19 21l2-2\"/><path d=\"M14.5 6.5 18 3h3v3l-3.5 3.5\"/><path d=\"M5 14l4 4M7 17l-3 3M3 19l2 2\"/></svg>", "escudo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/></svg>", "pessoa": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6\"/></svg>", "cartas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"6\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M8 3h10a2 2 0 0 1 2 2v13\"/></svg>", "brilho": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/></svg>", "espiral": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 12a1.5 1.5 0 1 1 1.5-1.5A3.5 3.5 0 1 1 10 7a5.5 5.5 0 1 1-5.5 5.5\"/></svg>", "sol": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>", "link": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg>", "som": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11\"/></svg>", "mudo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/></svg>", "trofeu": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4\"/></svg>", "alvo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/></svg>", "medalha": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"15\" r=\"5\"/><path d=\"M8.5 11 6 3h4l2 5 2-5h4l-2.5 8\"/></svg>", "cadeado": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg>", "trocar": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 8h13l-3-3\"/><path d=\"M20 16H7l3 3\"/></svg>", "coroa": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/></svg>", "twitch": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h15v10l-4 4h-4l-3 3v-3H5z\"/><path d=\"M11 7v4M15 7v4\"/></svg>"};
+const ICO = {"espadas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.5 17.5 3 6V3h3l11.5 11.5\"/><path d=\"M13 19l6-6M16 16l4 4M19 21l2-2\"/><path d=\"M14.5 6.5 18 3h3v3l-3.5 3.5\"/><path d=\"M5 14l4 4M7 17l-3 3M3 19l2 2\"/></svg>", "escudo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/></svg>", "pessoa": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6\"/></svg>", "cartas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"6\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M8 3h10a2 2 0 0 1 2 2v13\"/></svg>", "brilho": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/></svg>", "espiral": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 12a1.5 1.5 0 1 1 1.5-1.5A3.5 3.5 0 1 1 10 7a5.5 5.5 0 1 1-5.5 5.5\"/></svg>", "sol": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>", "link": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg>", "som": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11\"/></svg>", "mudo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/></svg>", "trofeu": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4\"/></svg>", "alvo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/></svg>", "medalha": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"15\" r=\"5\"/><path d=\"M8.5 11 6 3h4l2 5 2-5h4l-2.5 8\"/></svg>", "cadeado": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg>", "trocar": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 8h13l-3-3\"/><path d=\"M20 16H7l3 3\"/></svg>", "moeda": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\"/></svg>", "check": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>", "robo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"8\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M12 4v4M9 13h.01M15 13h.01M9.5 16h5\"/></svg>", "passe": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z\"/><path d=\"M14 7v10\" stroke-dasharray=\"2 2\"/></svg>", "coroa": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/></svg>", "twitch": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h15v10l-4 4h-4l-3 3v-3H5z\"/><path d=\"M11 7v4M15 7v4\"/></svg>"};
 
 // imagens: no PC (pasta teste-colecao) ficam em ../site/personagens; no site, em personagens/
 const IMG = location.pathname.includes("/teste-colecao/") ? "../site/personagens/" : "personagens/";
@@ -1423,7 +1624,7 @@ const RANKING = {
   async lista() {
     let R = null; try { R = JSON.parse(localStorage.getItem(RANK_CHAVE)); } catch (e) {}
     R = R || { voce: 0, v: 0, d: 0 };
-    const eu = { nome: "Você", foto: "", pts: R.voce || 0, v: R.v || 0, d: R.d || 0, eu: true, pos: 1, titulo: tituloDe(lerRecompLocal().conquistas) };
+    const eu = { nome: "Você", foto: "", pts: R.voce || 0, v: R.v || 0, d: R.d || 0, eu: true, pos: 1, titulo: tituloAtual(lerRecompLocal()) };
     return { top: [eu], eu };
   },
   // grava o resultado e devolve a posição (ou null se não deu para salvar)
@@ -1478,6 +1679,8 @@ const CONQUISTAS = [
 ];
 const PORCONQ = Object.fromEntries(CONQUISTAS.map((c, i) => [c.id, { ...c, ordem: i }]));
 const tituloDe = ids => (ids || []).filter(id => PORCONQ[id]).sort((a, b) => PORCONQ[b].ordem - PORCONQ[a].ordem)[0] || null;
+// título que aparece no ranking: o que a pessoa escolheu (se ainda tiver a conquista) ou, sem escolha, a mais difícil
+const tituloAtual = E => E.titulo && E.conquistas.includes(E.titulo) ? E.titulo : tituloDe(E.conquistas);
 // o dia vira à meia-noite de Brasília (igual aos pacotes da Coleção)
 const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 // as 3 missões do dia: sorteio com a data como semente (todo mundo recebe as mesmas)
@@ -1494,7 +1697,7 @@ function salvarProgresso(P) { try { localStorage.setItem(PROG_CHAVE, JSON.string
 const RECOMP_CHAVE = "santoryu-batalha-recompensas";
 function lerRecompLocal() {
   let E = null; try { E = JSON.parse(localStorage.getItem(RECOMP_CHAVE)); } catch (e) {}
-  E = Object.assign({ fichas: 0, vitorias: 0, seq: 0, melhorSeq: 0, dia: "", vitoriasDia: 0, feitas: [], conquistas: [] }, E || {});
+  E = Object.assign({ fichas: 0, vitorias: 0, seq: 0, melhorSeq: 0, dia: "", vitoriasDia: 0, feitas: [], conquistas: [], titulo: null }, E || {});
   if (E.dia !== hojeBR()) { E.dia = hojeBR(); E.vitoriasDia = 0; E.feitas = []; }
   return E;
 }
@@ -1511,6 +1714,8 @@ const RECOMP = {
     salvarRecompLocal(E);
   },
   async completarMissao(id) { const E = lerRecompLocal(); if (E.feitas.includes(id) || E.feitas.length >= 3) return; E.feitas.push(id); E.fichas += FICHAS_MISSAO; salvarRecompLocal(E); },
+  // escolhe o título do ranking (null = automático: a conquista mais difícil)
+  async escolherTitulo(id) { const E = lerRecompLocal(); E.titulo = id || null; salvarRecompLocal(E); },
   async ganharConquistas(ids) { const E = lerRecompLocal(); ids.forEach(id => { if (!E.conquistas.includes(id)) E.conquistas.push(id); }); salvarRecompLocal(E); },
   // abre o Pacote de Batalha: devolve { cartas: [ids] } ou { erro }
   async abrirPacote() {
@@ -1551,38 +1756,64 @@ async function processarLuta(R) {
 }
 
 // ---------- SUB-ABA MISSÕES ----------
+// ícone por nome: no site vem do ICO (SVG, sem emoji); aqui no teste usa o emoji
+const ic = (nome, emoji) => (typeof ICO !== "undefined" && ICO[nome]) || emoji;
+document.querySelectorAll("[data-ic]").forEach(el => { if (typeof ICO !== "undefined" && ICO[el.dataset.ic]) el.innerHTML = ICO[el.dataset.ic]; });
+// quanto falta para a meia-noite (quando as missões mudam)
+function faltaMeiaNoite() {
+  const ms = new Date().setHours(24, 0, 0, 0) - Date.now();
+  const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+  return h ? `${h}h ${m}min` : `${m}min`;
+}
 async function desenharMissoes() {
   const caixa = $("#missoes"); if (!caixa) return;
   if (!RECOMP.logado()) { caixa.innerHTML = `<p class="vazio-rank">Entre com a Twitch para ganhar fichas, cumprir missões e liberar conquistas.</p>`; return; }
   let E; try { E = await RECOMP.estado(); } catch (e) { caixa.innerHTML = `<p class="vazio-rank">Não deu para carregar as missões agora.</p>`; return; }
   const P = lerProgresso();
-  const lista = missoesDeHoje().map(m => {
+  const hoje = missoesDeHoje(), nFeitas = hoje.filter(m => E.feitas.includes(m.id)).length;
+  const lista = hoje.map((m, i) => {
     const feita = E.feitas.includes(m.id), v = feita ? m.meta : Math.min(m.meta, P.p[m.id] || 0), pct = v / m.meta * 100;
-    return `<li class="missao ${feita ? "feita" : ""}"><div class="m-txt"><b>${m.txt}</b><span class="m-barra"><i style="width:${pct}%"></i></span></div>
-      <span class="m-num">${feita ? "✓ feita" : `${v.toLocaleString("pt-BR")}/${m.meta.toLocaleString("pt-BR")}`}</span><span class="m-premio">+${FICHAS_MISSAO} fichas</span></li>`;
+    return `<li class="missao ${feita ? "feita" : ""}"><span class="m-ic">${feita ? ic("check", "✓") : i + 1}</span><div class="m-txt"><b>${m.txt}</b><span class="m-barra"><i style="width:${pct}%"></i></span></div>
+      <span class="m-num">${feita ? "feita" : `${v.toLocaleString("pt-BR")}/${m.meta.toLocaleString("pt-BR")}`}</span><span class="m-premio">${ic("moeda", "")} +${FICHAS_MISSAO}</span></li>`;
   }).join("");
+  const vDia = Math.min(E.vitoriasDia, FICHAS_VITORIA_DIA);
+  const pips = Array.from({ length: FICHAS_VITORIA_DIA }, (_, k) => `<i class="${k < vDia ? "on" : ""}"></i>`).join("");
+  const titulo = tituloAtual(E);
   const conq = CONQUISTAS.map(c => { const tem = E.conquistas.includes(c.id);
     if (c.secreta && !tem) return `<div class="conq"><b>${ICO.cadeado} ???</b><small>???</small></div>`;   // secreta: não entrega o segredo
-    return `<div class="conq ${tem ? "tem" : ""} ${c.secreta ? "secreta" : ""}"><b>${tem ? ICO.medalha : ICO.cadeado} <span class="conq-nome">${c.nome}</span></b><small>${c.dica}</small></div>`; }).join("");
-  const titulo = tituloDe(E.conquistas);
+    const usando = tem && c.id === titulo;
+    return `<${tem ? `button type="button" data-titulo="${c.id}"` : "div"} class="conq ${tem ? "tem" : ""} ${usando ? "usando" : ""} ${c.secreta ? "secreta" : ""}"><b>${tem ? ICO.medalha : ICO.cadeado} <span class="conq-nome">${c.nome}</span></b><small>${c.dica}</small>${usando ? `<em class="conq-uso">SEU TÍTULO</em>` : ""}</${tem ? "button" : "div"}>`; }).join("");
   caixa.innerHTML = `
     <div class="fichas-topo">
-      <div class="fichas-saldo"><span>FICHAS</span><b>${E.fichas}</b><small>Vitórias que dão ficha hoje: ${Math.min(E.vitoriasDia, FICHAS_VITORIA_DIA)}/${FICHAS_VITORIA_DIA}</small></div>
-      <div class="fichas-pacote"><b>${ICO.cartas} Pacote de Batalha</b><small>${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""} = 1 carta para o seu álbum</small>
+      <div class="fichas-saldo">
+        <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SUAS FICHAS</span><b>${E.fichas}</b></div></div>
+        <div class="fs-dia"><small>Vitórias que dão ficha hoje: ${vDia}/${FICHAS_VITORIA_DIA}</small><span class="pips">${pips}</span></div></div>
+      <div class="fichas-pacote"><div class="pac-arte"><span>PACOTE<br>DE<br>BATALHA</span></div>
+        <div class="pac-txt"><b>${ICO.cartas} Pacote de Batalha</b><small>${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""} = 1 carta para o seu álbum</small>
         <button class="btn btn-principal" id="btnPacoteBatalha" ${E.fichas < PRECO_PACOTE ? "disabled" : ""}>Abrir por ${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""}</button>
-        <div class="pacote-saiu" id="pacoteSaiu"></div></div>
+        <div class="pacote-saiu" id="pacoteSaiu"></div></div></div>
     </div>
-    <h3>${ICO.alvo} Missões de hoje <small>· mudam à meia-noite</small></h3>
+    <h3>${ICO.alvo} Missões de hoje <small>· ${nFeitas}/${hoje.length} feitas · novas em ${faltaMeiaNoite()}</small></h3>
     <ol class="lista-missoes">${lista}</ol>
-    <h3>${ICO.medalha} Conquistas <small>· ${E.conquistas.length}/${CONQUISTAS.length} · a mais difícil vira o seu título no ranking${titulo ? `: <b>${PORCONQ[titulo].nome}</b>` : ""}</small></h3>
+    <h3>${ICO.medalha} Conquistas <small>· ${E.conquistas.length}/${CONQUISTAS.length}</small></h3>
+    <div class="conq-barra"><i style="width:${E.conquistas.length / CONQUISTAS.length * 100}%"></i></div>
+    ${E.conquistas.length ? `<div class="titulo-escolha"><span>Seu título no ranking: <b>${titulo ? PORCONQ[titulo].nome : "nenhum"}</b>${E.titulo && E.titulo === titulo ? "" : " <small>(automático: a mais difícil)</small>"}</span>
+      <small>Toque numa conquista que você tem para usar como título.</small>${E.titulo && E.titulo === titulo ? `<button type="button" class="btn fraco" data-titulo="">Usar a mais difícil</button>` : ""}</div>` : ""}
     <div class="grade-conq">${conq}</div>`;
+  // escolher o título: salva e desenha de novo
+  caixa.querySelectorAll("[data-titulo]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.titulo || null;
+    caixa.querySelectorAll("[data-titulo]").forEach(x => x.disabled = true);
+    try { await RECOMP.escolherTitulo(id); } catch (e) { alert("Não deu para trocar o título agora."); }
+    desenharMissoes();
+  });
   $("#btnPacoteBatalha").onclick = async () => {
     const b = $("#btnPacoteBatalha"); b.disabled = true; b.textContent = "Abrindo...";
     let r; try { r = await RECOMP.abrirPacote(); } catch (e) { r = { erro: "Não deu para abrir agora." }; }
     if (r.erro) { $("#pacoteSaiu").textContent = r.erro; b.textContent = `Abrir por ${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""}`; b.disabled = false; return; }
     const saiu = r.cartas.map(id => PORID[id]).filter(Boolean);
     await desenharMissoes();
-    $("#pacoteSaiu").innerHTML = saiu.map(c => `<div class="saiu r-${c.rar}"><img src="${IMG + c.img}" alt=""><span>Saiu <b>${c.nome}</b>!</span></div>`).join("");
+    // (sem mostrar a carta aqui embaixo: era spoiler antes da animação revelar)
     desenharFiltros(); desenharTime();
 
 /* =========================================================
@@ -1624,8 +1855,10 @@ RECOMP.estado = async () => {
   const x = r.data || {};
   return { fichas: x.fichas || 0, vitorias: x.vitorias || 0, seq: x.seq || 0, melhorSeq: x.melhor_seq || 0,
            vitoriasDia: x.dia === hojeBR() ? x.vitorias_dia || 0 : 0,
-           feitas: (ms.data || []).map(m => m.missao), conquistas: (cq.data || []).map(c => c.conquista) };
+           feitas: (ms.data || []).map(m => m.missao), conquistas: (cq.data || []).map(c => c.conquista), titulo: x.titulo || null };
 };
+// título escolhido para o ranking (null = automático). Criado pelo supabase/30-escolher-titulo.sql
+RECOMP.escolherTitulo = async id => { const { error } = await sb.rpc("escolher_titulo", { t: id || null }); if (error) throw error; };
 RECOMP.creditarVitoria = async () => {};   // quem dá a ficha da vitória é o registrar_batalha do Supabase
 RECOMP.completarMissao = async id => { const { error } = await sb.rpc("completar_missao", { missao: id }); if (error) throw error; };
 RECOMP.ganharConquistas = async ids => { const { error } = await sb.rpc("ganhar_conquistas", { ids }); if (error) throw error; };
@@ -1731,7 +1964,7 @@ function revelarCarta(c) {
    (No PC, para ver de novo: batalha-teste.html?aviso)
    ========================================================= */
 const NOVIDADE = {
-  data: "20261210b",
+  data: "20261210c",
   chamada: "NOVIDADE NO CARDSBATTLE",
   titulo: "AGORA DÁ PARA TROCAR DE CARTA!",
   texto: "No meio da luta, tire a carta que está apanhando e coloque outra do seu time.",
@@ -1741,6 +1974,8 @@ const NOVIDADE = {
     "<b>Sem limite de trocas</b>, mas quem acabou de entrar fica pelo menos 1 turno.",
     "<b>O rival também pode trocar.</b> Fique de olho!",
   ],
+  // outras novidades (linha pequena embaixo das regras)
+  maisNovidades: ["Aba <b>Combos</b>: veja quem precisa estar junto no deck", "Agora você <b>escolhe o seu título</b> do ranking (aba Missões)", "Visual novo nas abas, com pódio no Ranking"],
   botao: "Entendi, bora lutar!",
 };
 // setinha usada nos exemplos (SVG, sem emoji)
@@ -1771,6 +2006,7 @@ function avisoNovidades() {
           <small>Trocar gasta o seu turno.</small></div>
       </div>
       <ul class="av-regras">${NOVIDADE.regras.map(r => `<li>${r}</li>`).join("")}</ul>
+      ${NOVIDADE.maisNovidades ? `<div class="av-mais"><b>E mais:</b>${NOVIDADE.maisNovidades.map(t => `<span>${t}</span>`).join("")}</div>` : ""}
       <button class="av-btn" type="button">${NOVIDADE.botao}</button>
     </div>`;
   $("#batalha").append(d);
@@ -1790,11 +2026,19 @@ async function desenharRanking() {
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // TABELA EM PÉ: uma linha por jogador (posição, foto, nome + título, V, D, % e pontos)
   const linha = (x, pos) => `<div class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r">${esc(x.nome)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
-  let html = L.top.map((x, i) => linha(x, i + 1)).join("");
+  // PÓDIO: os 3 primeiros em destaque (2º, 1º, 3º), o resto vai para a tabela
+  const podioItem = (x, pos) => `<div class="pd pd${pos} ${x.eu ? "eu" : ""}">${pos === 1 ? `<span class="pd-coroa">${ic("coroa", "")}</span>` : ""}
+    <div class="pd-av">${x.foto ? `<img src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ic("pessoa", "")}</span>`}</div>
+    <b class="pd-nome">${esc(x.nome)}</b>${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}
+    <span class="pd-pts">${x.pts}<small> pts</small></span><span class="pd-vd">${x.v}V · ${x.d}D</span><div class="pd-base">${pos}º</div></div>`;
+  const podio = L.top.length >= 3 ? `<div class="podio">${[1, 0, 2].map(k => podioItem(L.top[k], k + 1)).join("")}</div>` : "";
+  let html = L.top.map((x, i) => linha(x, i + 1)).slice(podio ? 3 : 0).join("");
   if (L.eu && !L.top.some(x => x.eu)) html += linha({ ...L.eu, eu: true }, L.eu.pos);   // você fora do top: aparece no fim
   caixa.innerHTML = `<div class="premio-top">${ICO.coroa} <span><b>Prêmio da temporada:</b> o <b>1º lugar</b> cria a própria <b>carta personalizada</b> (visual, nome e habilidades), que entra na coleção da <b>próxima temporada</b> para todo mundo pegar!</span></div>`
-    + `<h3>${ICO.trofeu} Ranking da temporada ${L.eu ? `<small>· você: ${L.eu.v} vitórias, ${L.eu.d} derrotas</small>` : ""}</h3>`
-    + (html ? `<div class="rk-tabela"><div class="rk-linha rk-cab"><span>#</span><span></span><span>Jogador</span><span class="rk-n">V</span><span class="rk-n">D</span><span class="rk-n rk-pct">%</span><span class="pts">Pontos</span></div>${html}</div>` : `<p class="vazio-rank">Ninguém batalhou ainda. Seja o primeiro!</p>`);
+    + `<h3>${ICO.trofeu} Ranking da temporada <small>· ${L.top.length} jogadores</small></h3>`
+    + (L.eu ? `<div class="rk-voce"><span class="rv-pos">${L.eu.pos}º</span><span><b>Sua posição</b><small>${L.eu.pts} pontos · ${L.eu.v} vitórias · ${L.eu.d} derrotas</small></span></div>` : "")
+    + podio
+    + (html ? `<div class="rk-tabela"><div class="rk-linha rk-cab"><span>#</span><span></span><span>Jogador</span><span class="rk-n">V</span><span class="rk-n">D</span><span class="rk-n rk-pct">%</span><span class="pts">Pontos</span></div>${html}</div>` : `${podio ? "" : `<p class="vazio-rank">Ninguém batalhou ainda. Seja o primeiro!</p>`}`);
 }
 /* =========================================================
    CONTRA PESSOAS: cada pessoa salva até 3 DECKS DE DEFESA.
@@ -1847,12 +2091,18 @@ function lerMeusDecks() { let d = null; try { d = JSON.parse(localStorage.getIte
 function desenharMeusDecks() {
   const caixa = $("#decksSalvos"); if (!caixa) return;
   const D = lerMeusDecks();
+  $("#btnGuardarMeu").disabled = meuTime.length !== 5;
   caixa.innerHTML = D.map((ids, i) => {
     const cartas = ids ? ids.map(id => PORID[id] ? `<img src="${IMG + PORID[id].img}" alt="${PORID[id].nome}" title="${PORID[id].nome}">` : "").join("") : "";
     return `<div class="def-esc deck-salvo"><button class="usar" data-usar="${i}" ${ids ? "" : "disabled"}><div><b>Deck ${i + 1}</b><small>${ids ? "toque para usar" : "vazio"}</small></div><div class="def-cartas">${cartas}</div></button>
-      <button class="guardar" data-guardar="${i}" ${meuTime.length === 5 ? "" : "disabled"}>Salvar o atual</button></div>`;
+      <button class="guardar" data-guardar="${i}">Salvar aqui</button></div>`;
   }).join("");
 }
+// botão único: liga o modo "escolha onde salvar" nos Meus decks
+document.getElementById("btnGuardarMeu").addEventListener("click", () => {
+  const t = $("#decksTopo"); t.classList.toggle("salvando");
+  if (t.classList.contains("salvando")) { avisoDeck("Escolha em qual deck salvar (lá em cima)."); t.scrollIntoView({ behavior: "smooth", block: "center" }); }
+});
 document.getElementById("decksSalvos").addEventListener("click", e => {
   const u = e.target.closest("[data-usar]"), g = e.target.closest("[data-guardar]");
   const D = lerMeusDecks();
@@ -1860,7 +2110,7 @@ document.getElementById("decksSalvos").addEventListener("click", e => {
     const i = +g.dataset.guardar; if (!deckValido(meuTime)) return;
     if (D[i] && D[i].join() !== meuTime.join() && !confirm(`Trocar o Deck ${i + 1} pelo deck atual?`)) return;
     D[i] = meuTime.slice(); localStorage.setItem(MEUS_DECKS_CHAVE, JSON.stringify(D));
-    desenharMeusDecks(); avisoDeck(`Deck ${i + 1} salvo!`); $("#avisoDeck").classList.add("ok");
+    $("#decksTopo").classList.remove("salvando"); desenharMeusDecks(); avisoDeck(`Deck ${i + 1} salvo!`); $("#avisoDeck").classList.add("ok");
   } else if (u) {
     const ids = D[+u.dataset.usar]; if (!ids) return;
     const tenho = ids.filter(id => MINHA[id]);   // só as cartas que a pessoa ainda tem no álbum
@@ -1874,7 +2124,12 @@ function desenharDefesas() {
   caixa.innerHTML = [0, 1, 2].map(i => {
     const ids = defs[i];
     const cartas = ids ? ids.map(id => PORID[id] ? `<img src="${IMG + PORID[id].img}" alt="${PORID[id].nome}" title="${PORID[id].nome}">` : "").join("") : "";
-    return `<button class="def-esc ${editDef === i ? "on" : ""}" data-def="${i}"><div><b>Deck ${i + 1}</b><small>${ids ? "salvo" : "vazio"}</small></div><div class="def-cartas">${cartas}</div></button>`;
+    // 5 espaços: a carta (se tiver) ou um espaço vazio
+    const vagas = [0, 1, 2, 3, 4].map(k => ids && ids[k] && PORID[ids[k]] ? `<img class="r-${PORID[ids[k]].rar}" src="${IMG + PORID[ids[k]].img}" alt="${PORID[ids[k]].nome}" title="${PORID[ids[k]].nome}">` : `<span class="dc-vaga"></span>`).join("");
+    return `<button class="def-esc def-card ${editDef === i ? "on" : ""}" data-def="${i}">
+      <span class="dc-topo"><b>Deck ${i + 1}</b><span class="dc-estado ${ids ? "ok" : ""}">${ids ? "Salvo" : "Vazio"}</span></span>
+      <span class="dc-cartas">${vagas}</span>
+      <small>${editDef === i ? "Editando agora" : ids ? "Toque para editar" : "Toque para montar"}</small></button>`;
   }).join("");
 }
 function abrirDef(i) {
@@ -1886,11 +2141,13 @@ async function trocarAba(aba) {
   $("#defTopo").hidden = aba !== "defesa";
   $("#decksTopo").hidden = aba !== "batalha";
   // na sub-aba Ranking some o deck e a coleção
-  const rank = aba === "ranking", miss = aba === "missoes";
-  $("#abaRanking").hidden = !rank; $("#abaMissoes").hidden = !miss;
-  document.querySelectorAll("#montar > .painel-jogo, #montar > .layout").forEach(el => el.style.display = rank || miss ? "none" : "");
+  const rank = aba === "ranking", miss = aba === "missoes", comb = aba === "combos", passe = aba === "passe";
+  $("#abaRanking").hidden = !rank; $("#abaMissoes").hidden = !miss; $("#abaCombos").hidden = !comb; $("#abaPasse").hidden = !passe;
+  document.querySelectorAll("#montar > .painel-jogo, #montar > .layout").forEach(el => el.style.display = rank || miss || comb || passe ? "none" : "");
   avisoDeck("");
+  if (passe) return;   // só o aviso "Em breve"
   if (rank) { desenharRanking(); return; }   // não mexe no deck
+  if (comb) { desenharCombos(); return; }
   if (miss) { desenharMissoes(); return; }
   if (aba === "defesa") {
     if (editDef === null) timeBatalha = meuTime.slice();   // guarda o deck de batalha para voltar depois
@@ -1902,6 +2159,37 @@ async function trocarAba(aba) {
     editDef = null; cartaAberta = null; desenharTime();
   }
 }
+// ABA COMBOS: cada combo com o bônus e os personagens que ele precisa
+// (apagado = você ainda não tem a carta; "no deck" = já está no seu deck de batalha)
+function desenharCombos() {
+  const deck = editDef === null ? meuTime : timeBatalha;
+  $("#listaCombos").innerHTML = COMBOS.map((cb, n) => {
+    const tenho = cb.ids.filter(id => MINHA[id]).length;
+    const noDeck = cb.ids.filter(id => deck.includes(id)).length;
+    const ativo = noDeck >= cb.min, pode = tenho >= cb.min;
+    const req = cb.min === cb.ids.length ? `Precisa dos ${cb.ids.length} juntos` : `Precisa de ${cb.min} dos ${cb.ids.length}`;
+    const pers = cb.ids.map(id => { const c = PORID[id];
+      return `<div class="cb-p r-${c.rar} ${MINHA[id] ? "" : "falta"}"><img src="${IMG + c.img}" alt="" loading="lazy"><small>${c.nome}</small>${deck.includes(id) ? `<em>no deck</em>` : ""}</div>`; }).join("");
+    const estado = ativo ? `<span class="cb-ok">Ativo no seu deck</span>` : `<span>Você tem ${tenho} de ${cb.ids.length}</span>`;
+    return `<div class="cb-card ${ativo ? "ativo" : ""}">
+      <div class="cb-topo"><b>${cb.nome}</b><span class="cb-bonus">${cb.txt}</span></div>
+      <div class="cb-req">${req}</div>
+      <div class="cb-pers">${pers}</div>
+      <div class="cb-rodape">${estado}${pode && !ativo ? `<button class="btn fraco" data-montar="${n}">Montar deck com eles</button>` : ""}</div>
+    </div>`;
+  }).join("");
+}
+// "Montar deck com eles": volta para Batalhas com as cartas do combo que você tem
+document.getElementById("listaCombos").addEventListener("click", async e => {
+  const b = e.target.closest("[data-montar]"); if (!b) return;
+  const cb = COMBOS[+b.dataset.montar];
+  await trocarAba("batalha");
+  const novo = [];
+  cb.ids.forEach(id => { if (MINHA[id] && novo.length < 5 && !motivoBloqueio(novo, id)) novo.push(id); });
+  meuTime = novo; cartaAberta = null; desenharTime();
+  avisoDeck(novo.length < 5 ? `Combo ${cb.nome} no deck! Complete com mais ${5 - novo.length} carta${5 - novo.length > 1 ? "s" : ""}.` : `Combo ${cb.nome} no deck!`);
+  $("#time").scrollIntoView({ behavior: "smooth", block: "center" });
+});
 document.getElementById("abasBatalha").addEventListener("click", e => { const b = e.target.closest("[data-aba]"); if (b) trocarAba(b.dataset.aba); });
 document.getElementById("defEscolha").addEventListener("click", e => { const b = e.target.closest("[data-def]"); if (b) abrirDef(+b.dataset.def); });
 document.getElementById("btnSalvarDef").onclick = async () => {
@@ -2665,7 +2953,6 @@ function desenharTime() {
   $("#regraRaras").innerHTML = `<span class="gema r-lendario ${L >= maxL ? "cheio" : ""}"><i></i>Lendário ${L}/${maxL}</span>` +
     `<span class="gema r-especial ${maxE === 0 ? "bloq" : E >= maxE ? "cheio" : ""}"><i></i>Especial ${E}/${maxE}</span>`;
   const ativos = combosAtivos(meuTime).map(c => c.nome);
-  $("#combos").innerHTML = COMBOS.map(c => `<span class="combo ${ativos.includes(c.nome) ? "on" : ""}" title="${c.ids.map(i => PORID[i].nome).join(" + ")}">${ativos.includes(c.nome) ? "" : ""}${c.nome}: ${c.txt}</span>`).join("");
   const def = editDef !== null;
   $("#btnBatalhar").hidden = def;
   $("#btnBatalhar").disabled = meuTime.length < 5;
@@ -5676,8 +5963,10 @@ RECOMP.estado = async () => {
   const x = r.data || {};
   return { fichas: x.fichas || 0, vitorias: x.vitorias || 0, seq: x.seq || 0, melhorSeq: x.melhor_seq || 0,
            vitoriasDia: x.dia === hojeBR() ? x.vitorias_dia || 0 : 0,
-           feitas: (ms.data || []).map(m => m.missao), conquistas: (cq.data || []).map(c => c.conquista) };
+           feitas: (ms.data || []).map(m => m.missao), conquistas: (cq.data || []).map(c => c.conquista), titulo: x.titulo || null };
 };
+// título escolhido para o ranking (null = automático). Criado pelo supabase/30-escolher-titulo.sql
+RECOMP.escolherTitulo = async id => { const { error } = await sb.rpc("escolher_titulo", { t: id || null }); if (error) throw error; };
 RECOMP.creditarVitoria = async () => {};   // quem dá a ficha da vitória é o registrar_batalha do Supabase
 RECOMP.completarMissao = async id => { const { error } = await sb.rpc("completar_missao", { missao: id }); if (error) throw error; };
 RECOMP.ganharConquistas = async ids => { const { error } = await sb.rpc("ganhar_conquistas", { ids }); if (error) throw error; };
