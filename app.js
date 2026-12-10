@@ -14,7 +14,7 @@ const PAGINAS = [
   ["marvel.html", "marvel", "Marvel"],
   ["apoiadores.html", "apoiadores", "Apoiadores"],
   ["colecao.html", "colecao", "Coleção"],
-  ["batalha.html", "batalha", "Batalha"],
+  ["batalha.html", "batalha", "CardsBattle"],
   ["loja.html", "loja", "Resgates"],
   ["redes.html", "redes", "Redes"],
   ["quem-somos.html", "quem-somos", "Quem somos"]
