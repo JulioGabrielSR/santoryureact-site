@@ -501,6 +501,7 @@
 #batalha .acao.tecnica { --c: #4aa3ff; }
 #batalha .acao.ultimate { --c: #b26bff; }
 #batalha .acao.defender { --c: #3ddc84; }
+#batalha .acao.trocar { --c: #ffd27a; }
 #batalha .acao.ultimate.pronta { --c: var(--dourado); animation: pronta 1.2s ease-in-out infinite; }
 #batalha .acao.ultimate.pronta .enchimento { background: linear-gradient(90deg, rgba(253,172,47,.35), rgba(155,107,255,.25)); }
 @keyframes pronta { 50% { box-shadow: 0 0 26px rgba(253,172,47,.75); } }
@@ -663,6 +664,7 @@
 @keyframes bateA { 40% { transform: translate(60px, 6px) rotate(6deg); } }
 @keyframes bateB { 40% { transform: translate(-60px, -6px) rotate(-6deg); } }
 #batalha .botoes { grid-template-columns: 1fr 1fr; }
+#batalha .acao.trocar { grid-column: 1 / -1; min-height: 44px; }
 #batalha .acao { grid-template-columns: 36px 1fr; gap: 8px; min-height: 54px; padding: 6px 8px 6px 6px; }
 #batalha .acao .ico { width: 36px; height: 36px; font-size: 17px; }
 #batalha .acao .cd { left: 6px; top: 6px; width: 36px; height: 36px; }
@@ -781,6 +783,42 @@
 #batalha .aviso-novo .av-item canvas { flex: none; width: 54px; image-rendering: pixelated; image-rendering: crisp-edges; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
 #batalha .aviso-novo .av-item b { display: block; font-size: 16px; color: #fff; }
 #batalha .aviso-novo .av-item ul { margin: 2px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.3; opacity: .88; }
+#batalha .aviso-novo.av-mec .av-caixa { grid-template-columns: 1fr; width: min(900px, 100%); gap: 18px; }
+#batalha .aviso-novo .av-sub { text-align: center; font-size: 16px; opacity: .9; margin-top: -6px; }
+#batalha .aviso-novo .av-passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+#batalha .aviso-novo .av-passo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 18px 14px 14px; border-radius: 14px; background: rgba(0,0,0,.28); border: 1px solid var(--borda); }
+#batalha .aviso-novo .av-num { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--titulo); font-size: 14px; color: #2a1a00; background: linear-gradient(90deg, #ffd27a, #FDAC2F); box-shadow: 0 0 12px rgba(253,172,47,.6); }
+#batalha .aviso-novo .av-passo h5 { font-size: 16px; font-weight: 600; }
+#batalha .aviso-novo .av-passo h5 b { color: var(--dourado2); }
+#batalha .aviso-novo .av-passo small { font-size: 12px; opacity: .7; }
+#batalha .aviso-novo .av-ex { width: 100%; min-height: 128px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(5,11,31,.55); padding: 10px; }
+#batalha .aviso-novo .av-ex-btn .acao { width: 100%; max-width: 230px; cursor: default; animation: avPulsa 1.6s ease-in-out infinite; }
+#batalha .aviso-novo .av-ex-banco { gap: 8px; align-items: flex-end; }
+#batalha .aviso-novo .av-ex-banco .opc { width: 64px; transition: transform .2s; }
+#batalha .aviso-novo .av-ex-banco .opc .mini { cursor: default; }
+#batalha .aviso-novo .av-ex-banco .opc .hpmini { height: 5px; background: rgba(0,0,0,.5); border-radius: 3px; margin-top: 5px; overflow: hidden; }
+#batalha .aviso-novo .av-ex-banco .opc .hpmini i { display: block; height: 100%; background: var(--verde); }
+#batalha .aviso-novo .av-ex-banco .opc.escolhida { transform: translateY(-8px) scale(1.08); }
+#batalha .aviso-novo .av-ex-banco .opc.escolhida .mini { box-shadow: 0 0 0 2px #fff, 0 0 18px rgba(253,172,47,.8); }
+#batalha .aviso-novo .av-ex-cena { gap: 4px; align-items: flex-end; }
+#batalha .aviso-novo .av-ex-cena > div { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+#batalha .aviso-novo .av-ex-cena canvas { width: 54px; image-rendering: pixelated; image-rendering: crisp-edges; }
+#batalha .aviso-novo .av-ex-cena em { font-style: normal; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; opacity: .75; }
+#batalha .aviso-novo .av-sai { opacity: .4; filter: grayscale(.6); }
+#batalha .aviso-novo .av-rival canvas { transform: scaleX(-1); }
+#batalha .aviso-novo .av-seta { color: var(--dourado2); align-self: center; margin-bottom: 18px; animation: avSeta 1.2s ease-in-out infinite; }
+#batalha .aviso-novo .av-dano { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); font-family: var(--titulo); font-size: 16px; color: #ff6b6b; text-shadow: 0 2px 4px #000; animation: avDano 1.6s ease-out infinite; }
+#batalha .aviso-novo .av-regras { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#batalha .aviso-novo .av-regras li { padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.25); border-left: 4px solid var(--dourado); font-size: 14px; line-height: 1.3; }
+#batalha .aviso-novo .av-regras b { color: #fff; }
+@keyframes avPulsa { 50% { box-shadow: 0 0 0 3px rgba(255,210,122,.9), 0 0 24px rgba(253,172,47,.6); } }
+@keyframes avSeta { 50% { transform: translateX(5px); } }
+@keyframes avDano { 0% { opacity: 0; transform: translate(-50%, 6px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -14px); } }
+@media (max-width: 700px) {
+#batalha .aviso-novo .av-passos, #batalha .aviso-novo .av-regras { grid-template-columns: 1fr; }
+#batalha .aviso-novo .av-passos { gap: 18px; }
+}
 @keyframes avAparece { from { opacity: 0; } }
 @keyframes avSobe { from { transform: translateY(40px) scale(.9); opacity: 0; } }
 @keyframes avGira { to { transform: translate(-50%, -50%) rotate(360deg); } }
@@ -1141,7 +1179,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {   // tudo da batalha fica aqui dentro (separado do app.js do site)
-const ICO = {"espadas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.5 17.5 3 6V3h3l11.5 11.5\"/><path d=\"M13 19l6-6M16 16l4 4M19 21l2-2\"/><path d=\"M14.5 6.5 18 3h3v3l-3.5 3.5\"/><path d=\"M5 14l4 4M7 17l-3 3M3 19l2 2\"/></svg>", "escudo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/></svg>", "pessoa": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6\"/></svg>", "cartas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"6\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M8 3h10a2 2 0 0 1 2 2v13\"/></svg>", "brilho": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/></svg>", "espiral": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 12a1.5 1.5 0 1 1 1.5-1.5A3.5 3.5 0 1 1 10 7a5.5 5.5 0 1 1-5.5 5.5\"/></svg>", "sol": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>", "link": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg>", "som": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11\"/></svg>", "mudo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/></svg>", "trofeu": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4\"/></svg>", "alvo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/></svg>", "medalha": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"15\" r=\"5\"/><path d=\"M8.5 11 6 3h4l2 5 2-5h4l-2.5 8\"/></svg>", "cadeado": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg>", "coroa": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/></svg>", "twitch": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h15v10l-4 4h-4l-3 3v-3H5z\"/><path d=\"M11 7v4M15 7v4\"/></svg>"};
+const ICO = {"espadas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.5 17.5 3 6V3h3l11.5 11.5\"/><path d=\"M13 19l6-6M16 16l4 4M19 21l2-2\"/><path d=\"M14.5 6.5 18 3h3v3l-3.5 3.5\"/><path d=\"M5 14l4 4M7 17l-3 3M3 19l2 2\"/></svg>", "escudo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z\"/></svg>", "pessoa": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6\"/></svg>", "cartas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"6\" width=\"12\" height=\"16\" rx=\"2\"/><path d=\"M8 3h10a2 2 0 0 1 2 2v13\"/></svg>", "brilho": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/></svg>", "espiral": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 12a1.5 1.5 0 1 1 1.5-1.5A3.5 3.5 0 1 1 10 7a5.5 5.5 0 1 1-5.5 5.5\"/></svg>", "sol": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/></svg>", "link": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1\"/><path d=\"M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/></svg>", "som": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11\"/></svg>", "mudo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 9h4l5-4v14l-5-4H4z\"/><path d=\"M16 9.5l5 5M21 9.5l-5 5\"/></svg>", "trofeu": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 4h8v5a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4\"/></svg>", "alvo": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\"/></svg>", "medalha": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"15\" r=\"5\"/><path d=\"M8.5 11 6 3h4l2 5 2-5h4l-2.5 8\"/></svg>", "cadeado": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/></svg>", "trocar": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 8h13l-3-3\"/><path d=\"M20 16H7l3 3\"/></svg>", "coroa": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 8l4 4 5-7 5 7 4-4-2 11H5z\"/></svg>", "twitch": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h15v10l-4 4h-4l-3 3v-3H5z\"/><path d=\"M11 7v4M15 7v4\"/></svg>"};
 
 // imagens: no PC (pasta teste-colecao) ficam em ../site/personagens; no site, em personagens/
 const IMG = location.pathname.includes("/teste-colecao/") ? "../site/personagens/" : "personagens/";
@@ -1686,51 +1724,59 @@ function revelarCarta(c) {
   d.onclick = () => { if (pode) d.remove(); };
 }
 /* =========================================================
-   AVISO DE CARTA NOVA
-   Aparece 1 vez para cada pessoa quando ela entra na Batalha.
-   Para anunciar outra carta no futuro: troque o id em CARTA_NOVA.
+   AVISO DE NOVIDADES
+   Aparece 1 vez para cada pessoa quando ela entra no CardsBattle.
+   Para anunciar outra novidade: mude o texto em NOVIDADE e troque a "data"
+   (com a data nova o aviso aparece de novo para todo mundo).
    (No PC, para ver de novo: batalha-teste.html?aviso)
    ========================================================= */
-const CARTA_NOVA = "hajime";
-// ATUALIZAÇÕES que aparecem embaixo da carta nova (boneco = id do boneco pixel que aparece do lado)
-// Ao mudar esta lista, troque também a DATA_NOVIDADES para o aviso aparecer de novo para todo mundo.
-const DATA_NOVIDADES = "20261209b";
-const ATUALIZACOES = [
-  { boneco: "hajime", titulo: "Hajime", itens: ["Nova carta Lendária!", "Ataques de raio que não podem ser desviados"] },
-  { boneco: "mahoraga", titulo: "Mahoraga", itens: ["Visual novo, bem mais detalhado", "Agora é 1,5x maior na arena", "Sempre entra com 350 de vida"] },
-  { boneco: "jogo", titulo: "Jogo", itens: ["Visual novo: cabeça de vulcão", "Fogo na cratera e lava escorrendo"] },
-  { boneco: "panda", titulo: "Panda", itens: ["Visual novo: corpo de panda de verdade", "Barrigão, focinho e manchas nos olhos"] },
-  { boneco: "hakari", titulo: "Balanceamento", itens: ["Hajime: mais ataque, vida e velocidade", "Hakari: domínio agora dá 100% de dano e 33% de jackpot",
-    "Sukuna: mais defesa, vida e velocidade, e o Desmantelar fura o Infinito", "Toji: menos ataque e ignora 35% da defesa (era 50%)", "Yuji de Natal: mais vida e velocidade, técnica com 100% de dano", "Panda: volta com 20% da vida e soco de 180%",
-    "Kenjaku, Ryu, Hanami, Nobara e Miwa mais fortes; Mahito um pouco mais fraco"] },
-];
-function avisoCartaNova() {
-  const c = PORID[CARTA_NOVA], chave = "santoryu-novidades-" + DATA_NOVIDADES;
+const NOVIDADE = {
+  data: "20261210b",
+  chamada: "NOVIDADE NO CARDSBATTLE",
+  titulo: "AGORA DÁ PARA TROCAR DE CARTA!",
+  texto: "No meio da luta, tire a carta que está apanhando e coloque outra do seu time.",
+  regras: [
+    "<b>Trocar gasta o seu turno:</b> a carta que entra leva o ataque do rival.",
+    "<b>Quem sai guarda tudo:</b> vida, energia da ultimate e recarga da técnica.",
+    "<b>Sem limite de trocas</b>, mas quem acabou de entrar fica pelo menos 1 turno.",
+    "<b>O rival também pode trocar.</b> Fique de olho!",
+  ],
+  botao: "Entendi, bora lutar!",
+};
+// setinha usada nos exemplos (SVG, sem emoji)
+const SETA_AV = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function avisoNovidades() {
+  const chave = "santoryu-novidades-" + NOVIDADE.data;
   const forcar = location.pathname.includes("/teste-colecao/") && new URLSearchParams(location.search).has("aviso");
-  if (!c || (!forcar && localStorage.getItem(chave))) return;
+  if (!forcar && localStorage.getItem(chave)) return;
   localStorage.setItem(chave, "1");
-  const esc = t => String(t ?? "").replace(/[&<>"']/g, x => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[x]);
-  const hab = (cls, tipo, h, extra) => `<div class="av-hab ${cls}"><em>${tipo}${extra || ""}</em><b>${esc(h.nome)}</b>${esc(h.txt)}</div>`;
   const d = document.createElement("div");
-  d.className = "aviso-novo";
+  d.className = "aviso-novo av-mec";
+  // os 3 exemplos usam as peças de verdade do jogo (botão, cartas do banco e bonecos da arena)
+  const banco = [["toji", 92], ["panda", 100], ["yuta", 64]];
   d.innerHTML = `<div class="av-raios"></div>
     <div class="av-caixa">
-      <div class="av-topo"><small>NOVIDADE NA COLEÇÃO</small>NOVA CARTA LENDÁRIA ADICIONADA!</div>
-      <div class="av-carta"><img src="${IMG + c.img}" alt=""><b>${esc(c.nome)}</b></div>
-      <div class="av-info">
-        <h3>${esc(c.nome)}</h3><span class="av-rar">${(NOME_RAR[c.rar] || "").toUpperCase()}</span>
-        <p class="av-desc">${esc(c.desc)}</p>
-        <div class="av-stats"><div><span>ATAQUE</span><b>${c.atq}</b></div><div><span>DEFESA</span><b>${c.def}</b></div><div><span>VIDA</span><b>${c.vida}</b></div><div><span>VELOC.</span><b>${c.vel}</b></div></div>
-        ${hab("p", "PASSIVA", c.passiva)}${hab("t", "TÉCNICA", c.tecnica, ` · recarga ${c.tecnica.cd}`)}${hab("u", "ULTIMATE", c.ultimate)}
+      <div class="av-topo"><small>${NOVIDADE.chamada}</small>${NOVIDADE.titulo}</div>
+      <p class="av-sub">${NOVIDADE.texto}</p>
+      <div class="av-passos">
+        <div class="av-passo"><span class="av-num">1</span><h5>Toque em <b>Trocar carta</b></h5>
+          <div class="av-ex av-ex-btn"><div class="acao trocar"><span class="ico">${ICO.trocar}</span><span class="txt"><span class="tp">Banco</span><b>Trocar carta</b></span><kbd>5</kbd></div></div>
+          <small>Fica embaixo do Defender.</small></div>
+        <div class="av-passo"><span class="av-num">2</span><h5>Escolha <b>quem entra</b></h5>
+          <div class="av-ex av-ex-banco">${banco.map(([id, v], i) => `<div class="opc ${i === 1 ? "escolhida" : ""}">${miniHTML(id, 5)}<div class="hpmini"><i style="width:${v}%"></i></div></div>`).join("")}</div>
+          <small>A barrinha verde é a vida de cada carta.</small></div>
+        <div class="av-passo"><span class="av-num">3</span><h5>Quem entra <b>leva o ataque</b></h5>
+          <div class="av-ex av-ex-cena"><div class="av-sai"><canvas data-b="gojo"></canvas><em>volta pro banco</em></div><span class="av-seta">${SETA_AV}</span>
+            <div class="av-entra"><canvas data-b="panda"></canvas><span class="av-dano">-171</span><em>entra</em></div><div class="av-rival"><canvas data-b="sukuna"></canvas><em>rival</em></div></div>
+          <small>Trocar gasta o seu turno.</small></div>
       </div>
-      <div class="av-atual"><h4>ATUALIZAÇÕES</h4><div class="av-lista">${ATUALIZACOES.map((a, i) =>
-        `<div class="av-item"><canvas data-i="${i}"></canvas><div><b>${esc(a.titulo)}</b><ul>${a.itens.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div></div>`).join("")}</div></div>
-      <button class="av-btn" type="button">Quero essa carta!</button>
+      <ul class="av-regras">${NOVIDADE.regras.map(r => `<li>${r}</li>`).join("")}</ul>
+      <button class="av-btn" type="button">${NOVIDADE.botao}</button>
     </div>`;
   $("#batalha").append(d);
-  // desenha o boneco pixel de cada atualização
-  d.querySelectorAll(".av-item canvas").forEach(cv => {
-    const P = BONECOS[ATUALIZACOES[cv.dataset.i].boneco]; if (!P) { cv.remove(); return; }
+  // desenha os bonecos pixel do exemplo 3
+  d.querySelectorAll("canvas[data-b]").forEach(cv => {
+    const P = BONECOS[cv.dataset.b]; if (!P) { cv.remove(); return; }
     const img = sprite(P, P.parado || "baixo", 0);
     cv.width = img.width; cv.height = img.height; cv.getContext("2d").drawImage(img, 0, 0);
   });
@@ -1919,7 +1965,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   let passos = [];
   const J = { turno: 1, estado: "escolha", vencedor: null, acoes: [], dominio: null };
   // contadores para as MISSÕES e CONQUISTAS (o que cada lado fez na luta)
-  const contNovo = () => ({ ult: 0, dominio: 0, choque: 0, mahoraga: 0, blackFlash: 0, jackpot: 0 });
+  const contNovo = () => ({ ult: 0, dominio: 0, choque: 0, mahoraga: 0, blackFlash: 0, jackpot: 0, trocas: 0 });
   J.cont = { A: contNovo(), B: contNovo() };   // dominio = { dono, lado, t } enquanto um domínio estiver aberto
 
   function montar(time, lado) {
@@ -2007,16 +2053,18 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   const ganhaEnergia = (f, v) => { f.energia = Math.min(100, f.energia + v); };
 
   // carta entrando em campo
-  function entra(f) {
+  function entra(f, porTroca) {
     if (J.dominio && J.dominio.lado === f.lado && J.dominio.dono !== f) fechaDominio();
     ativo[f.lado] = f;
+    f.entrouTroca = porTroca ? J.turno : 0;   // entrou por TROCA: precisa ficar 1 turno antes de sair de novo
+    const primeira = !f.jaEntrou; f.jaEntrou = true;   // presente do Yuji, escudo do Mechamaru e maldição do Geto: só na 1ª vez que entra
     const ini = ativo[outro(f.lado)];
     passo({ t: "entra", lado: f.lado, txt: `${f.lado === "A" ? "Você" : "O rival"} manda <b>${nome(f)}</b> (Nv ${f.nv})!` });
     if (temP(f, "kenjaku") && ini && ini.vivo && ini.passiva !== "kenjaku" && PORID[ini.passiva]) { f.passiva = ini.passiva; passo({ t: "hab", lado: f.lado, hab: "Cérebro", txt: `Kenjaku copia a passiva de ${nome(ini)}: <b>${PORID[ini.passiva].passiva.nome}</b>!` }); }
     if (temP(f, "miwa") && ini && ini.vivo) { ini.semPassiva = 2; passo({ t: "hab", lado: f.lado, hab: "Domínio Simples", txt: `Miwa desliga a passiva de ${nome(ini)} por 2 turnos!` }); }
-    if (temP(f, "mechamaru")) { f.escudo = Math.round(f.max * .25 * f.F); passo({ t: "hab", lado: f.lado, hab: "Blindagem", txt: `${nome(f)} entra com um escudo de ${f.escudo}.` }); }
-    if (temP(f, "yuji-natal")) presente(f, "Presente");
-    if (temP(f, "geto") && ini && ini.vivo) {
+    if (temP(f, "mechamaru") && primeira) { f.escudo = Math.round(f.max * .25 * f.F); passo({ t: "hab", lado: f.lado, hab: "Blindagem", txt: `${nome(f)} entra com um escudo de ${f.escudo}.` }); }
+    if (temP(f, "yuji-natal") && primeira) presente(f, "Presente");
+    if (temP(f, "geto") && primeira && ini && ini.vivo) {
       const d = aplicaDano(f, ini, .5 * f.F, { semProtecao: true, chave: "maldicao", nomeAtaque: "Maldição do Geto" });
       passo({ t: "ataque", lado: f.lado, alvo: ini.lado, dano: d, hab: "Maldição!", habLado: f.lado, tipo: "tec", txt: `Geto solta uma maldição guardada: <b>${d}</b> em ${nome(ini)}!` });
       checaQueda(ini);
@@ -2231,6 +2279,14 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   function ia(f) {
     const df = ativo[outro(f.lado)], fx = f.c.tecnica.fx, est = estiloB === "chefe" ? "esperto" : estiloB || "normal";
     const podeTec = !f.cd && !f.semTecnica, cheia = f.energia >= 100, perigo = df && df.energia >= 100;
+    // TROCA DO RIVAL: quase morrendo (e sem a ultimate pronta), de vez em quando tira a carta e põe a mais inteira do banco.
+    // É RARO de propósito: trocar gasta o turno, e nos testes o rival que trocava muito ficava bem mais fácil de vencer.
+    if (f.lado === "B" && !cheia && f.hp < f.max * .2 && !motivoSemTroca("B")) {
+      const banco = T.B.map((x, i) => ({ x, i })).filter(({ x }) => x.vivo && x !== f && x.hp > x.max * .55)
+        .sort((a, b) => b.x.hp / b.x.max - a.x.hp / a.x.max);
+      const vontade = { esperto: .15, defensivo: .15, normal: .08, agressivo: 0, caotico: .1 }[est] ?? .08;
+      if (banco.length && chance(vontade)) return { tipo: "trocar", idx: banco[0].i };
+    }
     // LÊ O SEU PADRÃO: se você só fica apertando Ataque (3 vezes seguidas ou mais), o bot percebe e se defende
     // (leva metade do dano e ganha energia para a ultimate). Só olha as jogadas ANTERIORES, nunca a deste turno.
     if (f.lado === "B" && !cheia) {
@@ -2455,6 +2511,29 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (!ativo.A.vivo) { J.estado = "troca"; passo({ t: "escolhaTroca", txt: "Sua carta caiu! Escolha quem entra." }); }
   }
 
+  /* TROCA NO MEIO DA LUTA (10/12/2026)
+     - Gasta o turno: quem entra leva o ataque do rival naquele turno.
+     - Sem limite de trocas, mas quem acabou de entrar por troca fica pelo menos 1 turno.
+     - Quem sai guarda tudo (vida, energia, recarga). Preso, Mahoraga e cópias não podem sair. */
+  function motivoSemTroca(l) {   // "" = pode trocar
+    const f = ativo[l];
+    if (!T[l].some(x => x.vivo && x !== f)) return "Não tem outra carta de pé.";
+    if (f.preso) return `${nome(f)} está preso e não pode sair.`;
+    if (f.mahoraga || f.original) return `${nome(f)} não pode sair agora.`;
+    if (f.entrouTroca && J.turno <= f.entrouTroca + 1) return `${nome(f)} acabou de entrar: fica pelo menos 1 turno.`;
+    return "";
+  }
+  J.motivoSemTroca = l => motivoSemTroca(l || "A");
+  function fazTroca(l, idx) {
+    const sai = ativo[l], f = T[l][idx];
+    if (!f || !f.vivo || f === sai || motivoSemTroca(l)) return false;
+    sai.defendendo = false;
+    passo({ t: "info", txt: `${l === "A" ? "Você troca" : "O rival troca"}: <b>${nome(sai)}</b> volta para o banco.` });
+    entra(f, true);
+    J.cont[l].trocas = (J.cont[l].trocas || 0) + 1;
+    return true;
+  }
+
   J.iniciar = () => {
     passos = [];
     if (combos.A.length) passos.push({ t: "info", txt: `<span class=h>Seus combos:</span> ${combos.A.join(", ")}` });
@@ -2467,7 +2546,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   J.jogar = (acao) => {
     passos = [];
     if (J.estado === "fim") return passos;
-    if (acao.tipo === "trocar") return passos;   // trocar no meio da luta NÃO é permitido (seria injusto depois de ver o rival)
+    if (acao.tipo === "trocar" && (J.estado !== "escolha" || !T.A[acao.idx] || motivoSemTroca("A"))) return passos;   // troca inválida: não faz nada
     J.acoes.push(acao);
     if (J.estado === "troca") {
       const f = T.A[acao.idx];
@@ -2477,6 +2556,9 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     passos.push({ t: "turno", n: J.turno });
     if (J.turno === 21) passos.push({ t: "info", txt: "<span class=h>CAOS! A partir de agora o dano sobe a cada turno e as curas caem pela metade.</span>" });
     const aB = ia(ativo.B);
+    // as trocas acontecem antes de tudo (e gastam o turno de quem trocou)
+    if (acao.tipo === "trocar") fazTroca("A", acao.idx);
+    if (aB.tipo === "trocar") fazTroca("B", aB.idx);
     if (!checaFim()) {
       comecoTurno();
       for (const [l, a] of [["A", acao], ["B", aB]]) if (a.tipo === "defender" && ativo[l].vivo && !ativo[l].parado && !ativo[l].preso) { ativo[l].defendendo = true; ganhaEnergia(ativo[l], 25); passo({ t: "defende", lado: l, txt: `${nome(ativo[l])} se defende.` }); }
@@ -5289,7 +5371,10 @@ function desenharAcoes() {
     golpe: `<b>Ataque:</b> golpe normal (100% de dano). Ganha +20 de energia.`,
     tecnica: `<b>${c.tecnica.nome}:</b> ${c.tecnica.txt} (recarga: ${c.tecnica.cd} turnos)`,
     ultimate: `<b>${c.ultimate.nome}:</b> ${c.ultimate.txt} Ultimates sempre acertam. ${f.energia < 100 ? `(energia: ${f.energia}/100)` : ""}`,
-    defender: `<b>Defender:</b> leva metade do dano neste turno e ganha +25 de energia. Se o rival usar Ataque, você <b>apara</b> e devolve 50%.`, };
+    defender: `<b>Defender:</b> leva metade do dano neste turno e ganha +25 de energia. Se o rival usar Ataque, você <b>apara</b> e devolve 50%.`,
+    trocar: `<b>Trocar:</b> tira ${c.nome} da luta e escolhe outra carta. <b>Gasta o turno</b>: quem entra leva o ataque do rival. Quem sai guarda a vida e a energia. Quem acabou de entrar fica pelo menos 1 turno.`, };
+  const semTroca = trocando ? "" : jogo.motivoSemTroca("A");   // "" = pode trocar
+  if (semTroca) desc.trocar += ` <i>(${semTroca})</i>`;
   const cd = f.cd, ultPronta = f.energia >= 100;
   $("#botoes").style.display = trocando ? "none" : "";
   // cada botão: ícone + tipo + nome + atalho do teclado (1 a 4)
@@ -5297,15 +5382,15 @@ function desenharAcoes() {
     <button class="acao golpe" data-a="golpe" data-d="golpe"><span class="ico">${ICO.espadas}</span><span class="txt"><span class="tp">Golpe</span><b>Ataque</b></span><span class="info">i</span><kbd>1</kbd></button>
     <button class="acao tecnica" data-a="tecnica" data-d="tecnica" ${cd || f.semTecnica ? "data-bloq" : ""}><span class="ico">${ICO.brilho}</span>${f.semTecnica ? `<span class="cd"></span>` : cd ? `<span class="cd">${cd}</span>` : ""}<span class="txt"><span class="tp">Técnica${cd ? ` · recarga ${cd}` : ""}</span><b>${c.tecnica.nome}</b></span><span class="info">i</span><kbd>2</kbd></button>
     <button class="acao ultimate ${ultPronta ? "pronta" : ""}" data-a="ultimate" data-d="ultimate" ${ultPronta ? "" : "data-bloq"}><span class="enchimento" style="width:${f.energia}%"></span><span class="ico">${ICO.espiral}</span><span class="txt"><span class="tp">Ultimate · ${ultPronta ? "PRONTA!" : f.energia + "%"}</span><b>${c.ultimate.nome}</b></span><span class="info">i</span><kbd>3</kbd></button>
-    <button class="acao defender" data-a="defender" data-d="defender"><span class="ico">${ICO.escudo}</span><span class="txt"><span class="tp">Defesa</span><b>Defender</b></span><span class="info">i</span><kbd>4</kbd></button>`;
+    <button class="acao defender" data-a="defender" data-d="defender"><span class="ico">${ICO.escudo}</span><span class="txt"><span class="tp">Defesa</span><b>Defender</b></span><span class="info">i</span><kbd>4</kbd></button>
+    <button class="acao trocar" data-a="abrirTroca" data-d="trocar" ${semTroca ? "data-bloq" : ""}><span class="ico">${ICO.trocar}</span><span class="txt"><span class="tp">Banco</span><b>Trocar carta</b></span><span class="info">i</span><kbd>5</kbd></button>`;
   if (!modoReplay) bannerTurno(trocando ? "SUA CARTA CAIU!" : "SUA VEZ!", trocando);
-  // (não existe "trocar" no meio da luta: a carta só sai quando cair)
   $("#botoes").querySelectorAll("[data-d]").forEach(b => {
     const mostra = () => $("#descricao").innerHTML = desc[b.dataset.d];
     b.onmouseenter = mostra;
   });
   $("#botoes")._desc = desc;   // guardado para o botão "i" (celular)
-  $("#descricao").innerHTML = trocando ? "Toque na carta que vai entrar na luta (ou aperte 1, 2, 3...)." : (matchMedia("(hover: hover)").matches ? "Passe o mouse num botão para ver o que ele faz. Atalhos: <b>1 2 3 4</b>." : "Toque no <b>i</b> de um botão para ver o que ele faz.");
+  $("#descricao").innerHTML = trocando ? "Toque na carta que vai entrar na luta (ou aperte 1, 2, 3...)." : (matchMedia("(hover: hover)").matches ? "Passe o mouse num botão para ver o que ele faz. Atalhos: <b>1 2 3 4 5</b>." : "Toque no <b>i</b> de um botão para ver o que ele faz.");
   travarAlturaDescricao(trocando ? [] : Object.values(desc));
   desenharTrocar(trocando);
 }
@@ -5332,7 +5417,10 @@ function desenharTrocar(mostra) {
 $("#acoes").addEventListener("click", async e => {
   if (ocupado || modoReplay || !jogo || jogo.estado === "fim") return;
   const b = e.target.closest("[data-a]"), t = e.target.closest("[data-troca]");
-  if (b && b.dataset.a === "cancelarTroca") { desenharTrocar(false); return; }
+  if (b && b.dataset.a === "cancelarTroca") { desenharTrocar(false); $("#descricao").innerHTML = ""; return; }
+  if (b && b.dataset.a === "abrirTroca" && !b.hasAttribute("data-bloq") && !e.target.closest(".info")) {   // abre a lista do banco
+    desenharTrocar(true); $("#descricao").innerHTML = "Escolha quem entra. <b>Trocar gasta o seu turno.</b>"; return;
+  }
   // tocou no "i" ou num botão bloqueado → só mostra a explicação (não ataca)
   if (b && b.dataset.d && (e.target.closest(".info") || b.hasAttribute("data-bloq"))) {
     $("#descricao").innerHTML = $("#botoes")._desc[b.dataset.d];
@@ -5340,7 +5428,7 @@ $("#acoes").addEventListener("click", async e => {
     anima($("#descricao"), "pisca"); return;
   }
   let acao = null;
-  if (t) { if (jogo.estado === "troca") acao = { tipo: "entrar", idx: +t.dataset.troca }; }   // só escolhe quem entra quando uma carta cai
+  if (t) acao = jogo.estado === "troca" ? { tipo: "entrar", idx: +t.dataset.troca } : { tipo: "trocar", idx: +t.dataset.troca };   // carta caiu = entrar; no meio da luta = trocar
   else if (b && !b.hasAttribute("data-bloq")) acao = { tipo: b.dataset.a };
   if (!acao) return;
   SOM.tocar("clique");
@@ -5372,11 +5460,12 @@ function bannerTurno(txt, queda) {
   b.classList.toggle("queda", !!queda); b.classList.remove("on"); void b.offsetWidth; b.classList.add("on");
 }
 
-// ATALHOS DE TECLADO na luta: 1 = ataque, 2 = técnica, 3 = ultimate, 4 = defender (ou escolher quem entra)
+// ATALHOS DE TECLADO na luta: 1 = ataque, 2 = técnica, 3 = ultimate, 4 = defender, 5 = trocar (ou escolher quem entra)
 document.addEventListener("keydown", e => {
   if (!$("#arena").offsetParent || ocupado || modoReplay || !jogo || jogo.estado === "fim" || e.target.tagName === "INPUT") return;
   const n = +e.key; if (!n) return;
-  const alvo = jogo.estado === "troca" ? document.querySelectorAll("#trocarLista .opc")[n - 1] : document.querySelectorAll("#botoes .acao")[n - 1];
+  const lista = jogo.estado === "troca" || $("#trocarLista").classList.contains("on");
+  const alvo = lista ? document.querySelectorAll("#trocarLista .opc")[n - 1] : document.querySelectorAll("#botoes .acao")[n - 1];
   if (alvo && !alvo.hasAttribute("data-bloq")) alvo.click();
 });
 
@@ -5668,7 +5757,7 @@ async function carregarAlbum() {
 }
 
 sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && !Object.keys(MINHA).length) carregarAlbum(); });
-if (!location.hash.startsWith("#r=")) setTimeout(avisoCartaNova, 700);   // carta nova (não aparece em replay)
+if (!location.hash.startsWith("#r=")) setTimeout(avisoNovidades, 700);   // aviso de novidades (não aparece em replay)
 // abriu por um link de replay?
 const rep = location.hash.match(/^#r=([^|]+)\|([^|]+)\|(\d+)\|([a-z0-9]*)\|?(.*)$/);
 if (rep) {
