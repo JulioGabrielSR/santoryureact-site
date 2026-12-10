@@ -1966,7 +1966,7 @@ function revelarCarta(c) {
    (No PC, para ver de novo: batalha-teste.html?aviso)
    ========================================================= */
 const NOVIDADE = {
-  data: "20261210c",
+  data: "20261210d",
   chamada: "NOVIDADE NO CARDSBATTLE",
   titulo: "AGORA DÁ PARA TROCAR DE CARTA!",
   texto: "No meio da luta, tire a carta que está apanhando e coloque outra do seu time.",
@@ -1977,7 +1977,7 @@ const NOVIDADE = {
     "<b>O rival também pode trocar.</b> Fique de olho!",
   ],
   // outras novidades (linha pequena embaixo das regras)
-  maisNovidades: ["Aba <b>Combos</b>: veja quem precisa estar junto no deck", "Agora você <b>escolhe o seu título</b> do ranking (aba Missões)", "Visual novo nas abas, com pódio no Ranking"],
+  maisNovidades: ["<b>Desistir</b> no meio da luta agora conta como derrota", "Aba <b>Combos</b>: veja quem precisa estar junto no deck", "Agora você <b>escolhe o seu título</b> do ranking (aba Missões)", "Visual novo nas abas, com pódio no Ranking"],
   botao: "Entendi, bora lutar!",
 };
 // setinha usada nos exemplos (SVG, sem emoji)
@@ -5913,7 +5913,14 @@ $("#btnBatalhar").onclick = () => novaPartida();
 $("#btnDeNovo").onclick = () => meuTime.length === 5 ? novaPartida() : voltar();
 $("#btnReplay").onclick = () => partida && comecar(partida, true);
 $("#btnTime").onclick = voltar;
-$("#btnDesistir").onclick = () => { if (modoReplay || confirm("Desistir da batalha?")) voltar(); };
+// desistir no meio da luta conta como DERROTA no ranking (senão dava para fugir de toda derrota)
+$("#btnDesistir").onclick = () => {
+  if (modoReplay) return voltar();
+  const valendo = jogo && jogo.estado !== "fim";
+  if (!confirm(valendo ? "Desistir conta como DERROTA (−5 pontos no ranking). Desistir mesmo?" : "Desistir da batalha?")) return;
+  if (valendo) RANKING.registrar(false).then(() => avisoDeck("Você desistiu: contou como derrota.")).catch(() => {});
+  voltar();
+};
 $("#btnVel").onclick = () => { vel = vel === 1 ? 2 : vel === 2 ? 3 : 1; $("#btnVel").textContent = vel === 1 ? "Rápido" : vel === 2 ? "Muito rápido" : "▶ Normal"; };
 // link do replay: times + semente + suas jogadas, tudo no endereço
 $("#btnLink").onclick = () => {
