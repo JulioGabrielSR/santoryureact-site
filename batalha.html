@@ -2576,13 +2576,23 @@ function misturar(a, b, t) {
 function tom(cor, n) { return n > 0 ? misturar(cor, "#ffffff", n / 255) : misturar(cor, "#000000", -n / 255); }
 
 // ---------- "papel" onde o boneco é montado ----------
-function criaDesenho() {
-  const M = new Int16Array(BW * BH).fill(-1);   // material de cima (inclui detalhes)
-  const B = new Int16Array(BW * BH).fill(-1);   // material de baixo (sem os detalhes chapados)
+// S = escala: 1 = boneco normal 48x64; 2 = o dobro de pixels (96x128), usado pelo Mahoraga
+// (ele aparece 2x maior, então os pixels dele ficam do mesmo tamanho dos outros)
+function criaDesenho(S = 1) {
+  const W = BW * S, H = BH * S;
+  const M = new Int16Array(W * H).fill(-1);   // material de cima (inclui detalhes)
+  const B = new Int16Array(W * H).fill(-1);   // material de baixo (sem os detalhes chapados)
   const mats = [], chaves = {};
   let atual = 0, grupo = 1, ox = 0, oy = 0, limY = 99;
+  // pinta 1 pixel "fino" (já na escala S)
+  const ponto = (X, Y) => {
+    if (X < 0 || Y < 0 || X >= W || Y >= H || Math.floor(Y / S) - oy > limY) return;
+    const i = Y * W + X;
+    if (mats[atual].plano) { if (B[i] !== -1) M[i] = atual; }   // detalhe só pinta em cima de algo
+    else { M[i] = atual; B[i] = atual; }
+  };
   const d = {
-    M, B, mats,
+    M, B, mats, W, H, S,
     grupo(n) { grupo = n; },
     desl(x, y) { ox = x; oy = y; },
     corte(y) { limY = y; },                          // não pinta abaixo de y (para "cortar" formas)
@@ -2592,43 +2602,47 @@ function criaDesenho() {
       if (chaves[k] === undefined) { mats.push({ cor, plano, grupo, ordem: mats.length }); chaves[k] = mats.length - 1; }
       atual = chaves[k];
     },
+    // 1 pixel do boneco (com S = 2 vira um quadradinho 2x2)
     px(x, y, cor, plano) {
       if (cor) d.mat(cor, plano);
-      x = Math.floor(x + ox); y = Math.floor(y + oy);
-      if (x < 0 || y < 0 || x >= BW || y >= BH || y - oy > limY) return;
-      const i = y * BW + x;
-      if (mats[atual].plano) { if (B[i] !== -1) M[i] = atual; }   // detalhe só pinta em cima de algo
-      else { M[i] = atual; B[i] = atual; }
+      const X = Math.floor(x + ox) * S, Y = Math.floor(y + oy) * S;
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) ponto(X + i, Y + j);
     },
-    ret(x, y, w, h, cor, plano) { if (cor) d.mat(cor, plano); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) d.px(x + i, y + j); },
+    // 1 pixel fino (aceita meio-pixel quando S = 2, ex.: d.fino(27.5, 24))
+    fino(x, y, cor, plano) { if (cor) d.mat(cor, plano); ponto(Math.floor((x + ox) * S), Math.floor((y + oy) * S)); },
+    ret(x, y, w, h, cor, plano) {
+      if (cor) d.mat(cor, plano);
+      const X0 = Math.floor((x + ox) * S), Y0 = Math.floor((y + oy) * S);
+      for (let j = 0; j < Math.round(h * S); j++) for (let i = 0; i < Math.round(w * S); i++) ponto(X0 + i, Y0 + j);
+    },
     elip(cx, cy, rx, ry, cor, plano) {
       if (cor) d.mat(cor, plano);
-      for (let y = Math.floor(cy - ry) - 1; y <= cy + ry + 1; y++) for (let x = Math.floor(cx - rx) - 1; x <= cx + rx + 1; x++) {
-        const a = (x + .5 - cx) / rx, b = (y + .5 - cy) / ry; if (a * a + b * b <= 1.08) d.px(x, y);
+      for (let Y = Math.floor((cy - ry - 1 + oy) * S); Y <= (cy + ry + 1 + oy) * S; Y++) for (let X = Math.floor((cx - rx - 1 + ox) * S); X <= (cx + rx + 1 + ox) * S; X++) {
+        const a = ((X + .5) / S - ox - cx) / rx, b = ((Y + .5) / S - oy - cy) / ry; if (a * a + b * b <= 1.08) ponto(X, Y);
       }
     },
     poli(pts, cor, plano) {
       if (cor) d.mat(cor, plano);
       const ys = pts.map(p => p[1]);
-      for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) {
-        const yc = y + .5, xs = [];
+      for (let Y = Math.floor((Math.min(...ys) + oy) * S); Y <= Math.ceil((Math.max(...ys) + oy) * S); Y++) {
+        const yc = (Y + .5) / S - oy, xs = [];
         for (let i = 0; i < pts.length; i++) {
           const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
           if ((ay <= yc && by > yc) || (by <= yc && ay > yc)) xs.push(ax + (yc - ay) / (by - ay) * (bx - ax));
         }
         xs.sort((a, b) => a - b);
-        for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.round(xs[k]); x < Math.round(xs[k + 1]); x++) d.px(x, y);
+        for (let k = 0; k + 1 < xs.length; k += 2) for (let X = Math.round((xs[k] + ox) * S); X < Math.round((xs[k + 1] + ox) * S); X++) ponto(X, Y);
       }
     },
     // "linha grossa" (cápsula) de (x1,y1) até (x2,y2) com raio r — braços, pernas, armas
     linha(x1, y1, x2, y2, r, cor, plano) {
       if (cor) d.mat(cor, plano);
       const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1;
-      for (let y = Math.floor(Math.min(y1, y2) - r) - 1; y <= Math.max(y1, y2) + r + 1; y++)
-        for (let x = Math.floor(Math.min(x1, x2) - r) - 1; x <= Math.max(x1, x2) + r + 1; x++) {
-          const px = x + .5, py = y + .5, t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L));
+      for (let Y = Math.floor((Math.min(y1, y2) - r - 1 + oy) * S); Y <= (Math.max(y1, y2) + r + 1 + oy) * S; Y++)
+        for (let X = Math.floor((Math.min(x1, x2) - r - 1 + ox) * S); X <= (Math.max(x1, x2) + r + 1 + ox) * S; X++) {
+          const px = (X + .5) / S - ox, py = (Y + .5) / S - oy, t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L));
           const ex = px - (x1 + t * dx), ey = py - (y1 + t * dy);
-          if (ex * ex + ey * ey <= r * r) d.px(x, y);
+          if (ex * ex + ey * ey <= r * r) ponto(X, Y);
         }
     },
     tri(a, b, c, cor, plano) { d.poli([a, b, c], cor, plano); },
@@ -2638,7 +2652,7 @@ function criaDesenho() {
 
 // ---------- pinta luz, sombra, linhas, brilho do cabelo e contorno ----------
 function pintar(d, g, corCabelo) {
-  const { M, B, mats } = d, img = g.createImageData(BW, BH), px = img.data, final = new Array(BW * BH).fill(null);
+  const { M, B, mats } = d, BW = d.W, BH = d.H, S = d.S, img = g.createImageData(BW, BH), px = img.data, final = new Array(BW * BH).fill(null);
   const em = (x, y) => (x < 0 || y < 0 || x >= BW || y >= BH) ? -1 : B[y * BW + x];
   const ESCURO = "#120c1e", LUZ = "#fff3d6", SOMBRA = "#2b1d52";
   const cab = corCabelo ? hex6(corCabelo) : null;
@@ -2657,7 +2671,7 @@ function pintar(d, g, corCabelo) {
     final[i] = c;
   }
   // brilho do cabelo (faixa pontilhada que acompanha a curva do cabelo)
-  if (cab) for (let x = 18; x < 40; x++) {
+  if (cab && S === 1) for (let x = 18; x < 40; x++) {
     let y0 = -1;
     for (let y = 0; y < 30; y++) if (B[y * BW + x] !== -1) { y0 = y; break; }
     if (y0 < 0 || mats[B[y0 * BW + x]].cor !== cab || mats[B[y0 * BW + x]].grupo !== 2) continue;
@@ -3059,37 +3073,61 @@ const JUNPEI = { id: "junpei", parado: "baixo",
 
 // MAHORAGA: corpo branco e forte, roda dourada (leme de 8 pontas) em cima da cabeça,
 // 4 asas na cabeça no lugar dos olhos e a Espada do Extermínio presa no braço
-const MAHORAGA = { id: "mahoraga", parado: "baixo", olhos: "nenhum", largo: 3, mangaLarga: true,
-  pele: "#e6dfd0", olho: "#111111", mao: "#e6dfd0", roupa: "#e6dfd0", manga: "#e6dfd0", calca: "#2e2c40", sapato: "#cfc6b4",
-  costas(d) {   // a roda (leme de 8 pontas), atrás e acima da cabeça
-    const G = "#d9b24a", cx = 23, cy = 5, r = 5.5;
-    for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; for (let k = 1.5; k < r; k += .5) d.px(cx + Math.cos(an) * k, cy + Math.sin(an) * k * .8, "#b8902e"); }   // raios
-    for (let i = 0; i < 40; i++) { const an = i * Math.PI / 20; d.px(cx + Math.cos(an) * r, cy + Math.sin(an) * r * .8, G); }                                   // aro
-    for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4; d.px(cx + Math.cos(an) * (r + 1.3), cy + Math.sin(an) * (r + 1.3) * .8, "#f3d27a"); }               // pontas
-    d.elip(cx, cy, 1.2, 1, "#f3d27a");
+const MAHORAGA = { id: "mahoraga", S: 2, tamanho: 1.5, parado: "baixo",   // S: 2 = desenhado com o dobro de pixels; tamanho: 1.5 = aparece 1,5x maior
+  olhos: "nenhum", largo: 2, mangaLarga: true,
+  pele: "#dcd8ce", olho: "#111111", mao: "#dcd8ce", roupa: "#dcd8ce", manga: "#dcd8ce", calca: "#24222f", sapato: "#d3cec2",
+  costas(d) {
+    // pano preto esvoaçando atrás da cintura
+    d.poli([[12.5, 44.5], [17, 44.5], [13, 55], [7.5, 58.5], [9.5, 52], [8, 50]], "#24222f");
+    // a RODA (leme de 8 pontas) acima da cabeça
+    const G = "#e0b84e", Gs = "#9c7626", Gc = "#ffe7a3", cx = 23.5, cy = 5.2, r = 5, ach = .85;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, c = Math.cos(a), sn = Math.sin(a);
+      d.linha(cx + c * 1.2, cy + sn * 1.2 * ach, cx + c * r, cy + sn * r * ach, .4, Gs); }                     // raios
+    for (let i = 0; i < 160; i++) { const a = i * Math.PI / 80;
+      d.fino(cx + Math.cos(a) * r, cy + Math.sin(a) * r * ach, G); d.fino(cx + Math.cos(a) * (r - .5), cy + Math.sin(a) * (r - .5) * ach, Gs); }   // aro
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4;
+      d.elip(cx + Math.cos(a) * (r + 1), cy + Math.sin(a) * (r + 1) * ach, .75, .75, Gc); }                    // pontas redondas
+    d.elip(cx, cy, 1.3, 1.1, G); d.fino(cx - .5, cy - .5, Gc);                                                // centro
   },
   cabeca(d) {
-    const P = this.pele, A = "#b9ad95", Ae = "#8c806a";
+    const P = this.pele, A = "#c4beb0", Al = "#f1eee6", Ae = "#857f71", K = "#1a1420";
     d.ret(21, 24, 7, 7, tom(P, -25));                                                     // pescoço grosso
-    d.poli([[19, 12], [7, 8], [6, 9.5], [18, 15]], A); d.ret(7, 8, 3, 1, Ae, true);       // asas de trás (2)
-    d.poli([[18, 17], [6, 17.5], [6.5, 19.5], [18, 20]], A); d.ret(6, 18, 3, 1, Ae, true);
-    d.elip(24.5, 17.5, 7.5, 8.5, P);
-    d.poli([[18, 20], [32, 17], [33.5, 21], [32.5, 25], [29, 27.5], [23, 27.5], [18.5, 24]], P);   // queixo
-    d.poli([[25, 13], [37.5, 10.5], [37, 13], [27, 16.5]], A); d.ret(35, 11, 2, 1, Ae, true);       // asas da frente (no lugar dos olhos)
-    d.poli([[26, 17.5], [37.5, 17], [36.5, 19.5], [27, 20]], A); d.ret(35, 17, 2, 1, Ae, true);
-    d.ret(27, 23, 7, 2, "#2a1a22", true); [27, 29, 31, 33].forEach(x => d.px(x, 23, "#ffffff", true));   // boca com dentes
+    d.elip(24.5, 16.5, 7.3, 8, P);                                                        // cabeça lisa
+    d.poli([[18, 19], [31.5, 16.5], [33.5, 20.5], [32.5, 25], [29, 27.5], [23, 27.5], [18.5, 24]], P);   // queixo largo
+    // ASAS no lugar dos olhos: duas, com penas pontudas varridas para trás
+    // (grupo próprio = o código desenha uma linha escura separando as asas da cabeça)
+    d.grupo(4);
+    const asa = (pts, penas) => { d.poli(pts, A); penas.forEach(([a, b, x, y]) => d.linha(a, b, x, y, .28, Ae, true)); };
+    asa([[30, 13.6], [26, 11.6], [19, 8.4], [10.5, 4.2], [15.5, 8.6], [11.5, 9.2], [17.5, 11.4], [14.5, 12.6], [21.5, 13.6], [27, 15.4], [30, 15.8]],   // de cima: sobe para trás
+        [[28.5, 13.6], [14, 6.6], [27, 14.8], [16, 11.4]]);
+    asa([[30, 17], [24, 17.2], [10.5, 18.4], [15, 19.8], [10.5, 22], [16, 21.4], [13.5, 23.8], [22, 20.2], [30, 19.2]],                          // de baixo: vai reto para trás
+        [[28.5, 17.8], [13, 19], [27.5, 18.8], [14, 21.9]]);
+    d.linha(29.5, 13.4, 12, 4.8, .28, Al, true); d.linha(29.5, 17.1, 12, 18.5, .28, Al, true);   // luz na borda das asas
+    d.grupo(2);
+    // sorriso largo com dentes
+    d.poli([[26.5, 22.3], [34, 21.3], [33.6, 24.4], [27.2, 25]], K);
+    for (let x = 27.5; x < 33.5; x += 1) { d.fino(x, 22.2, "#ffffff", true); d.fino(x + .5, 24.2, "#ffffff", true); }
   },
-  veste(d) { const m = tom(this.pele, -55), P = this.pele;
-    d.elip(16, 32, 4, 3.5, P); d.elip(33, 32, 4, 3.5, P);                                  // ombros fortes
-    d.ret(19, 36, 6, 1, m, true); d.ret(26, 36, 6, 1, m, true); d.px(25, 35, m, true);      // peito
-    d.ret(25, 38, 1, 5, m, true); [39, 41].forEach(y => { d.ret(22, y, 3, 1, m, true); d.ret(27, y, 3, 1, m, true); });   // barriga
-    d.ret(12, 44, 25, 3, "#3a3852"); d.ret(12, 44, 25, 1, "#d9b24a", true);                // faixa na cintura
-    d.poli([[20, 46], [29, 46], [28, 54], [21, 54]], "#4a4664");                           // pano da frente
+  veste(d) { const P = this.pele, m = tom(P, -55), l = tom(P, 30);
+    d.elip(15.5, 32, 4.2, 3.8, P); d.elip(33.5, 32, 4.2, 3.8, P);                             // ombros enormes
+    d.linha(19, 35.4, 24.5, 36.6, .32, m, true); d.linha(25.5, 36.6, 31, 35.4, .32, m, true); d.linha(25, 33, 25, 37, .28, m, true);   // peitoral
+    d.linha(20, 33.4, 23.5, 33.2, .28, l, true); d.linha(27, 33.2, 30.5, 33.4, .28, l, true);   // luz no peito
+    d.linha(25, 38.2, 25, 43.5, .28, m, true);                                              // barriga (6 gomos)
+    [39.2, 41.2, 43].forEach(y => { d.linha(21.8, y, 24, y, .28, m, true); d.linha(26, y, 28.2, y, .28, m, true); });
+    d.ret(12, 44, 25, 3.2, "#24222f");                                                      // faixa preta
+    d.linha(12, 44.4, 37, 44.4, .35, "#e0b84e", true); d.linha(12, 46.9, 37, 46.9, .28, "#9c7626", true);   // corda dourada
+    d.poli([[20, 46.5], [29.5, 46.5], [29.2, 56], [24.8, 57.6], [20.4, 56]], "#efece4");    // pano branco da frente
+    d.linha(20.6, 47, 20.8, 56, .28, "#8e887a", true); d.linha(29, 47, 28.9, 56, .28, "#8e887a", true); d.linha(24.8, 48, 24.8, 57, .25, "#c9c4b6", true);
   },
-  arma: d => { d.linha(43, 33.5, 47.5, 33.5, 1.3, "#eef2f8"); },                         // espada no soco
-  extra(d, pose) {                                                                       // espada parada (para baixo)
-    if (pose === "baixo") { d.ret(31, 45, 4, 1, "#d9b24a"); d.linha(33.5, 47, 35.5, 61.5, 1.2, "#eef2f8"); }
-    if (pose === "carrega") d.linha(42, 35, 47.5, 35, 1.2, "#eef2f8");
+  // ESPADA (a Lâmina de Extermínio sai do braço direito)
+  arma: d => { d.poli([[40.5, 32], [47.9, 32.4], [47.9, 34.8], [40.5, 35.2]], "#eef2f8"); d.linha(40.5, 32.3, 47.9, 32.6, .25, "#ffffff", true); d.linha(40.5, 34.9, 47.9, 34.6, .25, "#8f9bb0", true); },
+  extra(d, pose) {
+    if (pose === "baixo") {                                                              // espada parada, apontando para baixo
+      d.ret(31, 45, 4, 1.2, "#e0b84e");
+      d.poli([[32.2, 46.4], [35.2, 46.4], [36.6, 59.5], [35.6, 62.8], [34, 60.5]], "#eef2f8");
+      d.linha(35.2, 46.6, 36.5, 59.6, .25, "#ffffff", true); d.linha(32.4, 46.6, 34.2, 60.3, .25, "#8f9bb0", true);
+    }
+    if (pose === "carrega") d.poli([[41, 34], [47.9, 34.2], [47.9, 36.2], [41, 36.4]], "#eef2f8");
   } };
 
 const BONECOS = { mahoraga: MAHORAGA, "yuji-natal": YUJI, gojo: GOJO, sukuna: SUKUNA, yuta: YUTA, toji: TOJI, geto: GETO, todo: TODO, hakari: HAKARI,
@@ -3201,17 +3239,17 @@ function desenhaBoneco(d, P, pose, b) {
 }
 
 function sprite(P, pose, b = 0) {
-  const chave = P.id + pose + b;
+  const chave = P.id + pose + b + (P.S || 1);
   if (cache[chave]) return cache[chave];
   const c = document.createElement("canvas"), g = c.getContext("2d");
   if (pose === "ko") {   // caído = boneco de "dano" deitado de costas
-    c.width = BH; c.height = BH;
-    g.translate(0, BH); g.rotate(-Math.PI / 2);
+    const S = P.S || 1; c.width = BH * S; c.height = BH * S;
+    g.translate(0, BH * S); g.rotate(-Math.PI / 2);
     g.drawImage(sprite(P, "dano", 0), 0, 0);
     return cache[chave] = c;
   }
-  c.width = BW; c.height = BH;
-  const d = criaDesenho();
+  c.width = BW * (P.S || 1); c.height = BH * (P.S || 1);
+  const d = criaDesenho(P.S || 1);
   desenhaBoneco(d, P, pose, b);
   pintar(d, g, P.cabeloCor);
   return cache[chave] = c;
@@ -3228,7 +3266,13 @@ function pintaLado(l) {
   if (st.P) {
     const pose = st.pose === "parado" ? st.P.parado : st.pose;
     const img = sprite(st.P, pose, st.pose === "parado" ? respiraPx : 0);
-    el.width = img.width; el.height = img.height; el.style.width = img.width * escalaPx() + "px";
+    el.width = img.width; el.height = img.height; let tam = st.P.tamanho || 1;   // tamanho: bonecos gigantes (Mahoraga = 1,5x)
+    const pal = el.closest(".palco");
+    if (tam > 1 && pal) {          // não deixa passar do topo da arena (no celular fica um pouco menor que 2x)
+      const livre = pal.clientHeight - (parseFloat(getComputedStyle(pal).getPropertyValue("--chao")) || 0) - 6;
+      tam = Math.min(tam, livre / (img.height / (st.P.S || 1) * escalaPx()));
+    }
+    el.style.width = img.width / (st.P.S || 1) * escalaPx() * tam + "px";
     g.clearRect(0, 0, el.width, el.height); g.save();
     if (l === "B") { g.translate(el.width, 0); g.scale(-1, 1); }   // o rival olha para a esquerda
     g.drawImage(img, 0, 0); g.restore();
