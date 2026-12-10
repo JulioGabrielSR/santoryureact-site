@@ -880,6 +880,8 @@
 
 /* ---------- só na página do site ---------- */
 #batalha { background: none; min-height: 0; padding-bottom: 10px; position: relative; isolation: isolate; }
+/* janelas que cobrem a tela (aviso de novidades, abrir pacote): a Batalha sobe por cima do topo, da neve e do boneco de neve do site */
+#batalha:has(.aviso-novo, .revela) { z-index: 1000; }
 #batalha { line-height: normal; }   /* igual ao teste: com a altura de linha do site (1.55) os bonecos ficavam "voando" */
 #batalha .fundo { position: absolute; border-radius: 18px; }   /* o fundo fica só atrás da Batalha */
 #batalha .jogo-main { padding-top: 6px; }
