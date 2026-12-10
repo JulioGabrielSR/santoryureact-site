@@ -2908,16 +2908,39 @@ const KENJAKU = { id: "kenjaku", parado: "baixo", olhos: "fino", mangaLarga: tru
   veste: d => d.poli([[15.5, 31], [20.5, 31], [34, 45], [29.5, 47.5]], "#c9b07a") };
 
 const JOGO = { id: "jogo", parado: "baixo", olhos: "nenhum",
-  pele: "#e3d7bc", olho: "#111111", roupa: "#c9a45a", calca: "#c9a45a", sapato: "#3a2a1a", mangaLarga: true,
-  cabeca(d) {   // cabeça de vulcão com um olho só
-    d.poli([[15, 27], [34, 27], [35, 20], [31, 7], [28, 3], [20, 3], [17, 7], [14, 20]], this.pele);
-    d.elip(24, 3.5, 4.5, 1.6, "#3a2a24");
-    d.poli([[21, 3], [27, 3], [26, 0], [22, 0]], "#ff7a2a"); d.ret(23, 0, 2, 2, "#ffd66b");
-    d.elip(28.5, 15, 3.5, 3.5, "#ffffff", true); d.elip(29.5, 15, 1.6, 1.6, "#111111", true); d.px(30, 14, "#ffffff", true);
-    d.ret(23, 22, 11, 3, "#2a1a14", true); [24, 27, 30, 33].forEach(x => d.px(x, 22, "#f0e8d0", true));
-    d.ret(18, 12, 3, 5, "#3a2a24", true);
+  pele: "#e3d7bc", olho: "#111111", roupa: "#d1a14e", calca: "#a8843f", sapato: "#3a2a1a", mangaLarga: true,
+  cabeca(d) {   // cabeça de VULCÃO: cratera com lava e fogo, um olho grande só
+    const P = this.pele, K = "#2a1a14", L = "#ff7a2a", L2 = "#ffd66b", R = "#c8401e";
+    d.poli([[15, 27], [34, 27], [35.5, 21], [31.5, 10], [28.5, 6.5], [19.5, 6.5], [16.5, 10], [13.5, 21]], P);   // cone de vulcão
+    // cratera: borda escura, lava dentro e um fogo grande saindo
+    d.elip(24, 6.8, 5, 1.6, tom(P, -70));
+    d.ret(20.5, 6, 7, 1, L, true); d.ret(22.5, 6, 3, 1, L2, true);
+    d.poli([[19, 6.5], [18.5, 3], [20.5, 4.5], [21, 0.5], [23, 3], [24.5, -0.5], [26, 3], [27.5, 1], [28, 4.5], [29.5, 3], [29, 6.5]], R);   // chama de fora
+    d.poli([[20.5, 6.5], [21.5, 3], [23, 4.5], [24.5, 1.5], [25.5, 4.5], [27, 3], [27.5, 6.5]], L);                                       // chama do meio
+    d.poli([[22.5, 6.5], [24, 3.5], [25.5, 6.5]], L2);                                                                                     // miolo amarelo
+    // lava escorrendo pela cabeça
+    d.ret(20, 7.5, 1, 3, L, true); d.px(20, 10.5, R, true);
+    d.ret(28, 7.5, 1, 2, L, true); d.px(28, 9.5, R, true);
+    d.ret(24, 8, 1, 1, R, true);
+    // olho grande (com pálpebra) e o buraco do outro lado
+    d.elip(28.5, 15.5, 3.6, 3.6, "#ffffff", true);
+    d.ret(26, 11, 6, 1, K, true); d.px(25, 12, K, true); d.px(32, 12, K, true);
+    d.elip(29.5, 15.8, 1.5, 1.8, "#111111", true); d.px(30, 14, "#ffffff", true);
+    d.px(26, 17, "#e89a8a", true); d.px(31, 18, "#e89a8a", true);                    // veinhas vermelhas
+    d.ret(18, 13, 2, 4, K, true); d.px(19, 12, K, true); d.px(18, 17, tom(P, -50), true);
+    // boca larga com dentes pontudos
+    d.poli([[22, 21.5], [34.5, 21], [34, 25], [23, 25.2]], K, true);
+    [23, 25, 27, 29, 31, 33].forEach(x => d.px(x, 21, "#f0e8d0", true));
+    [24, 26, 28, 30, 32].forEach(x => d.px(x, 24, "#f0e8d0", true));
+    d.ret(16, 20, 2, 1, tom(P, -35), true);                                             // sombra na bochecha
   },
-  veste: d => { d.ret(14, 40, 21, 4, "#b02a2a"); d.poli([[21, 30], [29, 30], [25, 37]], "#e3d7bc"); } };
+  veste: d => {
+    d.poli([[21, 30], [29, 30], [25, 37]], "#e3d7bc");                                  // peito à mostra (decote em V)
+    d.linha(21, 30, 25.5, 37.5, .6, "#f6eedb", true); d.linha(29, 30, 25.5, 37.5, .6, "#b98a3c", true);   // gola
+    d.ret(14, 40, 21, 4, "#2a1f1a"); d.ret(14, 41, 21, 1, "#e0702a", true);          // faixa preta com listra laranja
+    d.ret(24, 40, 2, 4, "#e0b84e", true);                                               // nó da faixa
+    d.linha(25, 44, 25, 47, .5, "#8f6a2c", true);                                       // abertura do roupão
+  } };
 
 const HANAMI = { id: "hanami", parado: "baixo", olhos: "nenhum", largo: 1, mangaLarga: true,
   pele: "#d9d7cd", olho: "#d9d7cd", roupa: "#ece8dc", calca: "#ece8dc", sapato: "#8a8a80",
