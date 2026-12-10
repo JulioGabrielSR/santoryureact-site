@@ -2975,16 +2975,29 @@ const NOBARA = { id: "nobara", parado: "baixo",
   veste: d => { golaAlta("#141a30")(d); botoes("#d9b24a")(d, 26, [36, 40]); saia("#1d2340")(d); },
   arma: d => { d.linha(44.5, 38, 44.5, 24, .9, "#7a5a3a"); d.ret(41, 19, 8, 5, "#8a8f98"); } };
 
-const PANDA = { id: "panda", parado: "baixo", olhos: "nenhum", largo: 2,
-  pele: "#f4f4f0", olho: "#ffffff", mao: "#1f1f24", roupa: "#1f1f24", calca: "#1f1f24", sapato: "#1f1f24",
+const PANDA = { id: "panda", parado: "baixo", olhos: "nenhum", largo: 3,
+  pele: "#f4f4f0", olho: "#ffffff", mao: "#1f1f24", roupa: "#f4f4f0", manga: "#1f1f24", calca: "#1f1f24", sapato: "#2c2c34",
   cabeca(d) {
-    d.elip(17, 9, 3.5, 3.5, "#1f1f24"); d.elip(30, 8, 3.5, 3.5, "#1f1f24");             // orelhas
-    d.elip(24.5, 17.5, 10.5, 10, this.pele);
-    d.elip(29.5, 19, 2.8, 2.4, "#1f1f24", true); d.elip(21.5, 19, 2.3, 2.4, "#1f1f24", true);   // manchas dos olhos
-    d.px(30, 18, "#ffffff", true); d.px(22, 18, "#ffffff", true);
-    d.elip(33, 22.5, 1.8, 1.2, "#1f1f24", true); d.ret(30, 25, 3, 1, "#1f1f24", true);
+    const W = this.pele, K = "#1f1f24", G = "#55555f";
+    d.elip(16.5, 9.5, 3.6, 3.6, K); d.elip(30.5, 8.5, 3.6, 3.6, K);                    // orelhas
+    d.elip(16.5, 9.5, 1.5, 1.5, G, true); d.elip(30.5, 8.5, 1.5, 1.5, G, true);        // dentro da orelha
+    d.elip(24, 17.5, 10.5, 9.8, W);                                                     // cabeça redonda
+    d.elip(31.5, 22, 4.2, 3.2, "#e6e3da");                                              // focinho
+    // manchas dos olhos em gota (caídas, jeito de panda)
+    d.poli([[26.5, 15.5], [31, 14.8], [32.4, 17.2], [31, 21], [28, 20.6], [26.2, 18]], K, true);
+    d.poli([[19.2, 16], [22.4, 15.4], [23, 18], [22, 21], [20, 20.4], [18.8, 18]], K, true);
+    d.ret(28.5, 16.5, 2, 2, "#ffffff", true); d.px(29.5, 17.5, "#111111", true);          // olho com brilho
+    d.px(21, 17, "#ffffff", true);
+    d.poli([[33.2, 20.2], [36.2, 20.2], [34.9, 22.4]], K, true);                        // nariz
+    d.px(34, 23.5, K, true); d.ret(32, 24, 2, 1, K, true);                               // boca
   },
-  veste: d => d.elip(25, 40, 7, 6.5, "#f4f4f0") };
+  veste(d) {
+    const K = "#1f1f24";
+    d.elip(24.5, 41.5, 12, 7, "#f4f4f0");                                                 // barrigão redondo
+    d.poli([[11, 33], [13.5, 30], [35, 30], [37.5, 33], [36.5, 35.5], [24.5, 36.8], [12, 35.5]], K);   // faixa preta nos ombros (curvada)
+    d.elip(25, 42, 8, 5, "#ffffff", true);                                                // barriga mais clara
+    d.linha(19, 44.5, 31, 44.5, .5, "#d4d2ca", true);                                     // dobrinha da barriga
+  } };
 
 const INUMAKI = { id: "inumaki", parado: "baixo",
   pele: "#f4d6b8", olho: "#8c6ac0", cabeloCor: "#e9e2cc", roupa: "#1d2340", calca: "#1d2340", sapato: "#222228",
