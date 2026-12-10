@@ -1162,25 +1162,25 @@ const CARTAS = [
     passiva: { nome: "Infinito", txt: "15% de chance de não receber dano de golpes e técnicas." },
     tecnica: { nome: "Roxo", txt: "Junta o Azul e o Vermelho: 120% de dano e 35% de chance de atordoar.", cd: 2, fx: { dano: 1.2, atordoa: .35 } },
     ultimate: { nome: "Vazio Infinito", txt: "Expansão de Domínio: 120% de dano e o inimigo fica atordoado. O Vazio fica aberto por 3 turnos: os ataques do Gojo não podem ser desviados e, no fim de cada turno, a informação infinita acerta o rival (30% de dano) e tira 25 de energia dele.", fx: { dano: 1.2, atordoa: 1, dominio: { t: 3, dano: .3, energia: 25, msg: "A informação infinita" } } } },
-  { id: "sukuna", nome: "Sukuna", img: "anime/sukuna.jpg?v=8", rar: "lendario", atq: 92, def: 35, vida: 384, vel: 90,
+  { id: "sukuna", nome: "Sukuna", img: "anime/sukuna.jpg?v=8", rar: "lendario", atq: 92, def: 39, vida: 399, vel: 96,   // balanço 09/12: era def 35, vida 384, vel 90
     desc: "O Rei das Maldições. Cruel e poderoso, corta tudo à sua volta.",
     passiva: { nome: "Corte Invisível", txt: "Golpes e técnicas também cortam a próxima carta inimiga (10% do dano)." },
-    tecnica: { nome: "Desmantelar", txt: "110% de dano e o inimigo sangra por 3 turnos.", cd: 2, fx: { dano: 1.1, sangra: 3 } },
+    tecnica: { nome: "Desmantelar", txt: "110% de dano e o inimigo sangra por 3 turnos. O corte fura o Infinito do Gojo.", cd: 2, fx: { dano: 1.1, sangra: 3, furaInfinito: true } },
     ultimate: { nome: "Santuário Malevolente", txt: "Expansão de Domínio: 140% de dano e 25% do dano em TODAS as cartas do banco inimigo. O Santuário fica aberto por 3 turnos: os ataques do Sukuna não podem ser desviados (nem pelo Infinito) e, no fim de cada turno, os cortes acertam o rival (40% de dano) e o banco dele (10% de dano).", fx: { dano: 1.4, banco: .25, dominio: { t: 3, dano: .4, banco: .25, msg: "Os cortes do Santuário" } } } },
   { id: "yuta", nome: "Yuta", img: "anime/yuta.jpg?v=8", rar: "lendario", atq: 88, def: 37, vida: 372, vel: 85,
     desc: "Feiticeiro de grau especial ligado à Rika. Copia técnicas e tem energia quase sem fim.",
     passiva: { nome: "Rika", txt: "Na 1ª vez que cair, a Rika traz ele de volta com 20% da vida." },
     tecnica: { nome: "Proteção da Rika", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
     ultimate: { nome: "Amor Verdadeiro Mútuo", txt: "Expansão de Domínio: a Rika se liberta, 170% de dano. O campo de espadas fica aberto por 3 turnos: os ataques do Yuta não podem ser desviados e, no fim de cada turno, ele pega uma espada e COPIA a técnica de um aliado vivo do time (30% de dano + o efeito extra dela: queima, veneno, sangramento, atordoar, baixar ataque/defesa ou cura).", fx: { dano: 1.7, dominio: { t: 3, dano: .3, copia: true, msg: "A espada copiada" } } } },
-  { id: "hajime", nome: "Hajime", img: "anime/hajime.jpg?v=8", rar: "lendario", atq: 90, def: 36, vida: 370, vel: 92,
+  { id: "hajime", nome: "Hajime", img: "anime/hajime.jpg?v=8", rar: "lendario", atq: 92, def: 36, vida: 380, vel: 96,   // buff 09/12: era 90/36/370/92
     desc: "Hajime Kashimo, feiticeiro de 400 anos atrás que voltou no Jogo do Abate. Transforma a energia amaldiçoada em eletricidade e só quer lutar contra o mais forte.",
     passiva: { nome: "Carga Elétrica", txt: "Os golpes e técnicas do Hajime são raios: não podem ser desviados (nem esquiva, nem voo)." },
-    tecnica: { nome: "Raio Amaldiçoado", txt: "115% de dano e 30% de chance de atordoar.", cd: 2, fx: { dano: 1.15, atordoa: .3 } },
-    ultimate: { nome: "Fera Mítica Âmbar", txt: "A técnica que só pode ser usada uma vez: o corpo vira raio puro. 260% de dano ignorando a defesa e o inimigo fica atordoado, mas o corpo do Hajime se desfaz e ele perde 50% da vida.", fx: { dano: 2.6, ignoraDef: true, atordoa: 1, custoVida: .5 } } },
+    tecnica: { nome: "Raio Amaldiçoado", txt: "120% de dano e 30% de chance de atordoar.", cd: 2, fx: { dano: 1.2, atordoa: .3 } },
+    ultimate: { nome: "Fera Mítica Âmbar", txt: "A técnica que só pode ser usada uma vez: o corpo vira raio puro. 260% de dano ignorando a defesa e o inimigo fica atordoado, mas o corpo do Hajime se desfaz e ele perde 35% da vida.", fx: { dano: 2.6, ignoraDef: true, atordoa: 1, custoVida: .35 } } },
   // ---------- ÉPICOS ----------
-  { id: "toji", nome: "Toji", img: "anime/toji.jpg?v=8", rar: "epico", atq: 86, def: 30, vida: 387, vel: 98,
+  { id: "toji", nome: "Toji", img: "anime/toji.jpg?v=8", rar: "epico", atq: 77, def: 30, vida: 387, vel: 98,   // balanço 09/12: era atq 86
     desc: "O Assassino de Feiticeiros. Nasceu sem energia amaldiçoada, mas com um corpo fora do normal.",
-    passiva: { nome: "Restrição Celestial", txt: "Ignora 50% da defesa, o escudo e as proteções do inimigo (fura o Infinito!)." },
+    passiva: { nome: "Restrição Celestial", txt: "Ignora 35% da defesa, o escudo e as proteções do inimigo (fura o Infinito!)." },
     tecnica: { nome: "Nuvem Invertida", txt: "120% de dano que não pode ser desviado.", cd: 2, fx: { dano: 1.2, garantido: true } },
     ultimate: { nome: "Lança Invertida do Céu", txt: "200% de dano ignorando TODA a defesa, apaga os bônus e o escudo do inimigo, QUEBRA o domínio do rival e deixa ele sem passiva por 2 turnos. (Restrição Celestial: os domínios não acertam o Toji no fim do turno.)", fx: { dano: 2.0, ignoraDef: true, limpa: true, quebraDominio: true, semPassiva: 2 } } },
   { id: "geto", nome: "Geto", img: "anime/geto.jpg?v=8", rar: "epico", atq: 82, def: 43, vida: 416, vel: 80,
@@ -1197,7 +1197,7 @@ const CARTAS = [
     desc: "Apostador nato. Sua técnica é um jogo de sorte que pode deixá-lo quase imortal.",
     passiva: { nome: "Sorte Grande", txt: "9% de chance por turno de curar a vida toda." },
     tecnica: { nome: "Aposta", txt: "50% de chance: 180% de dano. 50% de chance: só 50%.", cd: 2, fx: { aposta: true } },
-    ultimate: { nome: "Aposta Mortal Ociosa", txt: "Expansão de Domínio: abre o cassino por 3 turnos (não dá dano na hora). No fim de CADA turno puxa a alavanca: 25% de JACKPOT (cura a vida toda e fica IMORTAL por 2 turnos). Se não sair, ganha +10% de ataque (acumula).", fx: { semDano: true, dominio: { t: 3, jackpot: .25, msg: "A máquina" } } } },
+    ultimate: { nome: "Aposta Mortal Ociosa", txt: "Expansão de Domínio: 100% de dano e abre o cassino por 3 turnos. No fim de CADA turno puxa a alavanca: 33% de JACKPOT (cura a vida toda e fica IMORTAL por 2 turnos). Se não sair, ganha +10% de ataque (acumula).", fx: { dano: 1.0, dominio: { t: 3, jackpot: .33, msg: "A máquina" } } } },
   // ---------- RAROS ----------
   { id: "nanami", nome: "Nanami", img: "anime/nanami.jpg?v=8", rar: "raro", atq: 77, def: 44, vida: 390, vel: 75,
     desc: "Ex-assalariado que voltou a ser feiticeiro. Metódico e odeia hora extra.",
@@ -1209,12 +1209,12 @@ const CARTAS = [
     passiva: { nome: "Força Física", txt: "+10% de ataque, mas -10% de vida (no Nv 5, sem perder vida)." },
     tecnica: { nome: "Osso de Dragão", txt: "A arma guarda o impacto: 100% de dano + 50% do dano que a Maki levou neste turno e no anterior.", cd: 2, fx: { dano: 1.0, osso: .5 } },
     ultimate: { nome: "Despertar Completo", txt: "180% de dano. Por 3 turnos: +40% de ataque, +30% de velocidade e os golpes ignoram 50% da defesa. Se houver um domínio inimigo aberto, ela o CORTA. (Restrição Celestial: os domínios não acertam a Maki no fim do turno.)", fx: { dano: 1.8, buffAtq: [.4, 3], buffVel: [.3, 3], furaDef: 3, quebraDominio: true } } },
-  { id: "ryu", nome: "Ryu", img: "anime/ryu.jpg?v=8", rar: "raro", atq: 76, def: 41, vida: 405, vel: 72,
+  { id: "ryu", nome: "Ryu", img: "anime/ryu.jpg?v=8", rar: "raro", atq: 80, def: 41, vida: 425, vel: 72,   // balanço 09/12: era 76/405
     desc: "Feiticeiro de 400 anos atrás que voltou no Jogo do Abate. Tem a maior saída de energia amaldiçoada que existe.",
     passiva: { nome: "Energia Bruta", txt: "+12% de ataque, mas -10% de velocidade." },
     tecnica: { nome: "Rajada Amaldiçoada", txt: "140% de dano.", cd: 2, fx: { dano: 1.4 } },
     ultimate: { nome: "Explosão de Granito", txt: "Um canhão de energia: 220% de dano e -20% de defesa do inimigo por 3 turnos.", fx: { dano: 2.2, debuffDef: .2 } } },
-  { id: "mahito", nome: "Mahito", img: "anime/mahito.jpg?v=8", rar: "raro", atq: 78, def: 40, vida: 410, vel: 85,
+  { id: "mahito", nome: "Mahito", img: "anime/mahito.jpg?v=8", rar: "raro", atq: 75, def: 40, vida: 394, vel: 85,   // balanço 09/12: era 78/410
     desc: "Maldição que molda a alma das pessoas. Curioso, infantil e perigoso.",
     passiva: { nome: "Toque da Alma", txt: "Cada golpe tira 10% da defesa do inimigo." },
     tecnica: { nome: "Transfiguração", txt: "150% de dano e -30% de defesa do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.5, debuffDef: .3 } },
@@ -1229,7 +1229,7 @@ const CARTAS = [
     passiva: { nome: "Massa", txt: "Quanto mais vida tiver, mais forte bate (até +35%)." },
     tecnica: { nome: "Massa Estelar", txt: "130% de dano + bônus pela vida que tem.", cd: 2, fx: { dano: 1.3, massa: true } },
     ultimate: { nome: "Buraco Negro", txt: "230% de dano e puxa o banco inimigo: 15% do dano em cada carta.", fx: { dano: 2.3, banco: .15 } } },
-  { id: "kenjaku", nome: "Kenjaku", img: "anime/kenjaku.jpg?v=8", rar: "raro", atq: 72, def: 46, vida: 400, vel: 76,
+  { id: "kenjaku", nome: "Kenjaku", img: "anime/kenjaku.jpg?v=8", rar: "raro", atq: 76, def: 46, vida: 420, vel: 76,   // balanço 09/12: era 72/400
     desc: "Feiticeiro milenar que troca de corpo. Planeja tudo há séculos.",
     passiva: { nome: "Cérebro", txt: "Ao entrar, copia a passiva da carta inimiga da frente." },
     tecnica: { nome: "Anti-Gravidade", txt: "110% de dano e o inimigo perde 20% de velocidade por 3 turnos.", cd: 2, fx: { dano: 1.1, debuffVel: .2 } },
@@ -1239,7 +1239,7 @@ const CARTAS = [
     passiva: { nome: "Calor", txt: "15% de chance de queimar o inimigo a cada golpe." },
     tecnica: { nome: "Chamas", txt: "100% de dano e queima por 3 turnos.", cd: 2, fx: { dano: 1.0, queima: 3 } },
     ultimate: { nome: "Caixão de Ferro", txt: "Expansão de Domínio: 170% de dano e queima. O vulcão fica aberto por 3 turnos: os ataques do Jogo não podem ser desviados e, no fim de cada turno, a lava acerta o rival (35% de dano) e mantém ele queimando.", fx: { dano: 1.7, queima: 3, dominio: { t: 3, dano: .35, queima: 2, msg: "A lava do Caixão de Ferro" } } } },
-  { id: "hanami", nome: "Hanami", img: "anime/hanami.jpg?v=8", rar: "raro", atq: 58, def: 55, vida: 400, vel: 65,
+  { id: "hanami", nome: "Hanami", img: "anime/hanami.jpg?v=8", rar: "raro", atq: 61, def: 55, vida: 420, vel: 65,   // balanço 09/12: era 58/400
     desc: "Maldição nascida do medo das florestas. Calma, resistente e protege a natureza.",
     passiva: { nome: "Raízes", txt: "Cura 5% da vida no começo de cada turno." },
     tecnica: { nome: "Flor", txt: "140% de dano e cura 20% da vida.", cd: 2, fx: { dano: 1.4, cura: .2 } },
@@ -1250,22 +1250,22 @@ const CARTAS = [
     passiva: { nome: "Cachorro Divino", txt: "20% de chance de um cachorro morder junto (50% de dano)." },
     tecnica: { nome: "Cães Divinos", txt: "2 mordidas de 70% de dano.", cd: 2, fx: { dano: .7, golpes: 2 } },
     ultimate: { nome: "Jardim de Sombras Quimera", txt: "Domínio incompleto: 100% de dano e o domínio fica aberto por 2 turnos. No fim de cada turno sai um shikigami da sombra: Cães (2 mordidas de 25%), Nue (30% e 30% de chance de atordoar) ou Sapo (20%, prende o rival: -20% de velocidade e não pode se defender). ÚLTIMO RECURSO: com menos de 25% de vida, o Megumi invoca o MAHORAGA, que entra no lugar dele por 3 turnos com 350 de vida (e muito mais força). Se um ataque não derrubar o Mahoraga, ele se adapta: da próxima vez leva só 50% desse ataque, e depois só 25%. Quando o Mahoraga cai ou o tempo acaba, o Megumi cai junto.", fx: { dano: 1.0, mahoraga: true, dominio: { t: 2, shiki: true, msg: "O shikigami" } } } },
-  { id: "nobara", nome: "Nobara", img: "anime/nobara.jpg?v=8", rar: "comum", atq: 72, def: 37, vida: 435, vel: 76,
+  { id: "nobara", nome: "Nobara", img: "anime/nobara.jpg?v=8", rar: "comum", atq: 76, def: 37, vida: 461, vel: 76,   // balanço 09/12: era 72/435
     desc: "Feiticeira de martelo e pregos. Corajosa e cheia de atitude.",
     passiva: { nome: "Ressonância", txt: "25% de chance de acertar também a próxima carta inimiga (40%)." },
     tecnica: { nome: "Grampo", txt: "Os pregos cravados explodem: 2 golpes de 70%.", cd: 2, fx: { dano: .7, golpes: 2 } },
     ultimate: { nome: "Ressonância", txt: "O boneco de palha com um pedaço do rival: 160% de dano, 60% na próxima carta e sangramento nas duas.", fx: { dano: 1.6, proximo: .6, sangra: 3 } } },
   { id: "panda", nome: "Panda", img: "anime/panda.jpg?v=8", rar: "comum", atq: 62, def: 54, vida: 390, vel: 60,
     desc: "Não é um panda: é um cadáver amaldiçoado com três núcleos. Fofo e forte.",
-    passiva: { nome: "Três Núcleos", txt: "Quando cai, volta 1 vez com 35% da vida." },
+    passiva: { nome: "Três Núcleos", txt: "Quando cai, volta 1 vez com 20% da vida." },
     tecnica: { nome: "Troca de Núcleo", txt: "Cura 25% e ganha +30% de defesa por 2 turnos.", cd: 3, fx: { cura: .25, buffDef: [.3, 2], semDano: true } },
-    ultimate: { nome: "Batida do Gorila", txt: "O soco que atravessa a guarda: 220% de dano ignorando a defesa e o escudo.", fx: { dano: 2.2, ignoraDef: true, quebraEscudo: true } } },
+    ultimate: { nome: "Batida do Gorila", txt: "O soco que atravessa a guarda: 180% de dano ignorando a defesa e o escudo.", fx: { dano: 1.8, ignoraDef: true, quebraEscudo: true } } },
   { id: "inumaki", nome: "Inumaki", img: "anime/inumaki.jpg?v=8", rar: "comum", atq: 70, def: 37, vida: 406, vel: 84,
     desc: "Usa a Fala Amaldiçoada: tudo que diz vira ordem. Por isso só fala nomes de ingredientes de onigiri.",
     passiva: { nome: "Voz", txt: "12% de chance de atordoar a cada golpe." },
     tecnica: { nome: "Não se mexa", txt: "80% de dano e 75% de chance de atordoar.", cd: 3, fx: { dano: .8, atordoa: .75 } },
     ultimate: { nome: "Exploda", txt: "200% de dano e 50% de chance de atordoar, mas o Inumaki perde 10% da vida (a garganta machuca).", fx: { dano: 2.0, atordoa: .5, custoVida: .1 } } },
-  { id: "miwa", nome: "Miwa", img: "anime/miwa.jpg?v=8", rar: "comum", atq: 62, def: 48, vida: 370, vel: 86,
+  { id: "miwa", nome: "Miwa", img: "anime/miwa.jpg?v=8", rar: "comum", atq: 66, def: 48, vida: 392, vel: 86,   // balanço 09/12: era 62/370
     desc: "Espadachim da Escola de Kyoto. Esforçada e sempre gentil.",
     passiva: { nome: "Domínio Simples", txt: "Ao entrar, desliga a passiva do inimigo por 2 turnos." },
     tecnica: { nome: "Saque Rápido", txt: "140% de dano. Sempre age primeiro.", cd: 2, fx: { dano: 1.4, prioridade: true } },
@@ -1316,10 +1316,10 @@ const CARTAS = [
     tecnica: { nome: "Tentáculos", txt: "140% de dano e veneno por 4 turnos.", cd: 2, fx: { dano: 1.4, veneno: 4 } },
     ultimate: { nome: "Moon Dregs: Veneno Mortal", txt: "200% de dano e veneno forte.", fx: { dano: 2.0, veneno: 5 } } },
   // ---------- ESPECIAL ----------
-  { id: "yuji-natal", nome: "Yuji de Natal", img: "anime/yuji.jpg?v=8", rar: "especial", atq: 96, def: 37, vida: 360, vel: 90,
+  { id: "yuji-natal", nome: "Yuji de Natal", img: "anime/yuji.jpg?v=8", rar: "especial", atq: 96, def: 37, vida: 375, vel: 96,   // balanço 09/12: era vida 360, vel 90
     desc: "Edição especial de Natal! O Yuji pronto para distribuir presentes... e socos.",
     passiva: { nome: "Presente", txt: "Ao entrar, sorteia +10% de ataque, defesa ou vida para o time." },
-    tecnica: { nome: "Saco de Presentes", txt: "Sorteia um bônus para o time e causa 80% de dano.", cd: 3, fx: { dano: .8, presente: true } },
+    tecnica: { nome: "Saco de Presentes", txt: "Sorteia um bônus para o time e causa 100% de dano.", cd: 3, fx: { dano: 1.0, presente: true } },
     ultimate: { nome: "Sequência de Black Flash", txt: "3 golpes de 70%. Cada um tem 35% de chance de virar BLACK FLASH (dano x2,5). Se sair pelo menos 1, entra na Zona: +25% de ataque por 3 turnos.", fx: { dano: .7, golpes: 3, blackFlash: .35 } } }
 ];
 /* FORÇA POR RARIDADE: quanto mais rara, mais forte (ataque, defesa e vida).
@@ -1692,12 +1692,15 @@ function revelarCarta(c) {
 const CARTA_NOVA = "hajime";
 // ATUALIZAÇÕES que aparecem embaixo da carta nova (boneco = id do boneco pixel que aparece do lado)
 // Ao mudar esta lista, troque também a DATA_NOVIDADES para o aviso aparecer de novo para todo mundo.
-const DATA_NOVIDADES = "20261209";
+const DATA_NOVIDADES = "20261209b";
 const ATUALIZACOES = [
   { boneco: "hajime", titulo: "Hajime", itens: ["Nova carta Lendária!", "Ataques de raio que não podem ser desviados"] },
   { boneco: "mahoraga", titulo: "Mahoraga", itens: ["Visual novo, bem mais detalhado", "Agora é 1,5x maior na arena", "Sempre entra com 350 de vida"] },
   { boneco: "jogo", titulo: "Jogo", itens: ["Visual novo: cabeça de vulcão", "Fogo na cratera e lava escorrendo"] },
   { boneco: "panda", titulo: "Panda", itens: ["Visual novo: corpo de panda de verdade", "Barrigão, focinho e manchas nos olhos"] },
+  { boneco: "hakari", titulo: "Balanceamento", itens: ["Hajime: mais ataque, vida e velocidade", "Hakari: domínio agora dá 100% de dano e 33% de jackpot",
+    "Sukuna: mais defesa, vida e velocidade, e o Desmantelar fura o Infinito", "Toji: menos ataque e ignora 35% da defesa (era 50%)", "Yuji de Natal: mais vida e velocidade, técnica com 100% de dano", "Panda: volta com 20% da vida e soco de 180%",
+    "Kenjaku, Ryu, Hanami, Nobara e Miwa mais fortes; Mahito um pouco mais fraco"] },
 ];
 function avisoCartaNova() {
   const c = PORID[CARTA_NOVA], chave = "santoryu-novidades-" + DATA_NOVIDADES;
@@ -2030,12 +2033,12 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (!toji && !o.semProtecao && !o.ultimate && !noDominio) {
       const eletrico = temP(at, "hajime");   // Hajime: o raio não pode ser desviado
       if (df.esquiva && !o.garantido && !eletrico) { df.esquiva = false; o.msg = "esquivou"; return 0; }
-      if (temP(df, "gojo") && chance(.15 * df.F)) { o.msg = "infinito"; return 0; }
+      if (temP(df, "gojo") && !o.furaInfinito && chance(.15 * df.F)) { o.msg = "infinito"; return 0; }   // o Desmantelar do Sukuna fura o Infinito
       if (temP(df, "momo") && !o.garantido && !eletrico && chance(.17 * df.F)) { o.msg = "voo"; return 0; }
     }
     let atq = stat(at, "atq");
     if (temP(at, "yuki") || o.massa) atq *= 1 + .35 * at.F * (at.hp / at.max);
-    const def = o.ignoraDef ? 0 : stat(df, "def") * (toji || at.furaDef ? .5 : 1);   // Toji (e a Maki no Despertar) ignora 50% da defesa
+    const def = o.ignoraDef ? 0 : stat(df, "def") * (toji ? .65 : at.furaDef ? .5 : 1);   // Toji ignora 35% da defesa (balanço 09/12, era 50%); a Maki no Despertar ignora 50%
     let d = atq * 2.2 * mult * (100 / (100 + def)) * (0.9 + rnd() * 0.2) * caos();
     if (temP(at, "nanami") && df.hp < df.max * .5) { d *= 1 + .5 * at.F; o.crit = true; }
     if (o.critBaixa && df.hp < df.max * o.critBaixa) { d *= 2; o.crit = true; }
@@ -2092,7 +2095,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   function checaQueda(f) {
     if (f.hp > 0 || !f.vivo) return false;
     if (temP(f, "yuta") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); passo({ t: "hab", lado: f.lado, hab: "Rika!", txt: `${nome(f)} cai... e a <b>Rika</b> traz ele de volta!` }); return false; }
-    if (temP(f, "panda") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .35 * f.F); passo({ t: "hab", lado: f.lado, hab: "Três Núcleos", txt: `${nome(f)} troca de núcleo e levanta de novo!` }); return false; }
+    if (temP(f, "panda") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); /* balanço 09/12: era 35% */ passo({ t: "hab", lado: f.lado, hab: "Três Núcleos", txt: `${nome(f)} troca de núcleo e levanta de novo!` }); return false; }
     if (f.mahoraga) {
       passo({ t: "hab", lado: f.lado, hab: "Derrotado!", txt: `O <b>Mahoraga</b> foi derrotado!` });
       fimMahoraga(f); f.hp = 0; f.vivo = false;
@@ -2189,7 +2192,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (fx.porCaido) mult += fx.porCaido * T[df.lado].filter(x => !x.vivo).length;   // Geto: mais forte a cada inimigo caído
     let total = 0, blackFlash = false;
     for (let g = 0; g < (fx.golpes || 1) && df.vivo; g++) {
-      const o = { ultimate: ult, garantido: fx.garantido, ignoraDef: fx.ignoraDef, quebraEscudo: fx.quebraEscudo, critBaixa: fx.critBaixa, massa: fx.massa,
+      const o = { ultimate: ult, garantido: fx.garantido, furaInfinito: fx.furaInfinito, ignoraDef: fx.ignoraDef, quebraEscudo: fx.quebraEscudo, critBaixa: fx.critBaixa, massa: fx.massa,
                   chave: (ult ? "ult:" : "tec:") + hab.nome, nomeAtaque: hab.nome };
       const bf = fx.blackFlash && chance(fx.blackFlash);   // Yuji: cada golpe pode virar Black Flash
       if (bf) { blackFlash = true; o.crit = true; J.cont[f.lado].blackFlash++; }
