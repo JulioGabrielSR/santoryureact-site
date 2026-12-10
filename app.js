@@ -467,7 +467,7 @@ async function montarConta() {
       <a href="colecao.html#album">${icone("livro")} Meu álbum</a>
       <a href="colecao.html#loja">${icone("cartas")} Pacotes da coleção</a>
       <a href="loja.html">${icone("carrinho")} Resgates</a>
-      ${ehCanal ? `<a href="resgates.html">${icone("prancheta")} Painel de Resgates</a>` : ""}
+      ${ehCanal ? `<a href="painel.html">${icone("olhos")} Painel do Canal</a><a href="resgates.html">${icone("prancheta")} Painel de Resgates</a>` : ""}
       <button class="sair" type="button">Sair</button>
     </div>`;
   const botao = $(".avatar", caixa), menu = $(".conta-menu", caixa);

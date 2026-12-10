@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="tema-noite">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do Canal • SantoryuReact</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#081B40">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
+<link rel="stylesheet" href="estilo.css?v=20261210a">
+<style>
+  /* só desta página */
+  .pc-busca { width: 100%; max-width: 360px; padding: 10px 14px; margin: 0 0 16px; font: inherit; color: inherit;
+    background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; }
+  .pc-quem { display: flex; align-items: center; gap: 10px; }
+  .pc-quem img, .pc-quem span.sem { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; background: var(--borda);
+    display: grid; place-items: center; font-weight: 700; }
+  .pc-quem a { color: inherit; text-decoration: none; }
+  .pc-quem a:hover b { text-decoration: underline; }
+  .pc-novo { display: inline-block; margin-left: 6px; font-size: .68rem; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+    background: rgba(63,191,127,.15); color: #3fbf7f; vertical-align: middle; }
+  .pc-links { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+  .pc-links a { padding: 8px 14px; border: 1px solid var(--borda); border-radius: 9px; color: inherit; text-decoration: none; font-size: .9rem; }
+  .pc-links a:hover { border-color: var(--marrom); }
+  .pc-resumo { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 760px) { .pc-resumo { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body data-pagina="painel">
+<header class="topo" id="topo"></header>
+<main id="conteudo"><div class="container lj">
+
+  <div class="lj-cab" style="margin-bottom:24px">
+    <div><span class="lj-rotulo">Privado</span><h1>Painel do Canal</h1>
+      <p>Só a conta do canal vê esta página. Aqui ficam as informações dos jogadores do site.</p></div>
+  </div>
+
+  <div id="painel"><p class="lj-vazio">Carregando...</p></div>
+</div></main>
+<footer class="rodape" id="rodape"></footer>
+<script src="dados.js?v=20261207a"></script>
+<script src="app.js?v=20261210a"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+  /* PAINEL DO CANAL (só para a conta do canal)
+     Quem decide se pode ver é a função "loja" no Supabase (segredo ADMINS),
+     então mesmo quem descobrir este endereço não vê nada. */
+  const sb = window.supabase.createClient(SUPA_URL, SUPA_CHAVE);
+  const fmt = n => Number(n).toLocaleString("pt-BR");
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const painel = document.getElementById("painel");
+  const DIA = 864e5;
+  let todos = [], busca = "";
+
+  // "Hoje, 14:32" / "Ontem, 09:10" / "07/12, 20:15"
+  function quando(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso), hoje = new Date(), ontem = new Date(Date.now() - DIA);
+    const hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    if (d.toDateString() === hoje.toDateString()) return "Hoje, " + hora;
+    if (d.toDateString() === ontem.toDateString()) return "Ontem, " + hora;
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" }) + ", " + hora;
+  }
+  const faz = (iso, dias) => iso && Date.now() - new Date(iso) < dias * DIA;   // aconteceu nos últimos X dias?
+
+  async function chamar(corpo) {
+    const { data, error } = await sb.functions.invoke("loja", { body: corpo });
+    if (error) { let m; try { m = (await error.context.json()).erro; } catch (e) {} return { erro: m || "Não deu certo." }; }
+    return data;
+  }
+
+  function desenharLista() {
+    const caixa = document.getElementById("lista");
+    const b = busca.trim().toLowerCase();
+    const L = b ? todos.filter(x => (x.nick + " " + x.nome).toLowerCase().includes(b)) : todos;
+    caixa.innerHTML = L.length ? `<div class="lj-tabela-caixa"><table class="lj-tabela">
+      <thead><tr><th>Jogador</th><th>Primeira vez no site</th><th>Último login</th></tr></thead>
+      <tbody>${L.map(x => `<tr>
+        <td><div class="pc-quem">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy">` : `<span class="sem">${esc((x.nick || "?")[0].toUpperCase())}</span>`}
+          <a href="https://twitch.tv/${encodeURIComponent(x.nick)}" target="_blank" rel="noopener"><b>${esc(x.nome || x.nick)}</b><small>@${esc(x.nick)}</small></a>
+          ${faz(x.criado, 7) ? `<span class="pc-novo">NOVO</span>` : ""}</div></td>
+        <td>${quando(x.criado)}</td>
+        <td>${quando(x.ultimo)}</td>
+      </tr>`).join("")}</tbody></table></div>
+      <p class="lj-vazio" style="text-align:left">${fmt(L.length)} ${L.length === 1 ? "jogador" : "jogadores"}${b ? " encontrados" : ""}.</p>`
+      : `<p class="lj-vazio">Ninguém encontrado.</p>`;
+  }
+
+  async function carregar() {
+    const d = await chamar({ acao: "logins" });
+    if (d.erro) { painel.innerHTML = `<p class="lj-vazio">${esc(d.erro)}</p>`; return; }
+    todos = d.logins || [];
+    painel.innerHTML = `
+      <div class="pc-links"><a href="resgates.html">Painel de Resgates</a></div>
+      <div class="lj-resumo pc-resumo">
+        <div><span class="lj-rotulo">Contas no site</span><strong>${fmt(todos.length)}</strong></div>
+        <div><span class="lj-rotulo">Entraram nos últimos 7 dias</span><strong>${fmt(todos.filter(x => faz(x.ultimo, 7)).length)}</strong></div>
+        <div><span class="lj-rotulo">Entraram nos últimos 30 dias</span><strong>${fmt(todos.filter(x => faz(x.ultimo, 30)).length)}</strong></div>
+        <div><span class="lj-rotulo">Contas novas (7 dias)</span><strong>${fmt(todos.filter(x => faz(x.criado, 7)).length)}</strong></div>
+      </div>
+      <input class="pc-busca" id="busca" type="search" placeholder="Buscar jogador..." autocomplete="off">
+      <div id="lista"></div>`;
+    document.getElementById("busca").oninput = e => { busca = e.target.value; desenharLista(); };
+    desenharLista();
+  }
+
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      painel.innerHTML = `<p class="lj-vazio">Entre com a conta do canal para ver o painel.</p>
+        <button class="lj-botao" type="button" id="entrar">Entrar com a Twitch</button>`;
+      document.getElementById("entrar").onclick = () =>
+        sb.auth.signInWithOAuth({ provider: "twitch", options: { redirectTo: location.origin + location.pathname } });
+      return;
+    }
+    carregar();
+  })();
+})();
+</script>
+</body>
+</html>
