@@ -3921,38 +3921,48 @@ const ESTRANHO = { id: "doutor-estranho", nome: "STRANGE", parado: "baixo", olho
 Object.assign(BONECOS, { loki: LOKI, "doutor-estranho": ESTRANHO });
 
 // ---------- RAROS DA MARVEL ----------
-// HULK: gigante verde-escuro, cabelo preto bagunçado, testa pesada, queixo quadrado, calça roxa rasgada, descalço
-const HULK = { id: "hulk", nome: "HULK", parado: "baixo", olhos: "bravo", largo: 3, tamanho: 1.5, mangaLarga: true, mangaCurta: true,
-  pele: "#4e7a32", olho: "#b6ff5c", cabeloCor: "#18181c", roupa: "#5b8a3a", calca: "#4e2a6e", sapato: "#5b8a3a", manga: "#5b8a3a", mao: "#5b8a3a", chinelo: false,
-  cabelo(d) {
-    const c = this.cabeloCor;
-    cabeloBase(d, c, { nuca: 24, corte: 13, pontas: [[33, 13], [31, 15], [28, 14], [25, 15]] });   // cabelo bagunçado caindo na testa
-    d.poli([[14, 12], [19, 7], [26, 6], [31, 8], [27, 9], [21, 10]], c);
-  },
-  rosto(d, pose) {
-    const p = this.pele, s = tom(p, -40), e = tom(p, -60);
-    d.poli([[25, 22], [34, 22], [35, 26.5], [32.5, 29.5], [26, 29.5]], p);               // queixo quadrado
-    d.poli([[26, 15], [34, 15.5], [34, 17], [26, 17]], s);                                // testa pesada (sombra sobre os olhos)
-    d.linha(26.5, 15, 33.5, 16.5, .5, e, true);                                           // sobrancelha franzida
-    d.poli([[28, 25.8], [33.5, 25.3], [33, 27.3], [28.5, 27.5]], "#1a2a10");              // boca rosnando
-    d.ret(29, 25.8, 4, .5, "#d8dcc8", true);                                              // dentes cerrados
-    d.px(32, 18, "#eaffc0", true);                                                        // brilho no olho
-    d.linha(23, 20, 25, 27, .4, s, true);                                                 // maçã do rosto
-    d.linha(24, 28, 22.5, 31, .4, e, true); d.linha(27, 29, 26.5, 31.5, .4, e, true);   // veias do pescoço
+// HULK: monstro verde-escuro curvado para frente — cabeça pequena e baixa entre ombros enormes,
+// testa pesada escondendo os olhos (só um brilho verde), mandíbula quadrada rosnando, calça roxa rasgada
+const HULK = { id: "hulk", nome: "HULK", S: 2, tamanho: 1.5, parado: "baixo", largo: 4,
+  bracoGrosso: 3.8, pernaGrossa: 3.6, maoGrande: 1.35, mangaLarga: true, mangaCurta: true,
+  pele: "#4a7430", olho: "#b6ff5c", cabeloCor: "#141418", roupa: "#4a7430", calca: "#4a2868", sapato: "#3f6428", manga: "#4a7430", mao: "#4a7430",
+  cabeca(d) {
+    const P = this.pele, S = tom(P, -38), E = tom(P, -62), L = tom(P, 22), K = "#141418";
+    d.poli([[13, 31], [16, 24], [21, 21], [26, 23], [30, 28], [31, 31]], P);              // trapézio enorme (a cabeça afunda entre os ombros)
+    d.linha(16, 25, 21, 22, .5, L, true); d.linha(18, 29, 23, 25, .4, S, true);
+    d.elip(26.5, 21, 6.6, 6.8, P);                                                        // cabeça pequena e baixa
+    d.poli([[22, 23], [33, 19], [35.5, 23], [35.5, 27.5], [33, 30], [26, 30], [22.5, 27]], P);   // mandíbula quadrada e larga
+    d.poli([[24, 18.5], [35, 18], [35.8, 19.6], [24, 20.6]], S);                          // testa pesada saltada
+    d.linha(27, 18.2, 35.5, 19.2, .5, E, true);                                           // sobrancelha franzida
+    d.poli([[30, 20.4], [34, 20.4], [33.4, 21.6], [30.4, 21.4]], "#1a2a10");              // olho fundo na sombra
+    d.ret(31, 20.5, 2.6, 1, "#b6ff5c", true); d.ret(32.4, 20.6, .7, .6, "#eaffc0", true);   // brilho verde do olho
+    d.px(35.5, 22.5, S, true); d.linha(34, 21.5, 35.6, 23.6, .35, S, true);              // nariz
+    d.poli([[29, 25.4], [35.4, 24.8], [35.2, 27.6], [29.6, 27.8]], "#16220e");            // boca rosnando
+    d.ret(30, 25.4, 5, .6, "#d6dac4", true); d.ret(30.4, 27, 4.4, .5, "#bfc3ad", true);  // dentes cerrados
+    d.linha(28, 24, 29, 28.5, .4, E, true);                                               // ruga do rosnado
+    d.linha(23.5, 22, 25, 28, .45, S, true);                                              // maçã do rosto
+    d.linha(25, 29, 23.5, 31.5, .35, E, true); d.linha(28, 30, 27.4, 32, .35, E, true); // veias do pescoço
+    // cabelo preto curto e bagunçado colado na cabeça
+    d.poli([[20, 21], [20.5, 17], [23, 14.5], [27, 13.8], [31, 14.6], [33.5, 16.5], [32, 17], [33.5, 18.3], [29, 17.6], [26, 18.6], [24, 18.2], [23, 22]], K);
+    [[21, 16], [24, 13.2], [28, 13], [31.5, 14]].forEach(([x, y]) => d.tri([x - 1.4, y + 1.6], [x + 1.4, y + 1.4], [x - .6, y - 1], K));   // fios soltos
+    d.linha(23, 15.5, 29, 14.6, .3, "#3a3a44", true);
   },
   veste(d) {
-    const s = tom(this.pele, -38), l = tom(this.pele, 18);
-    d.poli([[14, 28], [20, 26], [24, 30], [15, 32]], this.pele); d.ret(16, 28, 5, .6, l, true);   // trapézio grosso
-    d.linha(19, 34, 25, 36.5, .6, s, true); d.linha(25, 36.5, 31, 34, .6, s, true);      // peitoral
-    d.ret(20, 33, 4, .6, l, true);                                                        // luz no peito
-    [39.5, 42.5].forEach(y => { d.ret(21.5, y, 3, .5, s, true); d.ret(26, y, 3, .5, s, true); });   // barriga
-    d.ret(25, 37.5, .5, 8, s, true);
-    d.linha(30, 30, 32, 33, .4, tom(this.pele, -55), true); d.linha(17, 36, 18.5, 40, .4, tom(this.pele, -55), true);   // veias e cicatriz
-    d.ret(13, 45, 22, 1.2, "#3a1e54");                                                    // cós da calça
+    const P = this.pele, S = tom(P, -38), E = tom(P, -60), L = tom(P, 20);
+    d.poli([[15, 34], [25, 33], [24.6, 38], [16, 38.5]], tom(P, 6));                      // peitoral (saltado)
+    d.linha(15.5, 38.5, 24.6, 38, .55, S, true); d.ret(17, 34.2, 6, .5, L, true);
+    d.ret(25, 33, .5, 13, S, true);                                                       // linha do meio
+    [[40.5], [43]].forEach(([y]) => { d.ret(19, y, 5.5, .5, S, true); d.ret(26, y, 5, .5, S, true); });   // barriga trincada
+    d.linha(31, 34, 34, 44, .5, S, true);                                                 // lateral (costela)
+    d.linha(17, 39.5, 19, 44, .35, E, true);                                              // cicatriz
+    d.poli([[11, 45], [37, 45], [37, 47.5], [11, 47.5]], "#3a1e54");                      // cós da calça
+    d.linha(14, 46, 20, 46.6, .3, "#6a4890", true);
   },
-  extra(d, pose) {                                                                       // barra da calça rasgada
+  extra(d, pose) {                                                                        // barra rasgada + veias no braço
     const c = this.calca;
-    [[16, 58], [19, 59.5], [22, 58], [27, 59], [30, 57.5], [33, 59]].forEach(([x, y]) => d.tri([x - 1.5, y - 2], [x + 1.5, y - 2], [x, y], c));
+    [[17, 57.5], [20.5, 59], [24, 57.2], [27, 58.8], [30.5, 57], [33.5, 58.6]].forEach(([x, y]) => d.tri([x - 1.6, y - 2.4], [x + 1.6, y - 2.4], [x, y], c));
+    const [x, y] = maoFrente(pose);
+    d.linha(x - 6, y - 4, x - 2, y - 1, .3, tom(this.pele, -55), true);
   } };
 // VIÚVA NEGRA: cabelo ruivo curto, roupa preta, cinto com a ampulheta vermelha, bastões elétricos
 const VIUVA = { id: "viuva-negra", nome: "NAT", parado: "baixo",
@@ -4123,15 +4133,16 @@ const BRACO_TRAS = {
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
-  const r = P.mangaLarga ? 3 : 2.6;
+  const r = P.bracoGrosso || (P.mangaLarga ? 3 : 2.6);                       // bracoGrosso: braço bem musculoso (Hulk)
   d.linha(a[0], a[1], b[0], b[1], r, cor);
   const antebraco = P.mangaCurta ? (tras ? misturar(P.pele, "#1a1030", .22) : P.pele) : cor;   // manga curta: antebraço de fora
-  d.linha(b[0], b[1], c[0], c[1], P.mangaLarga ? 2.7 : 2.4, antebraco);
+  d.linha(b[0], b[1], c[0], c[1], P.bracoGrosso ? P.bracoGrosso * .95 : (P.mangaLarga ? 2.7 : 2.4), antebraco);
   if (!mao) return;
   if (!tras && P.arma && mao === "punho" && c[0] > 40) P.arma(d);
   const pele = P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .2) : pele;
   const hx = c[0] + (c[0] - b[0]) * .25, hy = c[1] + (c[1] - b[1]) * .25;
-  d.elip(hx, hy, mao === "punho" ? 2.9 : 2.4, mao === "punho" ? 2.9 : 2.6, corMao);
+  const pm = P.maoGrande || 1;                                                // maoGrande: punho maior (Hulk)
+  d.elip(hx, hy, (mao === "punho" ? 2.9 : 2.4) * pm, (mao === "punho" ? 2.9 : 2.6) * pm, corMao);
   if (mao === "punho") d.ret(Math.floor(hx), Math.floor(hy) - 1, 1, 3, misturar(corMao, "#000000", .25), true);
 }
 
@@ -4177,7 +4188,7 @@ function desenhaBoneco(d, P, pose, b) {
       const pl = i ? P.pele : misturar(P.pele, "#1a1030", .25), t = .55;
       d.linha(hx, 45, fx, 58.5, 2.3, pl);
       d.linha(hx, 44, hx + (fx - hx) * t, 45 + 13.5 * t, 3.1, cal);
-    } else d.linha(hx, 45, fx, 58.5, 2.7, cal);
+    } else d.linha(hx, 45, fx, 58.5, P.pernaGrossa || 2.7, cal);                   // pernaGrossa: perna bem grossa (Hulk)
     if (P.chinelo) {   // chinelo: pé de fora + solinha
       d.poli([[fx - 2.5, 59], [fx + 2, 59], [fx + 4, 61.5], [fx - 2.5, 61.5]], i ? P.pele : misturar(P.pele, "#1a1030", .25));
       d.ret(fx - 3, 62, 8, 1.5, sap); d.ret(fx - 1, 60, 1, 2, sap, true);
