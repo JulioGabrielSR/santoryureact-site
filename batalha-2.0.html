@@ -699,6 +699,8 @@
 #batalha .cb-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 #batalha .cb-chip { display: flex; align-items: center; gap: 7px; padding: 5px 12px 5px 7px; border-radius: 8px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.09); }
 #batalha .cb-chip svg { width: 20px; height: 20px; }
+#batalha .ryu-ic { display: inline-flex; vertical-align: middle; }
+#batalha .ryu-ic svg { width: 1.25em; height: 1.25em; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); }
 #batalha .cb-chip b { font-family: var(--titulo); font-size: 16px; color: #fff; letter-spacing: .5px; }
 #batalha .cb-chip span { font-size: 10px; letter-spacing: 1px; color: #9aa6b8; text-transform: uppercase; }
 #batalha .cb-botoes { display: flex; gap: 6px; }
@@ -1315,7 +1317,7 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
       <div class="cb-barra">
         <div class="cb-logo"><b>CARDS<span>BATTLE</span></b><small><i>TEMPORADA 2 · MARVEL</i><i>BETA 2.0</i></small></div>
         <div class="cb-chips">
-          <div class="cb-chip" title="Fichas (para abrir pacotes)"><span data-px="moeda"></span><div><b id="cbFichas">0</b> <span>fichas</span></div></div>
+          <div class="cb-chip" title="Ryus: a moeda do jogo (abre pacotes)"><span data-px="ryu"></span><div><b id="cbFichas">0</b> <span>ryus</span></div></div>
           <div class="cb-chip" title="Cartas da temporada que você tem"><span data-px="cartas"></span><div><b id="cbCartas">0</b> <span>cartas</span></div></div>
           <div class="cb-chip" title="Vitórias"><span data-px="trofeu"></span><div><b id="cbVitorias">0</b> <span>vitórias</span></div></div>
         </div>
@@ -1981,7 +1983,7 @@ const RECOMP = {
   // abre o Pacote de Batalha: devolve { cartas: [ids] } ou { erro }
   async abrirPacote() {
     const E = lerRecompLocal();
-    if (E.fichas < PRECO_PACOTE) return { erro: `Faltam ${PRECO_PACOTE - E.fichas} fichas.` };
+    if (E.fichas < PRECO_PACOTE) return { erro: `Faltam ${ryus(PRECO_PACOTE - E.fichas)}.` };
     E.fichas -= PRECO_PACOTE; salvarRecompLocal(E);
     const peso = { comum: 60, raro: 25, epico: 10, lendario: 4.5, especial: .5 }, tot = CARTAS.reduce((a, c) => a + (peso[c.rar] || 1), 0);
     let x = Math.random() * tot, c = CARTAS[0];
@@ -2018,7 +2020,8 @@ async function processarLuta(R) {
 
 // ---------- SUB-ABA MISSÕES ----------
 // ícone por nome: no site vem do ICO (SVG, sem emoji); aqui no teste usa o emoji
-const ic = (nome, emoji) => (typeof ICO !== "undefined" && ICO[nome]) || emoji;
+const ic = (nome, emoji) => nome === "moeda" ? `<span class="ryu-ic">${iconePx("ryu")}</span>` : (typeof ICO !== "undefined" && ICO[nome]) || emoji;   // 2.0: a moeda é o Ryu
+const ryus = n => `${n} Ryu${n === 1 ? "" : "s"}`;   // "1 Ryu", "3 Ryus"
 document.querySelectorAll("[data-ic]").forEach(el => { if (typeof ICO !== "undefined" && ICO[el.dataset.ic]) el.innerHTML = ICO[el.dataset.ic]; });
 // quanto falta para a meia-noite (quando as missões mudam)
 function faltaMeiaNoite() {
@@ -2028,7 +2031,7 @@ function faltaMeiaNoite() {
 }
 async function desenharMissoes() {
   const caixa = $("#missoes"); if (!caixa) return;
-  if (!RECOMP.logado()) { caixa.innerHTML = `<p class="vazio-rank">Entre com a Twitch para ganhar fichas, cumprir missões e liberar conquistas.</p>`; return; }
+  if (!RECOMP.logado()) { caixa.innerHTML = `<p class="vazio-rank">Entre com a Twitch para ganhar Ryus, cumprir missões e liberar conquistas.</p>`; return; }
   let E; try { E = await RECOMP.estado(); } catch (e) { caixa.innerHTML = `<p class="vazio-rank">Não deu para carregar as missões agora.</p>`; return; }
   const P = lerProgresso();
   const hoje = missoesDeHoje(), nFeitas = hoje.filter(m => E.feitas.includes(m.id)).length;
@@ -2047,11 +2050,11 @@ async function desenharMissoes() {
   caixa.innerHTML = `
     <div class="fichas-topo">
       <div class="fichas-saldo">
-        <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SUAS FICHAS</span><b>${E.fichas}</b></div></div>
-        <div class="fs-dia"><small>Vitórias que dão ficha hoje: ${vDia}/${FICHAS_VITORIA_DIA}</small><span class="pips">${pips}</span></div></div>
+        <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SEUS RYUS</span><b>${E.fichas}</b></div></div>
+        <div class="fs-dia"><small>Vitórias que dão Ryu hoje: ${vDia}/${FICHAS_VITORIA_DIA}</small><span class="pips">${pips}</span></div></div>
       <div class="fichas-pacote"><div class="pac-arte"><span>PACOTE<br>DE<br>BATALHA</span></div>
-        <div class="pac-txt"><b>${ICO.cartas} Pacote de Batalha</b><small>${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""} = 1 carta para o seu álbum</small>
-        <button class="btn btn-principal" id="btnPacoteBatalha" ${E.fichas < PRECO_PACOTE ? "disabled" : ""}>Abrir por ${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""}</button>
+        <div class="pac-txt"><b>${ICO.cartas} Pacote de Batalha</b><small>${ryus(PRECO_PACOTE)} = 1 carta para o seu álbum</small>
+        <button class="btn btn-principal" id="btnPacoteBatalha" ${E.fichas < PRECO_PACOTE ? "disabled" : ""}>Abrir por ${ryus(PRECO_PACOTE)}</button>
         <div class="pacote-saiu" id="pacoteSaiu"></div></div></div>
     </div>
     <h3>${ICO.alvo} Missões de hoje <small>· ${nFeitas}/${hoje.length} feitas · novas em ${faltaMeiaNoite()}</small></h3>
@@ -2071,7 +2074,7 @@ async function desenharMissoes() {
   $("#btnPacoteBatalha").onclick = async () => {
     const b = $("#btnPacoteBatalha"); b.disabled = true; b.textContent = "Abrindo...";
     let r; try { r = await RECOMP.abrirPacote(); } catch (e) { r = { erro: "Não deu para abrir agora." }; }
-    if (r.erro) { $("#pacoteSaiu").textContent = r.erro; b.textContent = `Abrir por ${PRECO_PACOTE} ficha${PRECO_PACOTE > 1 ? "s" : ""}`; b.disabled = false; return; }
+    if (r.erro) { $("#pacoteSaiu").textContent = r.erro; b.textContent = `Abrir por ${ryus(PRECO_PACOTE)}`; b.disabled = false; return; }
     const saiu = r.cartas.map(id => PORID[id]).filter(Boolean);
     await desenharMissoes();
     // (sem mostrar a carta aqui embaixo: era spoiler antes da animação revelar)
@@ -2375,6 +2378,9 @@ const ICONES_PX = {
     ".....aa.....", ".....aa.....", "....aaaa....", "...cccccc...", "...cccccc..."]],
   passe: [{ a: "#7a4ad0", b: "#c9a0ff", c: "#f4f0e8", e: "#FDAC2F" }, [
     ".aaaaaaaaaa.", "abbbbbcbbbba", "abbebbbbbbba", ".beeebcbbbb.", ".bbebbbbbbb.", "abbbbbcbbbba", "abbbbbbbbbba", ".aaaaaaaaaa."]],
+  ryu: [{ a: "#a8701a", b: "#FDAC2F", e: "#ffe88a", c: "#7a4a10", d: "#c98a1e" }, [   // RYU: a moeda do jogo
+    "...aaaaa...", "..aeebbba..", ".aebcccbbba", ".aebcbbcbba", ".abbcbbcbba", ".abbcccbbda", ".abbcbcbbda",
+    ".abbcbbcbda", ".abbbbbbdda", "..abbbdda..", "...aaaaa..."]],
   moeda: [{ a: "#c98a1e", b: "#FDAC2F", c: "#ffe88a" }, [
     "...aaaaa...", "..abbbbba..", ".abbcccbba.", ".abcbbbbba.", ".abcbbbbba.", ".abbcccbba.", ".abbbbbcba.",
     ".abbbbbcba.", ".abcccbbba.", "..abbbbba..", "...aaaaa..."]],
@@ -6816,7 +6822,7 @@ function telaFim(venc) {
       .then(() => processarLuta(R)).then(res => {   // fichas, missões e conquistas
         if (!res) return;
         const L = [];
-        if (res.fichas > 0) L.push(`<div class="r-fichas">+${res.fichas} ficha${res.fichas > 1 ? "s" : ""} <small>(você tem ${res.total})</small></div>`);
+        if (res.fichas > 0) L.push(`<div class="r-fichas">+${ryus(res.fichas)} ${ic("moeda")} <small>(você tem ${res.total})</small></div>`);
         res.missoes.forEach(m => L.push(`<div class="r-missao">Missão cumprida: <b>${m.txt}</b></div>`));
         res.conquistas.forEach(c => L.push(`<div class="r-conq">Conquista nova: <b>${c.nome}</b></div>`));
         $("#fimRecomp").innerHTML = L.join("");
