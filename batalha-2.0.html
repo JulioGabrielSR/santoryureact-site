@@ -687,6 +687,53 @@
 @media (max-width: 600px) {
 #batalha .dica-toque { font-size: 10px; }
 }
+#batalha .cb-hud { margin: 0 0 18px; border: 1px solid rgba(253,172,47,.28); border-radius: 14px; overflow: hidden;
+    background: linear-gradient(180deg, #101a2e, #0a1222); box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05); }
+#batalha .cb-barra { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid rgba(253,172,47,.18); flex-wrap: wrap; }
+#batalha .cb-logo { display: flex; flex-direction: column; line-height: 1; margin-right: auto; }
+#batalha .cb-logo b { font-family: var(--titulo); font-size: 26px; font-style: italic; letter-spacing: 1px; color: #fff; text-shadow: 0 3px 0 #000, 0 0 14px rgba(253,172,47,.35); }
+#batalha .cb-logo b span { color: #FDAC2F; }
+#batalha .cb-logo small { display: flex; gap: 6px; margin-top: 5px; }
+#batalha .cb-logo small i { font-style: normal; font-size: 10px; letter-spacing: 1.5px; padding: 2px 7px; border-radius: 4px; background: #FDAC2F; color: #081B40; font-weight: 700; }
+#batalha .cb-logo small i + i { background: rgba(255,255,255,.1); color: #c9d1db; }
+#batalha .cb-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+#batalha .cb-chip { display: flex; align-items: center; gap: 7px; padding: 5px 12px 5px 7px; border-radius: 8px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.09); }
+#batalha .cb-chip svg { width: 20px; height: 20px; }
+#batalha .cb-chip b { font-family: var(--titulo); font-size: 16px; color: #fff; letter-spacing: .5px; }
+#batalha .cb-chip span { font-size: 10px; letter-spacing: 1px; color: #9aa6b8; text-transform: uppercase; }
+#batalha .cb-botoes { display: flex; gap: 6px; }
+#batalha .cb-ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); cursor: pointer; padding: 0; transition: transform .15s, background .15s; }
+#batalha .cb-ic:hover { background: rgba(253,172,47,.15); transform: translateY(-2px); }
+#batalha .cb-ic svg { width: 22px; height: 22px; }
+#batalha .cb-ic.mudo { opacity: .5; position: relative; }
+#batalha .cb-ic.mudo::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; background: #ff5a64; transform: rotate(-40deg); }
+#batalha .cb-eu { display: flex; align-items: center; gap: 9px; }
+#batalha .cb-eu .av { width: 38px; height: 38px; border-radius: 8px; border: 2px solid #FDAC2F; background: #1a2640 center/cover; display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 12px rgba(253,172,47,.35); }
+#batalha .cb-eu .av svg { width: 26px; height: 26px; }
+#batalha .cb-eu b { font-size: 14px; color: #fff; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+#batalha .cb-eu small { font-size: 10px; letter-spacing: 1px; color: #FDAC2F; }
+#batalha #abasBatalha.abas-px { display: flex; flex-wrap: nowrap; justify-content: center; gap: 2px; margin: 0; padding: 8px 10px 10px; width: auto; max-width: none;
+    background: rgba(0,0,0,.22); border: 0; border-radius: 0; box-shadow: none; overflow-x: auto; scrollbar-width: none; }
+#batalha #abasBatalha.abas-px::-webkit-scrollbar { display: none; }
+#batalha #abasBatalha.abas-px button { position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 82px; padding: 8px 8px 12px;
+    border: 0; border-radius: 10px; background: none; color: #aeb8c8; opacity: 1; font-family: var(--titulo); font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; cursor: pointer; transition: color .15s, background .15s; }
+#batalha #abasBatalha.abas-px button svg { width: 34px; height: 34px; image-rendering: pixelated; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); transition: transform .15s, filter .15s; }
+#batalha #abasBatalha.abas-px button:hover { color: #fff; background: rgba(255,255,255,.05); }
+#batalha #abasBatalha.abas-px button:hover svg { transform: translateY(-3px); }
+#batalha #abasBatalha.abas-px button.on { color: #FDAC2F; background: radial-gradient(ellipse at 50% 35%, rgba(253,172,47,.22), transparent 70%); }
+#batalha #abasBatalha.abas-px button.on svg { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(253,172,47,.7)); }
+#batalha #abasBatalha.abas-px button.on::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 7px; height: 7px; background: #FDAC2F; transform: translateX(-50%) rotate(45deg); box-shadow: 0 0 8px #FDAC2F; }
+@media (max-width: 700px) {
+#batalha .cb-barra { padding: 8px 10px; gap: 8px; }
+#batalha .cb-logo b { font-size: 20px; }
+#batalha .cb-chips { order: 3; width: 100%; }
+#batalha .cb-chip { flex: 1; justify-content: center; padding: 4px 6px; }
+#batalha .cb-chip span { display: none; }
+#batalha .cb-eu b, #batalha .cb-eu small { display: none; }
+#batalha #abasBatalha.abas-px { justify-content: flex-start; padding: 6px 4px 8px; }
+#batalha #abasBatalha.abas-px button { min-width: 66px; font-size: 10px; padding: 6px 4px 11px; }
+#batalha #abasBatalha.abas-px button svg { width: 28px; height: 28px; }
+}
 #batalha .acao .info { display: none; }
 #batalha .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
 #batalha #descricao.pisca { animation: piscaDesc .5s; }
@@ -1258,16 +1305,26 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
 <header class="topo" id="topo"></header>
 <main id="conteudo">
 <div id="batalha">
-<header class="bt-heroi">
-  <span class="bt-selo">TEMPORADA 2 · MARVEL</span>
-  <h1>Cards<em>Battle</em></h1>
-  <p>Monte um deck com 5 cartas do seu álbum e enfrente rivais em lutas por turnos. Cartas repetidas sobem de nível.</p>
-</header>
 <div class="fundo"><div class="grade-fundo"></div><div class="brilho b1"></div><div class="brilho b2"></div><div class="brilho b3"></div></div><div class="jogo-main">
   <!-- ========== MONTAR O DECK ========== -->
   <section id="montar">
     <!-- aparece quando a pessoa não entrou com a Twitch ou tem menos de 5 cartas -->
     <div class="convite" id="convite" hidden></div>
+    <!-- 2.0: barra do jogo (logo, fichas, cartas, vitórias, novidades, som, você) + abas com ícones -->
+    <div class="cb-hud" id="cbHud">
+      <div class="cb-barra">
+        <div class="cb-logo"><b>CARDS<span>BATTLE</span></b><small><i>TEMPORADA 2 · MARVEL</i><i>BETA 2.0</i></small></div>
+        <div class="cb-chips">
+          <div class="cb-chip" title="Fichas (para abrir pacotes)"><span data-px="moeda"></span><div><b id="cbFichas">0</b> <span>fichas</span></div></div>
+          <div class="cb-chip" title="Cartas da temporada que você tem"><span data-px="cartas"></span><div><b id="cbCartas">0</b> <span>cartas</span></div></div>
+          <div class="cb-chip" title="Vitórias"><span data-px="trofeu"></span><div><b id="cbVitorias">0</b> <span>vitórias</span></div></div>
+        </div>
+        <div class="cb-botoes">
+          <button class="cb-ic" id="cbNovidades" title="Novidades" type="button"><span data-px="sino"></span></button>
+          <button class="cb-ic" id="cbSom" title="Som" type="button"><span data-px="som"></span></button>
+        </div>
+        <div class="cb-eu"><div class="av" id="cbAvatar"><span data-px="perfil"></span></div><div><b id="cbNome">Você</b><small>JOGADOR</small></div></div>
+      </div>
     <!-- abas (2.0): Perfil / Batalhas / Coleção (skins) / Decks (defesa) / Combos / Missões / Ranking / Passe -->
     <div class="abas-batalha" id="abasBatalha">
       <button data-aba="perfil"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
@@ -1279,6 +1336,7 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
       <button data-aba="ranking"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Ranking</button>
       <button data-aba="passe"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>Passe de Batalha</button>
     </div>
+    </div><!-- /cb-hud -->
     <!-- sub-aba PERFIL: foto, título, estatísticas e deck mais usado (ainda "Em breve") -->
     <div class="aba-ranking" id="abaPerfil" hidden>
       <div class="painel-jogo em-breve">
@@ -2291,6 +2349,81 @@ document.getElementById("btnApagarDef").onclick = async () => {
    No teste é "Você" sem foto. No site, depois do login, vem do seu perfil da Coleção
    (o nome/apelido e a foto que você escolheu na vitrine). */
 const EU = { nome: "Você", foto: "" };
+// ===== 2.0: ÍCONES EM PIXEL ART (desenhados aqui, sem emoji) =====
+// cada ícone é um "mapa": cada letra é uma cor da paleta e o ponto é vazio
+const ICONES_PX = {
+  perfil: [{ a: "#5a3420", b: "#f0c8a0", c: "#4aa3ff", d: "#2a6ad0" }, [
+    "....aaaa....", "...aaaaaa...", "...abbbbaa..", "...bbbbbba..", "...bbbbbb...", "....bbbb....", ".....bb.....",
+    "..cccccccc..", ".cccddcccccc", ".cccddccccc.", ".cccccccccc.", ".cccccccccc."]],
+  batalha: [{ a: "#e8eef8", s: "#9aa6b8", b: "#FDAC2F", c: "#8a5a2a" }, [
+    "a..........a", "sa........as", ".sa......as.", "..sa....as..", "...sa..as...", "....saas....", "....asas....",
+    "...b.aa.b...", "..bbb..bbb..", ".cc......cc.", "cc........cc", "c..........c"]],
+  colecao: [{ a: "#b26bff", b: "#6a3aa8", c: "#FDAC2F", d: "#1e3a8a", e: "#ffd66b", f: "#4aa3ff" }, [
+    "....aaaaaaa.", "....abbbbba.", ".cccccccbba.", ".cddddddcba.", ".cddeeddcba.", ".cdeeeedcba.", ".cddeeddcba.",
+    ".cddddddcaa.", ".cdffffdc...", ".cddddddc...", ".cccccccc..."]],
+  defesa: [{ a: "#FDAC2F", b: "#1e5ad0", c: "#e8eef8", d: "#123c94" }, [
+    ".aaaaaaaaaa.", ".abbbbbbbba.", ".abbbccbbba.", ".abbbccbbba.", ".abccccccba.", ".abbbccbbda.", ".abbbccbdda.",
+    "..abbccdda..", "..abbbddda..", "...abbdda...", "....adda....", ".....aa....."]],
+  combos: [{ a: "#FDAC2F", b: "#ffe88a", c: "#ffffff" }, [
+    ".....aa.....", ".....aa.....", "....abba....", ".aaabbbbaaa.", "..aabccbaa..", "...abccba...", "...abccba...",
+    "..aabccbaa..", ".aaabbbbaaa.", "....abba....", ".....aa.....", ".....aa....."]],
+  missoes: [{ a: "#d83a4a", b: "#f4f0e8", d: "#FDAC2F" }, [
+    "...aaaaaa...", "..abbbbbba..", ".abaaaaaaba.", ".abab..baba.", ".aba.dd.aba.", ".aba.dd.aba.", ".abab..baba.",
+    ".abaaaaaaba.", "..abbbbbba..", "...aaaaaa..."]],
+  ranking: [{ a: "#c98a1e", b: "#FDAC2F", e: "#ffe88a", c: "#6b3a1e" }, [
+    ".aaaaaaaaaa.", "aabebbbbbbaa", "a.abebbbba.a", "a.abbbbbba.a", ".aabbbbbbaa.", "...abbbba...", "....abba....",
+    ".....aa.....", ".....aa.....", "....aaaa....", "...cccccc...", "...cccccc..."]],
+  passe: [{ a: "#7a4ad0", b: "#c9a0ff", c: "#f4f0e8", e: "#FDAC2F" }, [
+    ".aaaaaaaaaa.", "abbbbbcbbbba", "abbebbbbbbba", ".beeebcbbbb.", ".bbebbbbbbb.", "abbbbbcbbbba", "abbbbbbbbbba", ".aaaaaaaaaa."]],
+  moeda: [{ a: "#c98a1e", b: "#FDAC2F", c: "#ffe88a" }, [
+    "...aaaaa...", "..abbbbba..", ".abbcccbba.", ".abcbbbbba.", ".abcbbbbba.", ".abbcccbba.", ".abbbbbcba.",
+    ".abbbbbcba.", ".abcccbbba.", "..abbbbba..", "...aaaaa..."]],
+  cartas: [{ a: "#FDAC2F", d: "#1e3a8a", e: "#ffd66b", b: "#6a3aa8" }, [
+    "...bbbbbb.", "..baaaaaab", "..badddda.", "..badedda.", "..badddda.", "..baaaaaa."]],
+  trofeu: [{ a: "#c98a1e", b: "#FDAC2F", c: "#6b3a1e" }, [
+    "aaaaaaaaa", "a.bbbbb.a", "a.bbbbb.a", ".abbbbba.", "...bbb...", "....b....", "...aaa...", "..ccccc.."]],
+  sino: [{ a: "#FDAC2F", b: "#ffe88a", c: "#c98a1e", d: "#d83a4a" }, [
+    ".....a.....", "....aaa....", "...abbaa...", "..abbaaaa..", "..abaaaaa..", "..abaaaaa..", ".abaaaaaaa.",
+    "aaaaaaaaaaa", "ccccccccccc", "....ddd....", ".....d....."]],
+  som: [{ a: "#e8eef8", b: "#9aa6b8", c: "#4aa3ff" }, [
+    "....a......", "...aa...c..", "..aaa.c..c.", "aaaaa..c.c.", "abbba..c.c.", "abbba..c.c.", "aaaaa..c.c.",
+    "..aaa.c..c.", "...aa...c..", "....a......"]],
+};
+function iconePx(nome) {
+  const [pal, linhas] = ICONES_PX[nome], H = linhas.length, W = Math.max(...linhas.map(l => l.length));
+  let r = "";
+  linhas.forEach((l, y) => [...l].forEach((ch, x) => { if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[ch]}"/>`; }));
+  return `<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+// troca os botões das abas para "ícone em cima + nome embaixo"
+function montarAbasPx() {
+  const NOMES = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe" };
+  const box = document.getElementById("abasBatalha"); if (!box) return;
+  box.classList.add("abas-px");
+  box.querySelectorAll("button[data-aba]").forEach(b => { const k = b.dataset.aba; if (ICONES_PX[k]) b.innerHTML = iconePx(k) + `<span>${NOMES[k] || k}</span>`; });
+  document.querySelectorAll("[data-px]").forEach(el => { el.outerHTML = iconePx(el.dataset.px); });
+}
+// números da barra do topo (fichas, cartas da temporada, vitórias) e o seu nome/foto
+function atualizarBarra() {
+  const E = lerRecompLocal(), $id = id => document.getElementById(id);
+  if (!$id("cbHud")) return;
+  $id("cbFichas").textContent = E.fichas;
+  $id("cbCartas").textContent = `${CARTAS.filter(c => MINHA[c.id]).length}/${CARTAS.length}`;
+  $id("cbVitorias").textContent = E.vitorias;
+  $id("cbNome").textContent = EU.nome || "Você";
+  if (typeof SOM !== "undefined") $id("cbSom").classList.toggle("mudo", !(SOM.cfg.musica || SOM.cfg.efeitos));
+  const av = $id("cbAvatar");
+  if (EU.foto && av.dataset.foto !== EU.foto) { av.dataset.foto = EU.foto; av.innerHTML = ""; av.style.backgroundImage = `url("${EU.foto}")`; }
+}
+montarAbasPx();
+document.getElementById("cbNovidades").onclick = () => { localStorage.removeItem("santoryu-novidades-" + NOVIDADE.data); avisoNovidades(); };
+// botão de som da barra: liga/desliga música e efeitos de uma vez (o volume fino continua no painel da arena)
+document.getElementById("cbSom").onclick = () => {
+  const c = SOM.cfg, liga = !(c.musica || c.efeitos);
+  SOM.mudar("musica", liga); SOM.mudar("efeitos", liga); desenharBotaoSom(); atualizarBarra();
+};
+setTimeout(atualizarBarra, 50); setInterval(atualizarBarra, 1500);
+
 function mostrarEu() {
   ["#ordemNomeEu", "#nomeA"].forEach(s => { const el = $(s); if (el) el.textContent = EU.nome.toUpperCase(); });
   ["#ordemAvEu", "#avA"].forEach(s => { const el = $(s); if (el && EU.foto) poeAvatar(el, EU.foto); });
