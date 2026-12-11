@@ -972,6 +972,46 @@
 #batalha .jogo-main.ej #botoes .acao { border-radius: 2px; clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
 #batalha .jogo-main.ej #botoes .acao b { font-family: var(--titulo); letter-spacing: .5px; }
 #batalha .jogo-main.ej #botoes .acao kbd { border-radius: 2px; }
+#batalha #montar.estilo-jogo #missoes { --corte-p: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); }
+#batalha #montar.estilo-jogo #missoes > h3 { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; font-family: var(--titulo); font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; }
+#batalha #montar.estilo-jogo #missoes > h3 svg { width: 20px; height: 20px; color: #FDAC2F; }
+#batalha #montar.estilo-jogo #missoes > h3 small { font-family: var(--corpo, inherit); font-size: 12px; letter-spacing: .5px; text-transform: none; color: #9aa6b8; font-weight: 400; }
+#batalha #montar.estilo-jogo #missoes > h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(253,172,47,.4), transparent); }
+#batalha #montar.estilo-jogo #missoes .fichas-saldo, #batalha #montar.estilo-jogo #missoes .fichas-pacote { border-radius: 2px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+#batalha #montar.estilo-jogo #missoes .fichas-saldo { background: radial-gradient(circle at 15% 30%, rgba(253,172,47,.22), transparent 60%), #0d1628; border: 2px solid rgba(253,172,47,.55); }
+#batalha #montar.estilo-jogo #missoes .fichas-saldo span { font-family: var(--titulo); color: #FDAC2F; opacity: 1; }
+#batalha #montar.estilo-jogo #missoes .fichas-saldo b { font-family: var(--titulo); font-size: 46px; text-shadow: 0 3px 0 #000; }
+#batalha #montar.estilo-jogo #missoes .fs-moeda svg { filter: drop-shadow(0 0 10px rgba(253,172,47,.6)); }
+#batalha #montar.estilo-jogo #missoes .pips i { border-radius: 0; transform: skewX(-15deg); }
+#batalha #montar.estilo-jogo #missoes .fichas-pacote { background: radial-gradient(circle at 12% 50%, rgba(155,107,255,.28), transparent 60%), #0d1628; border: 2px solid rgba(155,107,255,.55); }
+#batalha #montar.estilo-jogo #missoes .pac-arte { border-radius: 3px; border: 2px solid #c9a8ff; box-shadow: 0 0 0 2px #0a1222, 0 0 16px rgba(155,107,255,.55); animation: ldPula 2s ease-in-out infinite; }
+#batalha #montar.estilo-jogo #missoes .pac-txt > b { font-family: var(--titulo); letter-spacing: 1px; text-transform: uppercase; font-size: 16px; }
+#batalha #montar.estilo-jogo #missoes .missao { position: relative; border-radius: 2px; background: linear-gradient(90deg, #121d35, #0d1628); border: 1px solid rgba(255,255,255,.08); border-left: 3px solid #FDAC2F; clip-path: var(--corte-p); padding: 12px 16px 12px 14px; }
+#batalha #montar.estilo-jogo #missoes .missao .m-ic { position: relative; z-index: 0; width: 30px; height: 30px; border-radius: 0; background: none; color: #FDAC2F; font-family: var(--titulo); }
+#batalha #montar.estilo-jogo #missoes .missao .m-ic::before { content: ""; position: absolute; inset: 4px; z-index: -1; transform: rotate(45deg); background: #0a1222; border: 2px solid #FDAC2F; }
+#batalha #montar.estilo-jogo #missoes .missao .m-txt b { font-family: var(--titulo); letter-spacing: .5px; font-weight: 400; }
+#batalha #montar.estilo-jogo #missoes .missao .m-barra { height: 8px; border-radius: 0; background: rgba(255,255,255,.07); }
+#batalha #montar.estilo-jogo #missoes .missao .m-barra i { background: repeating-linear-gradient(90deg, #FDAC2F 0 10px, #c98a1e 10px 12px); }
+#batalha #montar.estilo-jogo #missoes .missao .m-num { font-family: var(--titulo); font-size: 14px; color: #fff; opacity: 1; }
+#batalha #montar.estilo-jogo #missoes .missao .m-premio { border-radius: 0; border: 1px solid rgba(253,172,47,.5); background: rgba(253,172,47,.1); padding: 4px 10px; clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px)); }
+#batalha #montar.estilo-jogo #missoes .missao.feita { border-left-color: #4fd27a; background: linear-gradient(90deg, rgba(79,210,122,.16), #0d1628); }
+#batalha #montar.estilo-jogo #missoes .missao.feita .m-ic { background: none; color: #062b16; }
+#batalha #montar.estilo-jogo #missoes .missao.feita .m-ic::before { background: #4fd27a; border-color: #4fd27a; }
+#batalha #montar.estilo-jogo #missoes .missao.feita .m-barra i { background: #4fd27a; }
+#batalha #montar.estilo-jogo #missoes .conq-barra { height: 8px; border-radius: 0; margin: -4px 0 14px; }
+#batalha #montar.estilo-jogo #missoes .titulo-escolha { border-radius: 2px; background: #0d1628; border: 1px solid rgba(253,172,47,.3); clip-path: var(--corte-p); }
+#batalha #montar.estilo-jogo #missoes .grade-conq { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+#batalha #montar.estilo-jogo #missoes .conq { position: relative; align-items: center; text-align: center; gap: 4px; padding: 14px 8px 10px; border-radius: 0; background: #0d1628; border: 1px solid rgba(255,255,255,.08); outline: 0; opacity: .55; color: inherit; font: inherit; }
+#batalha #montar.estilo-jogo #missoes .conq b { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: #9aa6b8; }
+#batalha #montar.estilo-jogo #missoes .conq b svg { width: 30px; height: 30px; }
+#batalha #montar.estilo-jogo #missoes .conq small { font-size: 11px; line-height: 1.35; color: #8a96a8; opacity: 1; }
+#batalha #montar.estilo-jogo #missoes .conq.tem { opacity: 1; cursor: pointer; border-color: rgba(253,172,47,.45); background: radial-gradient(circle at 50% 30%, rgba(253,172,47,.16), transparent 70%), #0d1628; }
+#batalha #montar.estilo-jogo #missoes .conq.tem b { color: #fff; }
+#batalha #montar.estilo-jogo #missoes .conq.tem b svg { color: #FDAC2F; filter: drop-shadow(0 0 8px rgba(253,172,47,.6)); }
+#batalha #montar.estilo-jogo #missoes .conq.tem:hover { border-color: #FDAC2F; transform: translateY(-2px); }
+#batalha #montar.estilo-jogo #missoes .conq.usando { border: 2px solid #FDAC2F !important; box-shadow: 0 0 14px rgba(253,172,47,.45); }
+#batalha #montar.estilo-jogo #missoes .conq-uso { top: -8px; left: 50%; right: auto; transform: translateX(-50%); border-radius: 0; white-space: nowrap; }
+#batalha #montar.estilo-jogo #missoes .conq.secreta.tem { border-color: rgba(255,90,100,.6); background: radial-gradient(circle at 50% 30%, rgba(255,40,60,.2), transparent 70%), #0d1628; }
 #batalha .acao .info { display: none; }
 #batalha .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
 #batalha #descricao.pisca { animation: piscaDesc .5s; }
