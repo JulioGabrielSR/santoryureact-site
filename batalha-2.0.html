@@ -1012,6 +1012,44 @@
 #batalha #montar.estilo-jogo #missoes .conq.usando { border: 2px solid #FDAC2F !important; box-shadow: 0 0 14px rgba(253,172,47,.45); }
 #batalha #montar.estilo-jogo #missoes .conq-uso { top: -8px; left: 50%; right: auto; transform: translateX(-50%); border-radius: 0; white-space: nowrap; }
 #batalha #montar.estilo-jogo #missoes .conq.secreta.tem { border-color: rgba(255,90,100,.6); background: radial-gradient(circle at 50% 30%, rgba(255,40,60,.2), transparent 70%), #0d1628; }
+#batalha #montar.estilo-jogo #ranking { --corte-p: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); }
+#batalha #montar.estilo-jogo #ranking .premio-top { border-radius: 2px; padding: 12px 16px; background: linear-gradient(90deg, rgba(253,172,47,.22), rgba(253,172,47,.04) 70%), #0d1628; border: 2px solid rgba(253,172,47,.6);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+#batalha #montar.estilo-jogo #ranking .premio-top svg { color: #FDAC2F; filter: drop-shadow(0 0 8px rgba(253,172,47,.7)); }
+#batalha #montar.estilo-jogo #ranking > h3 { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; font-family: var(--titulo); font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; }
+#batalha #montar.estilo-jogo #ranking > h3 svg { width: 20px; height: 20px; color: #FDAC2F; }
+#batalha #montar.estilo-jogo #ranking > h3 small { font-family: inherit; font-size: 12px; letter-spacing: .5px; text-transform: none; color: #9aa6b8; }
+#batalha #montar.estilo-jogo #ranking > h3::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(253,172,47,.4), transparent); }
+#batalha #montar.estilo-jogo #ranking .rk-voce { border-radius: 2px; background: linear-gradient(90deg, rgba(42,140,255,.2), #0d1628 60%); border: 1px solid rgba(127,208,255,.45); border-left: 4px solid #2a8cff; clip-path: var(--corte-p); }
+#batalha #montar.estilo-jogo #ranking .rk-voce .rv-pos { font-family: var(--titulo); color: #7fd0ff; text-shadow: 0 2px 0 #000; }
+#batalha #montar.estilo-jogo #ranking .rk-voce b { font-family: var(--titulo); letter-spacing: 1px; text-transform: uppercase; }
+#batalha #montar.estilo-jogo #ranking .pd { cursor: pointer; }
+#batalha #montar.estilo-jogo #ranking .pd:hover .pd-av { transform: translateY(-3px); }
+#batalha #montar.estilo-jogo #ranking .pd1 { --pc: #FDAC2F; }
+#batalha #montar.estilo-jogo #ranking .pd2 { --pc: #c9d4e2; }
+#batalha #montar.estilo-jogo #ranking .pd3 { --pc: #d8894a; }
+#batalha #montar.estilo-jogo #ranking .pd-av { border-radius: 0; background: #0d1628; border: 3px solid var(--pc); box-shadow: 0 0 0 3px #0a1222, 0 0 0 4px var(--pc), 0 0 18px color-mix(in srgb, var(--pc) 45%, transparent); transition: transform .15s; }
+#batalha #montar.estilo-jogo #ranking .pd-av img { border-radius: 0; }
+#batalha #montar.estilo-jogo #ranking .pd-nome { font-family: var(--titulo); letter-spacing: .5px; }
+#batalha #montar.estilo-jogo #ranking .pd .titulo-r { display: inline-block; padding: 1px 8px; border: 1px solid rgba(253,172,47,.45); border-radius: 0; }
+#batalha #montar.estilo-jogo #ranking .pd .titulo-r.boss { border-color: rgba(255,90,100,.55); }
+#batalha #montar.estilo-jogo #ranking > h3 { flex-wrap: wrap; row-gap: 2px; }
+#batalha #montar.estilo-jogo #ranking .pd-pts { font-family: var(--titulo); color: var(--pc); text-shadow: 0 2px 0 #000; }
+#batalha #montar.estilo-jogo #ranking .pd-base { border-radius: 0; font-family: var(--titulo); color: #081B40; text-shadow: 0 1px 0 rgba(255,255,255,.4);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 100%, #fff 25%), var(--pc) 45%, color-mix(in srgb, var(--pc) 70%, #000)); border: 2px solid color-mix(in srgb, var(--pc) 60%, #fff);
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%, 0 10px); box-shadow: inset 0 -6px 0 rgba(0,0,0,.2); }
+#batalha #montar.estilo-jogo #ranking .pd-coroa svg { filter: drop-shadow(0 0 8px rgba(253,172,47,.8)); }
+#batalha #montar.estilo-jogo #ranking .rk-cab { font-family: var(--titulo); letter-spacing: 1.5px; color: #FDAC2F; border-bottom: 1px solid rgba(253,172,47,.25); background: none; }
+#batalha #montar.estilo-jogo #ranking .rk-linha:not(.rk-cab) { border-radius: 2px; background: linear-gradient(90deg, #121d35, #0d1628); border: 1px solid rgba(255,255,255,.07); border-left: 3px solid rgba(255,255,255,.18); clip-path: var(--corte-p); }
+#batalha #montar.estilo-jogo #ranking .rk-linha:not(.rk-cab):hover { border-color: rgba(253,172,47,.5); filter: none; background: linear-gradient(90deg, #17264a, #0f1a30); }
+#batalha #montar.estilo-jogo #ranking .rk-linha.top1 { border-left-color: #FDAC2F; }
+#batalha #montar.estilo-jogo #ranking .rk-linha.top2 { border-left-color: #c9d4e2; }
+#batalha #montar.estilo-jogo #ranking .rk-linha.top3 { border-left-color: #d8894a; }
+#batalha #montar.estilo-jogo #ranking .rk-linha.eu { border-color: rgba(127,208,255,.5); border-left-color: #2a8cff; background: linear-gradient(90deg, rgba(42,140,255,.2), #0d1628 60%); box-shadow: none; }
+#batalha #montar.estilo-jogo #ranking .rk-pos { border-radius: 0; font-family: var(--titulo); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: #0a1222; border: 0; }
+#batalha #montar.estilo-jogo #ranking .rk-linha .foto, #batalha #montar.estilo-jogo #ranking .rk-linha .sem-foto { border-radius: 0; border: 1px solid rgba(255,255,255,.2); }
+#batalha #montar.estilo-jogo #ranking .nome-r { font-family: var(--titulo); letter-spacing: .3px; }
+#batalha #montar.estilo-jogo #ranking .rk-linha .pts { font-family: var(--titulo); color: #FDAC2F; }
 #batalha .acao .info { display: none; }
 #batalha .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
 #batalha #descricao.pisca { animation: piscaDesc .5s; }
@@ -2710,7 +2748,7 @@ function atualizarBarra() {
 }
 montarAbasPx();
 document.getElementById("montar").classList.add("estilo-jogo");   // parte 2: páginas em painéis
-document.querySelector(".jogo-main").classList.add("ej");           // aba Batalhas (ordem de batalha e arena) no estilo de jogo
+document.getElementById("montar").parentElement.classList.add("ej");   // <main> no teste, .jogo-main no site:           // aba Batalhas (ordem de batalha e arena) no estilo de jogo
 document.getElementById("cbNovidades").onclick = () => { localStorage.removeItem("santoryu-novidades-" + NOVIDADE.data); avisoNovidades(); };
 // botão de som da barra: liga/desliga música e efeitos de uma vez (o volume fino continua no painel da arena)
 document.getElementById("cbSom").onclick = () => {
@@ -5532,7 +5570,7 @@ function desenhaDominio(g, C, t, r) {
   g.drawImage(D.cache, 0, 0);
   cena.animar(g, C, t / 1000, r, D);
   g.restore();
-  if (R < max) { g.strokeStyle = cena.borda || "#ffffff"; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, R, 0, Math.PI * 2); g.stroke(); }
+  if (R < max) { g.strokeStyle = cena.borda || "#ffffff"; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, Math.max(0, R), 0, Math.PI * 2); g.stroke(); }
 }
 const CENAS_DOMINIO = {
   // DIMENSÃO ESPELHADA (Doutor Estranho): a cidade dobrada em cima e embaixo, como um caleidoscópio
