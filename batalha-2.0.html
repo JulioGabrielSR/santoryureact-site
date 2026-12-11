@@ -736,6 +736,44 @@
 #batalha #abasBatalha.abas-px button { min-width: 66px; font-size: 10px; padding: 6px 4px 11px; }
 #batalha #abasBatalha.abas-px button svg { width: 28px; height: 28px; }
 }
+#batalha #montar.estilo-jogo .painel-jogo, #batalha #montar.estilo-jogo #decksTopo, #batalha #montar.estilo-jogo #defTopo {
+    position: relative; background: linear-gradient(180deg, #0f1a30, #0a1222); border: 1px solid rgba(253,172,47,.22); border-radius: 3px;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 40px rgba(0,0,0,.35); padding: 22px 24px; }
+#batalha #montar.estilo-jogo .painel-jogo::before, #batalha #montar.estilo-jogo .painel-jogo::after { content: ""; display: block; position: absolute; width: 16px; height: 16px; pointer-events: none; border: 0; z-index: 3;
+    background: linear-gradient(45deg, transparent calc(50% - 1px), #FDAC2F calc(50% - 1px), #FDAC2F calc(50% + 1px), transparent calc(50% + 1px)); }
+#batalha #montar.estilo-jogo .painel-jogo::before { top: 0; right: 0; left: auto; bottom: auto; }
+#batalha #montar.estilo-jogo .painel-jogo::after { bottom: 0; left: 0; top: auto; right: auto; }
+#batalha #montar.estilo-jogo #decksTopo { padding: 8px 14px; }
+#batalha #montar.estilo-jogo .painel-jogo > .cab { border-bottom: 1px solid rgba(253,172,47,.16); padding-bottom: 12px; margin-bottom: 16px; }
+#batalha #montar.estilo-jogo .painel-jogo > .cab h2 { text-transform: uppercase; letter-spacing: 1.5px; font-size: 19px; color: #fff; }
+#batalha #montar.estilo-jogo .painel-jogo > .cab h2 .ic, #batalha #montar.estilo-jogo .painel-jogo > .cab h2 > i { color: #FDAC2F; }
+#batalha #montar.estilo-jogo .btn, #batalha #montar.estilo-jogo #filtros button, #batalha #montar.estilo-jogo .deck-salvo {
+    border-radius: 3px; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+#batalha #montar.estilo-jogo #filtros button.on { box-shadow: inset 0 -2px 0 #FDAC2F; }
+#batalha #montar.estilo-jogo #painel { border-radius: 3px; background: linear-gradient(180deg, #0f1a30, #0a1222); border: 1px solid color-mix(in srgb, var(--cor, #FDAC2F) 55%, transparent);
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); box-shadow: inset 0 0 50px rgba(0,0,0,.4); }
+#batalha #montar.estilo-jogo #painel .arte { position: relative; }
+#batalha #montar.estilo-jogo #painel .arte::after { content: ""; position: absolute; inset: 8px; pointer-events: none; z-index: 1;
+    border: 2px solid color-mix(in srgb, var(--cor, #FDAC2F) 80%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--cor, #FDAC2F) 40%, transparent), inset 0 0 18px rgba(0,0,0,.5); }
+#batalha #montar.estilo-jogo #painel .arte .fechar, #batalha #montar.estilo-jogo #painel .arte .titulo { z-index: 2; }
+#batalha #montar.estilo-jogo #painel .arte h3 { text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 3px 0 #000, 0 0 16px rgba(0,0,0,.8); }
+#batalha .ficha-num { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+#batalha .ficha-num .fn { background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.08); border-radius: 3px; padding: 8px 10px;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+#batalha .ficha-num .fn span { display: flex; align-items: center; gap: 5px; font-size: 10px; letter-spacing: 1.5px; color: #9aa6b8; }
+#batalha .ficha-num .fn span svg { width: 14px; height: 14px; }
+#batalha .ficha-num .fn b { display: block; font-family: var(--titulo); font-size: 26px; line-height: 1.1; color: #FDAC2F; text-shadow: 0 2px 0 #000; }
+#batalha .ficha-num .fn.nivel b { color: #7fd0ff; }
+#batalha .ficha-num .fn b small { font-size: 13px; color: #9aa6b8; }
+#batalha .ficha-num .fn-barra { height: 5px; margin-top: 4px; background: rgba(255,255,255,.08); }
+#batalha .ficha-num .fn-barra i { display: block; height: 100%; background: repeating-linear-gradient(90deg, #7fd0ff 0 calc(10% - 2px), transparent calc(10% - 2px) 10%); }
+#batalha #montar.estilo-jogo #painel .hab-box { border-radius: 3px; border-left: 3px solid var(--c); background: rgba(0,0,0,.25); }
+#batalha #montar.estilo-jogo #painel .stat .b { border-radius: 0; height: 6px; }
+#batalha #montar.estilo-jogo #painel .stat .b i { border-radius: 0; }
+@media (max-width: 600px) {
+#batalha #montar.estilo-jogo .painel-jogo { padding: 16px 14px; }
+}
 #batalha .acao .info { display: none; }
 #batalha .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
 #batalha #descricao.pisca { animation: piscaDesc .5s; }
@@ -2378,6 +2416,10 @@ const ICONES_PX = {
     ".....aa.....", ".....aa.....", "....aaaa....", "...cccccc...", "...cccccc..."]],
   passe: [{ a: "#7a4ad0", b: "#c9a0ff", c: "#f4f0e8", e: "#FDAC2F" }, [
     ".aaaaaaaaaa.", "abbbbbcbbbba", "abbebbbbbbba", ".beeebcbbbb.", ".bbebbbbbbb.", "abbbbbcbbbba", "abbbbbbbbbba", ".aaaaaaaaaa."]],
+  raio: [{ a: "#FDAC2F", b: "#ffe88a" }, [
+    "....aaa", "...aba.", "..aba..", ".abaaaa", "aaaaba.", "...aba.", "..aba..", "..aa...", ".a....."]],
+  estrela: [{ a: "#7fd0ff", b: "#ffffff" }, [
+    "....a....", "....a....", "...aba...", "aaaabaaaa", ".aabbbaa.", "..aabaa..", "..aa.aa..", ".aa...aa.", ".a.....a."]],
   ryu: [{ a: "#a8701a", b: "#FDAC2F", e: "#ffe88a", c: "#7a4a10", d: "#c98a1e" }, [   // RYU: a moeda do jogo
     "...aaaaa...", "..aeebbba..", ".aebcccbbba", ".aebcbbcbba", ".abbcbbcbba", ".abbcccbbda", ".abbcbcbbda",
     ".abbcbbcbda", ".abbbbbbdda", "..abbbdda..", "...aaaaa..."]],
@@ -2422,6 +2464,7 @@ function atualizarBarra() {
   if (EU.foto && av.dataset.foto !== EU.foto) { av.dataset.foto = EU.foto; av.innerHTML = ""; av.style.backgroundImage = `url("${EU.foto}")`; }
 }
 montarAbasPx();
+document.getElementById("montar").classList.add("estilo-jogo");   // parte 2: páginas em painéis
 document.getElementById("cbNovidades").onclick = () => { localStorage.removeItem("santoryu-novidades-" + NOVIDADE.data); avisoNovidades(); };
 // botão de som da barra: liga/desliga música e efeitos de uma vez (o volume fino continua no painel da arena)
 document.getElementById("cbSom").onclick = () => {
@@ -3201,6 +3244,8 @@ function abrirPainel(id, abrirNoCelular = true) {
     <div class="arte"><img src="${fotoCarta(c)}" alt=""><button class="fechar" data-fechar>✕</button>
       <div class="titulo"><span class="tag-rar">${NOME_RAR[c.rar]}</span> <span class="tag-rar" style="background:#fff">Nv ${nv}</span><h3>${c.nome}</h3></div></div>
     <div class="corpo">
+      <div class="ficha-num"><div class="fn poder"><span>${iconePx("raio")}PODER</span><b>${poderCarta(id)}</b></div>
+        <div class="fn nivel"><span>${iconePx("estrela")}NÍVEL</span><b>${nv}<small>/10</small></b><div class="fn-barra"><i style="width:${nv * 10}%"></i></div></div></div>
       <div class="desc">${c.desc}</div>
       <div class="stats">
         ${barra("ATQ", Math.round(c.atq * m), 115, "linear-gradient(90deg,#ff6b4a,#ffb04a)")}
