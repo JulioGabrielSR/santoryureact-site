@@ -2033,7 +2033,7 @@ const CARTAS_T1 = [
 ];
 
 /* =========================================================
-   TEMPORADA 2: MARVEL (16 de 30 prontos: 3 lendários + 5 épicos + 8 raros)
+   TEMPORADA 2: MARVEL (16 de 30 prontos: 3 lendários + 5 épicos + 8 raros) + a Especial (Galactus)
    Fotos em site/personagens/marvel/ (wiki da Marvel/Fandom, 460x690). Sem foto, a carta usa o boneco (fotoCarta).
    passivaDe = usa a mesma regra de passiva de uma carta da T1 (o texto é o da Marvel).
    ========================================================= */
@@ -2121,6 +2121,12 @@ const CARTAS_T2 = [
     passiva: { nome: "Vírus", txt: "Cada golpe e técnica envenena o inimigo por 2 turnos." },
     tecnica: { nome: "Exército de Drones", txt: "3 drones atacam: 3 golpes de 45% de dano.", cd: 2, fx: { dano: .45, golpes: 3 } },
     ultimate: { nome: "Extinção", txt: "160% de dano e 25% do dano em TODAS as cartas do banco inimigo.", fx: { dano: 1.6, banco: .25 } } },
+  // ---------- ESPECIAL ----------
+  { id: "galactus", nome: "Galactus", img: "marvel/galactus.jpg?v=2", rar: "especial", atq: 92, def: 44, vida: 450, vel: 70,
+    desc: "O Devorador de Mundos. Uma força da natureza cósmica que vaga pelo universo consumindo planetas inteiros.",
+    passiva: { nome: "Devorador de Mundos", txt: "Cada carta inimiga que cai enquanto ele está na arena alimenta o Galactus: recupera 15% da vida e ganha +10% de ataque (até o fim da luta)." },
+    tecnica: { nome: "Poder Cósmico", txt: "Um raio do Poder Cósmico: 120% de dano e absorve 30% do dano como vida.", cd: 2, fx: { dano: 1.2, roubo: .3 } },
+    ultimate: { nome: "Devorar o Planeta", txt: "180% de dano e 25% do dano em TODAS as cartas do banco inimigo.", fx: { dano: 1.8, banco: .25 } } },
 ];
 // só lutam as cartas da temporada atual
 const CARTAS = TEMPORADA_ATUAL === 2 ? CARTAS_T2 : CARTAS_T1;
@@ -2147,6 +2153,7 @@ const COMBOS_T1 = [
   { nome: "Desastres",        ids: ["jogo", "hanami", "mahito"], min: 3, txt: "+12% de ataque",              bonus: { atq: .12 } }
 ];
 const COMBOS_T2 = [
+  { nome: "Ameaças Cósmicas",     ids: ["galactus", "thanos", "ultron"],              min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Criador e Criação",    ids: ["homem-de-ferro", "ultron", "visao"],          min: 2, txt: "+10% de velocidade", bonus: { vel: .10 } },
   { nome: "Deadpool & Wolverine", ids: ["deadpool", "wolverine"],                      min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
   { nome: "Elas no Comando",      ids: ["viuva-negra", "capita-marvel", "feiticeira-escarlate"], min: 2, txt: "+10% de defesa", bonus: { def: .10 } },
@@ -3205,6 +3212,13 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (f.imortal) { f.hp = 1; passo({ t: "hab", lado: f.lado, hab: "Imortal!", txt: `${nome(f)} não cai: está IMORTAL!` }); return false; }
     f.hp = 0; f.vivo = false;
     passo({ t: "cai", lado: f.lado, txt: `<b>${nome(f)}</b> caiu!` });
+    // Galactus (2.0): Devorador de Mundos — cada carta inimiga que cai o alimenta
+    const gal = ativo[f.lado === "A" ? "B" : "A"];
+    if (gal && gal.vivo && temP(gal, "galactus")) {
+      gal.mods.push({ s: "atq", v: 1.1, t: 99 });   // t >= 50 = até o fim da luta
+      passo({ t: "hab", lado: gal.lado, hab: "Devorador de Mundos", txt: `${nome(gal)} devora a energia de ${nome(f)}: +10% de ataque!` });
+      curar(gal, gal.max * .15, `${nome(gal)} se alimenta e recupera vida.`);
+    }
     if (J.dominio && J.dominio.dono === f) fechaDominio();
     return true;
   }
@@ -4822,6 +4836,37 @@ const ULTRON = { id: "ultron", nome: "ULTRON", parado: "baixo", largo: 1,
     d.linha(19, 31, 22, 46, .4, e, true); d.linha(31, 31, 28, 46, .4, e, true); d.ret(18, 41, 14, .5, e, true);
   },
   extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x + 3, y, 2.2, 2.2, "#ff3a2a"); d.px(x + 3, y, "#ffd0c0", true); } } };
+// GALACTUS (Especial): o maior boneco do jogo. Capacete roxo com as abas azuis, rosto pálido, armadura roxa e azul
+const GALACTUS = { id: "galactus", nome: "GALACTUS", parado: "baixo", largo: 3, tamanho: 1.6,
+  pele: "#e6dccb", olho: "#9ff6ff", roupa: "#6a3aa0", calca: "#5a2e8c", sapato: "#3a5ad0", manga: "#6a3aa0", mao: "#3a5ad0",
+  cabeca(d) {
+    const cap = "#5e2f96", capE = tom(cap, -45), azul = "#4a86ff", azulC = "#b0d0ff", p = this.pele;
+    d.poli([[11, 15], [20, 16], [18, 1], [10, 0]], azul); d.linha(12, 2, 16.5, 14, .6, azulC, true);   // aba de trás (grande)
+    d.elip(24, 16, 9.5, 10.5, cap);                                                       // capacete
+    d.poli([[25, 14], [33, 14], [35, 19], [34.5, 25], [30.5, 29], [25, 29]], p);           // rosto
+    d.poli([[24, 7], [33, 10], [34.5, 15], [25, 15.5]], cap);                              // a frente do capacete (o "M" da testa)
+    d.poli([[27, 15.5], [29, 12.5], [31, 15.5]], capE, true);
+    d.ret(27, 18, 8, 3, "#2a1d3c", true);                                                  // sombra dos olhos
+    d.ret(30, 19, 3, 1, "#9ff6ff", true); d.px(32, 19, "#ffffff", true);                   // olho brilhando
+    d.linha(26, 22, 25.5, 28, .5, tom(p, -40), true);                                      // queixo duro
+    d.ret(29, 25.5, 4, .7, "#7a6a6a", true);                                               // boca
+    d.poli([[28, 12], [33, 13], [38, 1], [32, 0]], azul); d.linha(33, 2, 32.5, 12, .6, azulC, true);   // aba da frente (grande)
+    d.linha(17, 12, 22, 27, .5, capE, true); d.linha(15.5, 18, 24, 28, .4, capE, true);   // placas do capacete
+  },
+  veste(d) {
+    const azul = "#3a5ad0", azulC = "#7a9aff", e = tom(this.roupa, -40);
+    d.poli([[12, 29], [24, 28], [23, 36], [11, 35]], azul); d.ret(13, 29, 9, 1, azulC, true);   // ombreira
+    d.poli([[18, 31], [33, 31], [32, 41], [19, 41]], azul);                               // peitoral azul
+    d.poli([[25.5, 32.5], [29, 36], [25.5, 39.5], [22, 36]], "#a070e0"); d.px(25.5, 36, "#f0e0ff", true);   // emblema
+    d.ret(14, 41, 22, 3, azul); d.ret(23.5, 41, 3, 3, azulC, true);                       // cinto
+    d.linha(20, 44, 21, 52, .4, e, true); d.linha(30, 44, 29, 52, .4, e, true);
+  },
+  extra(d, pose) {                                                                       // a mão carregada de Poder Cósmico
+    if (!PODER(pose)) return;
+    const [x, y] = maoFrente(pose);
+    d.elip(x + 3, y, 2.6, 2.6, "#9ff6ff"); d.px(x + 3, y, "#ffffff", true);
+  } };
+Object.assign(BONECOS, { galactus: GALACTUS });
 Object.assign(BONECOS, { hulk: HULK, "viuva-negra": VIUVA, "pantera-negra": PANTERA, "capita-marvel": CAPITA, wolverine: WOLVERINE, deadpool: DEADPOOL, visao: VISAO, ultron: ULTRON });
 // SKIN (teste): Gojo de praia: óculos escuros, camisa havaiana, bermuda e chinelo
 const GOJO_PRAIA = { ...GOJO_OCULOS, id: "gojo-praia", parado: "baixo",
@@ -6698,6 +6743,20 @@ Object.assign(FX_PERSONAGEM, {
       novoFx(24, (g, k) => { g.globalAlpha = .5 * Math.sin(k * Math.PI); bola(g, a.x, a.y, 14, "#2a6a3a"); g.globalAlpha = 1; });   // fica sólido
       depois(300, () => { voa(a, b, { dur: 8, desenho: (g, x, y) => { bola(g, x, y, 5, "#b8303a"); bola(g, x, y, 2, "#ffd040"); } }); });
       depois(400, () => { explosao(b, ["#ffd040", "#b8303a", "#ffffff"], 20); textoFx(b.x, b.topo, "DIAMANTE!", "#ffd040", 36); });
+    } },
+  galactus: { cor: "#9ff6ff",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#9ff6ff", "#a070e0"], 16); fagulhas(b.x, b.y, ["#9ff6ff", "#a070e0"], 10, 1.8); },
+    tecnica(a, b) { aura(a, "#9ff6ff", 26); depois(250, () => feixe({ x: a.x + 8, y: a.y - 8 }, b, "#9ff6ff", 7, 24)); return 300; },
+    tecImpacto(a, b) { explosao(b, ["#ffffff", "#9ff6ff", "#a070e0"], 16); fagulhas(b.x, b.y, ["#9ff6ff", "#ffffff"], 12, 2); },
+    ult(a, b) {
+      flashTela("rgba(120,80,255,.55)", 22);
+      novoFx(70, (g, k, W, H) => {                                                     // um planeta cai do céu em cima do rival
+        const y = -40 + (b.y + 40) * Math.min(1, k * 1.6), r = 26;
+        if (k < .62) { g.fillStyle = "#3a6ad0"; g.beginPath(); g.arc(b.x, y, r, 0, Math.PI * 2); g.fill();
+          g.fillStyle = "#4fa24a"; g.beginPath(); g.arc(b.x - 8, y - 6, 9, 0, Math.PI * 2); g.arc(b.x + 10, y + 8, 7, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "#9ff6ff"; g.lineWidth = 2; g.beginPath(); g.arc(b.x, y, r + 3, 0, Math.PI * 2); g.stroke(); }
+      });
+      depois(700, () => { explosao(b, ["#ffffff", "#9ff6ff", "#a070e0", "#4fa24a"], 30, 34); fagulhas(b.x, b.y, ["#9ff6ff", "#a070e0", "#ffffff"], 30, 3); textoFx(b.x, b.topo, "DEVORADO", "#9ff6ff", 44); });
     } },
   ultron: { cor: "#ff3a2a",
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ff3a2a", "#9aa0ae"], 12); },
