@@ -6737,6 +6737,26 @@ const SOM = (() => {
   const CFG = Object.assign({ musica: true, efeitos: true, volMus: 70, volEf: 80 }, JSON.parse(localStorage.getItem("batalhaSomCfg") || "{}"));
   let musVol = null, efGanho = null;
   const VOL_MUSICA = 0.22, VOL_EFEITOS = 0.5;
+  // MÚSICAS DE BATALHA (2.0): "Shadow Duel" em 2 versões. Cada luta sorteia uma e ela fica em loop.
+  // Se o arquivo não carregar, toca a musiquinha feita no código (a antiga) no lugar.
+  const PASTA_MUSICAS = "musicas/";   // na página do site o gerador troca para "musicas/"
+  const MUSICAS = ["shadow-duel-1.mp3", "shadow-duel-2.mp3"];
+  const VOL_FAIXA = 0.6;                      // volume das músicas de arquivo (antes do volume do jogador)
+  let faixa = null, faixaFonte = null, ultimaFaixa = -1, usandoFaixa = false;
+  function tocarFaixa() {
+    try {
+      if (!faixa) {
+        faixa = new Audio(); faixa.loop = true; faixa.preload = "auto";
+        faixaFonte = ctx.createMediaElementSource(faixa); faixaFonte.connect(musGanho);   // passa pelo mesmo volume/fade da música
+      }
+      let k = Math.floor(Math.random() * MUSICAS.length);
+      if (MUSICAS.length > 1 && k === ultimaFaixa) k = (k + 1) % MUSICAS.length;     // não repete a mesma da luta anterior
+      ultimaFaixa = k;
+      faixa.src = PASTA_MUSICAS + MUSICAS[k]; faixa.currentTime = 0;
+      const p = faixa.play(); if (p) p.catch(() => {});
+      return true;
+    } catch (e) { return false; }
+  }
 
   function iniciar() {
     if (ctx) { if (ctx.state === "suspended") ctx.resume(); return true; }
@@ -6898,8 +6918,19 @@ const SOM = (() => {
     const agora = ctx.currentTime;
     musGanho.gain.cancelScheduledValues(agora); musGanho.gain.setValueAtTime(musGanho.gain.value, agora);
     if (tocar) {
-      if (!timer) { passo = 0; compasso = 0; proxNota = agora + .1; timer = setInterval(agendar, 50); }
-      musGanho.gain.linearRampToValueAtTime(VOL_MUSICA, agora + .6);
+      if (!usandoFaixa && !timer) {
+        usandoFaixa = tocarFaixa();
+        if (usandoFaixa) {
+          faixa.onerror = () => {   // arquivo não carregou: volta para a musiquinha do código
+            usandoFaixa = false; if (!timer) { passo = 0; compasso = 0; proxNota = ctx.currentTime + .1; timer = setInterval(agendar, 50); }
+            musGanho.gain.setValueAtTime(VOL_MUSICA, ctx.currentTime);
+          };
+        } else { passo = 0; compasso = 0; proxNota = agora + .1; timer = setInterval(agendar, 50); }
+      }
+      musGanho.gain.linearRampToValueAtTime(usandoFaixa ? VOL_FAIXA : VOL_MUSICA, agora + (usandoFaixa ? 1.2 : .6));
+    } else if (usandoFaixa) {
+      musGanho.gain.linearRampToValueAtTime(0, agora + 1);   // some devagar e para
+      usandoFaixa = false; const f = faixa; setTimeout(() => { if (!usandoFaixa) f.pause(); }, 1100);
     } else if (timer) {
       musGanho.gain.linearRampToValueAtTime(0, agora + .5);
       const t = timer; timer = null; setTimeout(() => clearInterval(t), 600);
