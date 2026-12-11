@@ -2055,11 +2055,11 @@ const CARTAS_T2 = [
     tecnica: { nome: "Rajada do Caos", txt: "100% de dano e o inimigo queima por 3 turnos.", cd: 2, fx: { dano: 1.0, queima: 3 } },
     ultimate: { nome: "Hex de Westview", txt: "Expansão de Domínio: 130% de dano. A realidade fica distorcida por 3 turnos: os ataques dela não podem ser desviados e, no fim de cada turno, o feitiço acerta o rival (35% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .35, energia: 20, msg: "A realidade distorcida" } } } },
   // ---------- ÉPICOS ----------
-  { id: "homem-de-ferro", nome: "Homem de Ferro", img: "marvel/homem-de-ferro.jpg?v=2", rar: "epico", atq: 82, def: 42, vida: 395, vel: 86, passivaDe: "mechamaru",
+  { id: "homem-de-ferro", nome: "Homem de Ferro", img: "marvel/homem-de-ferro.jpg?v=2", rar: "epico", atq: 80, def: 41, vida: 385, vel: 85, passivaDe: "mechamaru",   // balanço 11/12: era 82/42/395/86 e ult 200% (ganhava 71% das lutas; boa parte pelos 4 combos dele)
     desc: "Tony Stark. Gênio, bilionário e dono da armadura mais avançada do mundo.",
     passiva: { nome: "Armadura Mark", txt: "Entra na luta com um escudo de 25% da vida." },
     tecnica: { nome: "Raio Repulsor", txt: "120% de dano que não pode ser desviado.", cd: 2, fx: { dano: 1.2, garantido: true } },
-    ultimate: { nome: "Unirraio", txt: "O reator do peito dispara: 200% de dano ignorando TODA a defesa.", fx: { dano: 2.0, ignoraDef: true } } },
+    ultimate: { nome: "Unirraio", txt: "O reator do peito dispara: 180% de dano ignorando TODA a defesa.", fx: { dano: 1.8, ignoraDef: true } } },
   { id: "capitao-america", nome: "Capitão América", img: "marvel/capitao-america.jpg?v=2", rar: "epico", atq: 78, def: 46, vida: 420, vel: 82, passivaDe: "kusakabe",
     desc: "Steve Rogers. O supersoldado que nunca desiste, com o escudo de vibranium.",
     passiva: { nome: "Escudo de Vibranium", txt: "O primeiro golpe de cada inimigo nele causa só metade do dano." },
@@ -2154,14 +2154,14 @@ const COMBOS_T1 = [
 ];
 const COMBOS_T2 = [
   { nome: "Ameaças Cósmicas",     ids: ["galactus", "thanos", "ultron"],              min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
-  { nome: "Criador e Criação",    ids: ["homem-de-ferro", "ultron", "visao"],          min: 2, txt: "+10% de velocidade", bonus: { vel: .10 } },
+  { nome: "Criador e Criação",    ids: ["homem-de-ferro", "ultron", "visao"],          min: 2, txt: "+5% de velocidade",  bonus: { vel: .05 } },
   { nome: "Deadpool & Wolverine", ids: ["deadpool", "wolverine"],                      min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
   { nome: "Elas no Comando",      ids: ["viuva-negra", "capita-marvel", "feiticeira-escarlate"], min: 2, txt: "+10% de defesa", bonus: { def: .10 } },
   { nome: "Irmãos de Asgard",     ids: ["thor", "loki"],                               min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Mestres da Magia",     ids: ["feiticeira-escarlate", "doutor-estranho"],    min: 2, txt: "+10% de defesa",     bonus: { def: .10 } },
-  { nome: "Pai e Filho",          ids: ["homem-de-ferro", "homem-aranha"],             min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
+  { nome: "Pai e Filho",          ids: ["homem-de-ferro", "homem-aranha"],             min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
   { nome: "Vingadores Originais", ids: ["homem-de-ferro", "capitao-america", "thor", "hulk", "viuva-negra"], min: 3, txt: "+10% de ataque", bonus: { atq: .10 } },
-  { nome: "Guerra Civil",         ids: ["homem-de-ferro", "capitao-america"],         min: 2, txt: "+10% de velocidade", bonus: { vel: .10 } },
+  { nome: "Guerra Civil",         ids: ["homem-de-ferro", "capitao-america"],         min: 2, txt: "+5% de velocidade",  bonus: { vel: .05 } },   // balanço 11/12: os combos do Homem de Ferro ficaram mais leves
 ];
 const COMBOS = TEMPORADA_ATUAL === 2 ? COMBOS_T2 : COMBOS_T1;
 /* =========================================================
