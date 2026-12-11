@@ -1608,7 +1608,7 @@ const CARTAS_T1 = [
 ];
 
 /* =========================================================
-   TEMPORADA 2: MARVEL (parte 1 de 30: os 3 lendários + 3 épicos)
+   TEMPORADA 2: MARVEL (8 de 30 prontos: 3 lendários + 5 épicos)
    Fotos em site/personagens/marvel/ (wiki da Marvel/Fandom, 460x690). Sem foto, a carta usa o boneco (fotoCarta).
    passivaDe = usa a mesma regra de passiva de uma carta da T1 (o texto é o da Marvel).
    ========================================================= */
@@ -1645,6 +1645,16 @@ const CARTAS_T2 = [
     passiva: { nome: "Sentido Aranha", txt: "17% de chance de desviar de golpes e técnicas." },
     tecnica: { nome: "Teia Grudenta", txt: "70% de dano e 60% de chance de deixar o inimigo preso (atordoado).", cd: 3, fx: { dano: .7, atordoa: .6 } },
     ultimate: { nome: "Chute Balançado", txt: "Pega impulso na teia: 3 golpes de 70% de dano.", fx: { dano: .7, golpes: 3 } } },
+  { id: "loki", nome: "Loki", rar: "epico", atq: 81, def: 37, vida: 390, vel: 92, passivaDe: "kenjaku",
+    desc: "O Deus da Trapaça. Irmão do Thor, mestre das ilusões e de trocar de lado.",
+    passiva: { nome: "Trapaceiro", txt: "Ao entrar na luta, copia a passiva do inimigo que está na frente." },
+    tecnica: { nome: "Ilusão", txt: "Cria cópias de si mesmo: 80% de dano e desvia do próximo ataque.", cd: 3, fx: { dano: .8, esquiva: true, msgEsquiva: "some numa ilusão" } },
+    ultimate: { nome: "Glorioso Propósito", txt: "O cetro brilha: 170% de dano e o inimigo perde 25% de ataque por 3 turnos.", fx: { dano: 1.7, debuffAtq: .25 } } },
+  { id: "doutor-estranho", nome: "Doutor Estranho", rar: "epico", atq: 79, def: 42, vida: 405, vel: 84, passivaDe: "yuta",
+    desc: "Stephen Strange, o Mago Supremo. Protege a Terra das ameaças místicas.",
+    passiva: { nome: "Olho de Agamotto", txt: "Na 1ª vez que cair, volta o tempo e levanta com 20% da vida." },
+    tecnica: { nome: "Escudo Mandala", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
+    ultimate: { nome: "Dimensão Espelhada", txt: "Expansão de Domínio: 130% de dano. O rival fica preso na Dimensão Espelhada por 3 turnos: os ataques do Estranho não podem ser desviados e, no fim de cada turno, o mundo se dobra sobre o rival (30% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .3, energia: 20, msg: "A Dimensão Espelhada" } } } },
 ];
 // só lutam as cartas da temporada atual
 const CARTAS = TEMPORADA_ATUAL === 2 ? CARTAS_T2 : CARTAS_T1;
@@ -1671,6 +1681,8 @@ const COMBOS_T1 = [
   { nome: "Desastres",        ids: ["jogo", "hanami", "mahito"], min: 3, txt: "+12% de ataque",              bonus: { atq: .12 } }
 ];
 const COMBOS_T2 = [
+  { nome: "Irmãos de Asgard",     ids: ["thor", "loki"],                               min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
+  { nome: "Mestres da Magia",     ids: ["feiticeira-escarlate", "doutor-estranho"],    min: 2, txt: "+10% de defesa",     bonus: { def: .10 } },
   { nome: "Pai e Filho",          ids: ["homem-de-ferro", "homem-aranha"],             min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
   { nome: "Vingadores Originais", ids: ["homem-de-ferro", "capitao-america", "thor"], min: 3, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Guerra Civil",         ids: ["homem-de-ferro", "capitao-america"],         min: 2, txt: "+10% de velocidade", bonus: { vel: .10 } },
@@ -2320,7 +2332,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     const primeira = !f.jaEntrou; f.jaEntrou = true;   // presente do Yuji, escudo do Mechamaru e maldição do Geto: só na 1ª vez que entra
     const ini = ativo[outro(f.lado)];
     passo({ t: "entra", lado: f.lado, txt: `${f.lado === "A" ? "Você" : "O rival"} manda <b>${nome(f)}</b> (Nv ${f.nv})!` });
-    if (temP(f, "kenjaku") && ini && ini.vivo && ini.passiva !== "kenjaku" && PORID[ini.passiva]) { f.passiva = ini.passiva; passo({ t: "hab", lado: f.lado, hab: "Cérebro", txt: `Kenjaku copia a passiva de ${nome(ini)}: <b>${PORID[ini.passiva].passiva.nome}</b>!` }); }
+    if (temP(f, "kenjaku") && ini && ini.vivo && ini.passiva !== "kenjaku" && ini.c.passiva) { f.passiva = ini.passiva; passo({ t: "hab", lado: f.lado, hab: f.c.passiva.nome, txt: `${nome(f)} copia a passiva de ${nome(ini)}: <b>${ini.c.passiva.nome}</b>!` }); }
     if (temP(f, "miwa") && ini && ini.vivo) { ini.semPassiva = 2; passo({ t: "hab", lado: f.lado, hab: "Domínio Simples", txt: `Miwa desliga a passiva de ${nome(ini)} por 2 turnos!` }); }
     if (temP(f, "mechamaru") && primeira) { f.escudo = Math.round(f.max * .25 * f.F); passo({ t: "hab", lado: f.lado, hab: "Blindagem", txt: `${nome(f)} entra com um escudo de ${f.escudo}.` }); }
     if (temP(f, "yuji-natal") && primeira) presente(f, "Presente");
@@ -2404,7 +2416,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   // carta caiu?
   function checaQueda(f) {
     if (f.hp > 0 || !f.vivo) return false;
-    if (temP(f, "yuta") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); passo({ t: "hab", lado: f.lado, hab: "Rika!", txt: `${nome(f)} cai... e a <b>Rika</b> traz ele de volta!` }); return false; }
+    if (temP(f, "yuta") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); passo({ t: "hab", lado: f.lado, hab: TEMPORADA_ATUAL === 2 ? "Olho de Agamotto!" : "Rika!", txt: TEMPORADA_ATUAL === 2 ? `${nome(f)} cai... e o <b>Olho de Agamotto</b> volta o tempo!` : `${nome(f)} cai... e a <b>Rika</b> traz ele de volta!` }); return false; }
     if (temP(f, "panda") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); /* balanço 09/12: era 35% */ passo({ t: "hab", lado: f.lado, hab: "Três Núcleos", txt: `${nome(f)} troca de núcleo e levanta de novo!` }); return false; }
     if (f.mahoraga) {
       passo({ t: "hab", lado: f.lado, hab: "Derrotado!", txt: `O <b>Mahoraga</b> foi derrotado!` });
@@ -2490,7 +2502,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (fx.escudoTime) { vivos(f.lado).forEach(x => x.escudo += Math.round(x.max * fx.escudoTime)); passo({ t: "info", txt: `O time todo ganha um escudo!` }); }
     if (fx.buffAtq) { f.mods.push({ s: "atq", v: 1 + fx.buffAtq[0], t: fx.buffAtq[1] }); passo({ t: "info", txt: `${nome(f)} ganha +${Math.round(fx.buffAtq[0] * 100)}% de ataque.` }); }
     if (fx.buffDef) { f.mods.push({ s: "def", v: 1 + fx.buffDef[0], t: fx.buffDef[1] }); passo({ t: "info", txt: `${nome(f)} ganha +${Math.round(fx.buffDef[0] * 100)}% de defesa.` }); }
-    if (fx.esquiva) { f.esquiva = true; passo({ t: "info", txt: `${nome(f)} sobe na vassoura: vai desviar do próximo ataque.` }); }
+    if (fx.esquiva) { f.esquiva = true; passo({ t: "info", txt: `${nome(f)} ${fx.msgEsquiva || "sobe na vassoura"}: vai desviar do próximo ataque.` }); }
     if (fx.bloqueia) { df.semPassiva = fx.bloqueia; df.semTecnica = fx.bloqueia; passo({ t: "hab", lado: f.lado, hab: "Bloqueado!", txt: `${nome(df)} fica sem passiva e sem técnica por ${fx.bloqueia} turnos!` }); }
     if (fx.debuffAtq && fx.semDano) { df.mods.push({ s: "atq", v: 1 - fx.debuffAtq, t: 3 }); passo({ t: "info", txt: `${nome(df)} perde ${Math.round(fx.debuffAtq * 100)}% de ataque.` }); }
     if (fx.atordoa && fx.semDano) { if (chance(fx.atordoa)) { df.parado = 1; passo({ t: "hab", lado: f.lado, hab: "Atordoado!", txt: `${nome(df)} não consegue se mexer!` }); } else passo({ t: "info", txt: `${nome(df)} resiste!` }); }
@@ -3818,6 +3830,49 @@ const ARANHA = { id: "homem-aranha", nome: "PETER", parado: "baixo",
     if (PODER(pose)) { d.linha(x + 2, y, x + 8, y - 1, .4, "#f4f4f4"); d.linha(x + 4, y - 2, x + 7, y + 2, .4, "#f4f4f4"); d.px(x + 8, y - 1, "#ffffff", true); }   // teia saindo do pulso
   } };
 Object.assign(BONECOS, { "homem-aranha": ARANHA, thanos: THANOS, thor: THOR, "feiticeira-escarlate": WANDA, "homem-de-ferro": IRONMAN, "capitao-america": CAPITAO });
+
+// LOKI: cabelo preto comprido, capacete dourado de chifres, roupa verde e preta, capa verde e adaga
+const LOKI = { id: "loki", nome: "LOKI", parado: "baixo", olhos: "fino",
+  pele: "#f0d8c8", olho: "#3fa05a", cabeloCor: "#15151c", roupa: "#1f5a3a", calca: "#15151c", sapato: "#2a2a30", manga: "#1c1c24",
+  costas(d) { d.poli([[14, 30], [24, 30], [23, 56], [17, 58], [8, 55]], "#1a6a3e"); d.linha(12, 35, 10, 54, .5, "#0e3a22", true); },   // capa verde
+  cabelo(d) {
+    const c = this.cabeloCor, o = "#d4a63a";
+    cabeloBase(d, c, { nuca: 31, corte: 15, costeleta: false });
+    d.poli([[13, 16], [20, 12], [21, 31], [16, 33], [12, 25]], c);                        // cabelo até o ombro
+    d.poli([[17, 13], [33, 12], [34.5, 15], [17, 16]], o);                                // faixa do capacete
+    d.poli([[30, 12], [33, 12], [30, 4], [24, 0], [27, 5]], o); d.poli([[23, 12], [26, 12], [22, 5], [15, 2], [19, 7]], tom(o, -25));   // chifres
+    d.linha(31, 11, 27, 4, .4, "#fff0a0", true);
+  },
+  veste(d) {
+    d.poli([[19, 30], [31, 30], [29, 34], [21, 34]], "#d4a63a");                         // gola dourada
+    d.linha(23, 34, 23, 46, .6, "#15151c", true); d.linha(28, 34, 28, 46, .6, "#15151c", true);   // tiras pretas
+    d.ret(15, 43, 19, 2, "#d4a63a");
+  },
+  extra(d, pose) {
+    const [x, y] = maoFrente(pose);
+    if (PODER(pose)) { d.linha(x + 1, y - 1, x + 6, y - 5, .7, "#dfe7f0"); d.px(x + 6, y - 5, "#ffffff", true); d.elip(x + 2, y, 1.5, 1.5, "#4aff8a"); }   // adaga com brilho verde
+  } };
+// DOUTOR ESTRANHO: cabelo com as têmporas grisalhas, cavanhaque, túnica azul, Capa da Levitação vermelha e o Olho de Agamotto
+const ESTRANHO = { id: "doutor-estranho", nome: "STRANGE", parado: "baixo", olhos: "bravo",
+  pele: "#efcfb4", olho: "#4a8ad8", cabeloCor: "#2a221e", roupa: "#1e3a7a", calca: "#1a1a24", sapato: "#2a2020", manga: "#1e3a7a", mao: "#efcfb4",
+  costas(d) { d.poli([[13, 26], [24, 28], [24, 56], [18, 59], [7, 56]], "#b3212c"); d.linha(11, 33, 9, 54, .5, "#7a121a", true); d.linha(17, 33, 15, 57, .5, "#7a121a", true); },   // Capa da Levitação
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { nuca: 22, corte: 15, pontas: [[32, 13], [29, 14]] });
+    d.ret(20, 15, 2, 5, "#c8c8c8"); d.ret(14, 16, 2, 4, "#c8c8c8");                        // têmporas grisalhas
+    d.poli([[29, 25], [33, 25], [32.5, 28.5], [30, 29]], c); d.ret(30, 24, 4, 1, c, true);   // cavanhaque e bigode
+  },
+  veste(d) {
+    d.poli([[16, 22], [21, 23], [22, 31], [15, 31]], "#b3212c");                          // gola alta da capa
+    d.poli([[20, 30], [30, 30], [27, 46], [23, 46]], tom(this.roupa, 25));                // faixa da túnica
+    d.ret(14, 41, 20, 3, "#6a4a2a"); d.ret(16, 41, 1, 3, "#d4a63a", true);                 // cintos
+    d.elip(25, 34, 2, 2, "#d4a63a"); d.px(25, 34, "#4aff6a", true);                        // Olho de Agamotto
+  },
+  extra(d, pose) {
+    const [x, y] = maoFrente(pose);
+    if (PODER(pose)) { d.elip(x + 3, y, 3.4, 3.4, "#ffb03a"); d.elip(x + 3, y, 2, 2, "#2a1a08", true); d.px(x + 3, y - 3, "#fff0c0", true); d.px(x + 6, y, "#fff0c0", true); }   // mandala laranja
+  } };
+Object.assign(BONECOS, { loki: LOKI, "doutor-estranho": ESTRANHO });
 // SKIN (teste): Gojo de praia: óculos escuros, camisa havaiana, bermuda e chinelo
 const GOJO_PRAIA = { ...GOJO_OCULOS, id: "gojo-praia", parado: "baixo",
   roupa: "#27a7c9", calca: "#f08a2c", sapato: "#f4f4f4", mangaCurta: true, shorts: true, chinelo: true,
@@ -4567,6 +4622,34 @@ function desenhaDominio(g, C, t, r) {
   if (R < max) { g.strokeStyle = cena.borda || "#ffffff"; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, R, 0, Math.PI * 2); g.stroke(); }
 }
 const CENAS_DOMINIO = {
+  // DIMENSÃO ESPELHADA (Doutor Estranho): a cidade dobrada em cima e embaixo, como um caleidoscópio
+  "doutor-estranho": { borda: "#7fd0ff",
+    montar(W, H, CHAO, cx) {
+      const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+      const r = (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+      let sem = 47; const sorte = () => (sem = sem * 16807 % 2147483647) / 2147483647;
+      degrade(r, 0, 0, W, H, ["#1a0a3a", "#2a1a5a", "#123a5a", "#0a2a3a"]);
+      // prédios de cabeça para baixo (pendurados em cima) e normais (embaixo), cor de vidro
+      for (let x = 0; x < W; ) {
+        const w = 8 + Math.round(sorte() * 14), h1 = 14 + Math.round(sorte() * CHAO * .3), h2 = 10 + Math.round(sorte() * CHAO * .25);
+        const cor = sorte() < .5 ? "#2a4a7a" : "#3a2a6a";
+        r(x, 0, w, h1, cor); r(x, CHAO - h2, w, h2, tom(cor, -15));
+        for (let y = 3; y < h1 - 2; y += 4) for (let j = 2; j < w - 2; j += 3) if (sorte() < .6) r(x + j, y, 1, 2, "#7fd0ff");
+        for (let y = CHAO - h2 + 3; y < CHAO - 2; y += 4) for (let j = 2; j < w - 2; j += 3) if (sorte() < .6) r(x + j, y, 1, 2, "#ffb03a");
+        x += w + 1 + Math.round(sorte() * 3);
+      }
+      // linhas que "dobram" o mundo (raios a partir do centro)
+      for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8; for (let d = 20; d < W; d += 2) r(cx + Math.cos(an) * d, CHAO * .5 + Math.sin(an) * d * .6, 1, 1, i % 2 ? "rgba(127,208,255,.25)" : "rgba(255,176,58,.2)"); }
+      degrade(r, 0, CHAO, W, H, ["#0a2a3a", "#08182a", "#040810"]);
+      for (let x = 0; x < W; x += 6) r(x, CHAO, 3, 1, "#7fd0ff");
+      return c;
+    },
+    animar(g, C, s, r, D) {
+      // cacos de vidro girando em volta
+      const p = posLado(D.lado);
+      if (D.cinzas.length < 30) D.cinzas.push({ a: Math.random() * Math.PI * 2, d: 20 + Math.random() * 80, v: (.004 + Math.random() * .01) * (Math.random() < .5 ? 1 : -1), c: Math.random() < .5 ? "#7fd0ff" : "#ffb03a" });
+      for (const e of D.cinzas) { e.a += e.v; r(p.x + Math.cos(e.a) * e.d, p.y + Math.sin(e.a) * e.d * .6, 2, 1, e.c); }
+    } },
   // HEX DE WESTVIEW (Feiticeira Escarlate): bairro de seriado antigo, tudo tingido de vermelho e com estática de TV
   "feiticeira-escarlate": { borda: "#ff2a4a",
     montar(W, H, CHAO, cx) {
@@ -5563,6 +5646,46 @@ Object.assign(FX_PERSONAGEM, {
       linhaTeia({ x: a.x, y: -10 }, a, 10);                                                      // pega impulso na teia
       [0, 160, 320].forEach((ms, i) => depois(ms, () => { estouro(b.x + (i - 1) * 4, b.y - 4 + i * 4, ["#ffffff", "#ff3a4a", "#2446a8"], 12); textoFx(b.x, b.topo - i * 6, ["POW!", "BAM!", "WHAM!"][i], "#ffd66b", 26); }));
     } },
+});
+
+// LOKI e DOUTOR ESTRANHO
+function copiasBoneco(a, id, dur = 40) {                               // cópias transparentes do boneco (ilusões)
+  const P = BONECOS[id]; if (!P) return;
+  const im = sprite(P, P.parado || "baixo");
+  novoFx(dur, (g, k) => {
+    g.globalAlpha = Math.sin(k * Math.PI) * .45;
+    for (const dx of [-14, 14]) g.drawImage(im, Math.round(a.x - 24 + dx * Math.min(1, k * 3)), Math.round(a.pe - 64));
+    g.globalAlpha = 1;
+  });
+}
+function mandala(p, cor, raio = 12, dur = 36) {                       // círculo de magia girando
+  novoFx(dur, (g, k) => {
+    g.globalAlpha = Math.sin(k * Math.PI); g.strokeStyle = cor; g.lineWidth = 1;
+    anel(g, p.x, p.y, raio, cor, 1); anel(g, p.x, p.y, raio * .65, cor, 1);
+    for (let i = 0; i < 8; i++) { const an = i * Math.PI / 4 + k * 5; g.beginPath(); g.moveTo(p.x + Math.cos(an) * raio * .65, p.y + Math.sin(an) * raio * .65); g.lineTo(p.x + Math.cos(an + .4) * raio, p.y + Math.sin(an + .4) * raio); g.stroke(); }
+    for (let i = 0; i < 6; i++) { const an = -i * Math.PI / 3 - k * 3; pxr(g, p.x + Math.cos(an) * raio * 1.2, p.y + Math.sin(an) * raio * 1.2, 1, 1, "#fff0c0"); }
+    g.globalAlpha = 1;
+  });
+}
+Object.assign(FX_PERSONAGEM, {
+  loki: { cor: "#4aff8a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#4aff8a", "#d4a63a"], 12); },
+    tecnica(a) { copiasBoneco(a, "loki", 44); fagulhas(a.x, a.y, ["#4aff8a", "#d4a63a", "#fff"], 14, 1.2); textoFx(a.x, a.topo - 4, "TRUQUE!", "#4aff8a", 30); return 520; },
+    tecImpacto(a, b) {
+      [0, 1, 2].forEach(i => voa({ x: a.x, y: a.y - 6 + i * 6 }, { x: b.x, y: b.y - 4 + i * 4 }, { dur: 10, atraso: i * 3, rastro: "#4aff8a", desenho: (g, x, y, k, d) => { pxr(g, x - 3 * d, y, 5, 1, "#dfe7f0"); pxr(g, x - 4 * d, y, 1, 1, "#d4a63a"); } }));
+      depois(120, () => cortes(b, "#4aff8a", 3, 18));
+    },
+    ult(a, b) {
+      flashTela("rgba(74,255,138,.35)", 18);
+      novoFx(22, (g, k) => { bola(g, a.x + 10, a.y - 6, 2 + k * 3, "#3a8aff"); bola(g, a.x + 10, a.y - 6, 1 + k, "#bff6ff"); });   // a joia do cetro
+      depois(300, () => { feixe({ x: a.x + 10, y: a.y - 6 }, b, "#4aff8a", 6, 22); explosao(b, ["#4aff8a", "#d4a63a", "#ffffff"], 20); textoFx(b.x, b.topo, "AJOELHE-SE!", "#4aff8a", 44); });
+    } },
+  "doutor-estranho": { cor: "#ffb03a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ffb03a", "#ff7a1a"], 12); },
+    tecnica(a) { mandala({ x: a.x + 10, y: a.y }, "#ffb03a", 12, 40); bolha(a, "#ffb03a", 40); return 480; },
+    tecImpacto(a, b) { voa(a, b, { dur: 14, rastro: "#ffb03a", desenho: (g, x, y, k) => { anel(g, x, y, 4, "#ffb03a", 1); anel(g, x, y, 2, "#fff0c0", 1); } }); depois(200, () => estouro(b.x, b.y, ["#ffffff", "#ffb03a"], 13)); },
+    ult(a, b) { mandala(b, "#ffb03a", 18, 50); mandala(b, "#7fd0ff", 10, 50); depois(400, () => explosao(b, ["#ffb03a", "#7fd0ff", "#ffffff"], 20)); },
+    dominio(a, b) { mandala(b, "#7fd0ff", 10, 26); fagulhas(b.x, b.y, ["#7fd0ff", "#ffb03a", "#fff"], 10, 1.4); } },
 });
 
 
