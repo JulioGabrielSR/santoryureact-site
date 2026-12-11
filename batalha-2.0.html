@@ -4671,13 +4671,13 @@ Object.assign(BONECOS, { loki: LOKI, "doutor-estranho": ESTRANHO });
 // ---------- RAROS DA MARVEL ----------
 // HULK: monstro verde-escuro curvado para frente — cabeça pequena e baixa entre ombros enormes,
 // testa pesada escondendo os olhos (só um brilho verde), mandíbula quadrada rosnando, calça roxa rasgada
-const HULK = { id: "hulk", nome: "HULK", S: 2, tamanho: 1.5, parado: "baixo", largo: 4,
-  bracoGrosso: 3.8, pernaGrossa: 3.6, maoGrande: 1.35, mangaLarga: true, mangaCurta: true,
+const HULK = { id: "hulk", nome: "HULK", S: 2, tamanho: 1.6, parado: "baixo", largo: 4, ombro: 6,   // refeito 11/12: mais largo e imponente
+  bracoGrosso: 4.4, pernaGrossa: 3.9, maoGrande: 1.55, mangaLarga: true, mangaCurta: true,
   pele: "#4a7430", olho: "#b6ff5c", cabeloCor: "#141418", roupa: "#4a7430", calca: "#4a2868", sapato: "#3f6428", manga: "#4a7430", mao: "#4a7430",
   cabeca(d) {
     const P = this.pele, S = tom(P, -38), E = tom(P, -62), L = tom(P, 22), K = "#141418";
-    d.poli([[13, 31], [16, 24], [21, 21], [26, 23], [30, 28], [31, 31]], P);              // trapézio enorme (a cabeça afunda entre os ombros)
-    d.linha(16, 25, 21, 22, .5, L, true); d.linha(18, 29, 23, 25, .4, S, true);
+    d.poli([[8, 31], [14, 24], [21, 20.5], [28, 22.5], [35, 27.5], [39, 31]], P);         // trapézio enorme (a cabeça afunda entre os ombros)
+    d.linha(14, 25, 21, 21.5, .5, L, true); d.linha(17, 29, 23, 24.5, .4, S, true); d.linha(30, 25, 36, 29.5, .4, S, true);
     d.elip(26.5, 21, 6.6, 6.8, P);                                                        // cabeça pequena e baixa
     d.poli([[22, 23], [33, 19], [35.5, 23], [35.5, 27.5], [33, 30], [26, 30], [22.5, 27]], P);   // mandíbula quadrada e larga
     d.poli([[24, 18.5], [35, 18], [35.8, 19.6], [24, 20.6]], S);                          // testa pesada saltada
@@ -4697,6 +4697,8 @@ const HULK = { id: "hulk", nome: "HULK", S: 2, tamanho: 1.5, parado: "baixo", la
   },
   veste(d) {
     const P = this.pele, S = tom(P, -38), E = tom(P, -60), L = tom(P, 20);
+    d.elip(9.5, 33, 5.4, 5, tom(P, -22)); d.linha(6, 31, 11, 29.5, .5, tom(P, -5), true);   // ombro de trás (deltoide)
+    d.elip(38.5, 32.5, 6, 5.6, P); d.linha(34, 29.5, 41, 29.2, .6, L, true); d.linha(35, 37, 42, 35.5, .5, S, true);   // ombro da frente (deltoide enorme)
     d.poli([[15, 34], [25, 33], [24.6, 38], [16, 38.5]], tom(P, 6));                      // peitoral (saltado)
     d.linha(15.5, 38.5, 24.6, 38, .55, S, true); d.ret(17, 34.2, 6, .5, L, true);
     d.ret(25, 33, .5, 13, S, true);                                                       // linha do meio
@@ -4820,51 +4822,81 @@ const VISAO = { id: "visao", nome: "VISÃO", parado: "baixo", olhos: "fino",
   },
   veste(d) { d.poli([[22, 32], [28, 32], [25, 39]], "#e0b030"); d.ret(15, 43, 19, 2, "#e0b030"); } };
 // ULTRON: robô prateado, olhos e boca vermelhos brilhando, núcleo vermelho no peito
-const ULTRON = { id: "ultron", nome: "ULTRON", parado: "baixo", largo: 1,
-  pele: "#9aa0ae", olho: "#ff3a2a", roupa: "#8a909e", calca: "#7a808e", sapato: "#4a4e5a", manga: "#9aa0ae", mao: "#9aa0ae",
+// ULTRON (refeito 11/12): robô grandão de metal prateado, cabeça angulosa com crista, olhos e boca vermelhos brilhando,
+// ombreiras grandes e o núcleo vermelho no peito
+const ULTRON = { id: "ultron", nome: "ULTRON", S: 2, tamanho: 1.35, parado: "baixo", largo: 2, ombro: 4,
+  bracoGrosso: 3, pernaGrossa: 3.2, maoGrande: 1.2,
+  pele: "#a8b0bc", olho: "#ff2a2a", roupa: "#8a929f", calca: "#7a828f", sapato: "#4a4e5a", manga: "#9aa2ae", mao: "#b4bcc8",
   cabeca(d) {
-    const v = "#a8aebc", e = tom(v, -45);
-    d.elip(24, 16, 9, 10, v);
-    d.poli([[16, 20], [33, 15], [35, 20.5], [34, 25], [29.5, 29], [23, 29], [18, 25]], v);
-    d.poli([[28, 17], [34, 17.5], [33.5, 19.5], [28.5, 19.5]], "#ff3a2a"); d.px(32, 18, "#ffd0c0", true);   // olho
-    d.ret(28, 25, 6, 1, "#ff3a2a", true);                                                  // boca brilhando
-    d.linha(21, 9, 22, 26, .4, e, true); d.linha(18, 13, 28, 12, .4, e, true); d.linha(25, 21, 33, 22, .4, e, true);   // placas
+    const v = "#a8b0bc", c = "#d0d6de", e = "#565e6c", r = "#ff2a2a", rc = "#ffb0a0";
+    d.poli([[18, 12], [21, 4], [25, 8]], e); d.linha(21, 5, 23.5, 8.5, .4, v, true);      // crista (barbatana) de trás
+    d.poli([[17, 19], [12, 13], [18, 15]], e);                                             // "orelha" pontuda
+    d.poli([[18, 11], [24, 7], [31, 7.5], [35, 12], [35.6, 20], [34, 26], [30, 29], [22, 29], [18, 24], [17, 16]], v);   // crânio
+    d.poli([[27, 13.5], [35, 13], [35.6, 20.5], [33.6, 27], [28, 27.5]], c);              // placa do rosto (mais clara)
+    d.linha(26.5, 13, 27.5, 27.5, .5, e, true); d.linha(19, 14, 26, 10, .4, e, true); d.linha(20, 22, 26.5, 21, .4, e, true);   // frisos
+    d.poli([[28, 17.6], [35, 15.8], [34.6, 18.4], [29, 19.4]], r); d.ret(32, 16.8, 1.8, .6, rc, true);   // olho vermelho inclinado (bravo)
+    d.poli([[28.5, 23], [35, 22.6], [34.4, 25.2], [29, 25.4]], "#2a1416");                  // boca
+    d.ret(29, 23.6, 5.4, 1, r, true); [30.5, 32, 33.5].forEach(x => d.ret(x, 23.2, .4, 2, "#2a1416", true));   // boca brilhando com "dentes"
+    d.linha(27, 28, 34, 26.5, .4, e, true);                                                // queixo
   },
   veste(d) {
-    const e = tom(this.roupa, -40);
-    d.elip(25, 36, 2.4, 2.4, "#ff3a2a"); d.px(25, 36, "#ffd0c0", true);                    // núcleo
-    d.linha(19, 31, 22, 46, .4, e, true); d.linha(31, 31, 28, 46, .4, e, true); d.ret(18, 41, 14, .5, e, true);
+    const v = "#9aa2ae", c = "#c8ced8", e = "#4a525e", r = "#ff2a2a";
+    d.poli([[8, 30], [17, 29], [18, 34], [15, 37], [9, 36.5], [7, 33]], tom(v, -15));      // ombreira de trás
+    d.poli([[31, 29], [41, 29.5], [42.5, 33.5], [40, 37], [34, 37], [31.5, 34]], v);       // ombreira da frente
+    d.linha(32, 30, 41, 30.4, .5, c, true); d.linha(34, 36.4, 40, 36.2, .5, e, true); d.ret(35, 31.6, 5, .6, r, true);   // friso vermelho
+    d.poli([[17, 31], [31, 31], [30, 38], [25, 39.5], [19, 38]], c);                       // peitoral (placa clara)
+    d.linha(24, 31, 24, 39, .5, e, true);
+    d.poli([[24, 33], [26.6, 35.4], [24, 37.8], [21.4, 35.4]], r); d.px(23.6, 35, "#ffe0d0", true);   // núcleo vermelho
+    [41, 43.5].forEach(y => { d.ret(19, y, 4.5, 1.6, tom(v, -18), true); d.ret(24.5, y, 4.5, 1.6, tom(v, -18), true); });   // abdômen em gomos
+    d.linha(17, 31, 18, 46, .5, r, true); d.linha(31.5, 32, 30.5, 46, .5, r, true);         // linhas vermelhas do corpo
+    d.ret(15, 45.4, 18, 1.6, e);                                                           // cintura
   },
-  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x + 3, y, 2.2, 2.2, "#ff3a2a"); d.px(x + 3, y, "#ffd0c0", true); } } };
-// GALACTUS (Especial): o maior boneco do jogo. Capacete roxo com as abas azuis, rosto pálido, armadura roxa e azul
-const GALACTUS = { id: "galactus", nome: "GALACTUS", parado: "baixo", largo: 3, tamanho: 1.6,
-  pele: "#e6dccb", olho: "#9ff6ff", roupa: "#6a3aa0", calca: "#5a2e8c", sapato: "#3a5ad0", manga: "#6a3aa0", mao: "#3a5ad0",
+  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x + 6, y, 2.6, 2.6, "#ff2a2a"); d.elip(x + 6, y, 1.2, 1.2, "#ffd0c0", true); } } };
+// GALACTUS (Especial, refeito 11/12): o Devorador de Mundos. Capacete alto magenta com os CHIFRES enormes abertos
+// para os lados, rosto pequeno e sério, ombreiras gigantes, peitoral azul e cinto com os 3 discos.
+const GALACTUS = { id: "galactus", nome: "GALACTUS", S: 2, tamanho: 1.75, parado: "baixo", largo: 3, ombro: 5,
+  bracoGrosso: 3.4, pernaGrossa: 3.4, maoGrande: 1.3,
+  pele: "#d9a877", olho: "#ffffff", roupa: "#a8379e", calca: "#2f5fd8", sapato: "#a8379e", manga: "#a8379e", mao: "#2f5fd8",
+  costas(d) {                                                                           // os chifres (atrás de tudo)
+    const M = "#a8379e", E = "#5c1656", L = "#e27ad6";
+    const chifre = pts => { for (let k = 0; k < pts.length - 1; k++) d.linha(pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], 2.6, M);
+      for (let k = 0; k < pts.length - 1; k++) d.linha(pts[k][0] + .6, pts[k][1] - .3, pts[k + 1][0] + .6, pts[k + 1][1] - .3, .5, L, true); };
+    chifre([[18, 14], [10, 13], [5.5, 9], [4, 4.5], [5, 1.6]]);                          // chifre de trás (abre e sobe, com a ponta virando para dentro)
+    chifre([[31, 13], [39, 12], [43.5, 8], [45, 3.5], [44, 1.6]]);                       // chifre da frente
+    d.linha(9, 14.4, 5, 9.6, .5, E, true); d.linha(39.5, 13.4, 44.4, 8.6, .5, E, true);
+  },
   cabeca(d) {
-    const cap = "#5e2f96", capE = tom(cap, -45), azul = "#4a86ff", azulC = "#b0d0ff", p = this.pele;
-    d.poli([[11, 15], [20, 16], [18, 1], [10, 0]], azul); d.linha(12, 2, 16.5, 14, .6, azulC, true);   // aba de trás (grande)
-    d.elip(24, 16, 9.5, 10.5, cap);                                                       // capacete
-    d.poli([[25, 14], [33, 14], [35, 19], [34.5, 25], [30.5, 29], [25, 29]], p);           // rosto
-    d.poli([[24, 7], [33, 10], [34.5, 15], [25, 15.5]], cap);                              // a frente do capacete (o "M" da testa)
-    d.poli([[27, 15.5], [29, 12.5], [31, 15.5]], capE, true);
-    d.ret(27, 18, 8, 3, "#2a1d3c", true);                                                  // sombra dos olhos
-    d.ret(30, 19, 3, 1, "#9ff6ff", true); d.px(32, 19, "#ffffff", true);                   // olho brilhando
-    d.linha(26, 22, 25.5, 28, .5, tom(p, -40), true);                                      // queixo duro
-    d.ret(29, 25.5, 4, .7, "#7a6a6a", true);                                               // boca
-    d.poli([[28, 12], [33, 13], [38, 1], [32, 0]], azul); d.linha(33, 2, 32.5, 12, .6, azulC, true);   // aba da frente (grande)
-    d.linha(17, 12, 22, 27, .5, capE, true); d.linha(15.5, 18, 24, 28, .4, capE, true);   // placas do capacete
+    const M = "#a8379e", E = "#5c1656", L = "#e27ad6", p = this.pele, ps = tom(p, -45);
+    d.poli([[17, 29], [16, 14], [18, 6], [22, 2], [28, 2], [32, 6], [34, 13], [35, 29]], M);   // capacete alto
+    d.linha(19, 7, 18, 27, .6, L, true); d.linha(22.5, 3.5, 27.5, 3.5, .6, L, true);     // brilho
+    d.linha(20, 5, 20.5, 28, .4, E, true); d.linha(30, 5, 31.5, 15, .4, E, true);        // gomos do capacete
+    d.ret(23, 7, 8, 1.2, E, true); d.ret(24, 9.5, 7, 1, E, true);                        // frisos da testa
+    d.poli([[24, 15], [34.5, 15], [35, 27], [32, 29], [25, 29]], p);                     // rosto
+    d.poli([[24, 15], [34.5, 15], [34.5, 17.6], [24, 18.4]], E);                         // sobrancelha pesada (sombra do capacete)
+    d.ret(28.5, 18.6, 4, 1.4, "#2a1420", true); d.ret(30, 18.8, 2.2, .8, "#ffffff", true);   // olho
+    d.linha(34.5, 19, 35.5, 22.5, .5, ps, true);                                          // nariz
+    d.ret(29.5, 24.5, 4.5, .7, "#5a2a22", true); d.linha(29.5, 24.6, 29, 25.6, .4, "#5a2a22", true);   // boca fechada, séria
+    d.linha(26, 20, 26.5, 27.5, .5, ps, true);                                            // maçã do rosto
+    d.poli([[22, 14.5], [24.5, 14.5], [25, 29.5], [21.5, 29.5]], M);                     // borda do capacete na lateral do rosto
+    d.linha(22.5, 15, 23, 29, .4, L, true);
   },
   veste(d) {
-    const azul = "#3a5ad0", azulC = "#7a9aff", e = tom(this.roupa, -40);
-    d.poli([[12, 29], [24, 28], [23, 36], [11, 35]], azul); d.ret(13, 29, 9, 1, azulC, true);   // ombreira
-    d.poli([[18, 31], [33, 31], [32, 41], [19, 41]], azul);                               // peitoral azul
-    d.poli([[25.5, 32.5], [29, 36], [25.5, 39.5], [22, 36]], "#a070e0"); d.px(25.5, 36, "#f0e0ff", true);   // emblema
-    d.ret(14, 41, 22, 3, azul); d.ret(23.5, 41, 3, 3, azulC, true);                       // cinto
-    d.linha(20, 44, 21, 52, .4, e, true); d.linha(30, 44, 29, 52, .4, e, true);
+    const M = "#a8379e", E = "#5c1656", L = "#e27ad6", A = "#2f5fd8", AE = "#1c3a8c", AL = "#7aa6ff";
+    d.poli([[7, 29], [18, 28], [19, 34], [16, 38], [8, 37], [6, 33]], M);                // ombreira de trás
+    d.poli([[30, 28], [42, 29], [43.5, 33.5], [41, 37.5], [33, 38], [30, 34]], M);       // ombreira da frente (gigante)
+    d.linha(31, 29.4, 41.5, 30, .6, L, true); d.linha(8, 29.6, 17.5, 29, .6, L, true);
+    d.linha(33.5, 37.6, 41, 37, .5, E, true);
+    d.poli([[17, 31], [33, 31], [32, 41], [18, 41]], A);                                  // peitoral azul
+    d.poli([[22, 31], [28, 31], [27, 38], [25, 40], [23, 38]], M);                        // faixa magenta no meio
+    d.linha(18, 35.5, 22, 36, .5, AE, true); d.linha(28, 36, 32, 35.5, .5, AE, true); d.ret(18, 31.4, 4, .5, AL, true);
+    d.ret(14, 41, 22, 3.4, A); d.ret(14, 41, 22, .6, AL, true); d.ret(14, 43.8, 22, .5, AE, true);   // cinto
+    [19, 25, 31].forEach(x => { d.elip(x, 42.7, 1.3, 1.3, "#b8e4ff", true); d.px(x - .5, 42.2, "#ffffff", true); });   // 3 discos
+    d.poli([[20, 44.4], [30, 44.4], [28, 50], [22, 50]], M); d.linha(25, 45, 25, 49.5, .5, E, true);   // tanga magenta
   },
-  extra(d, pose) {                                                                       // a mão carregada de Poder Cósmico
+  extra(d, pose) {
     if (!PODER(pose)) return;
     const [x, y] = maoFrente(pose);
-    d.elip(x + 3, y, 2.6, 2.6, "#9ff6ff"); d.px(x + 3, y, "#ffffff", true);
+    d.elip(x + 3.5 + 3.5, y, 3, 3, "#9ff6ff"); d.elip(x + 7, y, 1.4, 1.4, "#ffffff", true);   // Poder Cósmico na mão
   } };
 Object.assign(BONECOS, { galactus: GALACTUS });
 Object.assign(BONECOS, { hulk: HULK, "viuva-negra": VIUVA, "pantera-negra": PANTERA, "capita-marvel": CAPITA, wolverine: WOLVERINE, deadpool: DEADPOOL, visao: VISAO, ultron: ULTRON });
@@ -4957,7 +4989,9 @@ function desenhaBoneco(d, P, pose, b) {
   // 0) coisas nas costas e braço de trás
   d.grupo(0); d.desl(ox, oy);
   if (P.costas) P.costas(d);
-  braco(d, P, BRACO_TRAS[pose] || BRACO_TRAS.baixo, true);
+  const o = P.ombro || 0;                                // ombro: ombros mais largos (tronco em V) e braços mais para fora
+  const afasta = (B, dx) => dx ? [...B.slice(0, 3).map(([x, y]) => [x + dx, y]), B[3]] : B;
+  braco(d, P, afasta(BRACO_TRAS[pose] || BRACO_TRAS.baixo, -o * .7), true);
   // 1) pernas (a de trás mais escura) e sapatos
   d.grupo(1); d.desl(0, 0);
   const pes = Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]];
@@ -4976,7 +5010,8 @@ function desenhaBoneco(d, P, pose, b) {
   // 2) tronco + pescoço + roupa
   d.desl(ox, oy);
   d.ret(22, 26, 5, 6, peleS);
-  d.poli([[16 - w, 30], [32 + w, 30], [34.5 + w, 34], [33 + w, 47], [16 - w, 47], [14 - w, 34]], P.roupa);
+  if (o) d.poli([[14 - w - o, 29], [34 + w + o, 29], [35.5 + w + o, 34], [32 + w, 47], [17 - w, 47], [13 - w - o, 34]], P.roupa);   // tronco em V
+  else d.poli([[16 - w, 30], [32 + w, 30], [34.5 + w, 34], [33 + w, 47], [16 - w, 47], [14 - w, 34]], P.roupa);
   if (P.veste) P.veste.call(P, d);                     // detalhes da roupa
   // 3) cabeça
   d.grupo(2);
@@ -4993,7 +5028,7 @@ function desenhaBoneco(d, P, pose, b) {
   }
   // 4) braço da frente
   d.grupo(3);
-  braco(d, P, BRACO_FRENTE[pose] || BRACO_FRENTE.baixo, false);
+  braco(d, P, afasta(BRACO_FRENTE[pose] || BRACO_FRENTE.baixo, o * .7), false);
   if (P.extra) P.extra.call(P, d, pose);
 }
 
