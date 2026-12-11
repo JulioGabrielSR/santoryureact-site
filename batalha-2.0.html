@@ -1608,7 +1608,7 @@ const CARTAS_T1 = [
 ];
 
 /* =========================================================
-   TEMPORADA 2: MARVEL (8 de 30 prontos: 3 lendários + 5 épicos)
+   TEMPORADA 2: MARVEL (16 de 30 prontos: 3 lendários + 5 épicos + 8 raros)
    Fotos em site/personagens/marvel/ (wiki da Marvel/Fandom, 460x690). Sem foto, a carta usa o boneco (fotoCarta).
    passivaDe = usa a mesma regra de passiva de uma carta da T1 (o texto é o da Marvel).
    ========================================================= */
@@ -1650,11 +1650,52 @@ const CARTAS_T2 = [
     passiva: { nome: "Trapaceiro", txt: "Ao entrar na luta, copia a passiva do inimigo que está na frente." },
     tecnica: { nome: "Ilusão", txt: "Cria cópias de si mesmo: 80% de dano e desvia do próximo ataque.", cd: 3, fx: { dano: .8, esquiva: true, msgEsquiva: "some numa ilusão" } },
     ultimate: { nome: "Glorioso Propósito", txt: "O cetro brilha: 170% de dano e o inimigo perde 25% de ataque por 3 turnos.", fx: { dano: 1.7, debuffAtq: .25 } } },
-  { id: "doutor-estranho", nome: "Doutor Estranho", img: "marvel/doutor-estranho.jpg?v=2", rar: "epico", atq: 79, def: 42, vida: 405, vel: 84, passivaDe: "yuta",
+  { id: "doutor-estranho", nome: "Doutor Estranho", img: "marvel/doutor-estranho.jpg?v=2", rar: "epico", atq: 82, def: 43, vida: 420, vel: 85, passivaDe: "yuta",
     desc: "Stephen Strange, o Mago Supremo. Protege a Terra das ameaças místicas.",
     passiva: { nome: "Olho de Agamotto", txt: "Na 1ª vez que cair, volta o tempo e levanta com 20% da vida." },
     tecnica: { nome: "Escudo Mandala", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
     ultimate: { nome: "Dimensão Espelhada", txt: "Expansão de Domínio: 130% de dano. O rival fica preso na Dimensão Espelhada por 3 turnos: os ataques do Estranho não podem ser desviados e, no fim de cada turno, o mundo se dobra sobre o rival (30% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .3, energia: 20, msg: "A Dimensão Espelhada" } } } },
+  // ---------- RAROS ----------
+  { id: "hulk", nome: "Hulk", img: "marvel/hulk.jpg?v=2", rar: "raro", atq: 86, def: 40, vida: 470, vel: 68,
+    desc: "Bruce Banner transformado. Quanto mais raiva ele sente, mais forte o Hulk fica.",
+    passiva: { nome: "Raiva", txt: "Quanto menos vida ele tem, mais forte bate (até +40% de ataque)." },
+    tecnica: { nome: "Esmagar", txt: "Soca o chão: 130% de dano e 30% de chance de atordoar.", cd: 2, fx: { dano: 1.3, atordoa: .3 } },
+    ultimate: { nome: "Hulk Esmaga!", txt: "Pulo gigante: 200% de dano e 15% do dano em todo o banco inimigo.", fx: { dano: 2.0, banco: .15 } } },
+  { id: "viuva-negra", nome: "Viúva Negra", img: "marvel/viuva-negra.jpg?v=2", rar: "raro", atq: 79, def: 39, vida: 395, vel: 90, passivaDe: "mai",
+    desc: "Natasha Romanoff. Espiã treinada desde criança, a mais perigosa sem superpoderes.",
+    passiva: { nome: "Pistolas Gêmeas", txt: "20% de chance de dar um tiro extra (50% de dano) a cada golpe." },
+    tecnica: { nome: "Ferrão da Viúva", txt: "Choque elétrico: 90% de dano e 50% de chance de atordoar.", cd: 3, fx: { dano: .9, atordoa: .5 } },
+    ultimate: { nome: "Ataque da Viúva", txt: "Sequência de golpes e tiros: 3 golpes de 65% de dano.", fx: { dano: .65, golpes: 3 } } },
+  { id: "pantera-negra", nome: "Pantera Negra", img: "marvel/pantera-negra.jpg?v=2", rar: "raro", atq: 80, def: 45, vida: 420, vel: 84,
+    desc: "T'Challa, rei de Wakanda. O traje de vibranium guarda a energia de cada golpe.",
+    passiva: { nome: "Traje de Vibranium", txt: "Cada golpe que leva dá +15 de energia para ele." },
+    tecnica: { nome: "Garras de Vibranium", txt: "110% de dano e o inimigo sangra por 3 turnos.", cd: 2, fx: { dano: 1.1, sangra: 3 } },
+    ultimate: { nome: "Pulso Cinético", txt: "Solta toda a energia guardada: 180% de dano e 20% do dano em todo o banco inimigo.", fx: { dano: 1.8, banco: .2 } } },
+  { id: "capita-marvel", nome: "Capitã Marvel", img: "marvel/capita-marvel.jpg?v=2", rar: "raro", atq: 80, def: 40, vida: 400, vel: 86, passivaDe: "yuki",
+    desc: "Carol Danvers. Absorveu a energia de um motor cósmico e virou uma das heroínas mais fortes.",
+    passiva: { nome: "Energia Binária", txt: "Quanto mais vida ela tem, mais forte bate (até +35% de ataque)." },
+    tecnica: { nome: "Rajada de Fótons", txt: "120% de dano e o inimigo queima por 2 turnos.", cd: 2, fx: { dano: 1.2, queima: 2 } },
+    ultimate: { nome: "Modo Binário", txt: "Brilha como uma estrela: 150% de dano e ganha +30% de ataque por 3 turnos.", fx: { dano: 1.5, buffAtq: [.3, 3] } } },
+  { id: "wolverine", nome: "Wolverine", img: "marvel/wolverine.jpg?v=2", rar: "raro", atq: 81, def: 43, vida: 420, vel: 80, passivaDe: "hanami",
+    desc: "Logan. Garras de adamantium e um fator de cura que fecha qualquer ferida.",
+    passiva: { nome: "Fator de Cura", txt: "Cura 5% da vida no fim de cada turno." },
+    tecnica: { nome: "Garras de Adamantium", txt: "3 golpes de 45% de dano e o inimigo sangra por 2 turnos.", cd: 2, fx: { dano: .45, golpes: 3, sangra: 2 } },
+    ultimate: { nome: "Fúria Berserker", txt: "190% de dano, sangramento por 3 turnos e recupera 20% do dano em vida.", fx: { dano: 1.9, sangra: 3, roubo: .2 } } },
+  { id: "deadpool", nome: "Deadpool", img: "marvel/deadpool.jpg?v=2", rar: "raro", atq: 78, def: 36, vida: 395, vel: 85, passivaDe: "panda",
+    desc: "Wade Wilson, o Mercenário Tagarela. Não para de falar e não consegue morrer.",
+    passiva: { nome: "Imortal (quase)", txt: "Na 1ª vez que cair, se regenera e levanta com 20% da vida." },
+    tecnica: { nome: "Katanas Duplas", txt: "2 golpes de 70% de dano.", cd: 2, fx: { dano: .7, golpes: 2 } },
+    ultimate: { nome: "Máximo Esforço", txt: "Tiros, katanas e piadas: 3 golpes de 60% de dano, cada um com 25% de chance de atordoar.", fx: { dano: .6, golpes: 3, atordoa: .25 } } },
+  { id: "visao", nome: "Visão", img: "marvel/visao.jpg?v=2", rar: "raro", atq: 77, def: 45, vida: 400, vel: 82, passivaDe: "momo",
+    desc: "Um androide com a Joia da Mente na testa. Consegue ficar intangível e atravessar tudo.",
+    passiva: { nome: "Intangível", txt: "17% de chance de os golpes e técnicas atravessarem ele sem dano." },
+    tecnica: { nome: "Raio da Joia da Mente", txt: "110% de dano e 30% de chance de atordoar.", cd: 2, fx: { dano: 1.1, atordoa: .3 } },
+    ultimate: { nome: "Densidade Máxima", txt: "Fica pesado como um diamante: 180% de dano ignorando TODA a defesa.", fx: { dano: 1.8, ignoraDef: true } } },
+  { id: "ultron", nome: "Ultron", img: "marvel/ultron.jpg?v=2", rar: "raro", atq: 78, def: 43, vida: 405, vel: 80, passivaDe: "junpei",
+    desc: "A inteligência artificial que decidiu que a paz só viria com o fim dos Vingadores.",
+    passiva: { nome: "Vírus", txt: "Cada golpe e técnica envenena o inimigo por 2 turnos." },
+    tecnica: { nome: "Exército de Drones", txt: "3 drones atacam: 3 golpes de 45% de dano.", cd: 2, fx: { dano: .45, golpes: 3 } },
+    ultimate: { nome: "Extinção", txt: "160% de dano e 25% do dano em TODAS as cartas do banco inimigo.", fx: { dano: 1.6, banco: .25 } } },
 ];
 // só lutam as cartas da temporada atual
 const CARTAS = TEMPORADA_ATUAL === 2 ? CARTAS_T2 : CARTAS_T1;
@@ -1681,10 +1722,13 @@ const COMBOS_T1 = [
   { nome: "Desastres",        ids: ["jogo", "hanami", "mahito"], min: 3, txt: "+12% de ataque",              bonus: { atq: .12 } }
 ];
 const COMBOS_T2 = [
+  { nome: "Criador e Criação",    ids: ["homem-de-ferro", "ultron", "visao"],          min: 2, txt: "+10% de velocidade", bonus: { vel: .10 } },
+  { nome: "Deadpool & Wolverine", ids: ["deadpool", "wolverine"],                      min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
+  { nome: "Elas no Comando",      ids: ["viuva-negra", "capita-marvel", "feiticeira-escarlate"], min: 2, txt: "+10% de defesa", bonus: { def: .10 } },
   { nome: "Irmãos de Asgard",     ids: ["thor", "loki"],                               min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Mestres da Magia",     ids: ["feiticeira-escarlate", "doutor-estranho"],    min: 2, txt: "+10% de defesa",     bonus: { def: .10 } },
   { nome: "Pai e Filho",          ids: ["homem-de-ferro", "homem-aranha"],             min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
-  { nome: "Vingadores Originais", ids: ["homem-de-ferro", "capitao-america", "thor"], min: 3, txt: "+10% de ataque",     bonus: { atq: .10 } },
+  { nome: "Vingadores Originais", ids: ["homem-de-ferro", "capitao-america", "thor", "hulk", "viuva-negra"], min: 3, txt: "+10% de ataque", bonus: { atq: .10 } },
   { nome: "Guerra Civil",         ids: ["homem-de-ferro", "capitao-america"],         min: 2, txt: "+10% de velocidade", bonus: { vel: .10 } },
 ];
 const COMBOS = TEMPORADA_ATUAL === 2 ? COMBOS_T2 : COMBOS_T1;
@@ -2359,6 +2403,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
       if (temP(df, "momo") && !o.garantido && !eletrico && chance(.17 * df.F)) { o.msg = "voo"; return 0; }
     }
     let atq = stat(at, "atq");
+    if (temP(at, "hulk")) atq *= 1 + .4 * at.F * (1 - at.hp / at.max);   // Hulk: quanto menos vida, mais forte
     if (temP(at, "yuki") || o.massa) atq *= 1 + .35 * at.F * (at.hp / at.max);
     const def = o.ignoraDef ? 0 : stat(df, "def") * (toji ? .65 : at.furaDef ? .5 : 1);   // Toji ignora 35% da defesa (balanço 09/12, era 50%); a Maki no Despertar ignora 50%
     let d = atq * 2.2 * mult * (100 / (100 + def)) * (0.9 + rnd() * 0.2) * caos();
@@ -2383,6 +2428,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   // efeitos de passiva quando a carta acerta
   function aoAcertar(at, df, d) {
     if (d <= 0) return;
+    if (temP(df, "pantera-negra") && df.vivo) ganhaEnergia(df, 15);         // Pantera Negra: o traje guarda a energia do golpe
     if (temP(at, "choso") || at.roubaCombo) curar(at, d * .15 * (temP(at, "choso") ? at.F : 1), `${nome(at)} recupera vida com o sangue.`);
     if (temP(at, "mahito")) df.mods.push({ s: "def", v: .90, t: 99 });
     if (temP(at, "uraume")) df.mods.push({ s: "atq", v: .95, t: 99 });
@@ -2417,7 +2463,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   function checaQueda(f) {
     if (f.hp > 0 || !f.vivo) return false;
     if (temP(f, "yuta") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); passo({ t: "hab", lado: f.lado, hab: TEMPORADA_ATUAL === 2 ? "Olho de Agamotto!" : "Rika!", txt: TEMPORADA_ATUAL === 2 ? `${nome(f)} cai... e o <b>Olho de Agamotto</b> volta o tempo!` : `${nome(f)} cai... e a <b>Rika</b> traz ele de volta!` }); return false; }
-    if (temP(f, "panda") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); /* balanço 09/12: era 35% */ passo({ t: "hab", lado: f.lado, hab: "Três Núcleos", txt: `${nome(f)} troca de núcleo e levanta de novo!` }); return false; }
+    if (temP(f, "panda") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); /* balanço 09/12: era 35% */ passo({ t: "hab", lado: f.lado, hab: TEMPORADA_ATUAL === 2 ? "Imortal (quase)" : "Três Núcleos", txt: TEMPORADA_ATUAL === 2 ? `${nome(f)} se regenera e levanta de novo: "Achou que ia ser fácil?"` : `${nome(f)} troca de núcleo e levanta de novo!` }); return false; }
     if (f.mahoraga) {
       passo({ t: "hab", lado: f.lado, hab: "Derrotado!", txt: `O <b>Mahoraga</b> foi derrotado!` });
       fimMahoraga(f); f.hp = 0; f.vivo = false;
@@ -2452,7 +2498,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
         contra(f, df, d); if (!f.vivo) break;
         aparar(f, df, g); if (!f.vivo) break;
         if (df.vivo && df.hp > 0 && d && temP(f, "megumi") && chance(.2 * f.F)) { const d2 = aplicaDano(f, df, .5, { semProtecao: true, chave: "cachorro", nomeAtaque: "Cachorro" }); passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d2, hab: "Cachorro", habLado: f.lado, tipo: "golpe", txt: `O cachorro do Megumi morde: ${d2}.` }); }
-        if (df.vivo && df.hp > 0 && d && temP(f, "mai") && chance(.2 * f.F)) { const d2 = aplicaDano(f, df, .5, { semProtecao: true, chave: "tiro", nomeAtaque: "Tiro Extra" }); passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d2, hab: "Tiro Extra", habLado: f.lado, tipo: "golpe", txt: `Mai dá um tiro extra: ${d2}.` }); }
+        if (df.vivo && df.hp > 0 && d && temP(f, "mai") && chance(.2 * f.F)) { const d2 = aplicaDano(f, df, .5, { semProtecao: true, chave: "tiro", nomeAtaque: "Tiro Extra" }); passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d2, hab: "Tiro Extra", habLado: f.lado, tipo: "golpe", txt: `${nome(f)} dá um tiro extra: ${d2}.` }); }
         if (checaQueda(df)) break;
       }
       ganhaEnergia(f, 20);
@@ -2762,7 +2808,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     for (const l of ["A", "B"]) {
       const f = ativo[l]; if (!f || !f.vivo) continue;
       ganhaEnergia(f, 10);
-      if (temP(f, "hanami") && f.hp < f.max) curar(f, f.max * .05 * f.F, `As raízes da Hanami curam.`);
+      if (temP(f, "hanami") && f.hp < f.max) curar(f, f.max * .05 * f.F, TEMPORADA_ATUAL === 2 ? `O fator de cura de ${nome(f)} fecha as feridas.` : `As raízes da Hanami curam.`);
       if (temP(f, "hakari") && f.hp < f.max * .8 && chance(.09 * f.F)) { passo({ t: "hab", lado: l, hab: "SORTE GRANDE!", txt: `<b>Sorte grande!</b>` }); curar(f, f.max, `Hakari cura a vida toda!`); }
     }
   }
@@ -3873,6 +3919,148 @@ const ESTRANHO = { id: "doutor-estranho", nome: "STRANGE", parado: "baixo", olho
     if (PODER(pose)) { d.elip(x + 3, y, 3.4, 3.4, "#ffb03a"); d.elip(x + 3, y, 2, 2, "#2a1a08", true); d.px(x + 3, y - 3, "#fff0c0", true); d.px(x + 6, y, "#fff0c0", true); }   // mandala laranja
   } };
 Object.assign(BONECOS, { loki: LOKI, "doutor-estranho": ESTRANHO });
+
+// ---------- RAROS DA MARVEL ----------
+// HULK: gigante verde, sem camisa, calça roxa rasgada, cabelo preto bagunçado
+const HULK = { id: "hulk", nome: "HULK", parado: "baixo", olhos: "bravo", largo: 4, tamanho: 1.2, mangaLarga: true, mangaCurta: true, shorts: true,
+  pele: "#4f9a3c", olho: "#2a5a1a", cabeloCor: "#141414", roupa: "#4f9a3c", calca: "#5a2a7a", sapato: "#4f9a3c", manga: "#4f9a3c", chinelo: false,
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { nuca: 21, corte: 14, pontas: [[33, 14], [30, 15], [27, 14]] });
+    espetos(d, c, [[[18, 9], [23, 7], [17, 3]], [[23, 7], [28, 7], [25, 2]], [[27, 7], [32, 9], [33, 3]]]);
+    d.ret(28, 25, 4, 1, "#1a3a10", true); d.ret(29, 26, 2, 1, "#ffffff", true);          // boca com dentes
+  },
+  veste(d) {
+    const s = tom(this.pele, -45);
+    d.linha(19, 34, 25, 36, .5, s, true); d.linha(25, 36, 31, 34, .5, s, true);          // peitoral
+    [39, 42, 45].forEach(y => d.ret(21, y, 8, .5, s, true)); d.ret(25, 37, .5, 9, s, true);   // barriga
+    d.ret(13, 46, 22, 1, "#3a1a5a");
+  } };
+// VIÚVA NEGRA: cabelo ruivo curto, roupa preta, cinto com a ampulheta vermelha, bastões elétricos
+const VIUVA = { id: "viuva-negra", nome: "NAT", parado: "baixo",
+  pele: "#f2d0bc", olho: "#3a7a5a", cabeloCor: "#a8321e", roupa: "#1a1a22", calca: "#1a1a22", sapato: "#121218", manga: "#1a1a22", mao: "#121218",
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { nuca: 26, corte: 14, pontas: [[33, 15], [30, 16], [27, 15]] });
+    d.poli([[13, 16], [20, 12], [21, 27], [15, 27], [12, 22]], c);                       // corte chanel
+    d.ret(29, 25, 2, 1, "#c04a4a", true);
+  },
+  veste(d) {
+    d.ret(26, 31, .6, 13, "#8a8a9a", true);                                               // zíper
+    d.ret(14, 43, 20, 2, "#2a2a34"); d.poli([[23, 42.5], [26, 42.5], [24.5, 44], [26, 45.5], [23, 45.5], [24.5, 44]], "#d41f30");   // ampulheta
+    d.ret(17, 41, 2, 1, "#6a8aff", true);
+  },
+  arma: d => { d.linha(44.5, 34, 44.5, 24, .7, "#2a2a34"); d.linha(44.5, 26, 44.5, 22, .5, "#6ab0ff"); },   // bastão elétrico
+  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.ret(x, y - 1.5, 6, 2, "#3a3a44"); d.ret(x + 1, y + .5, 2, 2, "#3a3a44"); } } };   // pistola
+// PANTERA NEGRA: traje preto de vibranium com detalhes prateados e roxos, máscara com orelhas, garras
+const PANTERA = { id: "pantera-negra", nome: "T'CHALLA", parado: "baixo", largo: 1,
+  pele: "#1c1c26", olho: "#ffffff", roupa: "#1c1c26", calca: "#1a1a24", sapato: "#1a1a24", manga: "#1c1c26", mao: "#1c1c26",
+  cabeca(d) {
+    const v = "#1c1c26", pr = "#a8a8c0";
+    d.elip(24, 17, 9, 9.5, v);
+    d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], v);
+    d.tri([19, 10], [22, 8], [19, 4], v); d.tri([23, 8], [26, 8], [24, 3], v);          // orelhas
+    d.poli([[28, 17], [33.5, 17.5], [33, 19.5], [29, 19]], "#f0f0ff");                    // olho branco
+    d.linha(27, 12, 33, 15, .4, pr, true); d.linha(25, 20, 26, 27, .4, pr, true);       // linhas prateadas
+  },
+  veste(d) {
+    const pr = "#a8a8c0";
+    d.poli([[19, 30], [31, 30], [30, 33], [25, 35], [20, 33]], tom(pr, -20));             // colar de garras
+    [21, 23, 25, 27, 29].forEach(x => d.px(x, 33, "#e0e0f0", true));
+    d.linha(20, 36, 22, 46, .4, "#9a6aff", true); d.linha(30, 36, 28, 46, .4, "#9a6aff", true);   // brilho roxo do vibranium
+  },
+  extra(d, pose) {
+    const [x, y] = maoFrente(pose);
+    [-1.5, 0, 1.5].forEach(k => d.linha(x + 1, y + k, x + (PODER(pose) ? 5 : 3), y + k - 1, .3, "#e0e0f0", true));   // garras
+    if (PODER(pose)) d.elip(x + 1, y, 3, 3, "#9a6aff", true);
+  } };
+// CAPITÃ MARVEL: cabelo loiro, uniforme vermelho e azul com a estrela dourada, mãos brilhando
+const CAPITA = { id: "capita-marvel", nome: "CAROL", parado: "baixo", olhos: "bravo",
+  pele: "#f2d0bc", olho: "#3a6ad0", cabeloCor: "#e6be5c", roupa: "#1e3a8a", calca: "#1e3a8a", sapato: "#b5202a", manga: "#b5202a", mao: "#b5202a",
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { nuca: 30, corte: 14, pontas: [[33, 15], [30, 16], [27, 15]] });
+    d.poli([[13, 16], [20, 12], [22, 31], [16, 32], [12, 25]], c);
+    d.ret(29, 25, 2, 1, "#c06a5a", true);
+  },
+  veste(d) {
+    d.poli([[20, 30], [30, 30], [32, 46], [18, 46]], "#b5202a");                           // vermelho no meio
+    d.poli([[23, 34], [27, 34], [28, 36], [25, 39], [22, 36]], "#e0b040");                 // estrela dourada
+    d.px(25, 33, "#e0b040", true); d.ret(15, 44, 19, 2, "#e0b040");
+  },
+  extra(d, pose) {
+    const [x, y] = maoFrente(pose);
+    if (PODER(pose)) { d.elip(x + 2, y, 3, 3, "#ffd84a"); d.elip(x + 2, y, 1.6, 1.6, "#fffbe0", true); d.linha(x + 4, y, x + 9, y, .6, "#ffe88a"); }   // fótons
+  } };
+// WOLVERINE: máscara amarela com as "asas" pretas, uniforme amarelo e azul, garras de adamantium sempre de fora
+const WOLVERINE = { id: "wolverine", nome: "LOGAN", parado: "baixo", olhos: "bravo", largo: 1,
+  pele: "#f0c8a8", olho: "#1a1a1a", cabeloCor: "#1a1410", roupa: "#e8c020", calca: "#e8c020", sapato: "#1e3a8a", manga: "#1e3a8a", mao: "#1e3a8a",
+  cabelo(d) {
+    const y = "#e8c020";
+    d.corte(20); d.elip(24, 16, 10, 9.5, y); d.corte(99);                                 // máscara
+    d.poli([[14, 13], [21, 10], [21, 24], [16, 26], [14, 20]], y);
+    d.tri([20, 11], [24, 9], [14, 0], "#111111"); d.tri([16, 13], [20, 12], [9, 4], "#111111");   // asas pretas da máscara
+    d.poli([[26, 15], [34, 16], [34, 20], [27, 20]], "#111111");                           // contorno dos olhos
+    d.ret(28, 17, 5, 2, "#ffffff", true);
+    d.poli([[24, 22], [29, 23], [29, 29], [24, 28]], "#2a2018");                           // costeleta
+  },
+  veste(d) {
+    d.poli([[14, 32], [19, 30], [21, 47], [16, 47]], "#1e3a8a");                           // lateral azul
+    d.poli([[28, 31], [32, 33], [31, 47], [27, 47]], "#1e3a8a");
+    d.ret(15, 44, 19, 2.5, "#b5202a"); d.ret(23, 44, 3, 2.5, "#e0b040", true);             // cinto
+  },
+  extra(d, pose) {
+    const [x, y] = maoFrente(pose), L = PODER(pose) ? 8 : 5;
+    [-1.3, 0, 1.3].forEach(k => d.linha(x + 1, y + k, x + 1 + L, y + k - 1.5, .35, "#e8eef8"));   // garras de adamantium
+  } };
+// DEADPOOL: uniforme vermelho, máscara com manchas pretas nos olhos, katanas nas costas, cintos
+const DEADPOOL = { id: "deadpool", nome: "WADE", parado: "baixo",
+  pele: "#a81c26", olho: "#ffffff", roupa: "#a81c26", calca: "#a81c26", sapato: "#1a1a1a", manga: "#a81c26", mao: "#1a1a1a",
+  costas(d) { d.linha(10, 24, 22, 46, .7, "#c8ccd4"); d.linha(8, 28, 20, 48, .7, "#c8ccd4"); d.linha(10, 24, 7, 19, 1, "#1a1a1a"); d.linha(8, 28, 5, 23, 1, "#1a1a1a"); },   // katanas cruzadas
+  cabeca(d) {
+    const v = "#a81c26";
+    d.elip(24, 17, 9, 9.5, v);
+    d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], v);
+    d.elip(30.5, 19, 3.6, 3, "#111111");                                                   // mancha preta do olho
+    d.poli([[29, 18], [33, 18.5], [32.5, 20], [29.5, 20]], "#ffffff");                     // olho branco
+    d.ret(20, 15, 1, 8, tom(v, -40), true);
+  },
+  veste(d) {
+    d.linha(16, 31, 31, 45, .8, "#1a1a1a"); d.ret(14, 43, 20, 2.5, "#1a1a1a");             // alça e cinto
+    d.elip(24.5, 44, 2, 2, "#c8ccd4"); d.px(24, 44, "#1a1a1a", true); d.px(25, 44, "#a81c26", true);   // fivela
+    d.ret(17, 41, 3, 3, "#3a3a3a"); d.ret(29, 41, 3, 3, "#3a3a3a");                        // bolsinhas
+    d.poli([[14, 32], [18, 30], [19, 42], [15, 42]], "#1a1a1a");
+  },
+  arma: katana("#e8eef8") };
+// VISÃO: rosto vermelho, Joia da Mente amarela na testa, roupa verde com detalhes dourados e capa amarela
+const VISAO = { id: "visao", nome: "VISÃO", parado: "baixo", olhos: "fino",
+  pele: "#b8303a", olho: "#3aa0ff", cabeloCor: "#8a2028", roupa: "#2a6a3a", calca: "#2a6a3a", sapato: "#d9a830", manga: "#2a6a3a", mao: "#d9a830",
+  costas: d => d.poli([[15, 28], [25, 29], [24, 55], [18, 58], [9, 55]], "#e0b030"),   // capa amarela
+  cabelo(d) {
+    const s = tom(this.pele, -40);
+    d.linha(18, 9, 22, 24, .4, s, true); d.linha(23, 8, 26, 14, .4, s, true); d.linha(30, 10, 33, 16, .4, s, true);   // linhas do rosto
+    d.elip(30, 12.5, 1.8, 1.6, "#ffd040"); d.px(30, 12, "#fff6c0", true);                  // Joia da Mente
+    d.poli([[16, 26], [22, 23], [24, 31], [17, 31]], "#e0b030");                           // gola
+  },
+  veste(d) { d.poli([[22, 32], [28, 32], [25, 39]], "#e0b030"); d.ret(15, 43, 19, 2, "#e0b030"); } };
+// ULTRON: robô prateado, olhos e boca vermelhos brilhando, núcleo vermelho no peito
+const ULTRON = { id: "ultron", nome: "ULTRON", parado: "baixo", largo: 1,
+  pele: "#9aa0ae", olho: "#ff3a2a", roupa: "#8a909e", calca: "#7a808e", sapato: "#4a4e5a", manga: "#9aa0ae", mao: "#9aa0ae",
+  cabeca(d) {
+    const v = "#a8aebc", e = tom(v, -45);
+    d.elip(24, 16, 9, 10, v);
+    d.poli([[16, 20], [33, 15], [35, 20.5], [34, 25], [29.5, 29], [23, 29], [18, 25]], v);
+    d.poli([[28, 17], [34, 17.5], [33.5, 19.5], [28.5, 19.5]], "#ff3a2a"); d.px(32, 18, "#ffd0c0", true);   // olho
+    d.ret(28, 25, 6, 1, "#ff3a2a", true);                                                  // boca brilhando
+    d.linha(21, 9, 22, 26, .4, e, true); d.linha(18, 13, 28, 12, .4, e, true); d.linha(25, 21, 33, 22, .4, e, true);   // placas
+  },
+  veste(d) {
+    const e = tom(this.roupa, -40);
+    d.elip(25, 36, 2.4, 2.4, "#ff3a2a"); d.px(25, 36, "#ffd0c0", true);                    // núcleo
+    d.linha(19, 31, 22, 46, .4, e, true); d.linha(31, 31, 28, 46, .4, e, true); d.ret(18, 41, 14, .5, e, true);
+  },
+  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x + 3, y, 2.2, 2.2, "#ff3a2a"); d.px(x + 3, y, "#ffd0c0", true); } } };
+Object.assign(BONECOS, { hulk: HULK, "viuva-negra": VIUVA, "pantera-negra": PANTERA, "capita-marvel": CAPITA, wolverine: WOLVERINE, deadpool: DEADPOOL, visao: VISAO, ultron: ULTRON });
 // SKIN (teste): Gojo de praia: óculos escuros, camisa havaiana, bermuda e chinelo
 const GOJO_PRAIA = { ...GOJO_OCULOS, id: "gojo-praia", parado: "baixo",
   roupa: "#27a7c9", calca: "#f08a2c", sapato: "#f4f4f4", mangaCurta: true, shorts: true, chinelo: true,
@@ -5686,6 +5874,76 @@ Object.assign(FX_PERSONAGEM, {
     tecImpacto(a, b) { voa(a, b, { dur: 14, rastro: "#ffb03a", desenho: (g, x, y, k) => { anel(g, x, y, 4, "#ffb03a", 1); anel(g, x, y, 2, "#fff0c0", 1); } }); depois(200, () => estouro(b.x, b.y, ["#ffffff", "#ffb03a"], 13)); },
     ult(a, b) { mandala(b, "#ffb03a", 18, 50); mandala(b, "#7fd0ff", 10, 50); depois(400, () => explosao(b, ["#ffb03a", "#7fd0ff", "#ffffff"], 20)); },
     dominio(a, b) { mandala(b, "#7fd0ff", 10, 26); fagulhas(b.x, b.y, ["#7fd0ff", "#ffb03a", "#fff"], 10, 1.4); } },
+});
+
+// RAROS DA MARVEL
+const DRONE = (g, x, y, k, d) => { pxr(g, x - 3, y - 1, 6, 3, "#8a909e"); pxr(g, x - 1, y - 2, 2, 1, "#a8aebc"); pxr(g, x + d, y, 1, 1, "#ff3a2a"); };
+Object.assign(FX_PERSONAGEM, {
+  hulk: { cor: "#7dff5a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#7dff5a", "#4f9a3c"], 16); },
+    tecnica(a) { ondas(a, { x: a.x + 30, y: a.pe }, "#c9a06a", 4, 22); fagulhas(a.x + 8, a.pe, ["#8a6a4a", "#c9a06a"], 14, 1.6); return 300; },
+    tecImpacto(a, b) { explosao(b, ["#c9a06a", "#7dff5a", "#ffffff"], 16); estrelinhas(b); },
+    ult(a, b) {
+      textoFx(a.x, a.topo - 6, "HULK ESMAGA!", "#7dff5a", 50);
+      depois(350, () => { flashTela("rgba(255,255,255,.6)", 12); explosao({ x: b.x, y: b.pe - 6 }, ["#c9a06a", "#7dff5a", "#ffffff", "#5a3a2a"], 28, 30); fagulhas(b.x, b.pe, ["#5a3a2a", "#8a6a4a", "#c9a06a"], 30, 2.6, .09); });
+    } },
+  "viuva-negra": { cor: "#6ab0ff",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#6ab0ff", "#d41f30"]); },
+    tecnica(a) { novoFx(16, (g, k) => { g.globalAlpha = 1 - k; anel(g, a.x + 10, a.y, 3 + k * 6, "#6ab0ff", 1); g.globalAlpha = 1; }); return 220; },
+    tecImpacto(a, b) { relampago({ x: b.x - 8, y: b.y }, { x: b.x + 8, y: b.y - 4 }, "#6ab0ff", 14); relampago({ x: b.x, y: b.y - 10 }, { x: b.x + 2, y: b.y + 8 }, "#bfe6ff", 14); estrelinhas(b); },
+    ult(a, b) {
+      [0, 150, 300].forEach((ms, i) => depois(ms, () => voa({ x: a.x + 10, y: a.y - 2 }, { x: b.x, y: b.y - 6 + i * 6 }, { dur: 6, rastro: "#ffe88a", desenho: (g, x, y) => pxr(g, x, y, 2, 1, "#ffe88a"), chegou: () => estouro(b.x, b.y - 6 + i * 6, ["#ffffff", "#ffd66b"], 8) })));
+      textoFx(b.x, b.topo, "BANG BANG!", "#ffe88a", 40);
+    } },
+  "pantera-negra": { cor: "#9a6aff",
+    golpe(a, b) { cortes(b, "#c8b0ff", 2, 16); },
+    tecnica(a) { aura(a, "#9a6aff", 26); return 240; },
+    tecImpacto(a, b) { cortes(b, "#9a6aff", 3, 22); cortes(b, "#e0e0f0", 2, 18); },
+    ult(a, b) {
+      novoFx(30, (g, k) => { g.globalAlpha = 1 - k; for (let i = 0; i < 3; i++) anel(g, a.x, a.y, 6 + (k + i * .2) * 50, i % 2 ? "#c8b0ff" : "#9a6aff", 2); g.globalAlpha = 1; });   // pulso roxo
+      depois(250, () => { explosao(b, ["#9a6aff", "#c8b0ff", "#ffffff"], 22); textoFx(b.x, b.topo, "WAKANDA!", "#c8b0ff", 40); });
+    } },
+  "capita-marvel": { cor: "#ffd84a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ffd84a", "#b5202a"], 13); },
+    tecnica(a) { aura(a, "#ffd84a", 30); return 260; },
+    tecImpacto(a, b) { feixe({ x: a.x + 10, y: a.y }, b, "#ffd84a", 5, 16); estouro(b.x, b.y, ["#ffffff", "#ffd84a"], 12); },
+    ult(a, b) {
+      flashTela("rgba(255,230,120,.6)", 20); aura(a, "#ffd84a", 50); fagulhas(a.x, a.y, ["#ffd84a", "#fffbe0", "#ff8a3a"], 30, 2);
+      depois(350, () => { feixe({ x: a.x + 10, y: a.y }, b, "#ffd84a", 10, 26); explosao(b, ["#ffffff", "#ffd84a", "#ff8a3a"], 22); });
+    } },
+  wolverine: { cor: "#e8eef8",
+    golpe(a, b) { cortes(b, "#e8eef8", 3, 16); },
+    tecImpacto(a, b) { cortes(b, "#e8eef8", 3, 20); depois(140, () => cortes(b, "#ffffff", 3, 20)); fagulhas(b.x, b.y, ["#d41f30", "#e8eef8"], 10, 1.4); textoFx(a.x, a.topo - 4, "SNIKT!", "#e8eef8", 26); },
+    ult(a, b) {
+      textoFx(a.x, a.topo - 6, "RAAAAH!", "#e8c020", 40);
+      for (let i = 0; i < 5; i++) depois(i * 110, () => cortes(b, i % 2 ? "#e8eef8" : "#d41f30", 3, 24));
+      depois(600, () => fagulhas(b.x, b.y, ["#d41f30", "#e8eef8"], 20, 2));
+    } },
+  deadpool: { cor: "#ff3a4a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ff3a4a", "#1a1a1a"]); },
+    tecImpacto(a, b) { cortes(b, "#e8eef8", 2, 22); depois(150, () => cortes(b, "#ffffff", 2, 22)); },
+    ult(a, b) {
+      textoFx(a.x, a.topo - 6, "MÁXIMO ESFORÇO!", "#ff3a4a", 50);
+      [0, 140, 280].forEach((ms, i) => depois(ms, () => voa({ x: a.x + 10, y: a.y - 2 }, { x: b.x, y: b.y - 4 + i * 4 }, { dur: 6, desenho: (g, x, y) => pxr(g, x, y, 2, 1, "#ffe88a"), chegou: () => estouro(b.x, b.y, ["#ffffff", "#ffd66b"], 7) })));
+      depois(480, () => { cortes(b, "#e8eef8", 4, 26); textoFx(b.x, b.topo, "CHIMICHANGA!", "#ffd66b", 40); });
+    } },
+  visao: { cor: "#ffd040",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ffd040", "#2a6a3a"], 12); },
+    tecnica(a) { novoFx(18, (g, k) => { bola(g, a.x + 6, a.topo + 5, 1 + k * 3, "#ffd040"); bola(g, a.x + 6, a.topo + 5, k * 1.5, "#fff6c0"); }); return 300; },
+    tecImpacto(a, b) { feixe({ x: a.x + 6, y: a.topo + 5 }, b, "#ffd040", 4, 18); estrelinhas(b); },
+    ult(a, b) {
+      novoFx(24, (g, k) => { g.globalAlpha = .5 * Math.sin(k * Math.PI); bola(g, a.x, a.y, 14, "#2a6a3a"); g.globalAlpha = 1; });   // fica sólido
+      depois(300, () => { voa(a, b, { dur: 8, desenho: (g, x, y) => { bola(g, x, y, 5, "#b8303a"); bola(g, x, y, 2, "#ffd040"); } }); });
+      depois(400, () => { explosao(b, ["#ffd040", "#b8303a", "#ffffff"], 20); textoFx(b.x, b.topo, "DIAMANTE!", "#ffd040", 36); });
+    } },
+  ultron: { cor: "#ff3a2a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ff3a2a", "#9aa0ae"], 12); },
+    tecnica(a, b) { [0, 1, 2].forEach(i => voa({ x: a.x - 10 + i * 10, y: a.topo - 6 }, { x: b.x, y: b.y - 6 + i * 6 }, { dur: 22, atraso: i * 5, arco: 10, desenho: DRONE, chegou: () => estouro(b.x, b.y - 6 + i * 6, ["#ff3a2a", "#ffb03a", "#fff"], 8) })); return 650; },
+    tecImpacto(a, b) { fagulhas(b.x, b.y, ["#9aa0ae", "#ff3a2a"], 10, 1.6); },
+    ult(a, b) {
+      for (let i = 0; i < 6; i++) voa({ x: a.x - 20 + i * 8, y: -6 }, { x: b.x + (Math.random() - .5) * 30, y: b.y }, { dur: 18, atraso: i * 4, desenho: DRONE, chegou: () => estouro(b.x + (Math.random() - .5) * 20, b.y, ["#ff3a2a", "#ffb03a"], 8) });
+      depois(500, () => { feixe({ x: a.x + 6, y: a.y }, b, "#ff3a2a", 8, 22); explosao(b, ["#ff3a2a", "#ffb03a", "#ffffff"], 22); textoFx(b.x, b.topo, "EXTINÇÃO", "#ff3a2a", 40); });
+    } },
 });
 
 
