@@ -928,6 +928,50 @@
 #batalha .pf-grade, #batalha .cb-janela .pf-grade { grid-template-columns: 1fr; }
 #batalha .pf-stats { grid-template-columns: repeat(2, 1fr); }
 }
+#batalha .jogo-main.ej { --corte: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+                  --corte-p: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+#batalha .jogo-main.ej .btn { border-radius: 2px; clip-path: var(--corte-p); font-family: var(--titulo); letter-spacing: 1px; text-transform: uppercase; }
+#batalha .jogo-main.ej .btn.btn-principal { background: linear-gradient(180deg, #e0303e, #a81c28); border: 2px solid #ffd27a; color: #fff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.3); }
+#batalha .jogo-main.ej .btn.btn-principal:hover:not([disabled]) { filter: brightness(1.12); }
+#batalha .jogo-main.ej .btn.btn-principal[disabled] { background: #2a3448; border-color: #4a5468; color: #9aa6b8; }
+#batalha .jogo-main.ej .btn.fraco { background: rgba(10,18,34,.85); border: 1px solid rgba(253,172,47,.55); color: #FDAC2F; }
+#batalha .jogo-main.ej .btn.fraco:hover:not([disabled]) { background: rgba(253,172,47,.12); }
+#batalha #montar.estilo-jogo #decksTopo > p b { font-family: var(--titulo); letter-spacing: 1.5px; text-transform: uppercase; color: #FDAC2F; font-size: 13px; }
+#batalha #montar.estilo-jogo #decksSalvos .deck-salvo { background: #0d1628; border: 1px solid rgba(255,255,255,.1); border-bottom: 2px solid rgba(253,172,47,.35); }
+#batalha #montar.estilo-jogo #decksSalvos .deck-salvo:hover { border-color: rgba(253,172,47,.6); }
+#batalha #montar.estilo-jogo #decksSalvos .usar b { font-family: var(--titulo); letter-spacing: 1px; }
+#batalha #montar.estilo-jogo .slot { border-radius: 3px; }
+#batalha #montar.estilo-jogo .slot:not(:has(.mini)) { border: 1px solid rgba(253,172,47,.25);
+    background: linear-gradient(#FDAC2F, #FDAC2F) top left / 10px 2px no-repeat, linear-gradient(#FDAC2F, #FDAC2F) top left / 2px 10px no-repeat,
+                linear-gradient(#FDAC2F, #FDAC2F) bottom right / 10px 2px no-repeat, linear-gradient(#FDAC2F, #FDAC2F) bottom right / 2px 10px no-repeat,
+                repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 6px, transparent 6px 12px), #0a1222; }
+#batalha #montar.estilo-jogo .slot .pos { border-radius: 2px; font-family: var(--titulo); }
+#batalha #montar.estilo-jogo .poder { border-radius: 2px; background: rgba(0,0,0,.3); border: 1px solid rgba(253,172,47,.2); clip-path: var(--corte-p); }
+#batalha #montar.estilo-jogo .busca { border-radius: 2px; background: #0a1222; border: 1px solid rgba(253,172,47,.3); clip-path: var(--corte-p); }
+#batalha #montar.estilo-jogo .busca:focus { border-color: #FDAC2F; outline: none; }
+#batalha #montar.estilo-jogo #filtros button { background: #0d1628; border: 1px solid rgba(255,255,255,.12); }
+#batalha #montar.estilo-jogo #filtros button.on { background: rgba(253,172,47,.14); border-color: #FDAC2F; color: #FDAC2F; }
+#batalha #montar.estilo-jogo #painel .vazio { text-transform: uppercase; letter-spacing: 1px; font-size: 12px; }
+#batalha .jogo-main.ej #ordem .painel-jogo { position: relative; border-radius: 3px; background: linear-gradient(180deg, #0f1a30, #0a1222); border: 1px solid rgba(253,172,47,.22); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+#batalha .jogo-main.ej #ordem .painel-jogo::before, #batalha .jogo-main.ej #ordem .painel-jogo::after { content: ""; display: block; position: absolute; width: 16px; height: 16px; pointer-events: none; z-index: 3;
+    background: linear-gradient(45deg, transparent calc(50% - 1px), #FDAC2F calc(50% - 1px), #FDAC2F calc(50% + 1px), transparent calc(50% + 1px)); }
+#batalha .jogo-main.ej #ordem .painel-jogo::before { top: 0; right: 0; }
+#batalha .jogo-main.ej #ordem .painel-jogo::after { bottom: 0; left: 0; }
+#batalha .jogo-main.ej #ordem .painel-jogo > .cab h2 { text-transform: uppercase; letter-spacing: 1.5px; }
+#batalha .jogo-main.ej #ordem .lado-ordem { border-radius: 3px; background: #0d1628; border: 1px solid rgba(253,172,47,.3); }
+#batalha .jogo-main.ej #ordem .lado-ordem.voce { box-shadow: inset 3px 0 0 #2a8cff; }
+#batalha .jogo-main.ej #ordem .lado-ordem.rival { box-shadow: inset -3px 0 0 #ff3a4a; }
+#batalha .jogo-main.ej #ordem .placa b { font-family: var(--titulo); letter-spacing: 1px; text-transform: uppercase; }
+#batalha .jogo-main.ej #ordem .ordem-slot .num { border-radius: 2px; font-family: var(--titulo); }
+#batalha .jogo-main.ej .arena-topo .placa-jog { border-radius: 2px; background: linear-gradient(90deg, rgba(42,140,255,.18), #0d1628 60%); border: 1px solid rgba(127,208,255,.35); clip-path: var(--corte); }
+#batalha .jogo-main.ej .arena-topo .placa-jog.rival { background: linear-gradient(270deg, rgba(255,58,74,.18), #0d1628 60%); border-color: rgba(255,120,130,.35); }
+#batalha .jogo-main.ej .arena-topo .placa-jog b { font-family: var(--titulo); letter-spacing: 1px; text-transform: uppercase; }
+#batalha .jogo-main.ej #palco { border-radius: 2px; border: 2px solid rgba(253,172,47,.45); box-shadow: 0 0 0 1px #000, 0 0 0 4px rgba(253,172,47,.12), 0 14px 40px rgba(0,0,0,.5); }
+#batalha .jogo-main.ej .acoes-esq, #batalha .jogo-main.ej #log { border-radius: 2px; background: linear-gradient(180deg, #0f1a30, #0a1222); border: 1px solid rgba(253,172,47,.22); clip-path: var(--corte); }
+#batalha .jogo-main.ej .acoes-esq .titulo-acao { font-family: var(--titulo); letter-spacing: .5px; border-bottom: 1px solid rgba(253,172,47,.16); padding-bottom: 8px; }
+#batalha .jogo-main.ej #botoes .acao { border-radius: 2px; clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+#batalha .jogo-main.ej #botoes .acao b { font-family: var(--titulo); letter-spacing: .5px; }
+#batalha .jogo-main.ej #botoes .acao kbd { border-radius: 2px; }
 #batalha .acao .info { display: none; }
 #batalha .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
 #batalha #descricao.pisca { animation: piscaDesc .5s; }
@@ -2626,6 +2670,7 @@ function atualizarBarra() {
 }
 montarAbasPx();
 document.getElementById("montar").classList.add("estilo-jogo");   // parte 2: páginas em painéis
+document.querySelector(".jogo-main").classList.add("ej");           // aba Batalhas (ordem de batalha e arena) no estilo de jogo
 document.getElementById("cbNovidades").onclick = () => { localStorage.removeItem("santoryu-novidades-" + NOVIDADE.data); avisoNovidades(); };
 // botão de som da barra: liga/desliga música e efeitos de uma vez (o volume fino continua no painel da arena)
 document.getElementById("cbSom").onclick = () => {
