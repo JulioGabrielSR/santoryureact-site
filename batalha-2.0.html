@@ -867,6 +867,67 @@
 #batalha .cb-guia .g-pontos i.on { background: #FDAC2F; }
 #batalha .cb-guia .g-fechar { background: none; border: 0; color: #9aa6b8; font-size: 12px; letter-spacing: 1px; cursor: pointer; text-decoration: underline; }
 #batalha .cb-guia .cb-btn { padding: 8px 16px; font-size: 13px; }
+#batalha .pf-grade { display: grid; grid-template-columns: 330px 1fr; gap: 18px; align-items: start; margin-bottom: 18px; }
+#batalha .pf-cartao { --mc: #c87a3a; position: relative; text-align: center; padding: 26px 20px 20px; background: radial-gradient(circle at 50% 22%, color-mix(in srgb, var(--mc) 26%, transparent), transparent 62%), linear-gradient(180deg, #121d35, #0a1222);
+    border: 2px solid var(--mc); box-shadow: 0 0 0 1px #000, 0 0 24px color-mix(in srgb, var(--mc) 35%, transparent), inset 0 0 40px rgba(0,0,0,.45);
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)); }
+#batalha .pf-cartao.prata { --mc: #c9d4e2; }
+#batalha .pf-cartao.ouro { --mc: #FDAC2F; }
+#batalha .pf-cartao.diamante { --mc: #7fd0ff; }
+#batalha .pf-av { position: relative; width: 112px; height: 112px; margin: 0 auto 12px; display: grid; place-items: center; background: #0d1628; border: 3px solid var(--mc); box-shadow: 0 0 0 4px #0a1222, 0 0 0 5px var(--mc); }
+#batalha .pf-av img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+#batalha .pf-av svg { width: 64px; height: 64px; }
+#batalha .pf-av .pf-nv { position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); min-width: 38px; padding: 2px 8px; font-family: var(--titulo); font-size: 15px; color: #081B40; background: var(--mc); border: 2px solid #0a1222; }
+#batalha .pf-cartao h3 { margin: 18px 0 2px; font-family: var(--titulo); font-size: 24px; letter-spacing: 1px; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 #000; }
+#batalha .pf-tit { display: inline-block; margin-bottom: 4px; padding: 2px 12px; font-size: 12px; letter-spacing: 1px; color: #FDAC2F; border: 1px solid rgba(253,172,47,.45); background: rgba(253,172,47,.08); }
+#batalha .pf-tit.boss { color: #ff8a94; border-color: rgba(255,90,100,.5); background: rgba(255,90,100,.1); }
+#batalha .pf-tit.sem { color: #9aa6b8; border-color: rgba(255,255,255,.15); background: none; }
+#batalha .pf-faixa { display: block; margin: 4px 0 14px; font-size: 10px; letter-spacing: 2px; color: var(--mc); }
+#batalha .pf-xp { text-align: left; }
+#batalha .pf-xp small { display: flex; justify-content: space-between; font-size: 11px; color: #9aa6b8; margin-bottom: 4px; }
+#batalha .pf-xp small b { color: #fff; }
+#batalha .pf-xp .b { height: 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); }
+#batalha .pf-xp .b i { display: block; height: 100%; background: linear-gradient(90deg, var(--mc), #fff8); }
+#batalha .pf-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 14px; }
+#batalha .pf-mini div { padding: 8px 4px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.08); }
+#batalha .pf-mini b { display: block; font-family: var(--titulo); font-size: 18px; color: #fff; }
+#batalha .pf-mini small { font-size: 10px; letter-spacing: 1px; color: #9aa6b8; }
+#batalha .pf-sec { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-family: var(--titulo); font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; }
+#batalha .pf-sec svg { width: 22px; height: 22px; }
+#batalha .pf-sec small { font-family: inherit; font-size: 12px; color: #9aa6b8; letter-spacing: 1px; }
+#batalha .pf-sec::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(253,172,47,.4), transparent); }
+#batalha .pf-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+#batalha .pf-st { position: relative; padding: 12px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.08); border-left: 3px solid var(--sc, #FDAC2F); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%); }
+#batalha .pf-st span { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 1.5px; color: #9aa6b8; }
+#batalha .pf-st span svg { width: 15px; height: 15px; }
+#batalha .pf-st b { display: block; margin-top: 4px; font-family: var(--titulo); font-size: 24px; color: #fff; text-shadow: 0 2px 0 #000; }
+#batalha .pf-st b small { font-size: 12px; color: #9aa6b8; }
+#batalha .pf-pizza { display: flex; align-items: center; gap: 16px; margin-top: 12px; padding: 12px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.08); }
+#batalha .pf-pizza .roda { flex: 0 0 auto; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#4fd27a calc(var(--p) * 1%), #d83a4a 0); }
+#batalha .pf-pizza .roda b { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: #0d1628; font-family: var(--titulo); font-size: 16px; color: #fff; }
+#batalha .pf-pizza p { margin: 0; font-size: 13px; line-height: 1.6; color: #c9d1db; }
+#batalha .pf-pizza p b.v { color: #4fd27a; }
+#batalha .pf-pizza p b.d { color: #ff7a84; }
+#batalha .pf-conq { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+#batalha .pf-cq { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px 10px; text-align: center; background: #0d1628; border: 1px solid rgba(255,255,255,.08); color: inherit; font: inherit; }
+#batalha .pf-cq svg { width: 38px; height: 38px; }
+#batalha .pf-cq b { font-size: 13px; color: #fff; }
+#batalha .pf-cq small { font-size: 11px; line-height: 1.35; color: #8a96a8; }
+#batalha .pf-cq.tem { border-color: rgba(253,172,47,.45); background: radial-gradient(circle at 50% 30%, rgba(253,172,47,.16), transparent 70%), #0d1628; cursor: pointer; }
+#batalha .pf-cq.tem:hover { border-color: #FDAC2F; transform: translateY(-2px); }
+#batalha .pf-cq.tem svg { filter: drop-shadow(0 0 8px rgba(253,172,47,.6)); }
+#batalha .pf-cq.nao { opacity: .55; }
+#batalha .pf-cq.nao b { color: #9aa6b8; }
+#batalha .pf-cq.usando { border: 2px solid #FDAC2F; box-shadow: 0 0 14px rgba(253,172,47,.45); }
+#batalha .pf-cq .uso { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 1px 8px; font-size: 9px; letter-spacing: 1px; white-space: nowrap; background: #FDAC2F; color: #081B40; }
+#batalha .pf-aviso { margin: 10px 0 0; font-size: 12px; color: #9aa6b8; text-align: center; }
+#batalha #ranking .rk-linha:not(.rk-cab), #batalha #ranking .pd { cursor: pointer; }
+#batalha #ranking .rk-linha:not(.rk-cab):hover { filter: brightness(1.2); }
+#batalha .cb-janela .pf-grade { grid-template-columns: 290px 1fr; margin-bottom: 14px; }
+@media (max-width: 860px) {
+#batalha .pf-grade, #batalha .cb-janela .pf-grade { grid-template-columns: 1fr; }
+#batalha .pf-stats { grid-template-columns: repeat(2, 1fr); }
+}
 #batalha .acao .info { display: none; }
 #batalha .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
 #batalha #descricao.pisca { animation: piscaDesc .5s; }
@@ -1472,15 +1533,8 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
       <button data-aba="passe"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>Passe de Batalha</button>
     </div>
     </div><!-- /cb-hud -->
-    <!-- sub-aba PERFIL: foto, título, estatísticas e deck mais usado (ainda "Em breve") -->
-    <div class="aba-ranking" id="abaPerfil" hidden>
-      <div class="painel-jogo em-breve">
-        <span class="eb-ic" data-ic="pessoa"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
-        <small>PERFIL</small>
-        <h2>Em breve<span class="eb-pts"><i>.</i><i>.</i><i>.</i></span></h2>
-        <div class="eb-trilha"><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-    </div>
+    <!-- sub-aba PERFIL: cartão do jogador, estatísticas e conquistas/títulos (montado pelo desenharPerfil) -->
+    <div class="aba-ranking" id="abaPerfil" hidden><div id="perfilCaixa"></div></div>
     <!-- sub-aba COLEÇÃO: skins dos personagens (ainda "Em breve") -->
     <div class="aba-ranking" id="abaColecao" hidden>
       <div class="painel-jogo em-breve">
@@ -2297,11 +2351,12 @@ function avisoNovidades() {
 async function desenharRanking() {
   const caixa = $("#ranking"); if (!caixa) return;
   let L; try { L = await RANKING.lista(); } catch (e) { caixa.innerHTML = ""; return; }
+  ultimoRanking = L;
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // TABELA EM PÉ: uma linha por jogador (posição, foto, nome + título, V, D, % e pontos)
-  const linha = (x, pos) => `<div class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r">${esc(x.nome)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
+  const linha = (x, pos) => `<div data-nome="${esc(x.nome)}" class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r">${esc(x.nome)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
   // PÓDIO: os 3 primeiros em destaque (2º, 1º, 3º), o resto vai para a tabela
-  const podioItem = (x, pos) => `<div class="pd pd${pos} ${x.eu ? "eu" : ""}">${pos === 1 ? `<span class="pd-coroa">${ic("coroa", "")}</span>` : ""}
+  const podioItem = (x, pos) => `<div data-nome="${esc(x.nome)}" class="pd pd${pos} ${x.eu ? "eu" : ""}">${pos === 1 ? `<span class="pd-coroa">${ic("coroa", "")}</span>` : ""}
     <div class="pd-av">${x.foto ? `<img src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ic("pessoa", "")}</span>`}</div>
     <b class="pd-nome">${esc(x.nome)}</b>${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}
     <span class="pd-pts">${x.pts}<small> pts</small></span><span class="pd-vd">${x.v}V · ${x.d}D</span><div class="pd-base">${pos}º</div></div>`;
@@ -2421,7 +2476,8 @@ async function trocarAba(aba) {
   $("#abaPerfil").hidden = !perf; $("#abaColecao").hidden = !cole;
   document.querySelectorAll("#montar > .painel-jogo, #montar > .layout").forEach(el => el.style.display = rank || miss || comb || passe || perf || cole ? "none" : "");
   avisoDeck("");
-  if (passe || perf || cole) return;   // só o aviso "Em breve"
+  if (perf) { desenharPerfil(); return; }
+  if (passe || cole) return;   // só o aviso "Em breve"
   if (rank) { desenharRanking(); return; }   // não mexe no deck
   if (comb) { desenharCombos(); return; }
   if (miss) { desenharMissoes(); return; }
@@ -2521,6 +2577,10 @@ const ICONES_PX = {
   guia: [{ a: "#7fd0ff", b: "#e8f6ff", c: "#123c94" }, [
     "...aaaaa...", "..abbbbba..", ".abbcccbba.", ".abcbbbcba.", ".abbbbcbba.", ".abbbcbbba.", ".abbbcbbba.",
     "..abbbbba..", "...aaaaa...", ".....c.....", ".....c....."]],
+  cadeado: [{ a: "#6a7488", b: "#9aa6b8", c: "#2a3448" }, [
+    "..aaaa..", ".a....a.", ".a....a.", "bbbbbbbb", "bbbccbbb", "bbbccbbb", "bbbbcbbb", "bbbbbbbb"]],
+  medalha: [{ a: "#d83a4a", b: "#2a6ad0", c: "#a8701a", d: "#FDAC2F", e: "#ffe88a" }, [
+    "aa....bb", ".aa..bb.", "..abba..", "..cddc..", ".cdeddc.", ".cddddc.", ".cdddcc.", "..cccc.."]],
   ryu: [{ a: "#a8701a", b: "#FDAC2F", e: "#ffe88a", c: "#7a4a10", d: "#c98a1e" }, [   // RYU: a moeda do jogo
     "...aaaaa...", "..aeebbba..", ".aebcccbbba", ".aebcbbcbba", ".abbcbbcbba", ".abbcccbbda", ".abbcbcbbda",
     ".abbcbbcbda", ".abbbbbbdda", "..abbbdda..", "...aaaaa..."]],
@@ -2641,7 +2701,8 @@ const GUIAS = {
             ["Pacote de Batalha", "Use os Ryus para abrir pacotes e ganhar cartas novas para o seu álbum."]],
   ranking: [["Ranking", "Vitória dá pontos e derrota tira. Os melhores da temporada aparecem aqui, e o Top 1 cria uma carta personalizada para a temporada seguinte!"]],
   passe: [["Passe de Batalha", "Em breve: suba de nível jogando e libere um prêmio a cada nível."]],
-  perfil: [["Perfil", "Em breve: sua foto, seu título, suas estatísticas e o deck que você mais usa."]],
+  perfil: [["Seu cartão", "Aqui fica o seu cartão de jogador: nível (vitória dá 30 XP e derrota 10), faixa (bronze, prata, ouro e diamante), posição no ranking e pontos."],
+           ["Títulos", "Toque numa conquista que você já tem para usá-la como título. Os outros jogadores veem o seu perfil tocando no seu nome no Ranking."]],
 };
 const NOME_ABA = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe" };
 let abaAtual2 = "batalha";
@@ -2667,6 +2728,108 @@ function abrirGuia(aba, forcar) {
   $("#batalha").append(g);
 }
 document.getElementById("abasBatalha").addEventListener("click", e => { const b = e.target.closest("[data-aba]"); if (b) { abaAtual2 = b.dataset.aba; setTimeout(() => abrirGuia(abaAtual2), 250); } });
+
+// ===== 2.0: PERFIL (cartão do jogador, estatísticas e conquistas/títulos) =====
+// Estatísticas extras de cada luta (dano, cartas derrubadas...). Aqui no teste ficam neste navegador.
+// QUANDO A 2.0 FOR PARA VALER: guardar isto no Supabase (o ranking e as conquistas já estão lá e são públicos).
+const STATS_CHAVE = "cb2-stats";
+const lerStats = () => { try { return Object.assign({ lutas: 0, dano: 0, derrubadas: 0, ults: 0, dominios: 0, blackFlash: 0, maiorDano: 0, rapida: 0 }, JSON.parse(localStorage.getItem(STATS_CHAVE)) || {}); } catch (e) { return { lutas: 0, dano: 0, derrubadas: 0, ults: 0, dominios: 0, blackFlash: 0, maiorDano: 0, rapida: 0 }; } };
+function guardarStats(R) {
+  const S = lerStats();
+  S.lutas++; S.dano += R.dano; S.derrubadas += R.derrubadas; S.ults += R.cont.ult || 0; S.dominios += R.cont.dominio || 0; S.blackFlash += R.cont.blackFlash || 0;
+  S.maiorDano = Math.max(S.maiorDano, R.dano);
+  if (R.ganhou && (!S.rapida || R.turnos < S.rapida)) S.rapida = R.turnos;   // vitória mais rápida (em turnos)
+  try { localStorage.setItem(STATS_CHAVE, JSON.stringify(S)); } catch (e) {}
+}
+// NÍVEL DO JOGADOR: vitória = 30 XP, derrota = 10 XP. Nível n precisa de 50·n·(n-1) XP no total.
+const xpDe = (v, d) => v * 30 + d * 10;
+function nivelJogador(xp) {
+  let n = 1; while (50 * (n + 1) * n <= xp) n++;
+  const ini = 50 * n * (n - 1), fim = 50 * (n + 1) * n;
+  return { n, xp: xp - ini, prox: fim - ini };
+}
+const faixaDe = n => n >= 20 ? ["diamante", "DIAMANTE"] : n >= 10 ? ["ouro", "OURO"] : n >= 5 ? ["prata", "PRATA"] : ["bronze", "BRONZE"];
+const escP = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const milhar = n => Number(n || 0).toLocaleString("pt-BR");
+
+// junta tudo do SEU perfil
+async function meuPerfil() {
+  const E = lerRecompLocal(), S = lerStats();
+  let R = { voce: 0, v: 0, d: 0 }; try { R = Object.assign(R, JSON.parse(localStorage.getItem(RANK_CHAVE)) || {}); } catch (e) {}
+  let pos = null; try { pos = (await RANKING.lista()).eu?.pos || null; } catch (e) {}
+  return { eu: true, nome: EU.nome || "Você", foto: EU.foto || "", pts: R.voce || 0, v: R.v || 0, d: R.d || 0, pos,
+           titulo: tituloAtual(E), escolhido: E.titulo, conquistas: E.conquistas, melhorSeq: E.melhorSeq, seq: E.seq, stats: S };
+}
+// perfil de OUTRA pessoa (tocando nela no ranking). No teste o ranking só tem você.
+// No site: buscar no Supabase (batalha_top + batalha_conquistas) pelo nick da pessoa.
+let ultimoRanking = null;
+async function perfilDe(nome) {
+  const L = ultimoRanking, x = L && ([...(L.top || []), L.eu].find(j => j && j.nome === nome));
+  if (!x || x.eu) return meuPerfil();
+  const pos = L.top.indexOf(x) + 1 || x.pos;
+  return { eu: false, nome: x.nome, foto: x.foto, pts: x.pts, v: x.v, d: x.d, pos, titulo: x.titulo, conquistas: x.conquistas || (x.titulo ? [x.titulo] : []), melhorSeq: x.melhorSeq, stats: null };
+}
+
+// monta o HTML do perfil (P = meuPerfil() ou perfilDe())
+function htmlPerfil(P) {
+  const nv = nivelJogador(xpDe(P.v, P.d)), [fx, fxNome] = faixaDe(nv.n), lutas = P.v + P.d, S = P.stats;
+  const tit = P.titulo && PORCONQ[P.titulo];
+  const st = (ico, rot, val, cor) => `<div class="pf-st" style="--sc:${cor}"><span>${iconePx(ico)}${rot}</span><b>${val}</b></div>`;
+  const cartao = `<div class="pf-cartao ${fx}">
+      <div class="pf-av">${P.foto ? `<img src="${escP(P.foto)}" alt="">` : iconePx("perfil")}<span class="pf-nv">${nv.n}</span></div>
+      <h3>${escP(P.nome)}</h3>
+      ${tit ? `<span class="pf-tit ${P.titulo === "boss" ? "boss" : ""}">${tit.nome}</span>` : `<span class="pf-tit sem">Sem título</span>`}
+      <span class="pf-faixa">JOGADOR · FAIXA ${fxNome}</span>
+      <div class="pf-xp"><small><span>NÍVEL <b>${nv.n}</b></span><span>${nv.xp} / ${nv.prox} XP</span></small><div class="b"><i style="width:${Math.round(nv.xp / nv.prox * 100)}%"></i></div></div>
+      <div class="pf-mini"><div><b>${P.pos ? P.pos + "º" : "–"}</b><small>RANKING</small></div><div><b>${P.pts}</b><small>PONTOS</small></div><div><b>${P.conquistas.filter(c => PORCONQ[c]).length}</b><small>CONQUISTAS</small></div></div>
+    </div>`;
+  const stats = `<div><div class="pf-sec">${iconePx("batalha")}Estatísticas <small>· temporada 2</small></div>
+      <div class="pf-stats">
+        ${st("batalha", "LUTAS", lutas, "#7fd0ff")}${st("trofeu", "VITÓRIAS", P.v, "#4fd27a")}${st("defesa", "DERROTAS", P.d, "#ff7a84")}${st("raio", "MELHOR SEQUÊNCIA", P.melhorSeq || 0, "#FDAC2F")}
+        ${S ? st("raio", "DANO TOTAL", milhar(S.dano), "#ff9a3a") + st("cartas", "CARTAS DERRUBADAS", milhar(S.derrubadas), "#c77dff")
+            + st("estrela", "ULTIMATES", milhar(S.ults), "#ffd93a") + st("combos", "DOMÍNIOS ABERTOS", milhar(S.dominios), "#b06aff")
+            + st("raio", "MAIOR DANO NUMA LUTA", milhar(S.maiorDano), "#ff5a64") + st("missoes", "VITÓRIA MAIS RÁPIDA", S.rapida ? `${S.rapida}<small> turnos</small>` : "–", "#4fd2c0")
+            + st("estrela", "BLACK FLASH", milhar(S.blackFlash), "#ff3a4a") + st("ryu", "RYUS", milhar(lerRecompLocal().fichas), "#FDAC2F") : ""}
+      </div>
+      <div class="pf-pizza"><div class="roda" style="--p:${pctV(P.v, P.d)}"><b>${pctV(P.v, P.d)}%</b></div>
+        <p>Taxa de vitória: <b class="v">${P.v} vitórias</b> e <b class="d">${P.d} derrotas</b> em ${lutas} luta${lutas === 1 ? "" : "s"}.${P.eu && P.seq ? `<br>Sequência atual: <b>${P.seq}</b> vitória${P.seq === 1 ? "" : "s"} seguida${P.seq === 1 ? "" : "s"}.` : ""}</p></div>
+    </div>`;
+  const conq = CONQUISTAS.map(c => {
+    const tem = P.conquistas.includes(c.id), usando = tem && P.titulo === c.id;
+    const nome = c.secreta && !tem ? "???" : c.nome, dica = c.secreta && !tem ? "Conquista secreta" : c.dica;
+    return `<button type="button" class="pf-cq ${tem ? "tem" : "nao"} ${usando ? "usando" : ""}" data-cq="${c.id}" ${P.eu && tem ? "" : "disabled"}>${usando ? `<span class="uso">TÍTULO</span>` : ""}${iconePx(tem ? "medalha" : "cadeado")}<b>${nome}</b><small>${dica}</small></button>`;
+  }).join("");
+  const nTem = P.conquistas.filter(c => PORCONQ[c]).length;
+  return `<div class="pf-grade">${cartao}${stats}</div>
+    <div class="pf-sec">${iconePx("trofeu")}Conquistas e títulos <small>· ${nTem}/${CONQUISTAS.length}</small></div>
+    <div class="pf-conq">${conq}</div>
+    ${P.eu ? `<p class="pf-aviso">Toque numa conquista que você já tem para usá-la como título no ranking.${P.escolhido ? ` <a href="#" id="pfAuto">Voltar a usar a mais difícil</a>` : ""}</p>` : ""}`;
+}
+// liga os cliques do perfil (escolher título)
+function ligarPerfil(caixa, redesenhar) {
+  caixa.querySelectorAll(".pf-cq.tem:not([disabled])").forEach(b => b.onclick = async () => {
+    try { await RECOMP.escolherTitulo(b.dataset.cq); } catch (e) { alert("Não deu para trocar o título agora."); return; }
+    redesenhar();
+  });
+  const a = caixa.querySelector("#pfAuto");
+  if (a) a.onclick = async e => { e.preventDefault(); try { await RECOMP.escolherTitulo(null); } catch (er) {} redesenhar(); };
+}
+// a aba Perfil
+async function desenharPerfil() {
+  const caixa = $("#perfilCaixa"); if (!caixa) return;
+  const P = await meuPerfil();
+  caixa.innerHTML = `<div class="painel-jogo">${htmlPerfil(P)}</div>`;
+  ligarPerfil(caixa, desenharPerfil);
+}
+// janela com o perfil de quem você tocou no ranking
+async function abrirPerfilJanela(nome) {
+  const P = await perfilDe(nome);
+  const J = abrirJanela({ titulo: P.eu ? "Seu perfil" : "Perfil de " + escP(P.nome), icone: "perfil", largura: 980, html: htmlPerfil(P) });
+  if (P.eu) ligarPerfil(J.corpo, () => { J.fechar(); abrirPerfilJanela(nome); });
+}
+document.addEventListener("click", e => {
+  const x = e.target.closest("#ranking [data-nome]"); if (x) abrirPerfilJanela(x.dataset.nome);
+});
 document.getElementById("cbGuia").onclick = () => abrirGuia(abaAtual2, true);
 document.getElementById("cbLogin").onclick = () => abrirLogin();
 // bolinha vermelha no calendário quando tem prêmio para pegar
@@ -7067,6 +7230,7 @@ function telaFim(venc) {
   $("#fimRecomp").innerHTML = "";
   if (!modoReplay) {
     const R = resumoLuta(ganhou);
+    guardarStats(R);
     RANKING.registrar(ganhou).then(info => {
       $("#fimPontos").textContent = !info ? (ganhou ? "Vitória! Entre com a Twitch para aparecer no ranking." : "Tente de novo!")
         : info.fora ? (ganhou ? "Vitória! (esta conta fica fora do ranking)" : "Tente de novo! (esta conta fica fora do ranking)")
