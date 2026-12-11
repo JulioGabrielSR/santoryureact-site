@@ -631,6 +631,62 @@
 #batalha .palco.pixel .canto .hud { top: calc(100% + 6px); width: 158px; }
 }
 #batalha .grande.px.defende { box-shadow: none; filter: drop-shadow(0 0 4px #7cc8ff) drop-shadow(0 0 10px #7cc8ff); }
+#batalha .lutador.recua-A { animation: recuaA .42s cubic-bezier(.2,.9,.3,1); }
+#batalha .lutador.recua-B { animation: recuaB .42s cubic-bezier(.2,.9,.3,1); }
+@keyframes recuaA { 18% { transform: translateX(-28px) rotate(-4deg); } 55% { transform: translateX(-14px) rotate(-1deg); } }
+@keyframes recuaB { 18% { transform: translateX(28px) rotate(4deg); } 55% { transform: translateX(14px) rotate(1deg); } }
+#batalha .lutador.voa-A { animation: voaA 1s cubic-bezier(.25,.8,.35,1); }
+#batalha .lutador.voa-B { animation: voaB 1s cubic-bezier(.25,.8,.35,1); }
+@keyframes voaA { 22% { transform: translate(-70px, -60px) rotate(-22deg); } 43% { transform: translate(-100px, 0) rotate(-8deg) scale(1.1, .88); }
+    56% { transform: translate(-108px, -20px) rotate(-5deg); } 68% { transform: translate(-112px, 0) scale(1.05, .94); } 82% { transform: translate(-100px, 0); } }
+@keyframes voaB { 22% { transform: translate(70px, -60px) rotate(22deg); } 43% { transform: translate(100px, 0) rotate(8deg) scale(1.1, .88); }
+    56% { transform: translate(108px, -20px) rotate(5deg); } 68% { transform: translate(112px, 0) scale(1.05, .94); } 82% { transform: translate(100px, 0); } }
+#batalha .lutador.apara-A { animation: aparaA .3s ease-out; }
+#batalha .lutador.apara-B { animation: aparaB .3s ease-out; }
+@keyframes aparaA { 30% { transform: translateX(-10px); } }
+@keyframes aparaB { 30% { transform: translateX(10px); } }
+#batalha .lutador.poder { animation: poder .5s ease-out; }
+@keyframes poder { 30% { transform: scale(1.07) translateY(-4px); filter: brightness(1.6) drop-shadow(0 0 10px var(--cor, #fff)); } }
+#batalha .palco.congela .lutador, #batalha .palco.congela .grande { animation-play-state: paused !important; }
+#batalha .palco.zoom { animation: zoomPalco .45s ease-out; }
+@keyframes zoomPalco { 15% { transform: scale(1.06) translate(-7px, 5px); } 35% { transform: scale(1.04) translate(6px, -4px); } 55% { transform: scale(1.02) translate(-3px, 2px); } }
+#batalha .lutador.ferido::before { content: ""; position: absolute; left: -10%; right: -10%; top: 10%; bottom: -4%; z-index: -1; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 70%, rgba(255,40,40,.45), transparent 65%); animation: ferido 1.1s ease-in-out infinite; }
+@keyframes ferido { 50% { opacity: .25; transform: scale(.92); } }
+#batalha .tonto { position: absolute; left: 50%; top: 2%; width: 60px; height: 18px; transform: translateX(-50%); pointer-events: none; z-index: 6; }
+#batalha .tonto i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: #ffe066; filter: drop-shadow(0 0 3px #ffb000);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: orbita 1.1s linear infinite; }
+#batalha .tonto i:nth-child(2) { animation-delay: -.37s; }
+#batalha .tonto i:nth-child(3) { animation-delay: -.73s; }
+@keyframes orbita { 0%, 100% { transform: translate(-50%, -50%) translateX(-26px) scale(.8); } 25% { transform: translate(-50%, -50%) translateY(6px) scale(1.15); }
+    50% { transform: translate(-50%, -50%) translateX(26px) scale(.8); } 75% { transform: translate(-50%, -50%) translateY(-6px) scale(.5); opacity: .5; } }
+#batalha .lutador.chega { animation: chega .65s both; }
+@keyframes chega { 0% { transform: translateY(-300px); opacity: 0; animation-timing-function: cubic-bezier(.55, 0, 1, .45); } 8% { opacity: 1; }
+    58% { transform: translateY(0); animation-timing-function: ease-out; } 70% { transform: scale(1.18, .82); } 85% { transform: scale(.95, 1.06); } 100% { transform: none; } }
+#batalha .lutador.comemora { animation: comemora .5s ease-out 3; }
+@keyframes comemora { 40% { transform: translateY(-36px) scale(.95, 1.08); } 80% { transform: scale(1.08, .92); } }
+#batalha .ko-txt { position: absolute; left: 50%; top: 38%; z-index: 16; pointer-events: none; font-family: var(--titulo); font-size: 96px; font-style: italic; color: var(--dourado);
+    text-shadow: 0 0 24px #ff8a00, 0 6px 0 #000; transform: translate(-50%, -50%); animation: koTxt 1.7s cubic-bezier(.2,1.4,.5,1) forwards; }
+@keyframes koTxt { 0% { transform: translate(-50%, -50%) scale(4) rotate(-12deg); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1) rotate(-6deg); opacity: 1; }
+    80% { transform: translate(-50%, -50%) scale(1.06) rotate(-6deg); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.3) rotate(-6deg); opacity: 0; } }
+@media (max-width: 600px) {
+#batalha .ko-txt { font-size: 64px; }
+}
+#batalha .toque { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid #fff; border-radius: 50%; pointer-events: none; z-index: 13; animation: toque .45s ease-out forwards; }
+@keyframes toque { to { transform: scale(4); opacity: 0; } }
+#batalha .carga { position: absolute; left: 50%; top: 42%; width: 90px; height: 90px; transform: translate(-50%, -50%); pointer-events: none; z-index: 13; }
+#batalha .carga::before { content: ""; position: absolute; inset: 0; border-radius: 50%; filter: drop-shadow(0 0 6px var(--cc, #fff));
+    background: conic-gradient(var(--cc, #fff) calc(var(--p, 0) * 1%), rgba(255,255,255,.18) 0);
+    -webkit-mask: radial-gradient(circle, transparent 56%, #000 58%); mask: radial-gradient(circle, transparent 56%, #000 58%); }
+#batalha .carga b { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-family: var(--titulo); font-size: 14px; color: var(--cc, #fff); white-space: nowrap; text-shadow: 0 2px 0 #000; }
+#batalha .palco.pode-tocar .lutador { cursor: pointer; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+#batalha .palco.pode-tocar #ladoB:hover .grande { filter: drop-shadow(0 0 6px #ff5a5a); }
+#batalha .dica-toque { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 13; pointer-events: none; white-space: nowrap; font-size: 12px; color: #fff;
+    background: rgba(2,6,20,.6); border: 1px solid rgba(255,255,255,.18); padding: 4px 12px; border-radius: 20px; opacity: 0; transition: opacity .3s; }
+#batalha .palco.pode-tocar .dica-toque.mostrar { opacity: .85; }
+@media (max-width: 600px) {
+#batalha .dica-toque { font-size: 10px; }
+}
 #batalha .acao .info { display: none; }
 #batalha .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
 #batalha #descricao.pisca { animation: piscaDesc .5s; }
@@ -1349,7 +1405,7 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
       <!-- cada "canto" tem a carta e, logo embaixo, a vida dela. Você à esquerda, o rival à direita -->
       <div class="canto" id="cantoA"><div class="lutador" id="ladoA"></div><div class="hud" id="hudA"></div></div>
       <div class="canto" id="cantoB"><div class="lutador" id="ladoB"></div><div class="hud" id="hudB"></div></div>
-      <canvas class="fx-px" id="fxPx"></canvas>   <!-- efeitos das habilidades em pixel -->
+      <canvas class="fx-px" id="fxPx"></canvas><div class="dica-toque" id="dicaToque">Toque no rival: ataque · Segure: técnica (mais: ultimate) · Toque em você: defender</div>   <!-- efeitos das habilidades em pixel -->
       <div class="banner-turno" id="bannerTurno"><span></span></div>
     </div>
     <div class="acoes" id="acoes">
@@ -6026,6 +6082,7 @@ function desenharLado(l, est, animar) {
     caixa.innerHTML = `<div class="pedestal"></div><div class="inclina"><canvas class="grande ${tipoPx} r-${c.rar} ${animar || a.copia ? "entra" : ""} ${a.copia ? "copia" : ""}" data-id="${chave}"></canvas>${a.copia ? `<span class="selo-copia">Mahito</span>` : ""}</div>`;
     PX[l] = { P: BONECOS[c.id] || null, c, pose: "parado", el: caixa.querySelector(".grande") };
     pintaLado(l);
+    if (animar) chegaNaArena(l);
     hud.className = "hud r-" + c.rar;
     hud.innerHTML = `<div class="linha1"><b>${a.copia ? "Mahito → " + c.nome : c.nome}</b><span class="nvh">Nv ${a.nv}</span></div>
       <div class="barra"><i class="atraso"></i><i class="vida"></i><div class="escudo"></div><span></span></div>
@@ -6033,6 +6090,10 @@ function desenharLado(l, est, animar) {
   }
   const g = caixa.querySelector(".grande");
   g.classList.toggle("defende", !!a.defendendo); g.classList.toggle("parado", !!a.parado);
+  caixa.classList.toggle("ferido", pct < 25);                                          // pouca vida: brilho vermelho
+  const tonto = caixa.querySelector(".tonto");                                         // atordoado: estrelinhas
+  if (a.parado && !tonto) caixa.insertAdjacentHTML("beforeend", `<div class="tonto"><i></i><i></i><i></i></div>`);
+  else if (!a.parado && tonto) tonto.remove();
   const vida = hud.querySelector(".barra .vida");
   vida.style.width = pct + "%"; vida.classList.toggle("baixa", pct < 30);
   hud.querySelector(".barra .atraso").style.width = pct + "%";
@@ -6303,10 +6364,10 @@ async function mostrar(passos, minha) {
   for (const p of passos) {
     if (minha !== idPartida) return;
     if (p.t === "turno") { logar(`— Turno ${p.n} —`, "turno"); continue; }
-    if (p.t === "fim") { await espera(600); if (minha === idPartida) telaFim(p.venc); return; }
+    if (p.t === "fim") { await espera(350); if (minha !== idPartida) return; await comemoracao(p.venc); if (minha === idPartida) telaFim(p.venc); return; }
     if (p.t === "escolhaTroca") { logar(p.txt, "h"); continue; }
     if (p.t === "cai") { SOM.tocar("cai"); poseLado(p.lado, "ko"); anima($("#lado" + p.lado + " .grande"), "cai"); logar(p.txt); await espera(750); desenharLado("A", p.foto.A); desenharLado("B", p.foto.B); continue; }
-    if (p.t === "ultimate") { logar(p.txt, "h"); SOM.tocar("ultCorte"); poseLado(p.lado, "carrega", 2400); await cortarCena(p.lado, p.nomeHab); const espU = fxUltInicio(p.lado); if (espU) await espera(espU); continue; }
+    if (p.t === "ultimate") { logar(p.txt, "h"); SOM.tocar("ultCorte"); poseLado(p.lado, "carrega", 2400); auraPoder(p.lado, 40); await cortarCena(p.lado, p.nomeHab); const espU = fxUltInicio(p.lado); if (espU) await espera(espU); continue; }
     if (p.t === "dominio") { logar(p.txt, "h"); if (p.on) { abreCenaDominio(p.lado, p.id); anima($("#palco"), "treme"); SOM.tocar("ultAcerta"); } else fechaCenaDominio(); await espera(p.on ? 1100 : 700); continue; }
     if (p.t === "invoca") {   // MAHORAGA entrando na arena
       logar(p.txt, "h"); fxInvocaMahoraga(p.lado); anima($("#palco"), "treme"); SOM.tocar("ultAcerta");
@@ -6316,13 +6377,16 @@ async function mostrar(passos, minha) {
     }
     if (p.t === "adapta") rodaMahoraga(p.lado);
     if (p.t === "jackpot") { logar(p.txt, "h"); await fxJackpot(p.lado, p.premio); continue; }   // máquina do Hakari
-    if (p.t === "tecnica") { logar(p.txt); SOM.tocar("tecnica"); poseLado(p.lado, "tras", 700); const esp = fxTecnica(p.lado) || 600; balao(p.lado, "" + p.nomeHab, true); await espera(esp); continue; }
+    if (p.t === "tecnica") { logar(p.txt); SOM.tocar("tecnica"); poseLado(p.lado, "tras", 700); auraPoder(p.lado, 22); const esp = fxTecnica(p.lado) || 600; balao(p.lado, "" + p.nomeHab, true); await espera(esp); continue; }
     if (p.foto) { desenharLado("A", p.foto.A, p.t === "entra" && p.lado === "A"); desenharLado("B", p.foto.B, p.t === "entra" && p.lado === "B"); $("#turnoTxt").textContent = p.foto.turno; }
     logar(p.txt);
     if (p.t === "ataque") {
       if (!p.semBater) { poseLado(p.lado, "soco", 450); anima($("#lado" + p.lado + " .grande"), "bate-" + p.lado); await espera(170); }
+      const forte = p.dano > 0 && p.tipo !== "dot" && (p.crit || p.tipo === "ult" || p.dano >= 140);   // golpe forte = arremessa
+      if (forte) { await hitStop(p.tipo === "ult" ? 150 : 90); if (minha !== idPartida) return; }
       anima($("#lado" + p.alvo + " .grande"), "apanha");
-      if (p.dano > 0) poseLado(p.alvo, "dano", 420);
+      if (p.dano > 0) poseLado(p.alvo, "dano", forte ? 850 : 420);
+      reacaoApanha(p, forte);
       fxAtaque(p);
       SOM.tocar(p.dano === 0 ? "bloqueio" : p.tipo === "ult" ? "ultAcerta" : p.tipo === "tec" ? "tecAcerta" : p.tipo === "dot" ? "dot" : "golpe", p.crit);
       numero(p.alvo, p.dano, p.dano === 0 ? "zero" : "", p.crit);
@@ -6331,7 +6395,7 @@ async function mostrar(passos, minha) {
         efeito(p.alvo, `<div class="corte" style="--r:${-40 + Math.random() * 80}deg"></div>`, 400);
       }
       if (p.tipo === "ult" && p.dano > 0) { const f = document.createElement("div"); f.className = "flash"; $("#palco").append(f); setTimeout(() => f.remove(), 500); }
-      if (p.dano >= 140 || p.tipo === "ult") anima($("#palco"), "treme");
+      if (forte) anima($("#palco"), p.crit || p.tipo === "ult" ? "zoom" : "treme");
     }
     if (p.t === "cura") { numero(p.lado, p.valor, "cura"); SOM.tocar("cura"); }
     if (p.t === "entra") SOM.tocar("entra");
@@ -6339,6 +6403,117 @@ async function mostrar(passos, minha) {
     await espera(p.t === "entra" ? 700 : p.t === "ataque" ? (p.semBater ? 450 : 650) : p.hab ? 850 : 500);
   }
 }
+
+/* ===== LUTA MAIS VIVA ===== */
+// hit-stop: congela a luta por um instante no golpe forte (dá peso ao impacto)
+function hitStop(ms) {
+  const pal = $("#palco"); pal.classList.add("congela");
+  return new Promise(r => setTimeout(() => { pal.classList.remove("congela"); r(); }, ms));
+}
+// poeira levantando do chão (dir = para onde ela vai: -1 esquerda, 1 direita, 0 os dois lados)
+function poeiraChao(x, pe, dir, n) {
+  for (let i = 0; i < n; i++) {
+    const d = dir || (i % 2 ? 1 : -1);
+    FAGULHAS.push({ x: x + (Math.random() - .5) * 12, y: pe - 1, vx: d * (.3 + Math.random() * 1.5), vy: -.2 - Math.random() * .9, peso: .03,
+      cor: ["#d8cbb0", "#a89a80", "#efe6d0"][i % 3], vida: 18 + Math.random() * 18, tam: Math.random() < .35 ? 2 : 1 });
+  }
+}
+// quem apanha reage: escorrega (bloqueio), recua (golpe leve) ou voa e quica no chão (golpe forte)
+function reacaoApanha(p, forte) {
+  const cx = $("#lado" + p.alvo), b = posLado(p.alvo), dir = p.alvo === "A" ? -1 : 1;
+  if (!cx || p.tipo === "dot") return;
+  if (p.dano === 0) { anima(cx, "apara-" + p.alvo); fagulhas(b.x - dir * 6, b.y, ["#ffffff", "#7cc8ff", "#bfe6ff"], 12, 1.8); return; }
+  if (forte) {
+    anima(cx, "voa-" + p.alvo);
+    fagulhas(b.x, b.y, ["#ffffff", "#ffe8a0", "#ffb03a"], 16, 2.6);
+    depois(430, () => { const c = posLado(p.alvo); poeiraChao(c.x, c.pe, dir, 20); anima($("#palco"), "treme"); SOM.tocar("cai"); });   // bate no chão
+    depois(680, () => { const c = posLado(p.alvo); poeiraChao(c.x, c.pe, dir, 8); });                                                   // quica
+  } else {
+    anima(cx, "recua-" + p.alvo);
+    fagulhas(b.x, b.y, ["#ffffff", "#ffe8a0"], 6, 1.4);
+    depois(90, () => poeiraChao(b.x, b.pe, dir, 6));
+  }
+}
+// técnica/ultimate: o lutador incha, brilha e solta faíscas subindo em espiral
+function auraPoder(l, dur) {
+  const cx = $("#lado" + l); if (!cx || !cx.querySelector(".grande")) return;
+  const a = posLado(l), cor = (FX_PERSONAGEM[idLado(l)] || {}).cor || "#9b6bff";
+  anima(cx, "poder");
+  novoFx(dur, (g, k) => {
+    g.globalAlpha = 1 - k;
+    for (let i = 0; i < 10; i++) { const ang = i / 10 * Math.PI * 2 + k * 4, r = 16 - k * 9;
+      pxr(g, a.x + Math.cos(ang) * r, a.pe - 3 - k * 30 - (i % 3) * 4, 1, 2, i % 2 ? cor : "#ffffff"); }
+    g.globalAlpha = 1;
+  });
+  poeiraChao(a.x, a.pe, 0, 10);
+}
+// entrada: cai do alto; ao tocar o chão levanta poeira (os gigantes fazem a arena tremer)
+function chegaNaArena(l) {
+  const cx = $("#lado" + l); if (!cx) return;
+  anima(cx, "chega");
+  depois(380, () => {
+    if (!cx.isConnected) return;
+    const c = posLado(l), gigante = PX[l] && PX[l].P && (PX[l].P.tamanho || 1) >= 1.4;
+    poeiraChao(c.x, c.pe, 0, gigante ? 34 : 16);
+    if (gigante) { anima($("#palco"), "treme"); novoFx(16, (g, k) => { g.globalAlpha = 1 - k; anel(g, c.x, c.pe, 6 + k * 40, "#efe6d0", 1); g.globalAlpha = 1; }); }
+  });
+}
+// fim da luta: "K.O.!" na tela e o vencedor comemora pulando, com confete
+async function comemoracao(venc) {
+  const pal = $("#palco"), ko = document.createElement("div");
+  ko.className = "ko-txt"; ko.textContent = "K.O.!"; pal.append(ko); setTimeout(() => ko.remove(), 1800);
+  anima(pal, "treme"); SOM.tocar("ultAcerta");
+  const cx = $("#lado" + venc);
+  if (cx && cx.querySelector(".grande")) {
+    if (PX[venc] && PX[venc].P) poseLado(venc, "carrega", 1700);
+    depois(250, () => anima(cx, "comemora"));
+    for (let i = 0; i < 5; i++) depois(200 + i * 260, () => { const c = posLado(venc);
+      fagulhas(c.x + (Math.random() - .5) * 40, c.topo - 4, ["#ffd66b", "#ff5fa2", "#4ab0ff", "#7dff8a", "#ffffff"], 20, 2.4, .06); });
+  }
+  await espera(1800);
+}
+// TOQUE NA TELA: toque no rival = Ataque · segure = Técnica · segure mais = Ultimate · toque no seu lutador = Defender
+// (só aperta os botões de ação de verdade, então segue todas as regras do jogo)
+(() => {
+  const pal = $("#palco"); if (!pal) return;
+  let seg = null, usos = +(localStorage.getItem("cbToques") || 0);
+  const pode = () => !!($("#arena") && $("#arena").offsetParent) && !ocupado && !modoReplay && jogo && jogo.estado !== "fim" && jogo.estado !== "troca";
+  const livre = a => { const b = document.querySelector(`#botoes .acao[data-a="${a}"]`); return b && !b.hasAttribute("data-bloq") ? b : null; };
+  const INFO = { golpe: ["ATAQUE", "#ffffff"], tecnica: ["TÉCNICA", "#6ab0ff"], ultimate: ["ULTIMATE", "#FDAC2F"], defender: ["DEFENDER", "#7cc8ff"] };
+  const nivel = ms => ms >= 1100 && livre("ultimate") ? "ultimate" : ms >= 450 && livre("tecnica") ? "tecnica" : "golpe";
+  function onda(e, cor) {
+    const r = pal.getBoundingClientRect(), d = document.createElement("div");
+    d.className = "toque"; d.style.left = e.clientX - r.left + "px"; d.style.top = e.clientY - r.top + "px";
+    if (cor) d.style.borderColor = cor; pal.append(d); setTimeout(() => d.remove(), 460);
+  }
+  function usou(b, e) {
+    onda(e, INFO[b.dataset.a][1]); b.click();
+    if (++usos <= 3) localStorage.setItem("cbToques", usos);
+  }
+  pal.addEventListener("pointerdown", e => {
+    onda(e);
+    if (!pode()) return;
+    const alvo = e.target.closest("#ladoA, #ladoB"); if (!alvo || !alvo.querySelector(".grande")) return;
+    e.preventDefault();
+    if (alvo.id === "ladoA") { const b = livre("defender"); if (b) usou(b, e); return; }
+    const anel = document.createElement("div"); anel.className = "carga"; anel.innerHTML = "<b></b>"; alvo.append(anel);
+    seg = { t0: performance.now(), anel, raf: 0 };
+    const roda = () => {
+      if (!seg) return;
+      const ms = performance.now() - seg.t0, nv = nivel(ms), [txt, cor] = INFO[nv];
+      const pct = livre("ultimate") ? Math.min(100, ms / 11) : livre("tecnica") ? Math.min(100, ms / 4.5) : 0;
+      anel.style.setProperty("--p", pct); anel.style.setProperty("--cc", cor);
+      anel.querySelector("b").textContent = ms > 160 ? txt : "";
+      seg.raf = requestAnimationFrame(roda);
+    };
+    roda();
+  });
+  const cancela = () => { if (!seg) return null; const s = seg; seg = null; cancelAnimationFrame(s.raf); s.anel.remove(); return s; };
+  window.addEventListener("pointerup", e => { const s = cancela(); if (!s || !pode()) return; const b = livre(nivel(performance.now() - s.t0)); if (b) usou(b, e); });
+  window.addEventListener("pointercancel", cancela);
+  pal.addEventListener("contextmenu", e => { if (e.target.closest(".lutador")) e.preventDefault(); });   // segurar no celular não abre menu
+  setInterval(() => { const ok = pode(); pal.classList.toggle("pode-tocar", ok); const d = $("#dicaToque"); if (d) d.classList.toggle("mostrar", ok && usos < 3); }, 300);
+})();
 
 // botões de ação do jogador
 function desenharAcoes() {
