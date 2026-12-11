@@ -1279,7 +1279,7 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
     </div>
     <div class="layout">
       <div class="painel-jogo">
-        <div class="cab"><h2><span class="ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="12" height="16" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg></span> Sua coleção <small id="contaColecao"></small></h2><input class="busca" id="busca" placeholder="Buscar personagem..." autocomplete="off"></div>
+        <div class="cab"><h2><span class="ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="12" height="16" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg></span> Cartas <small id="contaColecao"></small></h2><input class="busca" id="busca" placeholder="Buscar personagem..." autocomplete="off"></div>
         <div class="filtros" id="filtros"></div>
         <div class="grade" id="colecao"></div>
       </div>
@@ -3209,7 +3209,7 @@ const terno = (camisa, gravata, padrao) => d => {
   if (padrao) [[25, 34], [26, 37], [25, 40]].forEach(([x, y]) => d.px(x, y, padrao, true));
   d.linha(21.5, 30, 23.5, 40, .6, "#000000", true); d.linha(29.5, 30, 27.5, 40, .6, "#000000", true);   // lapelas
 };
-const oculos = cor => d => { d.ret(27, 17, 6, 1, cor, true); d.ret(32, 18, 1, 3, cor, true); d.ret(28, 22, 4, 1, tom(cor, 60), true); d.ret(20, 17, 4, 1, cor, true); d.ret(24, 18, 3, 1, cor, true); d.ret(20, 22, 3, 1, tom(cor, 60), true); };
+const oculos = cor => d => { d.ret(27, 17, 6, 1, cor, true); d.ret(32, 18, 1, 3, cor, true); d.ret(28, 22, 4, 1, tom(cor, 60), true); d.ret(27, 18, 1, 4, cor, true); d.ret(20, 18, 7, 1, cor, true); };   // de perfil: lente da frente + haste até a orelha
 // armas (aparecem no soco, saindo do punho em ~(44,34))
 const katana = (lamina = "#dfe7f0") => d => { d.linha(44.5, 33, 46, 6, 1, lamina); d.ret(42, 31, 6, 1, "#d9b24a"); d.linha(44.5, 36, 44.5, 38, 1, "#3a2a2a"); };
 const bainhaCostas = (cor = "#2a2030") => d => { d.linha(11, 27, 31, 50, 1.4, cor); d.linha(8, 23, 11, 27, 1.2, "#d9cfb8"); };
@@ -3259,8 +3259,8 @@ const SUKUNA = { id: "sukuna", parado: "baixo", olhos: "bravo",
   },
   rosto(d) {
     const K = "#1a1220", R = "#d01a2e";
-    d.ret(28, 23, 4, 1, K, true); d.ret(21, 23, 3, 1, K, true);                          // marcas embaixo dos olhos
-    d.px(29, 23, R, true); d.px(22, 23, R, true);                                          // olhos extras
+    d.ret(28, 23, 4, 1, K, true);                          // marcas embaixo dos olhos
+    d.px(29, 23, R, true);                                          // olhos extras
     d.ret(25, 13, 5, 1, K, true); d.ret(26, 12, 3, 1, K, true);                          // marca na testa
     d.ret(28, 25, 5, 1, "#5a1a22", true); d.px(29, 25, "#ffffff", true); d.px(31, 25, "#ffffff", true);   // sorriso
   },
@@ -3271,7 +3271,7 @@ const YUTA = { id: "yuta", parado: "baixo",
   costas: bainhaCostas(),
   cabelo(d) { cabeloBase(d, this.cabeloCor, { pontas: [[35, 18], [32, 20], [29, 17], [26, 19], [23, 16]], nuca: 25 });
     espetos(d, this.cabeloCor, [[[14, 12], [18, 9], [11, 8]], [[13.5, 18], [15, 14], [10, 19]]]); },
-  rosto(d) { d.ret(28, 22, 3, 1, "#b88f90", true); d.ret(21, 22, 2, 1, "#b88f90", true); },   // olheiras
+  rosto(d) { d.ret(28, 22, 3, 1, "#b88f90", true); },   // olheiras
   veste: d => { golaAlta("#cfd5e2")(d); botoes("#aab2c4")(d); },
   arma: katana() };
 
@@ -3693,17 +3693,20 @@ const BRACO_FRENTE = {
   tras: [[31, 33], [28, 41], [25, 36], "punho"], soco: [[31, 33], [37, 34], [42, 34], "punho"],
   carrega: [[31, 33], [36, 36], [40, 35], "aberta"], dano: [[31, 33], [35, 28], [37, 24], "aberta"],
 };
+// braço de trás (11/12/2026): com o rosto de perfil ele fica escondido atrás do corpo,
+// só aparece quando faz sentido (guarda no soco, puxando para trás, levando dano)
 const BRACO_TRAS = {
-  baixo: [[18, 33], [16.5, 39], [16.5, 44], "aberta"], bolso: [[18, 33], [15.5, 39], [18, 43], null],
-  tras: [[18, 33], [12, 35], [7, 34], "punho"], soco: [[18, 33], [15, 40], [20, 38], "punho"],
-  carrega: [[18, 33], [27, 37], [36, 38], "aberta"], dano: [[18, 33], [13, 38], [10, 42], "aberta"],
+  baixo: [[22, 33], [22, 39], [24, 44], "aberta"], bolso: [[22, 33], [21, 39], [23, 43], null],
+  tras: [[20, 33], [14, 36], [10, 35], "punho"], soco: [[22, 33], [27, 39], [32, 35], "punho"],
+  carrega: [[18, 33], [27, 37], [36, 38], "aberta"], dano: [[20, 33], [16, 38], [14, 42], "aberta"],
 };
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
   const r = P.mangaLarga ? 3 : 2.6;
   d.linha(a[0], a[1], b[0], b[1], r, cor);
-  d.linha(b[0], b[1], c[0], c[1], P.mangaLarga ? 2.7 : 2.4, cor);
+  const antebraco = P.mangaCurta ? (tras ? misturar(P.pele, "#1a1030", .22) : P.pele) : cor;   // manga curta: antebraço de fora
+  d.linha(b[0], b[1], c[0], c[1], P.mangaLarga ? 2.7 : 2.4, antebraco);
   if (!mao) return;
   if (!tras && P.arma && mao === "punho" && c[0] > 40) P.arma(d);
   const pele = P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .2) : pele;
@@ -3712,31 +3715,29 @@ function braco(d, P, [a, b, c, mao], tras) {
   if (mao === "punho") d.ret(Math.floor(hx), Math.floor(hy) - 1, 1, 3, misturar(corMao, "#000000", .25), true);
 }
 
+// rosto de PERFIL (aprovado em 11/12/2026): só o olho da frente, grande; o de trás não aparece
 function olhos(d, P, pose) {
   const L = "#1a1220", W = "#ffffff", I = hex6(P.olho), Ie = misturar(I, "#000000", .45), Ic = misturar(I, "#ffffff", .4);
   const boca = misturar(P.pele, "#5a1a22", .55), sobr = misturar(P.cabeloCor || "#2a2020", "#000000", .3);
   if (pose === "dano") {   // olhos apertados (> <) e boca aberta
     d.ret(28, 19, 4, 1, L, true); d.px(31, 18, L, true); d.px(31, 20, L, true);
-    d.ret(21, 19, 3, 1, L, true); d.px(21, 18, L, true); d.px(21, 20, L, true);
     d.ret(28, 24, 3, 2, "#5a1a22", true); d.ret(28, 24, 3, 1, "#ffffff", true);
     return;
   }
   const tipo = P.olhos || "normal";
   if (tipo === "nenhum") return;
-  if (tipo === "fechado") { d.ret(27, 20, 5, 1, L, true); d.ret(21, 20, 3, 1, L, true); }
+  if (tipo === "fechado") { d.ret(27, 20, 5, 1, L, true); }
   else if (tipo === "fino") {
     d.ret(27, 19, 5, 1, L, true); d.ret(29, 20, 2, 1, Ie, true); d.px(28, 20, W, true);
-    d.ret(21, 19, 3, 1, L, true); d.px(22, 20, Ie, true);
   } else {
     d.ret(27, 18, 5, 1, L, true); d.px(32, 17, L, true);                                   // cílios
     d.ret(28, 19, 1, 3, W, true); d.ret(31, 19, 1, 2, W, true);
     d.ret(29, 19, 2, 1, Ie, true); d.ret(29, 20, 2, 2, I, true); d.px(30, 21, Ic, true); d.px(29, 20, W, true);   // íris com brilho
     d.ret(29, 22, 2, 1, misturar(P.pele, L, .3), true);
-    d.ret(21, 18, 3, 1, L, true); d.px(21, 19, W, true); d.ret(22, 19, 2, 1, Ie, true); d.ret(22, 20, 2, 1, I, true); d.px(22, 20, Ic, true);
   }
   // sobrancelhas
-  if (tipo === "bravo") { d.ret(27, 16, 2, 1, sobr, true); d.ret(29, 17, 3, 1, sobr, true); d.ret(21, 17, 2, 1, sobr, true); }
-  else { d.ret(27, 16, 4, 1, sobr, true); d.ret(21, 16, 2, 1, sobr, true); }
+  if (tipo === "bravo") { d.ret(27, 16, 2, 1, sobr, true); d.ret(29, 17, 3, 1, sobr, true); }
+  else { d.ret(27, 16, 4, 1, sobr, true); }
   d.ret(29, 25, 2, 1, boca, true);
 }
 
@@ -3752,8 +3753,15 @@ function desenhaBoneco(d, P, pose, b) {
   const pes = Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]];
   pes.forEach(([hx, fx], i) => {
     const cal = i ? P.calca : misturar(P.calca, "#1a1030", .25), sap = i ? P.sapato : misturar(P.sapato, "#1a1030", .25);
-    d.linha(hx, 45, fx, 58.5, 2.7, cal);
-    d.poli([[fx - 3, 58.5], [fx + 2.5, 58.5], [fx + 4.5, 61], [fx + 4.5, 63], [fx - 3, 63]], sap);
+    if (P.shorts) {   // bermuda: perna de fora e só a parte de cima com pano
+      const pl = i ? P.pele : misturar(P.pele, "#1a1030", .25), t = .55;
+      d.linha(hx, 45, fx, 58.5, 2.3, pl);
+      d.linha(hx, 44, hx + (fx - hx) * t, 45 + 13.5 * t, 3.1, cal);
+    } else d.linha(hx, 45, fx, 58.5, 2.7, cal);
+    if (P.chinelo) {   // chinelo: pé de fora + solinha
+      d.poli([[fx - 2.5, 59], [fx + 2, 59], [fx + 4, 61.5], [fx - 2.5, 61.5]], i ? P.pele : misturar(P.pele, "#1a1030", .25));
+      d.ret(fx - 3, 62, 8, 1.5, sap); d.ret(fx - 1, 60, 1, 2, sap, true);
+    } else d.poli([[fx - 3, 58.5], [fx + 2.5, 58.5], [fx + 4.5, 61], [fx + 4.5, 63], [fx - 3, 63]], sap);
   });
   // 2) tronco + pescoço + roupa
   d.desl(ox, oy);
