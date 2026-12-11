@@ -774,6 +774,99 @@
 @media (max-width: 600px) {
 #batalha #montar.estilo-jogo .painel-jogo { padding: 16px 14px; }
 }
+#batalha .cb-fundo { position: fixed; inset: 0; z-index: 100000; display: flex; padding: 16px; overflow-y: auto; background: rgba(2,6,16,.78); backdrop-filter: blur(3px); animation: cbFundo .25s ease; }
+@keyframes cbFundo { from { opacity: 0; } }
+#batalha .cb-janela { position: relative; margin: auto; width: min(var(--larg, 760px), 100%); padding: 18px 20px 20px; color: #e8ecf4;
+    background: linear-gradient(180deg, #121d35, #0a1222); border: 2px solid #FDAC2F; outline: 1px solid rgba(253,172,47,.35); outline-offset: 4px;
+    box-shadow: 0 0 0 1px #000, 0 20px 60px rgba(0,0,0,.7), inset 0 0 40px rgba(0,0,0,.45); animation: cbJanela .35s cubic-bezier(.2,1.3,.5,1); }
+@keyframes cbJanela { from { transform: scale(.85) translateY(20px); opacity: 0; } }
+#batalha .cb-janela .canto { position: absolute; width: 14px; height: 14px; background: #FDAC2F; transform: rotate(45deg); box-shadow: 0 0 0 2px #0a1222, 0 0 0 3px #FDAC2F, 0 0 10px rgba(253,172,47,.6); }
+#batalha .cb-janela .canto::after { content: ""; position: absolute; inset: 4px; background: #7fd0ff; }
+#batalha .cb-janela .c1 { top: -9px; left: -9px; }
+#batalha .cb-janela .c2 { top: -9px; right: -9px; }
+#batalha .cb-janela .c3 { bottom: -9px; left: -9px; }
+#batalha .cb-janela .c4 { bottom: -9px; right: -9px; }
+#batalha .cb-janela .enfeite { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; }
+#batalha .cb-janela .enfeite i { display: block; width: 10px; height: 10px; background: #FDAC2F; transform: rotate(45deg); box-shadow: 0 0 0 2px #0a1222; }
+#batalha .cb-janela .enfeite b { display: grid; place-items: center; width: 30px; height: 30px; background: #0a1222; border: 2px solid #FDAC2F; transform: rotate(45deg); box-shadow: 0 0 14px rgba(253,172,47,.5); }
+#batalha .cb-janela .enfeite b svg { width: 18px; height: 18px; transform: rotate(-45deg); }
+#batalha .cb-jtopo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+#batalha .cb-jtopo h3 { display: flex; align-items: center; gap: 10px; margin: 0; padding: 6px 14px 6px 10px; font-family: var(--titulo); font-size: 20px; letter-spacing: 1.5px; text-transform: uppercase; color: #fff;
+    background: rgba(0,0,0,.35); border: 1px solid rgba(253,172,47,.4); clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+#batalha .cb-jtopo h3 svg { width: 22px; height: 22px; }
+#batalha .cb-jfechar { margin-left: auto; width: 32px; height: 32px; border: 2px solid #ff5a64; background: #5a1420; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+#batalha .cb-jfechar:hover { background: #8a1e2e; }
+#batalha .cb-jsub { margin: 0 0 14px; text-align: center; font-size: 13px; color: #c9d1db; }
+#batalha .cb-jsub b { color: #4fd27a; }
+#batalha .cb-btn { font-family: var(--titulo); font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; padding: 11px 24px; border: 2px solid #ffd27a; color: #fff; cursor: pointer;
+    background: linear-gradient(180deg, #e0303e, #a81c28); box-shadow: 0 4px 0 #5a0e16, 0 0 18px rgba(255,80,90,.35); clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); }
+#batalha .cb-btn:hover { filter: brightness(1.12); }
+#batalha .cb-btn:active { transform: translateY(2px); }
+#batalha .cb-btn[disabled] { background: #2a3448; border-color: #4a5468; box-shadow: none; color: #9aa6b8; cursor: default; filter: none; transform: none; }
+#batalha .cb-btn.leve { background: none; border-color: rgba(253,172,47,.5); color: #FDAC2F; box-shadow: none; }
+#batalha .ld-cima { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; margin-bottom: 14px; }
+#batalha .ld-hoje { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; text-align: center; border: 2px solid #FDAC2F;
+    background: radial-gradient(circle at 50% 40%, rgba(253,172,47,.25), transparent 60%), #0d1628; }
+#batalha .ld-hoje::before { content: ""; position: absolute; inset: -50%; background: repeating-conic-gradient(rgba(253,172,47,.08) 0 10deg, transparent 10deg 20deg); animation: ldGira 20s linear infinite; pointer-events: none; }
+@keyframes ldGira { to { transform: rotate(1turn); } }
+#batalha .ld-hoje > * { position: relative; }
+#batalha .ld-hoje small { font-size: 11px; letter-spacing: 2px; color: #FDAC2F; }
+#batalha .ld-hoje .ld-premio { display: flex; align-items: center; gap: 8px; font-family: var(--titulo); font-size: 30px; color: #fff; text-shadow: 0 3px 0 #000; }
+#batalha .ld-hoje .ld-premio svg { width: 54px; height: 54px; filter: drop-shadow(0 0 10px rgba(253,172,47,.7)); animation: ldPula 1.4s ease-in-out infinite; }
+@keyframes ldPula { 50% { transform: translateY(-5px); } }
+#batalha .ld-lado { display: flex; flex-direction: column; gap: 10px; }
+#batalha .ld-trilha { padding: 12px; background: #0d1628; border: 1px solid rgba(255,255,255,.1); }
+#batalha .ld-marcos { display: flex; justify-content: space-between; margin-bottom: 8px; }
+#batalha .ld-marcos span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: #9aa6b8; }
+#batalha .ld-marcos span i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 2px solid #4a5468; background: #121d35; }
+#batalha .ld-marcos span.ok i { border-color: #4fd27a; }
+#batalha .ld-marcos span i svg { width: 15px; height: 15px; }
+#batalha .ld-barra { height: 8px; background: rgba(255,255,255,.08); }
+#batalha .ld-barra i { display: block; height: 100%; background: linear-gradient(90deg, #FDAC2F, #ffe88a); }
+#batalha .ld-barra + small { display: block; text-align: center; margin-top: 5px; font-size: 11px; color: #9aa6b8; }
+#batalha .ld-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#batalha .ld-mini div { padding: 10px; text-align: center; background: #0d1628; border: 1px solid rgba(127,208,255,.3); }
+#batalha .ld-mini small { display: block; font-size: 10px; letter-spacing: 1.5px; color: #7fd0ff; }
+#batalha .ld-mini b { display: block; font-size: 14px; color: #fff; margin-top: 3px; }
+#batalha .ld-grade { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+#batalha .ld-dia { position: relative; min-height: 70px; padding: 6px; background: #121a30; border: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+#batalha .ld-dia .n { position: absolute; top: 3px; left: 6px; font-size: 11px; color: #9aa6b8; }
+#batalha .ld-dia svg { width: 28px; height: 28px; }
+#batalha .ld-dia b { font-size: 12px; color: #fff; }
+#batalha .ld-dia .tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 9px; letter-spacing: 1px; padding: 1px 7px; background: #2a6ad0; color: #fff; }
+#batalha .ld-dia.marco { background: #16224a; border-color: rgba(127,208,255,.45); }
+#batalha .ld-dia.final { background: #2a1e08; border-color: #FDAC2F; }
+#batalha .ld-dia.final .tag { background: #FDAC2F; color: #081B40; }
+#batalha .ld-dia.pego { opacity: .45; }
+#batalha .ld-dia.pego::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 700; color: #4fd27a; text-shadow: 0 2px 0 #000; }
+#batalha .ld-dia.hoje { border: 2px solid #FDAC2F; box-shadow: 0 0 14px rgba(253,172,47,.5); animation: ldBrilho 1.4s ease-in-out infinite; }
+@keyframes ldBrilho { 50% { box-shadow: 0 0 22px rgba(253,172,47,.85); } }
+#batalha .ld-ganhou { animation: ldGanhou .6s ease; }
+@keyframes ldGanhou { 40% { transform: scale(1.15); } }
+#batalha .cb-ic { position: relative; }
+#batalha .cb-ic .bolinha { position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: #ff3a4a; border: 2px solid #0a1222; display: none; }
+#batalha .cb-ic.tem .bolinha { display: block; animation: ldBrilho 1.2s infinite; }
+@media (max-width: 640px) {
+#batalha .ld-cima { grid-template-columns: 1fr; }
+#batalha .ld-grade { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+#batalha .ld-dia { min-height: 58px; }
+#batalha .ld-dia svg { width: 22px; height: 22px; }
+#batalha .cb-jtopo h3 { font-size: 16px; }
+#batalha .cb-janela { padding: 16px 12px; }
+}
+#batalha .cb-guia { position: fixed; left: 18px; bottom: 18px; z-index: 99990; --larg: 380px; margin: 0; width: min(380px, calc(100vw - 36px)); padding: 14px 16px 14px; }
+#batalha .cb-guia .g-cab { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+#batalha .cb-guia .g-ic { flex: 0 0 auto; width: 54px; height: 54px; display: grid; place-items: center; background: #0d1628; border: 2px solid #FDAC2F; }
+#batalha .cb-guia .g-ic svg { width: 36px; height: 36px; }
+#batalha .cb-guia small { font-size: 10px; letter-spacing: 1.5px; color: #FDAC2F; }
+#batalha .cb-guia h4 { margin: 2px 0 0; font-family: var(--titulo); font-size: 19px; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+#batalha .cb-guia p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: #d8dee8; }
+#batalha .cb-guia .g-pe { display: flex; align-items: center; gap: 10px; }
+#batalha .cb-guia .g-pontos { display: flex; gap: 4px; margin-right: auto; }
+#batalha .cb-guia .g-pontos i { width: 14px; height: 4px; background: rgba(255,255,255,.15); }
+#batalha .cb-guia .g-pontos i.on { background: #FDAC2F; }
+#batalha .cb-guia .g-fechar { background: none; border: 0; color: #9aa6b8; font-size: 12px; letter-spacing: 1px; cursor: pointer; text-decoration: underline; }
+#batalha .cb-guia .cb-btn { padding: 8px 16px; font-size: 13px; }
 #batalha .acao .info { display: none; }
 #batalha .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
 #batalha #descricao.pisca { animation: piscaDesc .5s; }
@@ -1196,7 +1289,7 @@
 /* ---------- só na página do site ---------- */
 #batalha { background: none; min-height: 0; padding-bottom: 10px; position: relative; isolation: isolate; }
 /* janelas que cobrem a tela (aviso de novidades, abrir pacote): a Batalha sobe por cima do topo, da neve e do boneco de neve do site */
-#batalha:has(.aviso-novo, .revela, .fim.on, .intro-vs) { z-index: 1000; }
+#batalha:has(.aviso-novo, .revela, .fim.on, .intro-vs, .cb-fundo, .cb-guia) { z-index: 1000; }
 #batalha { line-height: normal; }   /* igual ao teste: com a altura de linha do site (1.55) os bonecos ficavam "voando" */
 #batalha .fundo { position: absolute; border-radius: 18px; }   /* o fundo fica só atrás da Batalha */
 #batalha .jogo-main { padding-top: 6px; }
@@ -1338,7 +1431,7 @@
 #batalha:has(#defTopo:not([hidden])) #btnGuardarMeu { display: none; }
 /* 6) neve de Natal passa por trás do jogo nesta página */
 body[data-pagina="batalha"] .neve { z-index: 0; }
-body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .intro-vs)) { position: relative; z-index: 1; }
+body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .intro-vs, .cb-fundo, .cb-guia)) { position: relative; z-index: 1; }
 </style>
 </head>
 <body data-pagina="batalha">
@@ -1360,6 +1453,8 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
           <div class="cb-chip" title="Vitórias"><span data-px="trofeu"></span><div><b id="cbVitorias">0</b> <span>vitórias</span></div></div>
         </div>
         <div class="cb-botoes">
+          <button class="cb-ic" id="cbLogin" title="Login do mês: um prêmio por dia" type="button"><span data-px="calendario"></span><i class="bolinha"></i></button>
+          <button class="cb-ic" id="cbGuia" title="Guia desta aba" type="button"><span data-px="guia"></span></button>
           <button class="cb-ic" id="cbNovidades" title="Novidades" type="button"><span data-px="sino"></span></button>
           <button class="cb-ic" id="cbSom" title="Som" type="button"><span data-px="som"></span></button>
         </div>
@@ -2420,6 +2515,12 @@ const ICONES_PX = {
     "....aaa", "...aba.", "..aba..", ".abaaaa", "aaaaba.", "...aba.", "..aba..", "..aa...", ".a....."]],
   estrela: [{ a: "#7fd0ff", b: "#ffffff" }, [
     "....a....", "....a....", "...aba...", "aaaabaaaa", ".aabbbaa.", "..aabaa..", "..aa.aa..", ".aa...aa.", ".a.....a."]],
+  calendario: [{ a: "#d83a4a", b: "#f4f0e8", c: "#9aa6b8", d: "#FDAC2F", e: "#5a1420" }, [
+    ".e..e..e..e.", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "bbbbbbbbbbbb", "bcbcbcbcbcbb", "bbbbbbbbbbbb", "bcbcbddcbcbb",
+    "bbbbbddbbbbb", "bcbcbcbcbcbb", "bbbbbbbbbbbb"]],
+  guia: [{ a: "#7fd0ff", b: "#e8f6ff", c: "#123c94" }, [
+    "...aaaaa...", "..abbbbba..", ".abbcccbba.", ".abcbbbcba.", ".abbbbcbba.", ".abbbcbbba.", ".abbbcbbba.",
+    "..abbbbba..", "...aaaaa...", ".....c.....", ".....c....."]],
   ryu: [{ a: "#a8701a", b: "#FDAC2F", e: "#ffe88a", c: "#7a4a10", d: "#c98a1e" }, [   // RYU: a moeda do jogo
     "...aaaaa...", "..aeebbba..", ".aebcccbbba", ".aebcbbcbba", ".abbcbbcbba", ".abbcccbbda", ".abbcbcbbda",
     ".abbcbbcbda", ".abbbbbbdda", "..abbbdda..", "...aaaaa..."]],
@@ -2472,6 +2573,113 @@ document.getElementById("cbSom").onclick = () => {
   SOM.mudar("musica", liga); SOM.mudar("efeitos", liga); desenharBotaoSom(); atualizarBarra();
 };
 setTimeout(atualizarBarra, 50); setInterval(atualizarBarra, 1500);
+// ===== 2.0 PARTE 3: JANELA COM MOLDURA (usada pelo login diário e pelo guia) =====
+function abrirJanela({ titulo, icone, html, largura = 760 }) {
+  const f = document.createElement("div");
+  f.className = "cb-fundo";
+  f.innerHTML = `<div class="cb-janela" style="--larg:${largura}px"><i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i>
+    <div class="enfeite"><i></i><b>${iconePx(icone)}</b><i></i></div>
+    <div class="cb-jtopo"><h3>${iconePx(icone)}${titulo}</h3><button class="cb-jfechar" type="button" title="Fechar">✕</button></div>
+    <div class="cb-jcorpo">${html}</div></div>`;
+  const fechar = () => f.remove();
+  f.addEventListener("click", e => { if (e.target === f || e.target.closest(".cb-jfechar")) fechar(); });
+  $("#batalha").append(f);
+  return { el: f, corpo: f.querySelector(".cb-jcorpo"), fechar };
+}
+
+// ===== LOGIN DIÁRIO: 30 dias de prêmios (em Ryus). Não precisa ser seguido: faltou um dia, continua de onde parou. =====
+// OS VALORES SÃO PROVISÓRIOS (o Julio vai definir os valores dos Ryus). Dias 7/14/21/28 = prêmio da semana, dia 30 = prêmio final.
+const LOGIN_PREMIOS = [1, 1, 2, 1, 2, 2, 5,   1, 2, 2, 1, 2, 3, 6,   2, 2, 1, 2, 3, 3, 7,   2, 2, 3, 2, 3, 3, 8,   3, 10];
+const LOGIN_CHAVE = "cb2-login-diario";   // guardado só neste navegador (versão de teste)
+const lerLogin = () => { try { return Object.assign({ pegos: 0, ultimo: "" }, JSON.parse(localStorage.getItem(LOGIN_CHAVE)) || {}); } catch (e) { return { pegos: 0, ultimo: "" }; } };
+const podePegarLogin = () => lerLogin().ultimo !== hojeBR();
+function abrirLogin() {
+  const J = abrirJanela({ titulo: "Login do mês", icone: "calendario", largura: 820, html: "" });
+  const desenhar = () => {
+    const L = lerLogin(), pode = L.ultimo !== hojeBR(), hoje = pode ? L.pegos : L.pegos - 1;   // índice do dia de hoje (0 a 29)
+    const prox = [7, 14, 21, 28, 30].find(d => d > L.pegos) || 30;
+    const tag = d => d === 30 ? "PRÊMIO FINAL" : d % 7 === 0 ? `SEMANA ${d / 7}` : "";
+    J.corpo.innerHTML = `
+      <p class="cb-jsub">Entre todo dia e pegue o próximo prêmio. <b>Não precisa ser seguido:</b> faltou um dia, você continua de onde parou.</p>
+      <div class="ld-cima">
+        <div class="ld-hoje"><small>${pode ? `HOJE · DIA ${L.pegos + 1} DE 30` : "PRÊMIO DE HOJE PEGO"}</small>
+          <div class="ld-premio">${iconePx("ryu")}× ${LOGIN_PREMIOS[Math.max(0, hoje)]}</div>
+          <button class="cb-btn" id="ldPegar" ${pode ? "" : "disabled"}>${pode ? `Pegar o dia ${L.pegos + 1}` : "Volte amanhã"}</button></div>
+        <div class="ld-lado">
+          <div class="ld-trilha"><div class="ld-marcos">${[7, 14, 21, 28, 30].map(d => `<span class="${L.pegos >= d ? "ok" : ""}"><i>${iconePx(d === 30 ? "ranking" : "ryu")}</i>${d}</span>`).join("")}</div>
+            <div class="ld-barra"><i style="width:${L.pegos / 30 * 100}%"></i></div><small>${L.pegos} / 30 dias</small></div>
+          <div class="ld-mini"><div><small>AMANHÃ</small><b>${L.pegos < 30 ? `Dia ${Math.min(30, L.pegos + (pode ? 2 : 1))} · ${ryus(LOGIN_PREMIOS[Math.min(29, L.pegos + (pode ? 1 : 0))])}` : "Recomeça"}</b></div>
+            <div><small>PRÓXIMO PRÊMIO GRANDE</small><b>Dia ${prox} · ${ryus(LOGIN_PREMIOS[prox - 1])}</b></div></div>
+        </div>
+      </div>
+      <div class="ld-grade">${LOGIN_PREMIOS.map((v, i) => { const d = i + 1;
+        return `<div class="ld-dia ${i < L.pegos ? "pego" : ""} ${pode && i === L.pegos ? "hoje" : ""} ${d === 30 ? "final" : d % 7 === 0 ? "marco" : ""}">${tag(d) ? `<span class="tag">${tag(d)}</span>` : ""}<span class="n">${d}</span>${iconePx("ryu")}<b>× ${v}</b></div>`; }).join("")}</div>`;
+    const b = J.corpo.querySelector("#ldPegar");
+    if (b) b.onclick = () => {
+      const L2 = lerLogin(); if (L2.ultimo === hojeBR()) return;
+      const v = LOGIN_PREMIOS[L2.pegos % 30];
+      const E = lerRecompLocal(); E.fichas += v; salvarRecompLocal(E);              // credita os Ryus
+      L2.pegos = L2.pegos >= 30 ? 1 : L2.pegos + 1; L2.ultimo = hojeBR();         // depois do dia 30 recomeça
+      localStorage.setItem(LOGIN_CHAVE, JSON.stringify(L2));
+      if (typeof SOM !== "undefined") SOM.tocar("vitoria");
+      desenhar(); atualizarBarra(); J.corpo.querySelector(".ld-hoje").classList.add("ld-ganhou");
+      J.corpo.querySelector(".ld-hoje small").textContent = `+${ryus(v)}!`;
+    };
+  };
+  desenhar();
+}
+
+// ===== GUIA: explica cada aba na 1ª vez que você entra nela (e de novo pelo botão de guia da barra) =====
+const GUIAS = {
+  batalha: [["Monte seu deck", "Escolha 5 cartas da sua coleção. Regra: 1 Lendário + 1 Especial, ou 2 Lendários (sem Especial)."],
+            ["A ficha da carta", "Toque numa carta para ver a ficha dela: Poder, Nível, atributos, habilidades e combos."],
+            ["Hora da luta", "Com o deck pronto, escolha um rival. Na arena: toque no rival para atacar, segure para técnica (e mais tempo para a ultimate) e toque em você para defender."]],
+  colecao: [["Coleção", "Aqui vão ficar as skins: visuais diferentes para os seus personagens. Em breve!"]],
+  defesa: [["Seus decks", "Salve até 5 decks para trocar rápido. O deck de defesa é o que os outros jogadores enfrentam quando desafiam você."]],
+  combos: [["Combos", "Algumas cartas juntas no mesmo deck ganham bônus. Veja quais combos você já pode montar e quais cartas faltam."]],
+  missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
+            ["Pacote de Batalha", "Use os Ryus para abrir pacotes e ganhar cartas novas para o seu álbum."]],
+  ranking: [["Ranking", "Vitória dá pontos e derrota tira. Os melhores da temporada aparecem aqui, e o Top 1 cria uma carta personalizada para a temporada seguinte!"]],
+  passe: [["Passe de Batalha", "Em breve: suba de nível jogando e libere um prêmio a cada nível."]],
+  perfil: [["Perfil", "Em breve: sua foto, seu título, suas estatísticas e o deck que você mais usa."]],
+};
+const NOME_ABA = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe" };
+let abaAtual2 = "batalha";
+function abrirGuia(aba, forcar) {
+  const passos = GUIAS[aba]; if (!passos) return;
+  if (!forcar && localStorage.getItem("cb2-guia-" + aba)) return;
+  localStorage.setItem("cb2-guia-" + aba, "1");
+  document.querySelectorAll(".cb-guia").forEach(g => g.remove());
+  const g = document.createElement("div");
+  g.className = "cb-janela cb-guia";
+  let k = 0;
+  const desenhar = () => {
+    const [tit, txt] = passos[k], ult = k === passos.length - 1;
+    g.innerHTML = `<i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i>
+      <div class="g-cab"><div class="g-ic">${iconePx(ICONES_PX[aba] ? aba : "guia")}</div><div><small>GUIA · ${NOME_ABA[aba].toUpperCase()}</small><h4>${tit}</h4></div></div>
+      <p>${txt}</p>
+      <div class="g-pe"><span class="g-pontos">${passos.map((_, i) => `<i class="${i <= k ? "on" : ""}"></i>`).join("")}</span><small style="color:#9aa6b8">${k + 1} / ${passos.length}</small>
+        <button class="g-fechar" type="button">Fechar guia</button><button class="cb-btn" type="button">${ult ? "Entendi" : "Próximo ▸"}</button></div>`;
+    g.querySelector(".g-fechar").onclick = () => g.remove();
+    g.querySelector(".cb-btn").onclick = () => { if (ult) g.remove(); else { k++; desenhar(); } };
+  };
+  desenhar();
+  $("#batalha").append(g);
+}
+document.getElementById("abasBatalha").addEventListener("click", e => { const b = e.target.closest("[data-aba]"); if (b) { abaAtual2 = b.dataset.aba; setTimeout(() => abrirGuia(abaAtual2), 250); } });
+document.getElementById("cbGuia").onclick = () => abrirGuia(abaAtual2, true);
+document.getElementById("cbLogin").onclick = () => abrirLogin();
+// bolinha vermelha no calendário quando tem prêmio para pegar
+setInterval(() => { const b = document.getElementById("cbLogin"); if (b) b.classList.toggle("tem", podePegarLogin()); }, 1000);
+// ao entrar: espera o aviso de Novidades fechar, abre o Login do mês (1x por dia) e depois o guia da aba Batalhas
+function aoEntrar() {
+  if (document.querySelector(".aviso-novo")) { setTimeout(aoEntrar, 700); return; }
+  if (podePegarLogin() && localStorage.getItem("cb2-login-visto") !== hojeBR()) { localStorage.setItem("cb2-login-visto", hojeBR()); abrirLogin(); }
+  const esperaLogin = () => { if (document.querySelector(".cb-fundo")) setTimeout(esperaLogin, 700); else abrirGuia("batalha"); };
+  setTimeout(esperaLogin, 400);
+}
+setTimeout(aoEntrar, 1500);   // dá tempo do aviso de Novidades aparecer primeiro
+
 
 function mostrarEu() {
   ["#ordemNomeEu", "#nomeA"].forEach(s => { const el = $(s); if (el) el.textContent = EU.nome.toUpperCase(); });
