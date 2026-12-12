@@ -3881,6 +3881,7 @@ function criaDesenho(S = 1) {
     M, B, mats, W, H, S,
     grupo(n) { grupo = n; },
     desl(x, y) { ox = x; oy = y; },
+    pos() { return [ox, oy]; },                      // deslocamento atual (para desenhar em outro lugar e voltar)
     corte(y) { limY = y; },                          // não pinta abaixo de y (para "cortar" formas)
     mat(cor, plano) {
       cor = hex6(cor);
@@ -4649,6 +4650,121 @@ const ARANHA = { id: "homem-aranha", nome: "PETER", parado: "baixo",
     const [x, y] = maoFrente(pose);
     if (PODER(pose)) { d.linha(x + 2, y, x + 8, y - 1, .4, "#f4f4f4"); d.linha(x + 4, y - 2, x + 7, y + 2, .4, "#f4f4f4"); d.px(x + 8, y - 1, "#ffffff", true); }   // teia saindo do pulso
   } };
+// ajudantes para detalhar braço e pernas (mesmas posições que o desenhaBoneco usa)
+const segBraco = pose => BRACO_FRENTE[pose] || BRACO_FRENTE.baixo;                          // [ombro, cotovelo, mão, tipo]
+const pernasPose = pose => { const Q = POSES[pose] || POSES.baixo;                          // [[quadril x, pé x], ...] (0 = de trás, 1 = da frente)
+  return Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]]; };
+const ponto = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];         // ponto entre a e b (t de 0 a 1)
+// ===== TESTE "DOBRO DE DETALHE" (12/12): S: 2 = cada pixel vira 4, então dá para desenhar meio-pixel (coordenadas .5) =====
+// HOMEM DE FERRO HD: capacete com placa dourada sombreada, fenda dos olhos brilhando, emendas, peito com reator em anéis
+const IRONMAN_HD = { id: "homem-de-ferro", nome: "STARK", S: 2, parado: "baixo", largo: 1,
+  pele: "#b5202a", olho: "#bff6ff", roupa: "#b5202a", calca: "#a81c26", sapato: "#d4a03a", manga: "#b5202a", mao: "#b5202a",
+  cabeca(d) {
+    const v = "#b5202a", vc = "#e0404a", ve = "#6e1018", o = "#e0b040", oc = "#ffe08a", oe = "#9a6a18";
+    d.elip(24, 17, 9, 9.5, v);
+    d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], v);
+    d.linha(17.5, 13, 24, 8.5, .5, vc, true); d.linha(16.5, 16, 17.5, 13, .5, vc, true);          // reflexo no topo do capacete
+    d.elip(20.5, 20.5, 2.6, 2.6, ve, true); d.elip(20.5, 20.5, 1.6, 1.6, tom(v, -10), true); d.elip(20.5, 20.5, .6, .6, vc, true);   // disco da orelha
+    d.poli([[26.5, 13], [33.5, 15], [34.5, 20.5], [33.5, 24.8], [29.5, 28.2], [26.5, 26.5], [27.5, 20]], o);   // placa do rosto
+    d.poli([[27, 13.3], [33.3, 15.2], [33.6, 16.6], [27.4, 15]], oc, true);                         // luz na testa
+    d.poli([[26.6, 22], [27.5, 20], [27.2, 26.4], [26.5, 26.5]], oe, true);                         // sombra na lateral da placa
+    d.poli([[28.5, 17.8], [34, 17.2], [33.8, 18.8], [29, 19.2]], "#1a1418", true);                 // fenda do olho (fundo)
+    d.poli([[29, 18], [33.6, 17.5], [33.4, 18.5], [29.4, 18.9]], "#dffcff", true); d.ret(32.5, 17.5, 1, .5, "#ffffff", true);   // olho aceso
+    d.linha(28.5, 23.6, 33, 23.2, .3, oe, true); d.linha(29.5, 25.4, 32.5, 25, .3, oe, true);     // fendas da boca
+    d.linha(27.5, 20.5, 29.5, 27.5, .25, oe, true); d.linha(31, 12.5, 31.5, 15.8, .25, oe, true); // emendas
+    d.linha(22, 26.5, 26, 27.5, .3, ve, true);                                                       // queixo
+    d.poli([[15.5, 19], [18, 25], [23, 28.5], [22, 26.8], [18.5, 23.5], [17, 18.5]], ve, true);     // sombra embaixo do capacete (volume)
+    d.linha(33.8, 20.6, 34.4, 22.6, .3, oe, true);                                                   // nariz da placa
+    [24, 25.4].forEach(y => d.linha(27, y, 28, y + .2, .25, oe, true));                              // entradas de ar na bochecha
+  },
+  veste(d) {
+    const v = "#b5202a", vc = "#e0404a", ve = "#6e1018", o = "#d4a03a", oc = "#f6d070", oe = "#8a5a14";
+    d.poli([[14, 30], [22, 30], [21.5, 35], [13, 34.5]], tom(v, 22)); d.linha(14.5, 30.5, 21.5, 30.5, .3, "#ff8a8a", true); d.linha(13.5, 34, 21, 34.6, .3, ve, true);   // ombreira
+    d.poli([[19, 31.5], [24.5, 32], [24.5, 37.5], [19.5, 36.5]], tom(v, 10)); d.poli([[25.5, 32], [31, 31.5], [30.5, 36.5], [25.5, 37.5]], tom(v, 10));   // peitorais
+    d.linha(19.5, 31.8, 24, 32.2, .25, vc, true); d.linha(19.6, 36.4, 24.4, 37.4, .25, ve, true); d.linha(25.6, 37.4, 30.4, 36.4, .25, ve, true);
+    d.elip(25, 34.8, 2.7, 2.7, "#2a3a46"); d.elip(25, 34.8, 2, 2, "#5ab0c8", true); d.elip(25, 34.8, 1.4, 1.4, "#9ff4ff", true); d.elip(25, 34.8, .6, .6, "#ffffff", true);   // reator em anéis
+    [[0], [1.57], [3.14], [4.71]].forEach(([a]) => d.fino(25 + Math.cos(a) * 1.7, 34.8 + Math.sin(a) * 1.7, "#2a3a46", true));
+    d.poli([[19.5, 39], [30.5, 39], [30, 46], [20, 46]], o);                                         // barriga dourada
+    d.ret(19.6, 39, 10.8, .5, oc, true); d.ret(20, 41.3, 10, .4, oe, true); d.ret(20, 43.6, 10, .4, oe, true); d.ret(24.8, 39.4, .4, 6.4, oe, true);   // gomos
+    d.linha(16, 38, 17.5, 46, .3, ve, true); d.linha(32.5, 33, 32, 46, .3, ve, true);              // laterais
+    d.ret(16, 46, 17, 1, ve);                                                                        // cintura
+    d.poli([[15.5, 34], [18.5, 34.5], [19.5, 46], [16.2, 46]], ve, true); d.linha(18.6, 35, 19.6, 45.5, .25, tom(v, 5), true);   // lado de trás na sombra
+    d.ret(22, 29.6, 5, .6, o, true); d.ret(22.4, 29.4, 4, .3, oc, true);                            // gola dourada
+  },
+  extra(d, pose) {
+    const vc = "#ff7a7a", ve = "#6e1018", o = "#d4a03a", oc = "#f6d070", oe = "#8a5a14";
+    // braço da frente: brilho no braço, cotovelo e pulso dourados, placas no antebraço
+    const [a, b, c] = segBraco(pose);
+    d.linha(a[0] + .2, a[1] - 1.1, b[0] - .2, b[1] - 1.1, .3, vc, true);
+    d.elip(b[0], b[1], 1.1, 1.1, o, true); d.fino(b[0] - .3, b[1] - .4, oc, true);
+    const p1 = ponto(b, c, .35), p2 = ponto(b, c, .7), pw = ponto(b, c, .92);
+    d.linha(p1[0], p1[1], p2[0], p2[1], .25, ve, true);
+    d.linha(pw[0] - .8, pw[1] - 1.6, pw[0] + .8, pw[1] + 1.6, .45, o, true);
+    // pernas: brilho na coxa, joelheira dourada, linha da canela e cano das botas dourado (as pernas não seguem o deslocamento do corpo)
+    const volta = d.pos(); d.desl(0, 0);
+    pernasPose(pose).forEach(([hx, fx], i) => {
+      const q = [hx, 45], pe = [fx, 58.5], k = ponto(q, pe, .5), e = i ? 1 : .75;
+      d.linha(hx + .9, 45.6, k[0] + .9, k[1] - 1, .3, i ? vc : tom(vc, -30), true);
+      d.elip(k[0] + .6, k[1], 1.2, 1, i ? o : tom(o, -30), true); d.fino(k[0] + .4, k[1] - .4, i ? oc : o, true);
+      const s1 = ponto(q, pe, .62), s2 = ponto(q, pe, .8), b1 = ponto(q, pe, .9);
+      d.linha(s1[0] + .7, s1[1], s2[0] + .7, s2[1], .25, ve, true);
+      d.linha(b1[0], b1[1], fx, 58.5, 2.7, i ? o : tom(o, -30), true); d.linha(b1[0] - .6, b1[1], fx - .6, 58.5, .3, i ? oc : o, true);
+    });
+    d.desl(...volta);
+    const [x, y] = maoFrente(pose);
+    if (PODER(pose)) { d.elip(x + 3, y, 2.6, 2.6, "#5ab0c8"); d.elip(x + 3, y, 1.8, 1.8, "#9ff4ff", true); d.elip(x + 3, y, .7, .7, "#ffffff", true); d.linha(x + 5.5, y, x + 9, y, .4, "#dffcff"); d.linha(x + 5.5, y - 1.2, x + 8, y - 2, .25, "#9ff4ff"); d.linha(x + 5.5, y + 1.2, x + 8, y + 2, .25, "#9ff4ff"); }
+    else d.elip(x, y + 1, .7, .7, "#9ff4ff", true);
+  } };
+// HOMEM-ARANHA HD: teia fina saindo dos olhos, olhos grandes com borda grossa, aranha com patas, laterais azuis
+const ARANHA_HD = { id: "homem-aranha", nome: "PETER", S: 2, parado: "baixo",
+  pele: "#c8202c", olho: "#ffffff", roupa: "#c8202c", calca: "#2446a8", sapato: "#c8202c", manga: "#c8202c", mao: "#c8202c",
+  cabeca(d) {
+    const v = "#c8202c", t = "#5a0c12", vc = "#f05060";
+    d.elip(24, 17, 9, 9.5, v);
+    d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], v);
+    d.linha(18, 11.5, 24, 8.5, .5, vc, true);                                                        // brilho da máscara
+    const cx = 30, cy = 19;                                                                          // a teia nasce entre os olhos
+    [[-2.6], [-2], [-1.4], [-.8], [-.1], [.6], [1.3], [2], [2.6], [3.3]].forEach(([a]) => d.linha(cx, cy, cx + Math.cos(a + Math.PI) * 16, cy + Math.sin(a + Math.PI) * 16, .22, t, true));
+    [5, 8.5, 12].forEach(r => { for (let k = 0; k < 24; k++) { const a = Math.PI * .45 + k / 24 * Math.PI * 1.3; d.fino(cx + Math.cos(a) * r, cy + Math.sin(a) * r * .95, t, true); } });
+    d.poli([[26, 14.6], [33.8, 16], [34, 22], [28.6, 22.2]], "#111111");                             // borda do olho
+    d.poli([[27.4, 15.8], [33, 16.9], [33, 21.1], [29.3, 21.2]], "#ffffff");                        // olho
+    d.poli([[29.3, 21.2], [33, 21.1], [33, 20.2], [30, 20.4]], "#c8dcef", true);                    // sombrinha no olho
+    d.poli([[15.5, 19], [18, 25], [23, 28.5], [22, 26.8], [18.5, 23.5], [17, 18.5]], "#8a141e", true);   // sombra na nuca (volume)
+    d.linha(26, 13.5, 33.5, 14.8, .25, "#111111", true);                                             // contorno de cima do olho (sobrancelha)
+  },
+  veste(d) {
+    const az = "#2446a8", azc = "#4a70d8", t = "#6a1018";
+    d.poli([[14, 34], [19, 31], [19.5, 47], [16, 47]], az); d.linha(15, 34, 18.6, 31.6, .3, azc, true);   // lateral azul
+    d.poli([[31, 31], [33.5, 34], [33, 47], [31.5, 47]], az);
+    [[20, 31, 31, 46], [31, 31, 20, 46], [19.5, 38.5, 31, 38.5], [25.5, 31, 25.5, 47]].forEach(([a, b, c, e]) => d.linha(a, b, c, e, .22, t, true));   // teia no corpo
+    [[35], [42.5]].forEach(([y]) => { for (let k = 0; k < 12; k++) d.fino(19.5 + k, y + Math.abs(k - 6) * .25, t, true); });
+    d.elip(25.5, 34.5, .9, 1.1, "#111111"); d.elip(25.5, 36.4, .7, .9, "#111111"); d.elip(25.5, 33.2, .5, .5, "#111111");   // aranha (corpo e cabeça)
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([sx, sy]) => { d.linha(25.5, 35, 25.5 + sx * 2, 35 + sy * 1.2, .22, "#111111", true); d.linha(25.5 + sx * 2, 35 + sy * 1.2, 25.5 + sx * 2.8, 35 + sy * 2.6, .22, "#111111", true); });   // patas
+    d.ret(16, 46, 17, .8, tom(az, -20));                                                             // cinto azul
+    d.poli([[19.5, 31.5], [31, 31.5], [30.5, 33], [20, 33]], "#e0404c", true);                     // luz no alto do peito
+  },
+  extra(d, pose) {
+    const t = "#5a0c12", az = "#2446a8", azc = "#4a70d8", vm = "#c8202c";
+    // braço da frente: parte de baixo azul e teia (linhas de través + linha comprida)
+    const [a, b, c] = segBraco(pose);
+    d.linha(a[0], a[1] + 1.2, b[0] - .4, b[1] + .6, .7, az, true);
+    d.linha(a[0], a[1], b[0], b[1], .2, t, true); d.linha(b[0], b[1], c[0], c[1], .2, t, true);
+    [[a, b], [b, c]].forEach(([u, w]) => [.3, .6, .9].forEach(k => { const m = ponto(u, w, k), dx = w[0] - u[0], dy = w[1] - u[1], L = Math.hypot(dx, dy) || 1;
+      d.linha(m[0] - dy / L * 2.3, m[1] + dx / L * 2.3, m[0] + dy / L * 2.3, m[1] - dx / L * 2.3, .2, t, true); }));
+    // pernas: azuis com brilho; botas vermelhas até o joelho com teia
+    const volta = d.pos(); d.desl(0, 0);
+    pernasPose(pose).forEach(([hx, fx], i) => {
+      const q = [hx, 45], pe = [fx, 58.5], j = ponto(q, pe, .55), cor = i ? vm : tom(vm, -30), tt = i ? t : "#3a0608";
+      d.linha(hx + .9, 45.6, j[0] + .9, j[1] - 1, .3, i ? azc : tom(azc, -30), true);
+      d.linha(j[0], j[1], fx, 58.5, 2.7, cor, true);
+      d.linha(j[0], j[1], fx, 58.5, .2, tt, true);
+      [.68, .84].forEach(k => { const m = ponto(q, pe, k); d.linha(m[0] - 2.3, m[1] + .4, m[0] + 2.3, m[1] - .4, .2, tt, true); });
+      d.linha(j[0] - 2.4, j[1] + .6, j[0] + 2.4, j[1] - .2, .3, tt, true);                       // borda da bota
+    });
+    d.desl(...volta);
+    const [x, y] = maoFrente(pose);
+    if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.linha(x + 4, y + 2, x + 8, y - 2.5, .25, "#e0e4ea"); d.fino(x + 9, y - 1, "#ffffff", true); }
+  } };
 Object.assign(BONECOS, { "homem-aranha": ARANHA, thanos: THANOS, thor: THOR, "feiticeira-escarlate": WANDA, "homem-de-ferro": IRONMAN, "capitao-america": CAPITAO });
 
 // LOKI: cabelo preto comprido, capacete dourado de chifres, roupa verde e preta, capa verde e adaga
@@ -4988,6 +5104,22 @@ const XAVIER = { id: "xavier", nome: "XAVIER", parado: "baixo", olhos: "fino", d
     d.ret(26, 13, 4, 1, "#c88aff", true); d.px(28, 12, "#ffffff", true);               // brilho na testa
   } };
 Object.assign(BONECOS, { xavier: XAVIER });
+// ESTILO DETALHADO (aprovado em 12/12): dobro de pixels (S: 2) + volume (brilho e sombra) em todos da Temporada 2.
+// O Homem de Ferro e o Homem-Aranha têm versões feitas à mão (IRONMAN_HD / ARANHA_HD).
+Object.assign(BONECOS, { "homem-de-ferro": IRONMAN_HD, "homem-aranha": ARANHA_HD });
+[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, GALACTUS]
+  .forEach(P => { P.S = 2; P.hd = true; });
+Object.assign(THANOS, { hdx: { bota: ["#c9982f", .72] } });
+Object.assign(THOR, { hdx: { pulso: ["#9aa0aa", .4], bota: ["#3d3f48", .62] } });
+Object.assign(CAPITAO, { hdx: { pulso: ["#c62a2a", .62], bota: ["#8a5a2a", .66] } });
+Object.assign(LOKI, { hdx: { pulso: ["#d4a63a", .82], bota: ["#1f5a3a", .68] } });
+Object.assign(VIUVA, { hdx: { pulso: ["#d4a03a", .8] } });
+Object.assign(PANTERA, { hdx: { risco: "#b08aff" } });
+Object.assign(CAPITA, { hdx: { pulso: ["#c8202c", .6], bota: ["#c8202c", .58] } });
+Object.assign(WOLVERINE, { hdx: { pulso: ["#2446a8", .5], bota: ["#2446a8", .58] } });
+Object.assign(DEADPOOL, { hdx: { risco: "#1a1a22", joelho: "#1a1a22" } });
+Object.assign(VISAO, { hdx: { risco: "#e0b040" } });
+Object.assign(ULTRON, { hdx: { joelho: "#cdd3dc", risco: "#ff2a2a" } });
 Object.assign(BONECOS, { hulk: HULK, "viuva-negra": VIUVA, "pantera-negra": PANTERA, "capita-marvel": CAPITA, wolverine: WOLVERINE, deadpool: DEADPOOL, visao: VISAO, ultron: ULTRON });
 // SKIN (teste): Gojo de praia: óculos escuros, camisa havaiana, bermuda e chinelo
 const GOJO_PRAIA = { ...GOJO_OCULOS, id: "gojo-praia", parado: "baixo",
@@ -5037,6 +5169,11 @@ function braco(d, P, [a, b, c, mao], tras) {
   d.linha(a[0], a[1], b[0], b[1], r, cor);
   const antebraco = P.mangaCurta ? (tras ? misturar(P.pele, "#1a1030", .22) : P.pele) : cor;   // manga curta: antebraço de fora
   d.linha(b[0], b[1], c[0], c[1], P.bracoGrosso ? P.bracoGrosso * .95 : (P.mangaLarga ? 2.7 : 2.4), antebraco);
+  if (P.hd && !tras) {                                                        // estilo detalhado: brilho em cima do braço e do antebraço
+    d.linha(a[0] + .2, a[1] - 1.1, b[0] - .2, b[1] - 1.1, .3, tom(cor, 38), true);
+    d.linha(b[0] + .2, b[1] - 1, c[0] - .2, c[1] - 1, .3, tom(antebraco, 34), true);
+    d.fino(b[0] - .2, b[1] + .9, tom(cor, -35), true);                         // dobra do cotovelo
+  }
   if (!mao) return;
   if (!tras && P.arma && mao === "punho" && c[0] > 40) P.arma(d);
   const pele = P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .2) : pele;
@@ -5093,10 +5230,12 @@ function desenhaBoneco(d, P, pose, b) {
       d.linha(hx, 45, fx, 58.5, 2.3, pl);
       d.linha(hx, 44, hx + (fx - hx) * t, 45 + 13.5 * t, 3.1, cal);
     } else d.linha(hx, 45, fx, 58.5, P.pernaGrossa || 2.7, cal);                   // pernaGrossa: perna bem grossa (Hulk)
+    if (P.hd) { const kx = hx + (fx - hx) * .5; d.linha(hx + .9, 45.6, kx + .9, 50.8, .3, tom(cal, 32), true); d.linha(kx + .7, 52.5, fx + .7, 57.5, .25, tom(cal, -30), true); }
     if (P.chinelo) {   // chinelo: pé de fora + solinha
       d.poli([[fx - 2.5, 59], [fx + 2, 59], [fx + 4, 61.5], [fx - 2.5, 61.5]], i ? P.pele : misturar(P.pele, "#1a1030", .25));
       d.ret(fx - 3, 62, 8, 1.5, sap); d.ret(fx - 1, 60, 1, 2, sap, true);
     } else d.poli([[fx - 3, 58.5], [fx + 2.5, 58.5], [fx + 4.5, 61], [fx + 4.5, 63], [fx - 3, 63]], sap);
+    if (P.hd && !P.chinelo) { d.linha(fx - 2.4, 59, fx + 2.2, 59, .3, tom(sap, 40), true); d.ret(fx - 3, 62.4, 7.5, .6, tom(sap, -40), true); }   // brilho e sola
   });
   }
   // 2) tronco + pescoço + roupa
@@ -5104,6 +5243,10 @@ function desenhaBoneco(d, P, pose, b) {
   d.ret(22, 26, 5, 6, peleS);
   if (o) d.poli([[14 - w - o, 29], [34 + w + o, 29], [35.5 + w + o, 34], [32 + w, 47], [17 - w, 47], [13 - w - o, 34]], P.roupa);   // tronco em V
   else d.poli([[16 - w, 30], [32 + w, 30], [34.5 + w, 34], [33 + w, 47], [16 - w, 47], [14 - w, 34]], P.roupa);
+  if (P.hd) {                                           // estilo detalhado: volume no tronco
+    d.poli([[15.4 - w - o, 34], [18.4 - w, 34.5], [19.4 - w, 46.6], [16.4 - w, 46.6]], tom(P.roupa, -26), true);
+    d.poli([[19 - w, 30.6], [31 + w, 30.6], [30.6 + w, 32], [19.4 - w, 32]], tom(P.roupa, 16), true);
+  }
   if (P.veste) P.veste.call(P, d);                     // detalhes da roupa
   // 3) cabeça
   d.grupo(2);
@@ -5111,6 +5254,7 @@ function desenhaBoneco(d, P, pose, b) {
   else {
     d.elip(24, 17, 9, 9.5, pele);
     d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], pele);
+    if (P.hd) d.poli([[15.5, 19], [18, 25], [23, 28.5], [22, 26.8], [18.5, 23.5], [17, 18.5]], peleS, true);   // estilo detalhado: sombra na nuca
     d.elip(19.5, 21, 2, 2.6, misturar(pele, "#5a2a3a", .12));                            // orelha
     d.px(19, 21, peleS, true);
     d.px(34, 22, peleS, true);                                                            // nariz
@@ -5122,6 +5266,25 @@ function desenhaBoneco(d, P, pose, b) {
   d.grupo(3);
   braco(d, P, afasta(BRACO_FRENTE[pose] || BRACO_FRENTE.baixo, o * .7), false);
   if (P.extra) P.extra.call(P, d, pose);
+  if (P.hd && P.hdx) detalhesHD(d, P, pose, ox, oy);
+}
+
+// ESTILO DETALHADO: luvas, botas, joelheiras e faixas de cada personagem (configurado em P.hdx)
+//   pulso: [cor, começo] = luva/bracelete no antebraço (começo de 0 a 1 a partir do cotovelo)
+//   bota:  [cor, começo] = bota subindo pela canela (começo de 0 a 1 a partir do quadril)
+//   joelho: cor da joelheira · risco: cor de uma linha fina ao longo do braço e das pernas
+function detalhesHD(d, P, pose, ox, oy) {
+  const X = P.hdx, [a, b, c] = segBraco(pose);
+  if (X.pulso) { const p = ponto(b, c, X.pulso[1]); d.linha(p[0], p[1], c[0], c[1], 2.6, X.pulso[0], true); d.linha(p[0], p[1] - .9, c[0], c[1] - .9, .3, tom(X.pulso[0], 40), true); }
+  if (X.risco) { d.linha(a[0], a[1] + .6, b[0], b[1] + .6, .3, X.risco, true); d.linha(b[0], b[1] + .6, c[0], c[1] + .6, .3, X.risco, true); }
+  d.desl(0, 0);
+  pernasPose(pose).forEach(([hx, fx], i) => {
+    const q = [hx, 45], pe = [fx, 58.5], esc = cor => i ? cor : tom(cor, -32);
+    if (X.bota) { const j = ponto(q, pe, X.bota[1]); d.linha(j[0], j[1], fx, 58.5, 2.7, esc(X.bota[0]), true); d.linha(j[0] - 2.3, j[1] + .3, j[0] + 2.3, j[1] - .3, .3, esc(tom(X.bota[0], 35)), true); }
+    if (X.joelho) { const k = ponto(q, pe, .5); d.elip(k[0] + .6, k[1], 1.2, 1, esc(X.joelho), true); }
+    if (X.risco) d.linha(hx + 1.2, 45.5, fx + 1.2, 58, .3, esc(X.risco), true);
+  });
+  d.desl(ox, oy);
 }
 
 function sprite(P, pose, b = 0) {
