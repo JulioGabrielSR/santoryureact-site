@@ -1729,6 +1729,231 @@
 #batalha .def-cartas img { width: 30px; height: 42px; object-fit: cover; border-radius: 4px; }
 #batalha .def-vazio { opacity: .6; font-size: 13px; }
 #batalha .btn.mini-btn { padding: 6px 12px; font-size: 12px; }
+#batalha #arena, #batalha .intro-vs, #batalha #fim { --titulo: "Russo One", "Arial Black", sans-serif; --texto: "Rajdhani", "Segoe UI", sans-serif; }
+#batalha #arena svg, #batalha #fim svg { display: block; }
+#batalha #arena #palco { --chao: 74px; height: clamp(360px, 54svh, 500px); border: 2px solid #FDAC2F; border-radius: 4px; box-shadow: 0 0 0 2px #0a1222, 0 0 0 4px rgba(253,172,47,.35), 0 16px 40px rgba(0,0,0,.6); }
+#batalha #arena #palco::before { display: block; content: ""; left: 0; right: 0; top: 0; bottom: auto; height: 150px; transform: none; z-index: 1; animation: none; -webkit-mask-image: none; mask-image: none; pointer-events: none;
+    background: linear-gradient(180deg, rgba(4,8,24,.88), rgba(4,8,24,.5) 55%, transparent); }
+#batalha #arena #palco .banner-turno { top: 46%; }
+#batalha #arena #palco .banner-turno span { font-style: normal; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.55); background: linear-gradient(90deg, transparent, #c8202c 18%, #ff5a3a 50%, #c8202c 82%, transparent); box-shadow: none; }
+@media (min-width: 1000px) {
+#batalha #arena #palco #cantoA { left: 15%; }
+#batalha #arena #palco #cantoB { right: 15%; }
+}
+#batalha #arena #palco .dica-toque { top: auto; bottom: 10px; max-width: 94%; white-space: normal; text-align: center; }
+#batalha .lt-topo { position: absolute; left: 12px; right: 12px; top: 10px; z-index: 13; display: grid; grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr); gap: 10px; align-items: start; pointer-events: none; }
+#batalha .lt-lado { position: relative; min-width: 0; }
+#batalha #arena .lt-lado .hud { position: static; width: auto; min-height: 70px; padding: 0; display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: center; background: none; border: 0; box-shadow: none; clip-path: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
+#batalha #arena .lt-lado .hud.lt-some { visibility: hidden; }
+#batalha .lt-foto { width: 70px; height: 70px; padding: 3px; background: var(--cor, #FDAC2F); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+#batalha .lt-foto img { width: 100%; height: 100%; object-fit: cover; display: block; background: #0a1222; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+#batalha .lt-info { min-width: 0; }
+#batalha #arena .hud .linha1 b { font-size: 18px; letter-spacing: .5px; color: #fff; text-transform: uppercase; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
+#batalha #arena .hud .nvh { flex: none; font-size: 11px; padding: 2px 9px; color: #081B40; }
+#batalha #arena .hud .barra { height: 24px; margin-top: 4px; border: 2px solid #0a1222; border-radius: 0; background: #2a1018; box-shadow: 0 0 0 1px rgba(255,255,255,.75); transform: skewX(-18deg); }
+#batalha #arena .hud .barra::after { background: linear-gradient(180deg, rgba(255,255,255,.35) 0 22%, transparent 22% 78%, rgba(0,0,0,.28) 78%); }
+#batalha #arena .hud .barra .vida { background: linear-gradient(90deg, #17a557, #5ff08f); }
+#batalha #arena .hud .barra .vida.media { background: linear-gradient(90deg, #e08a12, #ffd84a); }
+#batalha #arena .hud .barra .vida.baixa { background: linear-gradient(90deg, #b0122a, #ff5a5a); }
+#batalha #arena .hud .barra .atraso { background: #fff; }
+#batalha #arena .hud .barra span { font-family: var(--titulo); font-weight: 400; font-size: 13px; letter-spacing: .5px; transform: skewX(18deg); text-shadow: 0 1px 0 #000, 0 0 5px #000; }
+#batalha .lt-en { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+#batalha .lt-en em { font: normal 400 10px/1 var(--titulo); letter-spacing: 1px; color: #c9a8ff; }
+#batalha #arena .hud .energia { flex: 1; height: 9px; margin: 0; border-radius: 0; background: #150c2a; box-shadow: 0 0 0 1px rgba(201,168,255,.55); transform: skewX(-18deg); }
+#batalha .lt-en:has(.cheia) em { color: #ffe07a; text-shadow: 0 0 8px #FDAC2F; }
+#batalha #arena .hud .chips { display: flex; flex-wrap: wrap; width: auto; padding: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; align-items: flex-start; align-content: flex-start; position: absolute; left: 0; right: 0; top: calc(100% + 6px); margin: 0; min-height: 0; gap: 4px; }
+#batalha #arena .hud .chip { display: block; width: auto; height: auto; min-height: 0; margin: 0; border: 0; white-space: nowrap; font-family: var(--texto); font-size: 12px; line-height: 1.35; padding: 1px 8px; border-radius: 0; background: #16213c; box-shadow: inset 3px 0 0 #7fb2ff; }
+#batalha #arena .hud .chip.bom { background: #0d3524; color: #c4ffdc; box-shadow: inset 3px 0 0 #3ddc84; }
+#batalha #arena .hud .chip.ruim { background: #3d0f1c; color: #ffd0d4; box-shadow: inset 3px 0 0 #ff4d5e; }
+#batalha #arena .hud.lt-perigo .lt-foto { animation: ltPerigo .7s steps(2) infinite; }
+@keyframes ltPerigo { 50% { background: #ff3a4a; } }
+#batalha #arena .lt-lado.rival .hud { grid-template-columns: minmax(0, 1fr) 70px; }
+#batalha .lt-lado.rival .lt-foto { order: 2; clip-path: polygon(0 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+#batalha .lt-lado.rival .lt-foto img { clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+#batalha #arena .lt-lado.rival .linha1, #batalha .lt-lado.rival .lt-en, #batalha .lt-lado.rival .lt-jog { flex-direction: row-reverse; }
+#batalha #arena .lt-lado.rival .barra, #batalha #arena .lt-lado.rival .energia { transform: skewX(18deg); }
+#batalha #arena .lt-lado.rival .barra span { transform: skewX(-18deg); }
+#batalha #arena .lt-lado.rival .barra i { left: auto; right: 0; }
+#batalha #arena .lt-lado.rival .barra .escudo { right: auto; left: 0; }
+#batalha #arena .lt-lado.rival .energia i { margin-left: auto; }
+#batalha #arena .lt-lado.rival .chips { justify-content: flex-end; }
+#batalha .lt-jog { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+#batalha #arena .lt-jog .avatar { width: 28px; height: 28px; flex: none; border-radius: 0; border: 2px solid #4aa3ff; background: #0d2250; color: #7fd0ff; font-size: 13px; box-shadow: none; }
+#batalha #arena .lt-jog .avatar img { border-radius: 0; }
+#batalha #arena .lt-lado.rival .lt-jog .avatar { border-color: #ff5b6a; background: #4a1020; color: #ff9aa4; }
+#batalha #arena .lt-jog .jog { min-width: 0; font-family: var(--titulo); font-weight: 400; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; color: #a9d4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 #000, 0 0 6px #000; }
+#batalha #arena .lt-lado.rival .jog { color: #ffb4bc; }
+#batalha #arena .lt-jog .banco { flex: none; display: flex; gap: 4px; margin: 0; }
+#batalha #arena .banco .mini { width: 28px; height: 28px; aspect-ratio: auto; border: 2px solid var(--cor); border-radius: 0; overflow: hidden; transform: none; box-shadow: 0 0 0 1px #0a1222; }
+#batalha #arena .banco .mini img { width: 100%; height: 100%; object-fit: cover; }
+#batalha #arena .banco .mini.ativa { box-shadow: 0 0 0 2px #fff; transform: none; }
+#batalha #arena .banco .mini.caiu { border-color: #4a5468; }
+#batalha .lt-turno { justify-self: center; width: 72px; height: 72px; display: grid; place-content: center; text-align: center; background: #FDAC2F; clip-path: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%); position: relative; }
+#batalha .lt-turno::before { content: ""; position: absolute; inset: 3px; background: linear-gradient(180deg, #24479e, #0a1533); clip-path: inherit; }
+#batalha .lt-turno small, #batalha .lt-turno b { position: relative; font-family: var(--titulo); font-weight: 400; line-height: 1; }
+#batalha .lt-turno small { font-size: 9px; letter-spacing: 1px; color: #a9d4ff; }
+#batalha .lt-turno b { margin-top: 3px; font-size: 26px; color: #ffd66b; text-shadow: 0 2px 0 #000; }
+#batalha .lt-painel { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; margin-top: 12px; }
+#batalha #arena #acoes { display: block; min-width: 0; margin: 0; padding: 12px 14px 14px; background: linear-gradient(180deg, #14213f, #0a1222); border: 2px solid rgba(253,172,47,.4); border-radius: 4px; }
+#batalha #arena #acoes .titulo-acao { display: block; margin: 0 0 10px; padding: 0; border: 0; text-align: center; font-family: var(--titulo); font-weight: 400; font-size: 17px; letter-spacing: .5px; color: #fff; }
+#batalha #arena #acoes .titulo-acao b { font-weight: 400; }
+#batalha #arena #acoes.trocando { border-color: #ff5b6a; box-shadow: 0 0 22px rgba(255,91,106,.4); }
+#batalha #arena #botoes { display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; gap: 10px; align-items: stretch; }
+#batalha #arena #acoes:has(.trocar-lista.on) #botoes { display: none; }
+#batalha #arena #botoes .acao { --g: var(--c); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; min-width: 0; min-height: 128px; padding: 12px 8px 14px; overflow: hidden; text-align: center; border: 0; border-radius: 0; color: #fff; opacity: 1; filter: none; box-shadow: none; cursor: pointer;
+    background: color-mix(in srgb, var(--g) 62%, #000); clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); transition: transform .08s, filter .15s; }
+#batalha #arena #botoes .acao::before { content: ""; position: absolute; inset: 3px 3px 8px; z-index: 0; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--g) 48%, #0a1222), #0c1630 72%); clip-path: polygon(11px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 11px); }
+#batalha #arena #botoes .acao:hover:not([data-bloq]) { filter: brightness(1.25); }
+#batalha #arena #botoes .acao:active:not([data-bloq]) { transform: translateY(4px); filter: brightness(.9); }
+#batalha #arena #botoes .acao .ico { display: grid; place-items: center; width: 58px; height: 58px; padding: 0; background: none; box-shadow: none; border-radius: 0; font-size: 40px; color: #fff; filter: drop-shadow(0 3px 0 rgba(0,0,0,.55)); }
+#batalha #arena #botoes .acao .ico svg { width: 52px; height: 52px; }
+#batalha #arena #botoes .acao .txt { width: 100%; }
+#batalha #arena #botoes .acao .tp { display: block; font-family: var(--titulo); font-size: 10px; letter-spacing: 1.5px; color: color-mix(in srgb, var(--g) 70%, #fff); }
+#batalha #arena #botoes .acao b { margin-top: 2px; font-family: var(--titulo); font-weight: 400; font-size: 14px; line-height: 1.12; letter-spacing: 0; white-space: normal; text-shadow: 0 2px 0 rgba(0,0,0,.6); }
+#batalha #arena #botoes .acao kbd { position: absolute; left: 12px; top: 10px; z-index: 2; width: 22px; height: 22px; border-radius: 0; border: 1px solid rgba(255,255,255,.35); background: #0a1222; font-size: 11px; opacity: .8; }
+#batalha #arena #botoes .acao[data-bloq] { --g: #6a7488; cursor: not-allowed; }
+#batalha #arena #botoes .acao[data-bloq] .ico { filter: grayscale(.8) brightness(.7); }
+#batalha #arena #botoes .acao[data-bloq] b { color: #b4bccb; }
+#batalha #arena #botoes .acao.lendo { outline: 0; filter: brightness(1.3); }
+#batalha #arena #botoes .acao .cd { left: 0; right: 0; top: 12px; width: 58px; height: 58px; margin: 0 auto; z-index: 3; border-radius: 0; background: none; font-size: 40px; color: #fff; text-shadow: 0 3px 0 #000, 0 0 10px #000; }
+#batalha #arena #botoes .acao .cd svg { width: 34px; height: 34px; margin: auto; }
+#batalha #arena #botoes .ultimate .enchimento { position: absolute; left: 3px; right: 3px; top: auto; bottom: 8px; width: auto; height: calc((100% - 11px) * var(--e, 0)); z-index: 0; background: linear-gradient(180deg, rgba(190,130,255,.75), rgba(106,61,255,.45)); box-shadow: 0 -2px 0 #e0c4ff; transition: height .4s; }
+#batalha #arena #botoes .ultimate[data-bloq] { --g: #8a5ad8; }
+#batalha #arena #botoes .ultimate[data-bloq] .ico { filter: none; }
+#batalha #arena #botoes .ultimate.pronta { --g: #FDAC2F; animation: ltPronta .9s ease-in-out infinite; }
+#batalha #arena #botoes .ultimate.pronta .enchimento { background: linear-gradient(180deg, rgba(255,224,122,.5), rgba(255,106,30,.6)); box-shadow: none; }
+#batalha #arena #botoes .ultimate.pronta .ico { animation: ltIco .9s ease-in-out infinite; }
+@keyframes ltPronta { 50% { filter: brightness(1.35); } }
+@keyframes ltIco { 50% { transform: scale(1.14); } }
+#batalha #arena #descricao:empty { display: none; }
+#batalha #arena #descricao { min-height: 0; margin: 10px 0 0; padding: 8px 12px; border-radius: 0; background: #0a1222; box-shadow: inset 3px 0 0 #FDAC2F; font-size: 14px; line-height: 1.3; opacity: 1; color: #dfe6f2; }
+#batalha #arena #trocarLista { justify-content: center; gap: 12px; margin: 4px 0 0; }
+#batalha #arena #trocarLista .opc { width: 96px; font-family: var(--titulo); font-weight: 400; font-size: 12px; }
+#batalha #arena #trocarLista .opc kbd { border-radius: 0; }
+#batalha #arena #trocarLista .opc .hpmini { height: 8px; border-radius: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
+#batalha #arena #trocarLista .lt-cancela { align-self: center; }
+#batalha .lt-dir { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#batalha #arena .controles { flex: none; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; margin: 0; }
+#batalha #arena .controles .btn, #batalha #arena .controles .btn-som { width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; border-radius: 0; border: 2px solid #3a4a70; background: #14213f; color: #dfe6f2; font-family: var(--titulo); font-weight: 400; font-size: 12px; letter-spacing: 0; text-transform: none; box-shadow: inset 0 -4px 0 rgba(0,0,0,.35); clip-path: none; transform: none; }
+#batalha #arena .controles .btn:hover, #batalha #arena .controles .btn-som:hover { border-color: #FDAC2F; background: #1c2d55; transform: none; }
+#batalha #arena .controles .btn:active, #batalha #arena .controles .btn-som:active { transform: translateY(2px); }
+#batalha #arena .controles svg { width: 20px; height: 20px; flex: none; }
+#batalha #arena .controles #btnDesistir { border-color: #7a2a3a; color: #ffb4bc; }
+#batalha #arena .controles #btnVel.rapido { border-color: #FDAC2F; color: #ffd66b; }
+#batalha #arena .painel-som { border-radius: 4px; background: #0a1222; border: 2px solid #FDAC2F; }
+#batalha #arena #log { flex: 1 1 0; height: auto; min-height: 150px; contain: size; padding: 0 12px 10px; border: 2px solid rgba(127,178,255,.28); border-radius: 4px; background: #0a1222; clip-path: none; font-size: 14px; line-height: 1.4; }
+#batalha #arena #log::before { margin: 0 -12px 6px; padding: 7px 12px; font-size: 11px; background: #14213f; border: 0; }
+@media (max-width: 900px) {
+#batalha .lt-painel { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+#batalha #arena #log { flex: none; contain: none; height: 118px; min-height: 0; }
+}
+@media (max-width: 600px) {
+#batalha #arena #palco { --chao: 62px; height: clamp(340px, 50svh, 430px); }
+#batalha .lt-topo { left: 6px; right: 6px; top: 6px; grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr); gap: 4px; }
+#batalha #arena .lt-lado .hud { grid-template-columns: 42px minmax(0, 1fr); gap: 6px; min-height: 50px; }
+#batalha #arena .lt-lado.rival .hud { grid-template-columns: minmax(0, 1fr) 42px; }
+#batalha .lt-foto { width: 42px; height: 50px; padding: 2px; }
+#batalha #arena .hud .linha1 { gap: 3px; }
+#batalha #arena .hud .linha1 b { font-size: 11px; letter-spacing: 0; }
+#batalha #arena .hud .nvh { font-size: 9px; padding: 1px 5px; }
+#batalha #arena .hud .barra { height: 17px; margin-top: 3px; border-width: 1px; }
+#batalha #arena .hud .barra span { font-size: 10px; letter-spacing: 0; }
+#batalha .lt-en { margin-top: 4px; gap: 4px; }
+#batalha .lt-en em { font-size: 8px; letter-spacing: 0; }
+#batalha #arena .hud .energia { height: 6px; }
+#batalha #arena .hud .chips { gap: 3px; top: calc(100% + 4px); }
+#batalha #arena .hud .chip { font-size: 10px; padding: 0 5px 0 7px; }
+#batalha .lt-turno { width: 42px; height: 48px; }
+#batalha .lt-turno small { font-size: 6px; letter-spacing: 0; }
+#batalha .lt-turno b { font-size: 17px; }
+#batalha .lt-jog { display: block; margin-top: 5px; }
+#batalha #arena .lt-jog .avatar { display: none; }
+#batalha #arena .lt-jog .jog { font-size: 10px; margin-top: 3px; }
+#batalha #arena .lt-lado.rival .jog { text-align: right; }
+#batalha #arena .lt-jog .banco { gap: 3px; }
+#batalha #arena .lt-lado.rival .banco { justify-content: flex-end; }
+#batalha #arena .banco .mini { width: 23px; height: 23px; }
+#batalha #arena #acoes { padding: 10px 8px; }
+#batalha #arena #acoes .titulo-acao { font-size: 14px; margin-bottom: 8px; }
+#batalha #arena #botoes { grid-template-columns: repeat(6, 1fr); gap: 7px; }
+#batalha #arena #botoes .acao { grid-column: span 2; min-height: 106px; padding: 9px 5px 13px; }
+#batalha #arena #botoes .acao .ico { width: 46px; height: 46px; }
+#batalha #arena #botoes .acao .ico svg { width: 42px; height: 42px; }
+#batalha #arena #botoes .acao b { font-size: 12px; }
+#batalha #arena #botoes .acao .tp { font-size: 8.5px; letter-spacing: .5px; }
+#batalha #arena #botoes .acao .cd { top: 9px; width: 46px; height: 46px; font-size: 34px; }
+#batalha #arena #botoes .defender, #batalha #arena #botoes .trocar { grid-column: span 3; min-height: 60px; flex-direction: row; gap: 8px; padding: 6px 26px 11px 10px; text-align: left; }
+#batalha #arena #botoes .defender .ico, #batalha #arena #botoes .trocar .ico { width: 36px; height: 36px; flex: none; }
+#batalha #arena #botoes .defender .ico svg, #batalha #arena #botoes .trocar .ico svg { width: 32px; height: 32px; }
+#batalha #arena #descricao { font-size: 14px; margin-top: 8px; }
+#batalha #arena #trocarLista { gap: 8px; }
+#batalha #arena #trocarLista .opc { width: 74px; font-size: 10px; }
+#batalha #arena #trocarLista .mini .nm { font-size: 9px; letter-spacing: 0; }
+}
+#batalha #arena #botoes .acao .info { top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 0; font: 400 12px/1 var(--titulo); background: #0a1222; border: 1px solid rgba(255,255,255,.45); }
+#batalha .intro-vs { animation-duration: 2.7s; background: #050a1c; }
+#batalha .intro-vs .metade, #batalha .intro-vs .vs-meio { animation-duration: 2.7s; }
+#batalha .intro-vs .m1 { background: repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 14px, transparent 14px 40px), linear-gradient(90deg, #0a1c50, #2a62e0); }
+#batalha .intro-vs .m2 { background: repeating-linear-gradient(65deg, rgba(255,255,255,.05) 0 14px, transparent 14px 40px), linear-gradient(90deg, #e03a52, #5a0c20); }
+#batalha .intro-vs .metade { font-style: normal; font-size: clamp(24px, 3.6vw, 46px); }
+#batalha .lt-vs-c { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; padding: 0 14%; min-width: 0; }
+#batalha .lt-vs-c canvas { height: min(52vh, 430px); max-width: 100%; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 10px 0 rgba(0,0,0,.35)); }
+#batalha .intro-vs .m2 canvas { transform: scaleX(-1); }
+#batalha .lt-vs-c > img { height: min(34vh, 280px); border: 4px solid #fff; }
+#batalha .intro-vs .lt-vs-c span { padding: 0; max-width: 100%; text-transform: uppercase; }
+#batalha .lt-vs-time { display: flex; gap: 7px; }
+#batalha .lt-vs-time i { width: clamp(34px, 4vw, 54px); aspect-ratio: 1; border: 3px solid var(--cor, #fff); background: #0a1222 center / cover; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+@media (max-width: 700px) {
+#batalha .lt-vs-c { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 0 18px; align-items: center; }
+#batalha .lt-vs-c canvas, #batalha .lt-vs-c > img { grid-row: 1 / 3; height: 25vh; max-width: 40vw; }
+#batalha .intro-vs .lt-vs-c span { align-self: end; text-align: left; font-size: clamp(15px, 5.2vw, 22px); }
+#batalha .lt-vs-time { align-self: start; gap: 4px; }
+#batalha .lt-vs-time i { width: 32px; border-width: 2px; }
+#batalha .intro-vs .m1 .lt-vs-c { padding-bottom: 12%; }
+#batalha .intro-vs .m2 .lt-vs-c { padding-top: 12%; }
+}
+#batalha .lt-raios { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#batalha #fim .lt-raios .raios { position: absolute; }
+#batalha #fim.fim .conteudo { max-width: 620px; margin: auto; padding: 0 22px 22px; background: linear-gradient(180deg, #17264a, #0a1222); border: 3px solid #FDAC2F; border-radius: 4px; box-shadow: 0 0 0 3px #0a1222, 0 0 50px rgba(253,172,47,.35); }
+#batalha #fim.fim.perdeu .conteudo { border-color: #ff4d5e; box-shadow: 0 0 0 3px #0a1222, 0 0 50px rgba(255,77,94,.3); background: linear-gradient(180deg, #3a1424, #0a1222); }
+#batalha #fim.fim h2 { margin: -34px 0 0; font-style: normal; letter-spacing: 1px; font-size: clamp(44px, 10vw, 78px); }
+#batalha #fim.fim.boss h2 { font-size: clamp(26px, 5.6vw, 44px); margin-top: 14px; }
+#batalha #fim.fim .sub { margin: 4px 0 10px; font-family: var(--texto); font-size: 17px; opacity: 1; color: #dfe6f2; }
+#batalha #fim.fim .mvp { display: flex; align-items: flex-end; justify-content: center; gap: 16px; margin: 0 0 14px; padding: 12px; background: radial-gradient(ellipse at 30% 60%, color-mix(in srgb, var(--cor, #FDAC2F) 40%, transparent), transparent 65%), #0a1222; box-shadow: inset 0 0 0 2px rgba(255,255,255,.1); }
+#batalha #fim.fim .mvp canvas { height: 170px; max-width: 50%; object-fit: contain; image-rendering: pixelated; }
+#batalha #fim.fim .mvp > img { height: 150px; border: 3px solid var(--cor); }
+#batalha #fim.fim .mvp .selo { position: static; transform: none; display: inline-block; font-size: 13px; padding: 4px 16px; }
+#batalha #fim.fim .mvp .nome-mvp { margin: 0; padding-bottom: 14px; text-align: left; font-size: 24px; line-height: 1.15; text-transform: uppercase; color: #fff; }
+#batalha #fim.fim .mvp .nome-mvp small { margin-top: 4px; font-size: 16px; text-transform: none; color: #ffd66b; opacity: 1; }
+#batalha #fim.fim .numeros { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+#batalha #fim.fim .numeros div { padding: 10px 4px 8px; border: 0; border-radius: 0; background: #14213f; box-shadow: inset 0 3px 0 #4aa3ff; }
+#batalha #fim.fim .numeros div:nth-child(2) { box-shadow: inset 0 3px 0 #FDAC2F; }
+#batalha #fim.fim .numeros div:nth-child(3) { box-shadow: inset 0 3px 0 #ff5b6a; }
+#batalha #fim.fim .numeros div:nth-child(4) { box-shadow: inset 0 3px 0 #3ddc84; }
+#batalha #fim.fim .numeros svg { width: 24px; height: 24px; margin: 0 auto 4px; }
+#batalha #fim.fim .numeros b { font-size: 22px; color: #fff; }
+#batalha #fim.fim .numeros span { font-size: 11px; letter-spacing: .5px; }
+#batalha #fim.fim .pontos { display: block; margin: 0 0 8px; padding: 10px 14px; font-size: 15px; clip-path: none; animation: none; }
+#batalha #fim.fim .fim-recomp { margin: 0 0 16px; gap: 6px; align-items: stretch; font-family: var(--texto); }
+#batalha #fim.fim .fim-recomp > div { padding: 7px 12px; background: #14213f; box-shadow: inset 3px 0 0 #FDAC2F; text-align: left; font-size: 15px; }
+#batalha #fim.fim .fim-recomp .r-passe { box-shadow: inset 3px 0 0 #7fd0ff; }
+#batalha #fim.fim .fim-recomp svg { display: inline-block; vertical-align: -3px; }
+#batalha #fim.fim .botoes-fim { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#batalha #fim.fim .botoes-fim .btn { width: 100%; min-height: 44px; padding: 8px; border-radius: 0; clip-path: none; font-family: var(--titulo); font-weight: 400; font-size: 13px; letter-spacing: 0; border: 2px solid #3a4a70; background: #14213f; color: #dfe6f2; box-shadow: inset 0 -4px 0 rgba(0,0,0,.35); text-transform: none; }
+#batalha #fim.fim .botoes-fim .btn:hover { border-color: #FDAC2F; }
+#batalha #fim.fim .botoes-fim #btnDeNovo { grid-column: 1 / -1; min-height: 58px; font-size: 20px; color: #fff; border-color: #ffd66b; background: linear-gradient(180deg, #e8404c, #a8202e); text-shadow: 0 2px 0 rgba(0,0,0,.5); box-shadow: inset 0 -5px 0 rgba(0,0,0,.3); }
+@media (max-width: 600px) {
+#batalha #fim.fim { padding: 44px 12px 16px; }
+#batalha #fim.fim .conteudo { padding: 0 12px 14px; }
+#batalha #fim.fim h2 { margin-top: -26px; }
+#batalha #fim.fim .mvp canvas { height: 130px; }
+#batalha #fim.fim .mvp .nome-mvp { font-size: 18px; }
+#batalha #fim.fim .numeros { gap: 5px; }
+#batalha #fim.fim .numeros b { font-size: 17px; }
+#batalha #fim.fim .numeros span { font-size: 9.5px; letter-spacing: 0; }
+#batalha #fim.fim .botoes-fim .btn { font-size: 11px; }
+#batalha #fim.fim .botoes-fim #btnDeNovo { font-size: 18px; }
+}
 
 /* ---------- só na página do site ---------- */
 #batalha { background: none; min-height: 0; padding-bottom: 10px; position: relative; isolation: isolate; }
@@ -1876,6 +2101,7 @@
 /* 6) neve de Natal passa por trás do jogo nesta página */
 body[data-pagina="batalha"] .neve { z-index: 0; }
 body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .intro-vs, .cb-fundo, .cb-guia)) { position: relative; z-index: 1; }
+body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-faixa) { display: none !important; }
 </style>
 </head>
 <body data-pagina="batalha">
@@ -2008,53 +2234,58 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
 
   <!-- ========== ARENA ========== -->
   <section id="arena">
-    <div class="arena-topo">
-      <div class="placa-jog"><div class="avatar" id="avA"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div><div class="jog" id="nomeA">Você</div><div class="banco" id="bancoA"></div></div></div>
-      <!-- meio do topo: número do turno -->
-      <div class="centro-topo">
-        <div class="turno-hex"><small>TURNO</small><b id="turnoTxt">1</b></div>
-      </div>
-      <div class="placa-jog rival"><div class="avatar" id="avB"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div><div class="jog" id="nomeB">Rival</div><div class="banco" id="bancoB"></div></div></div>
-    </div>
     <div class="palco pixel" id="palco">
-      <canvas class="cena-px" id="cenaPx"></canvas>   <!-- cenário em pixel art (noite de Natal) -->
+      <canvas class="cena-px" id="cenaPx"></canvas>   <!-- cenário em pixel art -->
       <div class="luz l1"></div><div class="luz l2"></div>
       <div class="particulas" id="particulas"></div>
-      <div class="vs">VS</div>
-      <!-- cada "canto" tem a carta e, logo embaixo, a vida dela. Você à esquerda, o rival à direita -->
-      <div class="canto" id="cantoA"><div class="lutador" id="ladoA"></div><div class="hud" id="hudA"></div></div>
-      <div class="canto" id="cantoB"><div class="lutador" id="ladoB"></div><div class="hud" id="hudB"></div></div>
+      <!-- barras de cima: você à esquerda, turno no meio, rival à direita -->
+      <div class="lt-topo">
+        <div class="lt-lado">
+          <div class="hud lt-some" id="hudA"></div>
+          <div class="lt-jog"><div class="avatar" id="avA"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div class="banco" id="bancoA"></div><div class="jog" id="nomeA">Você</div></div>
+        </div>
+        <div class="lt-turno"><small>TURNO</small><b id="turnoTxt">1</b></div>
+        <div class="lt-lado rival">
+          <div class="hud lt-some" id="hudB"></div>
+          <div class="lt-jog"><div class="avatar" id="avB"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div class="banco" id="bancoB"></div><div class="jog" id="nomeB">Rival</div></div>
+        </div>
+      </div>
+      <!-- os dois lutadores -->
+      <div class="canto" id="cantoA"><div class="lutador" id="ladoA"></div></div>
+      <div class="canto" id="cantoB"><div class="lutador" id="ladoB"></div></div>
       <canvas class="fx-px" id="fxPx"></canvas><div class="dica-toque" id="dicaToque">Toque no rival: ataque · Segure: técnica (mais: ultimate) · Toque em você: defender</div>   <!-- efeitos das habilidades em pixel -->
       <div class="banner-turno" id="bannerTurno"><span></span></div>
     </div>
-    <div class="acoes" id="acoes">
-      <!-- esquerda: pergunta + habilidades | direita: registro de combate -->
-      <div class="acoes-esq">
+    <div class="lt-painel">
+      <!-- esquerda: habilidades | direita: controles e registro -->
+      <div class="acoes" id="acoes">
         <div class="titulo-acao"><span id="pergunta">Preparando...</span></div>
         <div class="botoes" id="botoes"></div>
         <div class="trocar-lista" id="trocarLista"></div>
         <div class="descricao" id="descricao"></div>
       </div>
-      <div class="log" id="log"></div>
-    </div>
-    <div class="controles">
-      <button class="btn fraco" id="btnVel">Rápido</button>
-      <button class="btn fraco" id="btnDesistir">Desistir</button>
-      <!-- som: volume da música e dos efeitos (o painel abre para cima) -->
-      <div class="som-wrap"><button class="btn-som" id="btnSom" title="Som"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
-          <div class="painel-som" id="painelSom">
-            <label class="linha-som"><input type="checkbox" id="chkMus"> Música <span id="numMus"></span></label>
-            <input type="range" id="volMus" min="0" max="100" step="5">
-            <label class="linha-som"><input type="checkbox" id="chkEf"> Efeitos <span id="numEf"></span></label>
-            <input type="range" id="volEf" min="0" max="100" step="5">
-          </div></div>
+      <div class="lt-dir">
+        <div class="controles">
+          <button class="btn fraco" id="btnVel">1x</button>
+          <!-- som: volume da música e dos efeitos (o painel abre para cima) -->
+          <div class="som-wrap"><button class="btn-som" id="btnSom" title="Som"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+            <div class="painel-som" id="painelSom">
+              <label class="linha-som"><input type="checkbox" id="chkMus"> Música <span id="numMus"></span></label>
+              <input type="range" id="volMus" min="0" max="100" step="5">
+              <label class="linha-som"><input type="checkbox" id="chkEf"> Efeitos <span id="numEf"></span></label>
+              <input type="range" id="volEf" min="0" max="100" step="5">
+            </div></div>
+          <button class="btn fraco" id="btnDesistir"><i data-px="bandeira"></i> Desistir</button>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
     </div>
   </section>
 </div>
 
 <!-- ========== TELA DE VENCEDOR / DERROTA ========== -->
 <div class="fim" id="fim">
-  <div class="raios"></div>
+  <div class="lt-raios"><div class="raios"></div></div>
   <div class="conteudo">
     <h2 id="fimTitulo">VITÓRIA!</h2>
     <div class="sub" id="fimSub"></div>
@@ -2065,7 +2296,7 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
     <div class="botoes-fim">
       <button class="btn btn-principal" id="btnDeNovo">Jogar de novo</button>
       <button class="btn fraco" id="btnReplay">Ver replay</button>
-      <button class="btn fraco" id="btnLink">Copiar link do replay</button>
+      <button class="btn fraco" id="btnLink">Copiar link</button>
       <button class="btn fraco" id="btnTime">Mudar deck</button>
     </div>
   </div>
@@ -2831,7 +3062,7 @@ function avisoNovidades() {
       <p class="av-sub">${NOVIDADE.texto}</p>
       <div class="av-passos">
         <div class="av-passo"><span class="av-num">1</span><h5>Toque em <b>Trocar carta</b></h5>
-          <div class="av-ex av-ex-btn"><div class="acao trocar"><span class="ico">${ICO.trocar}</span><span class="txt"><span class="tp">Banco</span><b>Trocar carta</b></span><kbd>5</kbd></div></div>
+          <div class="av-ex av-ex-btn"><div class="acao trocar"><span class="ico">${iconePx("trocar")}</span><span class="txt"><span class="tp">Banco</span><b>Trocar carta</b></span><kbd>5</kbd></div></div>
           <small>Fica embaixo do Defender.</small></div>
         <div class="av-passo"><span class="av-num">2</span><h5>Escolha <b>quem entra</b></h5>
           <div class="av-ex av-ex-banco">${banco.map(([id, v], i) => `<div class="opc ${i === 1 ? "escolhida" : ""}">${miniHTML(id, 5)}<div class="hpmini"><i style="width:${v}%"></i></div></div>`).join("")}</div>
@@ -3642,8 +3873,8 @@ function desenharAlbum2() {
   $("#colecaoCaixa").querySelectorAll("[data-al]").forEach(b => b.onclick = () => abrirPersonagem(b.dataset.al));
 }
 // desenha só o corpo do boneco (sem a margem dos golpes) num canvas pequeno
-function miniBoneco(cv, P) {
-  const im = sprite(P, P.parado || "baixo"), S = P.S || 1, W = im.width, H = im.height, mx = (im.mx || 0) * S;
+function miniBoneco(cv, P, pose) {
+  const im = sprite(P, pose || P.parado || "baixo"), S = P.S || 1, W = im.width, H = im.height, mx = (im.mx || 0) * S;
   if (!im.caixa) {                                         // mede até onde o desenho vai (capa, asas, patas, chifres)
     const p = im.getContext("2d").getImageData(0, 0, W, H).data; let e = W, d = 0, t = H;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (p[(y * W + x) * 4 + 3]) { if (x < e) e = x; if (x > d) d = x; if (y < t) t = y; }
@@ -3789,6 +4020,27 @@ const ICONES_PX = {
   som: [{ a: "#e8eef8", b: "#9aa6b8", c: "#4aa3ff" }, [
     "....a......", "...aa...c..", "..aaa.c..c.", "aaaaa..c.c.", "abbba..c.c.", "abbba..c.c.", "aaaaa..c.c.",
     "..aaa.c..c.", "...aa...c..", "....a......"]],
+  // --- tela de luta ---
+  tecnica: [{ a: "#4aa3ff", b: "#a9e0ff", c: "#ffffff" }, [
+    ".....a....a.", ".....a...aba", "....aba...a.", "....aba.....", "..aabcbaa...", "aabbcccbbaa.", "..aabcbaa...", "....aba...a.",
+    "....aba..aba", ".a...a....a.", "aba..a......", ".a.........."]],
+  ultimate: [{ a: "#c0301a", b: "#ff7a1e", c: "#ffd24a", d: "#fff6c8" }, [
+    ".....a......", "....aa...a..", "....aba.aa..", "...abba.aba.", ".a.abbbabba.", ".aaabcbbbba.", ".abbbccbcba.", "abbccdccccba",
+    "abbcddddccba", "abbcddddcbba", ".abbcddcbba.", "..aabbbbaa.."]],
+  trocar: [{ a: "#ffd27a", b: "#ffffff", c: "#7fd0ff" }, [
+    ".......a....", ".......aa...", "aaaaaaaaba..", "abbbbbbbbba.", "aaaaaaaaba..", ".......aa...", "...cc..a....", "..cbcccccccc",
+    ".cbbbbbbbbbc", "..cbcccccccc", "...cc.......", "....c......."]],
+  veloz: [{ a: "#FDAC2F", b: "#ffe88a" }, [
+    "aa....aa....", "aba...aba...", "abba..abba..", "abbba.abbba.", "abbbbaabbbba", "abbba.abbba.", "abba..abba..", "aba...aba...", "aa....aa...."]],
+  bandeira: [{ a: "#c9a27a", b: "#f4f4f8", c: "#b8c0d0" }, [
+    "a.........", "abbb...bbb", "abbbbbbbbb", "abbbbbbbbc", "acbbbbbbcc", "a.ccc.ccc.", "a.........", "a.........", "a.........", "a........."]],
+  mudo: [{ a: "#8a94a8", b: "#5a6478", c: "#ff4d5e" }, [
+    "....a......", "...aa......", "..aaa.c...c", "aaaaa..c.c.", "abbba...c..", "abbba..c.c.", "aaaaa.c...c", "..aaa......", "...aa......", "....a......"]],
+  relogio: [{ a: "#4aa3ff", b: "#e8f2ff", c: "#14213f" }, [
+    "...aaaaa...", "..abbbbba..", ".abbbcbbba.", "abbbbcbbbba", "abbbbcbbbba", "abbbbccccba", "abbbbbbbbba", "abbbbbbbbba", ".abbbbbbba.", "..abbbbba..", "...aaaaa..."]],
+  coracao: [{ a: "#c01a34", b: "#ff5b6a", c: "#ffd0d4" }, [
+    ".aa....aa.", "abba..abba", "abcbaabbba", "abcbbbbbba", "abbbbbbbba", ".abbbbbba.", "..abbbba..", "...abba...", "....aa...."]],
+  proibido: [{ c: "#ff4d5e" }, ["..cccc..", ".cc..cc.", "ccc....c", "c.cc...c", "c..cc..c", "c...cc.c", ".c...cc.", "..cccc.."]],
   lapis: [{ a: "#ff8a94", b: "#c9d4e2", c: "#FDAC2F", d: "#c98a1e", e: "#f0c8a0", f: "#081B40" }, [
     "........aa..", ".......aaaa.", "......bbaaa.", ".....cbbba..", "....cccbb...", "...cccdd....", "..cccdd.....",
     ".ecddd......", ".eedd.......", ".fee........", ".ff........."]],
@@ -5126,7 +5378,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms / vel));
 $("#particulas").innerHTML = Array.from({ length: 22 }, () => `<i style="left:${Math.random() * 100}%;animation-duration:${4 + Math.random() * 6}s;animation-delay:${-Math.random() * 8}s;${Math.random() < .5 ? "background:#7fb2ff;box-shadow:0 0 6px #7fb2ff" : ""}"></i>`).join("");
 
 function desenharBanco(l, est) {
-  $("#banco" + l).innerHTML = est.fila.map(x => `<div class="mini r-${PORID[x.id].rar} ${x.vivo ? "" : "caiu"} ${x.ativa && x.vivo ? "ativa" : ""}"><img src="${fotoCarta(PORID[x.id])}" alt="">${x.vivo ? `<span class="vida-mini" style="width:${x.pct * 100}%"></span>` : ""}</div>`).join("");
+  $("#banco" + l).innerHTML = est.fila.map(x => `<div class="mini r-${PORID[x.id].rar} ${x.vivo ? "" : "caiu"} ${x.ativa && x.vivo ? "ativa" : ""}"><img src="${fotoCarta(PORID[x.id])}" alt="" style="object-position:50% ${rostoDe(PORID[x.id]) * 100}%">${x.vivo ? `<span class="vida-mini" style="width:${x.pct * 100}%"></span>` : ""}</div>`).join("");
 }
 /* =========================================================
    ARENA PIXEL
@@ -7426,7 +7678,7 @@ function sprite(P, pose, b = 0, fora = false) {
 const CORES_RAR = { comum: "#b9c0cc", raro: "#4aa3ff", epico: "#b26bff", lendario: "#FDAC2F", especial: "#ff5fa2" };
 const PX = { A: {}, B: {} };          // o que está desenhado em cada lado
 let respiraPx = 0;
-const escalaPx = () => matchMedia("(max-width: 600px)").matches ? 2.5 : 3;   // tamanho do "pixel" na tela
+const escalaPx = () => matchMedia("(max-width: 600px)").matches ? 2.5 : matchMedia("(min-width: 1000px)").matches ? 3.5 : 3;   // tamanho do "pixel" na tela
 
 // desenha o lutador do lado l (boneco na pose atual, ou carta pixelada)
 function pintaLado(l) {
@@ -9704,8 +9956,8 @@ function desenhaFx() {
 function desenharLado(l, est, animar) {
   desenharBanco(l, est);
   const caixa = $("#lado" + l), hud = $("#hud" + l), a = est.a;
-  if (!a || !a.vivo) { caixa.innerHTML = ""; hud.style.display = "none"; return; }   // carta caída some do campo
-  hud.style.display = "";
+  if (!a || !a.vivo) { caixa.innerHTML = ""; hud.classList.add("lt-some"); return; }   // carta caída some do campo
+  hud.classList.remove("lt-some");
   // se o Mahito estiver copiando alguém, mostra a carta copiada com um tom roxo
   const c = PORID[a.copia || a.forma || a.id], pct = Math.max(0, a.hp / a.max * 100), chave = a.id + (a.copia ? ">" + a.copia : "") + (a.forma ? "~" + a.forma : "");
   const atual = caixa.querySelector(".grande");
@@ -9718,9 +9970,10 @@ function desenharLado(l, est, animar) {
     pintaLado(l);
     if (animar) chegaNaArena(l);
     hud.className = "hud r-" + c.rar;
-    hud.innerHTML = `<div class="linha1"><b>${a.copia ? PORID[a.id].nome + " → " + c.nome : c.nome}</b><span class="nvh">Nv ${a.nv}</span></div>
+    hud.innerHTML = `<div class="lt-foto"><img src="${fotoCarta(c)}" alt="" style="object-position:50% ${rostoDe(c) * 100}%"></div>
+      <div class="lt-info"><div class="linha1"><b>${a.copia ? PORID[a.id].nome + " → " + c.nome : c.nome}</b><span class="nvh">Nv ${a.nv}</span></div>
       <div class="barra"><i class="atraso"></i><i class="vida"></i><div class="escudo"></div><span></span></div>
-      <div class="energia"><i></i></div><div class="chips"></div>`;
+      <div class="lt-en"><em>ULT</em><div class="energia"><i></i></div></div></div><div class="chips"></div>`;
   }
   const g = caixa.querySelector(".grande");
   g.classList.toggle("defende", !!a.defendendo); g.classList.toggle("parado", !!a.parado);
@@ -9730,7 +9983,7 @@ function desenharLado(l, est, animar) {
   if (a.parado && !tonto) caixa.insertAdjacentHTML("beforeend", `<div class="tonto"><i></i><i></i><i></i></div>`);
   else if (!a.parado && tonto) tonto.remove();
   const vida = hud.querySelector(".barra .vida");
-  vida.style.width = pct + "%"; vida.classList.toggle("baixa", pct < 30);
+  vida.style.width = pct + "%"; vida.classList.toggle("baixa", pct < 30); vida.classList.toggle("media", pct >= 30 && pct < 60); hud.classList.toggle("lt-perigo", pct < 30);
   hud.querySelector(".barra .atraso").style.width = pct + "%";
   hud.querySelector(".barra .escudo").style.width = Math.min(100, a.escudo / a.max * 100) + "%";
   hud.querySelector(".barra span").textContent = `${a.hp} / ${a.max}` + (a.escudo ? ` · escudo ${a.escudo}` : "");
@@ -10108,7 +10361,7 @@ const SOM = (() => {
 // botão : abre um painel com o volume da música e dos efeitos
 function desenharBotaoSom() {
   const c = SOM.cfg, mus = c.musica && c.volMus, ef = c.efeitos && c.volEf;
-  $("#btnSom").innerHTML = !mus && !ef ? ICO.mudo : ICO.som;
+  $("#btnSom").innerHTML = iconePx(!mus && !ef ? "mudo" : "som") + "<span>Som</span>";
   $("#chkMus").checked = c.musica; $("#volMus").value = c.volMus; $("#numMus").textContent = c.musica ? c.volMus + "%" : "desligada";
   $("#chkEf").checked = c.efeitos; $("#volEf").value = c.volEf; $("#numEf").textContent = c.efeitos ? c.volEf + "%" : "desligados";
   $("#volMus").disabled = !c.musica; $("#volEf").disabled = !c.efeitos;
@@ -10314,11 +10567,11 @@ function desenharAcoes() {
   $("#botoes").style.display = trocando ? "none" : "";
   // cada botão: ícone + tipo + nome + atalho do teclado (1 a 4)
   $("#botoes").innerHTML = trocando ? "" : `
-    <button class="acao golpe" data-a="golpe" data-d="golpe"><span class="ico">${ICO.espadas}</span><span class="txt"><span class="tp">Golpe</span><b>Ataque</b></span><span class="info">i</span><kbd>1</kbd></button>
-    <button class="acao tecnica" data-a="tecnica" data-d="tecnica" ${cd || f.semTecnica ? "data-bloq" : ""}><span class="ico">${ICO.brilho}</span>${f.semTecnica ? `<span class="cd"></span>` : cd ? `<span class="cd">${cd}</span>` : ""}<span class="txt"><span class="tp">Técnica${cd ? ` · recarga ${cd}` : ""}</span><b>${c.tecnica.nome}</b></span><span class="info">i</span><kbd>2</kbd></button>
-    <button class="acao ultimate ${ultPronta ? "pronta" : ""}" data-a="ultimate" data-d="ultimate" ${ultPronta ? "" : "data-bloq"}><span class="enchimento" style="width:${f.energia}%"></span><span class="ico">${ICO.espiral}</span><span class="txt"><span class="tp">Ultimate · ${ultPronta ? "PRONTA!" : f.energia + "%"}</span><b>${c.ultimate.nome}</b></span><span class="info">i</span><kbd>3</kbd></button>
-    <button class="acao defender" data-a="defender" data-d="defender"><span class="ico">${ICO.escudo}</span><span class="txt"><span class="tp">Defesa</span><b>Defender</b></span><span class="info">i</span><kbd>4</kbd></button>
-    <button class="acao trocar" data-a="abrirTroca" data-d="trocar" ${semTroca ? "data-bloq" : ""}><span class="ico">${ICO.trocar}</span><span class="txt"><span class="tp">Banco</span><b>Trocar carta</b></span><span class="info">i</span><kbd>5</kbd></button>`;
+    <button class="acao golpe" data-a="golpe" data-d="golpe"><span class="ico">${iconePx("batalha")}</span><span class="txt"><span class="tp">Golpe</span><b>Ataque</b></span><span class="info">i</span><kbd>1</kbd></button>
+    <button class="acao tecnica" data-a="tecnica" data-d="tecnica" ${cd || f.semTecnica ? "data-bloq" : ""}><span class="ico">${iconePx("tecnica")}</span>${f.semTecnica ? `<span class="cd">${iconePx("proibido")}</span>` : cd ? `<span class="cd">${cd}</span>` : ""}<span class="txt"><span class="tp">Técnica</span><b>${c.tecnica.nome}</b></span><span class="info">i</span><kbd>2</kbd></button>
+    <button class="acao ultimate ${ultPronta ? "pronta" : ""}" data-a="ultimate" data-d="ultimate" ${ultPronta ? "" : "data-bloq"}><span class="enchimento" style="--e:${Math.min(1, f.energia / 100)}"></span><span class="ico">${iconePx("ultimate")}</span><span class="txt"><span class="tp">${ultPronta ? "Pronta!" : "Ultimate · " + f.energia + "%"}</span><b>${c.ultimate.nome}</b></span><span class="info">i</span><kbd>3</kbd></button>
+    <button class="acao defender" data-a="defender" data-d="defender"><span class="ico">${iconePx("defesa")}</span><span class="txt"><span class="tp">Defesa</span><b>Defender</b></span><span class="info">i</span><kbd>4</kbd></button>
+    <button class="acao trocar" data-a="abrirTroca" data-d="trocar" ${semTroca ? "data-bloq" : ""}><span class="ico">${iconePx("trocar")}</span><span class="txt"><span class="tp">Banco</span><b>Trocar carta</b></span><span class="info">i</span><kbd>5</kbd></button>`;
   if (!modoReplay) bannerTurno(trocando ? "SUA CARTA CAIU!" : "SUA VEZ!", trocando);
   $("#botoes").querySelectorAll("[data-d]").forEach(b => {
     const mostra = () => $("#descricao").innerHTML = desc[b.dataset.d];
@@ -10334,7 +10587,7 @@ function desenharAcoes() {
    o botão saía de baixo do mouse, ela encolhia... e a tela ficava tremendo. */
 function travarAlturaDescricao(textos) {
   const el = $("#descricao"), atual = el.innerHTML;
-  el.style.minHeight = "";
+  el.style.minHeight = ""; if (!matchMedia("(hover: hover)").matches) return;   // no toque o texto só muda quando a pessoa quer: não precisa guardar espaço
   let maior = el.offsetHeight;
   textos.forEach(t => { el.innerHTML = t; maior = Math.max(maior, el.offsetHeight); });
   el.innerHTML = atual;
@@ -10347,7 +10600,7 @@ function desenharTrocar(mostra) {
   const lista = jogo.time("A").map((x, i) => ({ x, i })).filter(({ x }) => x.vivo && x !== f);
   $("#trocarLista").classList.toggle("on", !!mostra);
   $("#trocarLista").innerHTML = lista.map(({ x, i }, k) => `<div class="opc" data-troca="${i}"><kbd>${k + 1}</kbd>${miniHTML(x.id, x.nv)}<div class="hpmini"><i style="width:${x.hp / x.max * 100}%"></i></div>${Math.round(x.hp)}/${x.max}</div>`).join("") +
-    (jogo.estado === "troca" ? "" : `<button class="btn fraco" data-a="cancelarTroca" style="align-self:center">Cancelar</button>`);
+    (jogo.estado === "troca" ? "" : `<button class="btn fraco lt-cancela" data-a="cancelarTroca">Voltar</button>`);
 }
 // MÍSTICA (Mil Faces): janela com as cartas do time inimigo; devolve o número da carta escolhida (ou null se fechar)
 function escolherForma() {
@@ -10396,16 +10649,20 @@ $("#acoes").addEventListener("click", async e => {
   if (jogo.estado !== "fim") desenharAcoes();
 });
 
-// abertura "VOCÊ VS RIVAL" (dura ~1,9 s)
+// abertura "VOCÊ VS RIVAL" (dura ~2,7 s)
 function introVS(nomeRival) {
   const d = document.createElement("div");
   d.className = "intro-vs";
-  d.innerHTML = `<div class="metade m1"><span></span></div><div class="metade m2"><span></span></div><div class="vs-meio">VS</div>`;
+  // cada lado: o primeiro lutador, o nome e as 5 cartas
+  const lado = (time, l) => { const c = PORID[time[0].id], P = bonecoDaLuta(c.id, l);
+    return `<div class="lt-vs-c">${P ? `<canvas data-vs="${l}"></canvas>` : `<img src="${fotoCarta(c)}" alt="">`}<span></span><div class="lt-vs-time">${time.map(x => { const k = PORID[x.id]; return `<i class="r-${k.rar}" style="background-image:url('${fotoCarta(k)}');background-position:50% ${rostoDe(k) * 100}%"></i>`; }).join("")}</div></div>`; };
+  d.innerHTML = `<div class="metade m1">${lado(partida.timeA, "A")}</div><div class="metade m2">${lado(partida.timeB, "B")}</div><div class="vs-meio">VS</div>`;
+  d.querySelectorAll("[data-vs]").forEach(cv => miniBoneco(cv, bonecoDaLuta(partida["time" + cv.dataset.vs][0].id, cv.dataset.vs)));
   d.querySelector(".m1 span").textContent = EU.nome.toUpperCase();
   d.querySelector(".m2 span").textContent = nomeRival.toUpperCase();
   $("#batalha").append(d);
-  SOM.tocar("entra"); setTimeout(() => SOM.tocar("ultAcerta"), 450);
-  return new Promise(r => setTimeout(() => { d.remove(); r(); }, 1900));
+  SOM.tocar("entra"); setTimeout(() => SOM.tocar("ultAcerta"), 640);
+  return new Promise(r => setTimeout(() => { d.remove(); r(); }, 2700));
 }
 // faixa que cruza a arena: "SUA VEZ!" / "SUA CARTA CAIU!"
 function bannerTurno(txt, queda) {
@@ -10435,7 +10692,7 @@ async function comecar(p, replay = false) {
   $("#nomeB").textContent = p.nomeB;
   const bot = BOTS.find(b => b.nome === p.nomeB); poeAvatar($("#avB"), p.fotoB, bot ? bot.av : "");
   if (p.mapa && MAPAS[p.mapa]) { mapaAtual = p.mapa; cenaPx.fundo = null; } else { sortearMapa(); p.mapa = mapaAtual; }
-  $("#hudA").style.display = $("#hudB").style.display = "none";   // as caixas de vida só aparecem junto com as cartas
+  ["A", "B"].forEach(l => { $("#hud" + l).classList.add("lt-some"); $("#banco" + l).innerHTML = ""; });   // as caixas de vida só aparecem junto com as cartas
   montaCenario(); quadroPx = 1;                                // desenha o mapa na hora (antes ficava vazio até os lutadores entrarem)
   logar(`Mapa: <b>${MAPAS[mapaAtual].nome}</b>`, "h");
   $("#pergunta").innerHTML = replay ? "<b>Replay</b>" : "Preparando...";
@@ -10470,8 +10727,12 @@ function telaFim(venc) {
   $("#fim").className = "fim on " + (ganhou ? "ganhou" : "perdeu") + (venceuBoss ? " boss" : "");
   $("#fimTitulo").textContent = venceuBoss ? "VOCÊ DERROTOU O BOSS SUPREMO!" : ganhou ? "VITÓRIA!" : "DERROTA";
   $("#fimSub").textContent = venceuBoss ? `Título desbloqueado: MATADOR DE BOSSES · ${turnos} turnos` : ganhou ? `Você venceu ${partida.nomeB} em ${turnos} turnos!` : `${partida.nomeB} venceu desta vez...`;
-  $("#fimMvp").innerHTML = `<div class="selo">MVP${ganhou ? "" : " do rival"}</div><div class="grande r-${mvp.c.rar}"><img src="${fotoCarta(mvp.c)}" alt=""></div><div class="nome-mvp">${mvp.c.nome}<small>${mvp.danoFeito} de dano causado</small></div>`;
-  $("#fimNumeros").innerHTML = `<div><b>${turnos}</b><span>turnos</span></div><div><b>${feito}</b><span>dano causado</span></div><div><b>${levado}</b><span>dano recebido</span></div><div><b>${sobrou}/5</b><span>cartas de pé</span></div>`;
+  const Pm = bonecoDaLuta(mvp.c.id, ganhou ? "A" : "B");
+  $("#fimMvp").className = "mvp r-" + mvp.c.rar;
+  $("#fimMvp").innerHTML = `${Pm ? "<canvas></canvas>" : `<img src="${fotoCarta(mvp.c)}" alt="">`}<div class="nome-mvp"><div class="selo">MVP${ganhou ? "" : " do rival"}</div><br>${mvp.c.nome}<small>${mvp.danoFeito.toLocaleString("pt-BR")} de dano causado</small></div>`;
+  if (Pm) miniBoneco($("#fimMvp canvas"), Pm, "vitoria");
+  $("#fimNumeros").innerHTML = [["relogio", turnos, "turnos"], ["batalha", feito.toLocaleString("pt-BR"), "dano causado"], ["coracao", levado.toLocaleString("pt-BR"), "dano recebido"], ["cartas", sobrou + "/5", "cartas de pé"]]
+    .map(([i, n, t]) => `<div>${iconePx(i)}<b>${n}</b><span>${t}</span></div>`).join("");
   $("#fimPontos").textContent = modoReplay ? "Fim do replay" : "Salvando no ranking...";
   $("#fimRecomp").innerHTML = "";
   if (!modoReplay) {
@@ -10591,14 +10852,15 @@ $("#btnDesistir").onclick = () => {
   if (valendo) RANKING.registrar(false).then(() => avisoDeck("Você desistiu: contou como derrota.")).catch(() => {});
   voltar();
 };
-$("#btnVel").onclick = () => { vel = vel === 1 ? 2 : vel === 2 ? 3 : 1; $("#btnVel").textContent = vel === 1 ? "Rápido" : vel === 2 ? "Muito rápido" : "▶ Normal"; };
+const desenharVel = () => { const b = $("#btnVel"); b.innerHTML = iconePx("veloz") + `<span>${vel}x</span>`; b.title = "Velocidade da luta"; b.classList.toggle("rapido", vel > 1); };
+$("#btnVel").onclick = () => { vel = vel === 1 ? 2 : vel === 2 ? 3 : 1; desenharVel(); }; desenharVel();
 // link do replay: times + semente + suas jogadas, tudo no endereço
 $("#btnLink").onclick = () => {
   if (!partida) return;
   const cod = t => t.map(x => x.id + "." + x.nivel).join(",");
   const jog = partida.acoes.map(a => ({ golpe: "g", tecnica: "t", ultimate: "u", defender: "d", trocar: "x", entrar: "e" }[a.tipo] + (a.idx ?? ""))).join("");
   const url = location.origin + location.pathname + `#r=${cod(partida.timeA)}|${cod(partida.timeB)}|${partida.semente}|${jog}|${encodeURIComponent(partida.nomeB)}|${partida.estiloB || ""}|${partida.mapa || ""}`;
-  navigator.clipboard.writeText(url).then(() => { $("#btnLink").textContent = "✓ Link copiado!"; setTimeout(() => $("#btnLink").textContent = "Copiar link do replay", 1800); });
+  navigator.clipboard.writeText(url).then(() => { $("#btnLink").textContent = "✓ Link copiado!"; setTimeout(() => $("#btnLink").textContent = "Copiar link", 1800); });
 };
 
 desenharFiltros(); desenharTime();
