@@ -1052,7 +1052,7 @@
 /* ---------- só na página do site ---------- */
 #batalha { background: none; min-height: 0; padding-bottom: 10px; position: relative; isolation: isolate; }
 /* janelas que cobrem a tela (aviso de novidades, abrir pacote): a Batalha sobe por cima do topo, da neve e do boneco de neve do site */
-#batalha:has(.aviso-novo, .revela, .fim.on, .intro-vs) { z-index: 1000; }
+#batalha:has(.aviso-novo, .revela, .fim.on, .intro-vs, .cb-fundo, .cb-guia) { z-index: 1000; }
 #batalha { line-height: normal; }   /* igual ao teste: com a altura de linha do site (1.55) os bonecos ficavam "voando" */
 #batalha .fundo { position: absolute; border-radius: 18px; }   /* o fundo fica só atrás da Batalha */
 #batalha .jogo-main { padding-top: 6px; }
@@ -1194,7 +1194,7 @@
 #batalha:has(#defTopo:not([hidden])) #btnGuardarMeu { display: none; }
 /* 6) neve de Natal passa por trás do jogo nesta página */
 body[data-pagina="batalha"] .neve { z-index: 0; }
-body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .intro-vs)) { position: relative; z-index: 1; }
+body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .intro-vs, .cb-fundo, .cb-guia)) { position: relative; z-index: 1; }
 </style>
 </head>
 <body data-pagina="batalha">
@@ -1854,7 +1854,7 @@ const NOVIDADE = {
     "<b>O rival também pode trocar.</b> Fique de olho!",
   ],
   // outras novidades (linha pequena embaixo das regras)
-  maisNovidades: ["<b>Desistir</b> no meio da luta agora conta como derrota", "Aba <b>Combos</b>: veja quem precisa estar junto no deck", "Agora você <b>escolhe o seu título</b> do ranking (aba Missões)", "Visual novo nas abas, com pódio no Ranking"],
+  maisNovidades: ["Corrigido: a tela não pisca mais no começo da partida", "<b>Desistir</b> no meio da luta agora conta como derrota", "Aba <b>Combos</b>: veja quem precisa estar junto no deck", "Agora você <b>escolhe o seu título</b> do ranking (aba Missões)", "Visual novo nas abas, com pódio no Ranking"],
   botao: "Entendi, bora lutar!",
 };
 // setinha usada nos exemplos (SVG, sem emoji)
@@ -4236,7 +4236,10 @@ function montaCenario() {
   const palco = $("#palco"), pr = palco.getBoundingClientRect(), la = $("#ladoA").getBoundingClientRect();
   if (!pr.width || !la.height) return false;
   const PXT = 3, W = Math.round(pr.width / PXT), H = Math.round(pr.height / PXT);
-  const CHAO = Math.round((la.bottom - pr.top) / PXT);
+  // chão pela variável --chao do palco (12/12): antes vinha da caixa do lutador, que mexe na animação de entrada
+  // e fazia o cenário ser redesenhado 3 vezes no começo da partida (a tela "bugava")
+  const vChao = parseFloat(getComputedStyle(palco).getPropertyValue("--chao"));
+  const CHAO = Math.round((isNaN(vChao) ? la.bottom - pr.top : palco.clientTop + palco.clientHeight - vChao) / PXT);
   if (cenaPx.W === W && cenaPx.H === H && cenaPx.CHAO === CHAO && cenaPx.fundo && cenaPx.mapa === mapaAtual) return true;
   const cv = $("#cenaPx"); cv.width = W; cv.height = H;
   let semente = 7; const sorte = () => (semente = semente * 16807 % 2147483647) / 2147483647;   // sorteio sempre igual
