@@ -941,6 +941,9 @@
     .cb-barra { padding: 8px 10px; gap: 8px; } .cb-logo b { font-size: 20px; }
     .cb-chip { justify-content: center; padding: 4px 6px; } .cb-chip span { display: none; } .cb-eu b, .cb-eu small { display: none; }
   }
+  .rv-som { position: absolute; z-index: 6; top: 14px; left: 14px; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; background: rgba(10,18,34,.8); border: 2px solid #5b6c92; cursor: pointer; }
+  .rv-som svg { width: 26px; height: 26px; }
+  .rv-som:hover { border-color: #FDAC2F; }
   /* ===== O PACOTE DESENHADO (painel e tela de abrir). Tudo em "em": para mudar o tamanho, mude só o font-size do .sache ===== */
   .sache { --s1: #8d55f5; --s2: #4a22a8; --s3: #1b0d45; position: relative; width: 10em; height: 14.6em; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.5)); }
   .sa-topo, .sa-base { position: absolute; left: 0; right: 0; height: 1.5em; z-index: 1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 .12em, rgba(0,0,0,.2) .12em .34em), linear-gradient(90deg, var(--s2), color-mix(in srgb, var(--s1) 70%, #fff) 40%, var(--s1) 65%, var(--s2)); }
@@ -1099,6 +1102,23 @@ body.col2 .frente .carta[class] { width: 240px; }
 body.col2 .mesa.varios .virar, body.col2 .mesa.varios .frente .carta[class] { width: 180px; }
 body.col2 .grito { font-family: var(--titulo); letter-spacing: 2px; }
 
+body.col2 .rv-som { border-radius: 0; padding: 0; }
+/* saldos (pontos e Ryus) e botão "Abrir outro" */
+.ab-saldos { position: absolute; z-index: 5; top: 14px; right: 14px; display: flex; gap: 8px; }
+.ab-saldos span { display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 4px 14px 4px 10px; background: rgba(10,18,34,.8); border: 2px solid #5b6c92; color: #fff; }
+.ab-saldos svg { width: 26px; height: 26px; }
+.ab-saldos b { font-family: var(--titulo); font-size: 18px; color: #ffd27a; }
+.ab-saldos small { font-size: 13px; color: #c6cfdd; }
+body.col2 #abertura .linha { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+#btnOutro { display: inline-flex; align-items: center; gap: 10px; }
+#btnOutro .valor { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 7px; background: rgba(0,0,0,.35); color: #ffe19a; }
+#btnOutro .valor svg { width: 20px; height: 20px; }
+@media (max-width: 600px) {
+  .ab-saldos small { display: none; }
+  .ab-saldos span { padding: 4px 10px 4px 8px; }
+  body.col2 .abertura { padding-top: 76px; }
+}
+
 /* ---------- álbum ---------- */
 body.col2 .temps { gap: 8px; margin: 0 0 16px; }
 body.col2 .temp-btn { border-radius: 2px; clip-path: var(--corte-p); padding: 8px 18px; font-family: var(--titulo); font-size: 14px; background: #0d1628; border: 1px solid rgba(255,255,255,.14); color: #dfe5ef; }
@@ -1230,7 +1250,13 @@ body.col2 .detalhe-sub { opacity: 1; color: #aeb8c8; }
   body.col2 .perfil .foto { width: 72px; height: 72px; }
   body.col2 .perfil-btns { width: 100%; }
   body.col2 .perfil-btns button { flex: 1; }
-  body.col2 .mesa.varios .virar, body.col2 .mesa.varios .frente .carta[class] { width: min(150px, calc(50vw - 22px)) !important; }
+  /* 5 cartas: 3 em cima e 2 embaixo, para o botão "Abrir outro" caber na tela */
+  body.col2 .mesa.varios { gap: 8px !important; padding-inline: 6px; }
+  body.col2 .mesa.varios .virar, body.col2 .mesa.varios .frente .carta[class] { width: min(150px, calc((100vw - 44px) / 3)) !important; }
+  body.col2 .mesa.varios .carta .nome { font-size: 11.5px; letter-spacing: 0; }
+  body.col2 .mesa.varios .carta .rar { font-size: 10px; letter-spacing: .5px; }
+  body.col2 .mesa.varios .carta .num { font-size: 10px; top: 4px; left: 4px; }
+  body.col2 .abertura .msg { font-size: 18px; padding-inline: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   body.col2 *, body.col2 *::before, body.col2 *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
@@ -1341,10 +1367,12 @@ body.col2 .detalhe-sub { opacity: 1; color: #aeb8c8; }
 </div>
 
 <div class="abertura" id="abertura">
+  <div class="ab-saldos" id="abSaldos"></div>
   <div class="mesa" id="mesa"></div>
   <div class="msg" id="msgAbertura"></div>
   <div class="linha">
     <button class="btn-ouro" id="btnVirarTodos" style="display:none">Virar todas</button>
+    <button class="btn-ouro" id="btnOutro" style="display:none"></button>
     <button class="btn-fraco" id="btnFechar" style="display:none">Fechar</button>
   </div>
 </div>
@@ -2023,7 +2051,7 @@ const FRASES = [
   { id: "m-wakanda", temp: 2, frase: "Wakanda para sempre!", missao: "Consiga a carta do Pantera Negra", carta: "pantera-negra" },
   { id: "m-melhor", temp: 2, frase: "Sou o melhor no que faço.", missao: "Consiga a carta do Wolverine", carta: "wolverine" },
   { id: "m-sois", temp: 2, frase: "O poder de mil sóis.", missao: "Consiga a Carta Especial do Sentinela", carta: "sentinela" },
-  { id: "m-maxima", temp: 2, frase: "Força máxima!", missao: "Consiga 2 cartas do Deadpool", carta: "deadpool", qtd: 2 },
+  { id: "m-maxima", temp: 2, frase: "Força máxima!", missao: "Consiga 2 cartas do Sentinela", carta: "sentinela", qtd: 2 },
   { id: "m-digno", temp: 2, frase: "Digno do martelo.", missao: "Junte as 3 cartas Lendárias", raridade: "lendario", qtd: 3 },
   { id: "m-avante", temp: 2, frase: "Vingadores, avante!", missao: "Complete o álbum da Temporada 2", completa: true },
   { id: "j-forte",   temp: 1, frase: "Eu sou o mais forte.",            missao: "Consiga a carta do Gojo",          carta: "gojo" },
@@ -2298,8 +2326,109 @@ setInterval(() => {
 
 /* ---------- Abrir pacote (o sorteio acontece no servidor) ---------- */
 let sorteados = [];
+function sonsDePacote(ctx, destinoFinal) {
+  // limitador: deixa tudo mais alto sem estourar quando vários sons tocam juntos
+  const saida = ctx.createDynamicsCompressor(); saida.threshold.value = -10; saida.ratio.value = 8; saida.attack.value = .002; saida.release.value = .15; saida.connect(destinoFinal);
+  const V = .9, agora = () => ctx.currentTime, hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  // eco curtinho: deixa os sinos com brilho
+  const eco = ctx.createDelay(1), volta = ctx.createGain(), ecoVol = ctx.createGain();
+  eco.delayTime.value = .16; volta.gain.value = .38; ecoVol.gain.value = .4;
+  eco.connect(volta); volta.connect(eco); eco.connect(ecoVol); ecoVol.connect(saida);
+  const chiado = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  { const d = chiado.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  // nota: frequência, começo, duração, tipo de onda, volume, para onde vai, frequência final
+  function nota(f, ini, dur, tipo, vol, destino, fim) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, ini); if (fim) o.frequency.exponentialRampToValueAtTime(fim, ini + dur);
+    g.gain.setValueAtTime(.0001, ini); g.gain.exponentialRampToValueAtTime(vol * V, ini + .012); g.gain.exponentialRampToValueAtTime(.0001, ini + dur);
+    o.connect(g); g.connect(destino || saida); o.start(ini); o.stop(ini + dur + .05);
+  }
+  // sopro: pedaço de chiado filtrado, indo de uma frequência a outra
+  function sopro(ini, dur, vol, f1, f2, tipo = "bandpass", q = 1, ataque = .01, destino) {
+    const b = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    b.buffer = chiado; b.loop = true; f.type = tipo; f.Q.value = q;
+    f.frequency.setValueAtTime(f1, ini); f.frequency.exponentialRampToValueAtTime(f2, ini + dur);
+    g.gain.setValueAtTime(.0001, ini); g.gain.exponentialRampToValueAtTime(vol * V, ini + Math.min(ataque, dur * .8)); g.gain.exponentialRampToValueAtTime(.0001, ini + dur);
+    b.connect(f); f.connect(g); g.connect(destino || saida); b.start(ini, Math.random() * .5); b.stop(ini + dur + .05);
+  }
+  const sino = (n, ini, dur, vol) => { for (const d of [saida, eco]) { nota(hz(n), ini, dur, "triangle", vol, d); } nota(hz(n) * 2.76, ini, dur * .35, "sine", vol * .3); };
+  const estrondo = (ini, vol) => { nota(130, ini, .9, "sine", vol, null, 32); sopro(ini, .7, vol * .6, 1200, 90, "lowpass", .7); };
+  let tensoes = [];
+  return {
+    // o pacote cai na mesa: vento, baque e o plástico amassando
+    chega() {
+      const t = agora(); sopro(t, .3, .4, 400, 1500, "bandpass", .8, .2);
+      nota(150, t + .28, .22, "sine", .75, null, 55);
+      for (let i = 0; i < 7; i++) sopro(t + .28 + Math.random() * .2, .03, .3, 3500 + Math.random() * 3000, 3000, "bandpass", 2, .004);
+    },
+    // rasgando: vários estalinhos rápidos que vão ficando mais agudos
+    rasga() {
+      const t = agora(); sopro(t, .42, .55, 1800, 6500, "bandpass", .7, .05);
+      for (let i = 0; i < 26; i++) { const k = i / 26; sopro(t + k * .4 + Math.random() * .012, .022, .45 + k * .35, 2200 + k * 4200, 2000 + k * 3500, "bandpass", 3, .003); }
+      sopro(t + .41, .16, .9, 5200, 900, "bandpass", .8, .006); nota(210, t + .41, .12, "triangle", .4, null, 90);
+    },
+    // a carta sobe de dentro do pacote
+    sobe() { const t = agora(); sopro(t, .6, .7, 500, 3200, "bandpass", 1.2, .4); [76, 81, 83, 88].forEach((n, i) => nota(hz(n), t + .1 + i * .09, .25, "sine", .3, eco)); },
+    // várias cartas saindo, uma de cada vez
+    distribui(qtd) { const t = agora(); for (let i = 0; i < qtd; i++) { sopro(t + i * .1, .13, .9, 1600 + i * 200, 4200, "bandpass", 1, .04); nota(300 + i * 40, t + i * .1 + .1, .06, "triangle", .45, null, 160); } },
+    // suspense antes de virar: coração acelerando + som subindo ("ms" = quanto dura)
+    tensao(ms) {
+      const t = agora(), dur = (ms || 1000) / 1000, g = ctx.createGain(); g.connect(saida); tensoes.push(g);
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), v = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(82, t); o.frequency.exponentialRampToValueAtTime(330, t + dur);
+      f.type = "lowpass"; f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(3000, t + dur);
+      v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.3 * V, t + dur * .95); v.gain.linearRampToValueAtTime(0, t + dur + .03);
+      o.connect(f); f.connect(v); v.connect(g); o.start(t); o.stop(t + dur + .06);
+      sopro(t, dur, .3, 400, 6000, "bandpass", 1, dur * .75, g);
+      for (let x = 0, passo = .3; x < dur - .05; x += passo, passo = Math.max(.07, passo * .8)) nota(95, t + x, .12, "sine", .7, g, 45);
+    },
+    // pulou a animação: corta o suspense na hora
+    pula() { const t = agora(); tensoes.forEach(g => g.gain.setTargetAtTime(0, t, .02)); tensoes = []; },
+    // a carta vira: cada raridade tem o seu som, cada vez maior
+    vira(rar) {
+      const t = agora(), u = t + .16; sopro(t, .2, .5, 900, 3800, "bandpass", 1, .08);
+      if (rar === "raro") { sino(76, u, .5, .3); sino(83, u + .09, .7, .3); }
+      else if (rar === "epico") { nota(110, u, .4, "sine", .6, null, 50); [69, 73, 76, 81, 85].forEach((n, i) => sino(n, u + i * .075, .8, .28)); }
+      else if (rar === "lendario" || rar === "especial") {
+        const esp = rar === "especial"; estrondo(u, 1);
+        // acorde de metais + fanfarra
+        [50, 57, 62, 66, 69].forEach(n => nota(hz(n), u, 1.7, "sawtooth", .075));
+        [[74, 0], [74, .16], [78, .32], [81, .48], [86, .7]].forEach(([n, d]) => { sino(n, u + d, d > .6 ? 1.6 : .4, .3); nota(hz(n - 12), u + d, d > .6 ? 1.2 : .18, "square", .09); });
+        if (esp) { estrondo(u + .7, .8); [55, 62, 67, 71, 74].forEach(n => nota(hz(n), u + .7, 2, "sawtooth", .07)); sino(91, u + .95, 1.8, .25); }
+        for (let i = 0; i < (esp ? 26 : 14); i++) nota(hz([86, 90, 93, 98, 102][i % 5]), u + .5 + Math.random() * (esp ? 1.8 : 1.1), .16, "sine", .1, eco);   // brilhinhos
+      }
+      else { nota(hz(72), u, .16, "triangle", .35); nota(hz(79), u + .07, .22, "triangle", .3); }
+    },
+    // guardar a carta no álbum
+    guarda() { const t = agora(); sopro(t, .16, .4, 2600, 700, "bandpass", 1, .03); nota(hz(67), t + .1, .1, "triangle", .3); nota(hz(74), t + .17, .16, "triangle", .3); },
+  };
+}
+// ===== fim dos sons de pacote =====
+const SOM = (() => {
+  let ctx, saida, sons;
+  const cfg = () => Object.assign({ musica: true, efeitos: true, volMus: 70, volEf: 80 }, JSON.parse(localStorage.getItem("batalhaSomCfg") || "{}"));
+  // o navegador só libera som depois de um toque: "acorda" roda no toque do botão de abrir
+  function acorda() {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ctx = new AC(); saida = ctx.createGain(); saida.connect(ctx.destination); sons = sonsDePacote(ctx, saida); }
+    if (ctx.state === "suspended") ctx.resume();
+    const c = cfg(); saida.gain.value = c.efeitos ? Math.pow(c.volEf / 100, 2) : 0;
+    return c.efeitos;
+  }
+  return {
+    acorda, ligado: () => cfg().efeitos,
+    tocar(nome, arg) { try { if (acorda()) sons[nome](arg); } catch (e) {} },
+    trocar() { const c = cfg(); c.efeitos = !c.efeitos; localStorage.setItem("batalhaSomCfg", JSON.stringify(c)); acorda(); },
+  };
+})();
+const btnSom = document.createElement("button");
+btnSom.type = "button"; btnSom.className = "rv-som";
+const pintaSom = () => { btnSom.innerHTML = iconePx(SOM.ligado() ? "som" : "mudo"); btnSom.setAttribute("aria-label", SOM.ligado() ? "Desligar o som" : "Ligar o som"); };
+btnSom.onclick = () => { SOM.trocar(); pintaSom(); };
+$("#abertura").append(btnSom);
+
 async function abrirPacote(p) {
   if (!eu || abrindo) return;
+  SOM.acorda(); pintaSom();
   abrindo = true; avisar(""); desenharLoja();
   const { data, error } = await sb.functions.invoke("abrir-pacote", { body: { acao: "abrir", pacote: p.id } });
   abrindo = false;
@@ -2308,6 +2437,7 @@ async function abrirPacote(p) {
     avisar(msg?.erro || "Não deu para abrir agora. Tente de novo.");
     desenharLoja(); return;
   }
+  ultimoPacote = p;
   if (p.espera_horas) ultimoGratis = Date.now();
   usadosHoje[p.id] = (usadosHoje[p.id] || 0) + 1;
   if (p.evento_inicio) pegouEvento = true;
@@ -2317,23 +2447,45 @@ async function abrirPacote(p) {
   sorteados = data.cards.map(id => porId[id]).filter(Boolean);
 
   // 1º: mostra o pacote fechado. Clique para rasgar.
+  desenharAbertura(); $("#btnOutro").style.display = "none";
   $("#mesa").className = "mesa";
   $("#mesa").innerHTML = boosterHTML(p, true);
   $("#msgAbertura").textContent = "Toque no pacote para rasgar";
   $("#btnVirarTodos").style.display = "none";
   $("#btnFechar").style.display = "none";
-  $("#abertura").classList.add("ativo");
+  $("#abertura").classList.add("ativo"); SOM.tocar("chega");
   const b = $("#mesa .booster");
   b.onclick = () => {
     b.onclick = null;
-    b.classList.add("rasgado");
+    b.classList.add("rasgado"); SOM.tocar("rasga");
     $("#msgAbertura").textContent = "";
     setTimeout(mostrarCards, 650);
   };
 }
 
 // 2º: os cards saem do pacote virados para baixo (o verso brilha na cor da raridade)
+// saldos no alto da tela (os Ryus são os mesmos do CardsBattle 2.0 neste aparelho)
+const meusRyus = () => { try { return JSON.parse(localStorage.getItem("santoryu-batalha-recompensas")).fichas || 0; } catch (e) { return 0; } };
+// depois do grátis (que tem espera), o botão oferece o Pacote Simples
+let ultimoPacote = null;
+function desenharAbertura() {
+  const num = n => Number(n || 0).toLocaleString("pt-BR");
+  $("#abSaldos").innerHTML = `<span title="Pontos do canal">${iconePx("estrela")}<b>${num(meusPontos)}</b><small>pontos</small></span><span title="Ryus do CardsBattle">${iconePx("ryu")}<b>${num(meusRyus())}</b><small>Ryus</small></span>`;
+  const p = ultimoPacote && ultimoPacote.preco > 0 ? ultimoPacote : PACOTES.find(x => x.id === "simples");
+  const b = $("#btnOutro"); if (!p) return;
+  const acabou = !ilimitado && p.limite_dia && (usadosHoje[p.id] || 0) >= p.limite_dia, sem = meusPontos < p.preco;
+  b.disabled = !!(abrindo || acabou || sem);
+  b.innerHTML = abrindo ? "Abrindo..." : acabou ? "Limite de hoje atingido" : sem ? "Faltam pontos"
+    : `${p === ultimoPacote ? "Abrir outro" : "Abrir " + esc(p.nome)} <span class="valor">${iconePx("estrela")}${num(p.preco)}</span>`;
+  b.onclick = async () => {
+    document.querySelectorAll(".efeito").forEach(e => e.remove());
+    const espera = abrirPacote(p); desenharAbertura();
+    await espera; desenharAbertura(); atualizarListas(); mostrarAlbum(eu.nick);
+  };
+}
+
 function mostrarCards() {
+  if (sorteados.length > 1) SOM.tocar("distribui", sorteados.length); else SOM.tocar("sobe");
   $("#mesa").className = "mesa" + (sorteados.length > 1 ? " varios" : "");
   $("#mesa").innerHTML = sorteados.map((c, i) => `
     <div class="virar entra" data-i="${i}" data-r="${c.raridade}" style="--i:${i};--giro:${(i - (sorteados.length - 1) / 2) * 12}deg">
@@ -2349,13 +2501,13 @@ function virar(v) {
   if (v.classList.contains("cc-aberto") || v.classList.contains("suspense")) return;
   v.classList.remove("entra");
   const c = sorteados[v.dataset.i];
-  if (c.raridade !== "lendario" && c.raridade !== "especial") { v.classList.add("cc-aberto"); fimVirada(); return; }
+  if (c.raridade !== "lendario" && c.raridade !== "especial") { v.classList.add("cc-aberto"); SOM.tocar("vira", c.raridade); fimVirada(); return; }
   // LENDÁRIO / ESPECIAL: suspense, depois vira devagar com os efeitos
-  v.classList.add("suspense");
+  v.classList.add("suspense"); SOM.tocar("tensao", c.raridade === "especial" ? 1800 : 1300);
   $("#msgAbertura").textContent = "Tem algo especial vindo aí...";
   setTimeout(() => {
     v.classList.remove("suspense");
-    v.classList.add("cc-aberto", "lend-aberto");
+    v.classList.add("cc-aberto", "lend-aberto"); SOM.tocar("vira", c.raridade);
     setTimeout(() => efeitoLendario(v, c.raridade === "especial"), 600);
     setTimeout(fimVirada, 1400);
   }, c.raridade === "especial" ? 1800 : 1300);
@@ -2395,10 +2547,11 @@ function fimVirada() {
   if (document.querySelectorAll(".mesa .virar:not(.cc-aberto)").length) return;
   const melhor = sorteados.slice().sort((a, b) => ordemRar(b) - ordemRar(a))[0];
   $("#msgAbertura").innerHTML = `Você tirou ${sorteados.length > 1 ? "de melhor" : ""} <b style="color:#FDAC2F">${esc(melhor.nome)}</b>! <span class="pill r-${melhor.raridade}">${esc(RARIDADES[melhor.raridade]?.nome)}</span>`;
-  $("#btnFechar").style.display = ""; $("#btnVirarTodos").style.display = "none";
+  $("#btnFechar").style.display = ""; $("#btnVirarTodos").style.display = "none"; $("#btnOutro").style.display = "";
 }
 $("#btnVirarTodos").onclick = () => document.querySelectorAll(".mesa .virar:not(.cc-aberto)").forEach((v, i) => setTimeout(() => virar(v), i * 250));
 $("#btnFechar").onclick = () => {
+  SOM.tocar("guarda");
   document.querySelectorAll(".efeito").forEach(e => e.remove());
   $("#abertura").classList.remove("ativo");
   atualizarListas(); mostrarAlbum(eu.nick); desenharConta();
@@ -2470,7 +2623,7 @@ async function desenharMissoes() {
         <small>${topo}</small>
         <h3>${missao}</h3>
         <p>${premio}</p>
-        ${eu && meta > 1 ? `<div class="missao-barra"><i style="width:${Math.round(atual / meta * 100)}%"></i></div><small class="missao-num">${atual.toLocaleString("pt-BR")}/${meta.toLocaleString("pt-BR")}</small>` : ""}
+        ${eu && !tem && meta > 1 ? `<div class="missao-barra"><i style="width:${Math.round(atual / meta * 100)}%"></i></div><small class="missao-num">${atual.toLocaleString("pt-BR")}/${meta.toLocaleString("pt-BR")}</small>` : ""}
       </div>
     </div>`;
   $("#missoes").innerHTML = `

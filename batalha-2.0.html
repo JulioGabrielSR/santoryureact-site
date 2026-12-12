@@ -1693,6 +1693,9 @@
 #batalha .revela *, #batalha .fichas-pacote * { animation: none !important; transition: none !important; }
 #batalha .revela.chegou:not(.rasga) .rv-dica { opacity: 1; }
 }
+#batalha .rv-som { position: absolute; z-index: 6; top: 14px; left: 14px; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; background: rgba(10,18,34,.8); border: 2px solid #5b6c92; cursor: pointer; }
+#batalha .rv-som svg { width: 26px; height: 26px; }
+#batalha .rv-som:hover { border-color: #FDAC2F; }
 #batalha .sache { --s1: #8d55f5; --s2: #4a22a8; --s3: #1b0d45; position: relative; width: 10em; height: 14.6em; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.5)); }
 #batalha .sa-topo, #batalha .sa-base { position: absolute; left: 0; right: 0; height: 1.5em; z-index: 1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 .12em, rgba(0,0,0,.2) .12em .34em), linear-gradient(90deg, var(--s2), color-mix(in srgb, var(--s1) 70%, #fff) 40%, var(--s1) 65%, var(--s2)); }
 #batalha .sa-topo { top: 0; clip-path: polygon(0% 30%, 3.125% 0%, 6.25% 30%, 9.375% 0%, 12.5% 30%, 15.62% 0%, 18.75% 30%, 21.88% 0%, 25% 30%, 28.12% 0%, 31.25% 30%, 34.38% 0%, 37.5% 30%, 40.62% 0%, 43.75% 30%, 46.88% 0%, 50% 30%, 53.12% 0%, 56.25% 30%, 59.38% 0%, 62.5% 30%, 65.62% 0%, 68.75% 30%, 71.88% 0%, 75% 30%, 78.12% 0%, 81.25% 30%, 84.38% 0%, 87.5% 30%, 90.62% 0%, 93.75% 30%, 96.88% 0%, 100% 30%, 100% 100%, 0 100%); }
@@ -3148,7 +3151,7 @@ function telaPacote() {
     const quantas = { comum: 10, raro: 18, epico: 28, lendario: 40, especial: 50 }[carta.rar] || 10;
     const faiscas = Array.from({ length: quantas }, () => { const a = Math.random() * 6.28, f = 150 + Math.random() * 260;
       return `<i class="rv-faisca" style="--x:${(Math.cos(a) * f).toFixed()}px;--y:${(Math.sin(a) * f).toFixed()}px;--t:${4 + Math.floor(Math.random() * 7)}px;--d:${(.7 + Math.random() * .8).toFixed(2)}s"></i>`; }).join("");
-    d.innerHTML = `<div class="rv-raios"></div><div class="rv-saldo">${ic("moeda", "")}<span>${E.fichas}</span></div>
+    d.innerHTML = `<div class="rv-raios"></div><button type="button" class="rv-som"></button><div class="rv-saldo">${ic("moeda", "")}<span>${E.fichas}</span></div>
       <div class="rv-palco"><div class="rv-feixe"></div>
         <div class="rv-carta"><div class="rv-gira"><div class="rv-face rv-costas">${iconePx("ryu")}</div><div class="rv-face rv-frente"><img src="${fotoCarta(carta)}" alt=""></div></div></div>
         <div class="rv-sache">${sacheHTML()}</div>${faiscas}</div>
@@ -3156,23 +3159,25 @@ function telaPacote() {
         <div class="rv-fim" aria-live="polite"><span class="rv-rar">${NOME_RAR[carta.rar] || ""}</span><div class="rv-nome">${carta.nome}</div><div class="rv-estado">${estado}</div>
           <div class="rv-botoes"><button type="button" class="rv-guardar">Guardar</button><button type="button" class="rv-outra" ${E.fichas < PRECO_PACOTE ? "disabled" : ""}>${E.fichas < PRECO_PACOTE ? "Sem Ryus" : `Abrir outra ${ic("moeda", "")}${PRECO_PACOTE}`}</button></div></div></div>
       <div class="rv-clarao"></div>`;
-    d.querySelector(".rv-guardar").onclick = e => { e.stopPropagation(); if (fase === "pronta") fechar(); };
+    d.querySelector(".rv-guardar").onclick = e => { e.stopPropagation(); if (fase === "pronta") { SOM.tocar("pacote", ["guarda"]); fechar(); } };
+    const bs = d.querySelector(".rv-som"), pintaSom = () => { bs.innerHTML = iconePx(SOM.cfg.efeitos ? "som" : "mudo"); bs.setAttribute("aria-label", SOM.cfg.efeitos ? "Desligar o som" : "Ligar o som"); };
+    pintaSom(); bs.onclick = e => { e.stopPropagation(); SOM.mudar("efeitos", !SOM.cfg.efeitos); pintaSom(); desenharBotaoSom(); };
     d.querySelector(".rv-outra").onclick = e => { e.stopPropagation(); if (fase === "pronta") novo(); };
-    SOM.tocar("entra"); d.classList.add("chegou"); fase = "chegou";
+    SOM.tocar("pacote", ["chega"]); d.classList.add("chegou"); fase = "chegou";
     await desenharMissoes(); desenharFiltros(); desenharTime(); atualizarBarra();
   }
-  const virar = () => { d.classList.remove("tensao"); d.classList.add("vira"); SOM.tocar(["lendario", "especial"].includes(carta.rar) ? "ultAcerta" : carta.rar === "comum" ? "hab" : "tecAcerta"); };
-  const pronta = () => { d.classList.add("pronta"); fase = "pronta"; if (["lendario", "especial"].includes(carta.rar)) SOM.tocar("vitoria"); };
+  const virar = () => { d.classList.remove("tensao"); d.classList.add("vira"); SOM.tocar("pacote", ["vira", carta.rar]); };
+  const pronta = () => { d.classList.add("pronta"); fase = "pronta"; };
   function toque() {
     if (fase === "chegou") {
-      fase = "abrindo"; d.classList.add("r-" + carta.rar, "rasga"); SOM.tocar("rasgar");
+      fase = "abrindo"; d.classList.add("r-" + carta.rar, "rasga"); SOM.tocar("pacote", ["rasga"]);
       const tensao = { epico: 600, lendario: 1000, especial: 1300 }[carta.rar] || 0;   // quanto a carta treme antes de virar
-      depois(520, () => d.classList.add("sobe"));
-      depois(1350, () => { if (tensao) { d.classList.add("tensao"); SOM.tocar("tecnica"); } });
+      depois(520, () => { d.classList.add("sobe"); SOM.tocar("pacote", ["sobe"]); });
+      depois(1350, () => { if (tensao) { d.classList.add("tensao"); SOM.tocar("pacote", ["tensao", tensao]); } });
       depois(1400 + tensao, virar);
       depois(2150 + tensao, pronta);
     } else if (fase === "abrindo") {   // segundo toque: pula a animação
-      para(); d.classList.add("pulou", "sobe"); if (!d.classList.contains("vira")) virar(); fase = "pulando"; depois(180, pronta);
+      para(); SOM.tocar("pacote", ["pula"]); d.classList.add("pulou", "sobe"); if (!d.classList.contains("vira")) virar(); fase = "pulando"; depois(180, pronta);
     }
   }
   d.onclick = toque; document.addEventListener("keydown", tecla);
@@ -10528,6 +10533,89 @@ async function cortarCena(l, nomeHab) {
 
 // mostra os passos na tela, um por um
 // ======================================================================
+// SONS DE ABRIR PACOTE (a Coleção 2.0 usa este mesmo bloco: o gerador copia daqui)
+// Tudo criado pelo navegador, sem arquivo. "ctx" = o áudio, "saida" = por onde o som sai.
+// ======================================================================
+function sonsDePacote(ctx, destinoFinal) {
+  // limitador: deixa tudo mais alto sem estourar quando vários sons tocam juntos
+  const saida = ctx.createDynamicsCompressor(); saida.threshold.value = -10; saida.ratio.value = 8; saida.attack.value = .002; saida.release.value = .15; saida.connect(destinoFinal);
+  const V = .9, agora = () => ctx.currentTime, hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  // eco curtinho: deixa os sinos com brilho
+  const eco = ctx.createDelay(1), volta = ctx.createGain(), ecoVol = ctx.createGain();
+  eco.delayTime.value = .16; volta.gain.value = .38; ecoVol.gain.value = .4;
+  eco.connect(volta); volta.connect(eco); eco.connect(ecoVol); ecoVol.connect(saida);
+  const chiado = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  { const d = chiado.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  // nota: frequência, começo, duração, tipo de onda, volume, para onde vai, frequência final
+  function nota(f, ini, dur, tipo, vol, destino, fim) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, ini); if (fim) o.frequency.exponentialRampToValueAtTime(fim, ini + dur);
+    g.gain.setValueAtTime(.0001, ini); g.gain.exponentialRampToValueAtTime(vol * V, ini + .012); g.gain.exponentialRampToValueAtTime(.0001, ini + dur);
+    o.connect(g); g.connect(destino || saida); o.start(ini); o.stop(ini + dur + .05);
+  }
+  // sopro: pedaço de chiado filtrado, indo de uma frequência a outra
+  function sopro(ini, dur, vol, f1, f2, tipo = "bandpass", q = 1, ataque = .01, destino) {
+    const b = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    b.buffer = chiado; b.loop = true; f.type = tipo; f.Q.value = q;
+    f.frequency.setValueAtTime(f1, ini); f.frequency.exponentialRampToValueAtTime(f2, ini + dur);
+    g.gain.setValueAtTime(.0001, ini); g.gain.exponentialRampToValueAtTime(vol * V, ini + Math.min(ataque, dur * .8)); g.gain.exponentialRampToValueAtTime(.0001, ini + dur);
+    b.connect(f); f.connect(g); g.connect(destino || saida); b.start(ini, Math.random() * .5); b.stop(ini + dur + .05);
+  }
+  const sino = (n, ini, dur, vol) => { for (const d of [saida, eco]) { nota(hz(n), ini, dur, "triangle", vol, d); } nota(hz(n) * 2.76, ini, dur * .35, "sine", vol * .3); };
+  const estrondo = (ini, vol) => { nota(130, ini, .9, "sine", vol, null, 32); sopro(ini, .7, vol * .6, 1200, 90, "lowpass", .7); };
+  let tensoes = [];
+  return {
+    // o pacote cai na mesa: vento, baque e o plástico amassando
+    chega() {
+      const t = agora(); sopro(t, .3, .4, 400, 1500, "bandpass", .8, .2);
+      nota(150, t + .28, .22, "sine", .75, null, 55);
+      for (let i = 0; i < 7; i++) sopro(t + .28 + Math.random() * .2, .03, .3, 3500 + Math.random() * 3000, 3000, "bandpass", 2, .004);
+    },
+    // rasgando: vários estalinhos rápidos que vão ficando mais agudos
+    rasga() {
+      const t = agora(); sopro(t, .42, .55, 1800, 6500, "bandpass", .7, .05);
+      for (let i = 0; i < 26; i++) { const k = i / 26; sopro(t + k * .4 + Math.random() * .012, .022, .45 + k * .35, 2200 + k * 4200, 2000 + k * 3500, "bandpass", 3, .003); }
+      sopro(t + .41, .16, .9, 5200, 900, "bandpass", .8, .006); nota(210, t + .41, .12, "triangle", .4, null, 90);
+    },
+    // a carta sobe de dentro do pacote
+    sobe() { const t = agora(); sopro(t, .6, .7, 500, 3200, "bandpass", 1.2, .4); [76, 81, 83, 88].forEach((n, i) => nota(hz(n), t + .1 + i * .09, .25, "sine", .3, eco)); },
+    // várias cartas saindo, uma de cada vez
+    distribui(qtd) { const t = agora(); for (let i = 0; i < qtd; i++) { sopro(t + i * .1, .13, .9, 1600 + i * 200, 4200, "bandpass", 1, .04); nota(300 + i * 40, t + i * .1 + .1, .06, "triangle", .45, null, 160); } },
+    // suspense antes de virar: coração acelerando + som subindo ("ms" = quanto dura)
+    tensao(ms) {
+      const t = agora(), dur = (ms || 1000) / 1000, g = ctx.createGain(); g.connect(saida); tensoes.push(g);
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), v = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(82, t); o.frequency.exponentialRampToValueAtTime(330, t + dur);
+      f.type = "lowpass"; f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(3000, t + dur);
+      v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.3 * V, t + dur * .95); v.gain.linearRampToValueAtTime(0, t + dur + .03);
+      o.connect(f); f.connect(v); v.connect(g); o.start(t); o.stop(t + dur + .06);
+      sopro(t, dur, .3, 400, 6000, "bandpass", 1, dur * .75, g);
+      for (let x = 0, passo = .3; x < dur - .05; x += passo, passo = Math.max(.07, passo * .8)) nota(95, t + x, .12, "sine", .7, g, 45);
+    },
+    // pulou a animação: corta o suspense na hora
+    pula() { const t = agora(); tensoes.forEach(g => g.gain.setTargetAtTime(0, t, .02)); tensoes = []; },
+    // a carta vira: cada raridade tem o seu som, cada vez maior
+    vira(rar) {
+      const t = agora(), u = t + .16; sopro(t, .2, .5, 900, 3800, "bandpass", 1, .08);
+      if (rar === "raro") { sino(76, u, .5, .3); sino(83, u + .09, .7, .3); }
+      else if (rar === "epico") { nota(110, u, .4, "sine", .6, null, 50); [69, 73, 76, 81, 85].forEach((n, i) => sino(n, u + i * .075, .8, .28)); }
+      else if (rar === "lendario" || rar === "especial") {
+        const esp = rar === "especial"; estrondo(u, 1);
+        // acorde de metais + fanfarra
+        [50, 57, 62, 66, 69].forEach(n => nota(hz(n), u, 1.7, "sawtooth", .075));
+        [[74, 0], [74, .16], [78, .32], [81, .48], [86, .7]].forEach(([n, d]) => { sino(n, u + d, d > .6 ? 1.6 : .4, .3); nota(hz(n - 12), u + d, d > .6 ? 1.2 : .18, "square", .09); });
+        if (esp) { estrondo(u + .7, .8); [55, 62, 67, 71, 74].forEach(n => nota(hz(n), u + .7, 2, "sawtooth", .07)); sino(91, u + .95, 1.8, .25); }
+        for (let i = 0; i < (esp ? 26 : 14); i++) nota(hz([86, 90, 93, 98, 102][i % 5]), u + .5 + Math.random() * (esp ? 1.8 : 1.1), .16, "sine", .1, eco);   // brilhinhos
+      }
+      else { nota(hz(72), u, .16, "triangle", .35); nota(hz(79), u + .07, .22, "triangle", .3); }
+    },
+    // guardar a carta no álbum
+    guarda() { const t = agora(); sopro(t, .16, .4, 2600, 700, "bandpass", 1, .03); nota(hz(67), t + .1, .1, "triangle", .3); nota(hz(74), t + .17, .16, "triangle", .3); },
+  };
+}
+// ===== fim dos sons de pacote =====
+
+// ======================================================================
 // SOM: música de fundo + efeitos, tudo criado pelo próprio navegador
 // (Web Audio). Não precisa de nenhum arquivo .mp3.
 // O botão no canto liga/desliga e o navegador lembra a escolha.
@@ -10739,7 +10827,9 @@ const SOM = (() => {
   }
 
   // ---------- EFEITOS ----------
+  let sonsPct = null;
   const EF = {
+    pacote([nome, arg]) { sonsPct = sonsPct || sonsDePacote(ctx, efGanho); sonsPct[nome](arg); },   // abrir pacote (ver sonsDePacote)
     clique()   { const t = ctx.currentTime; tom(880, t, .05, "square", .12 * VOL_EFEITOS); },
     golpe(crit){ const t = ctx.currentTime; ruido(t, .12, .6 * VOL_EFEITOS, 1500); tom(160, t, .15, "sine", .7 * VOL_EFEITOS, null, 50);
                  if (crit) { tom(1320, t + .05, .18, "square", .2 * VOL_EFEITOS); tom(1760, t + .1, .2, "square", .2 * VOL_EFEITOS); } },
@@ -10752,7 +10842,6 @@ const SOM = (() => {
     bloqueio() { const t = ctx.currentTime; tom(1500, t, .25, "triangle", .25 * VOL_EFEITOS); tom(2250, t, .2, "triangle", .15 * VOL_EFEITOS); },
     cura()     { const t = ctx.currentTime; [72, 76, 79, 84].forEach((n, i) => tom(hz(n), t + i * .07, .25, "sine", .2 * VOL_EFEITOS)); },
     hab()      { const t = ctx.currentTime; tom(hz(81), t, .12, "square", .1 * VOL_EFEITOS); tom(hz(88), t + .08, .15, "square", .1 * VOL_EFEITOS); },
-    rasgar()   { const t = ctx.currentTime; ruido(t, .3, .55 * VOL_EFEITOS, 4500); ruido(t + .12, .25, .4 * VOL_EFEITOS, 2500); },
     entra()    { const t = ctx.currentTime; ruido(t, .35, .25 * VOL_EFEITOS, 2000); tom(200, t, .3, "triangle", .3 * VOL_EFEITOS, null, 600); },
     cai()      { const t = ctx.currentTime; tom(400, t, .8, "square", .2 * VOL_EFEITOS, null, 60); ruido(t + .3, .5, .4 * VOL_EFEITOS, 600); },
     vitoria()  { const t = ctx.currentTime; [[72, 0], [76, .15], [79, .3], [84, .45], [79, .7], [84, .85]].forEach(([n, d]) => tom(hz(n), t + d, d > .8 ? .9 : .2, "square", .2 * VOL_EFEITOS)); },
