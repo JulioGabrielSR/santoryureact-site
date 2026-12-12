@@ -3925,7 +3925,7 @@ function abrirPersonagem(idIni) {
   };
   ver = lerSkins()[id] || ""; mostra();
   const t = setInterval(() => { if (!J.el.isConnected) return clearInterval(t); sopro ^= 1; pinta(); }, 450);
-  const t2 = setInterval(() => { if (!J.el.isConnected) return clearInterval(t2); const P = bonecoSkin(id, ver); if (P && P.quadros) pinta(); }, 40);   // quem tem mais quadros
+  const t2 = setInterval(() => { if (!J.el.isConnected) return clearInterval(t2); const P = bonecoSkin(id, ver); if (P && P.quadros) pinta(); }, 16);   // quem tem mais quadros
 }
 // ANTES E DEPOIS DOS QUADROS (teste): abra a página com ?quadros=1
 function abrirQuadros(id = "homem-aranha") {
@@ -3948,8 +3948,8 @@ function abrirQuadros(id = "homem-aranha") {
   const escolhe = k => {
     acao = k; t0 = performance.now(); ultimo = "";
     J.corpo.querySelectorAll("[data-q]").forEach(b => b.classList.toggle("on", b.dataset.q === k));
-    $j("#qdFita").classList.toggle("muitos", P.quadros[k].nomes.length > 10);
-    $j("#qdFita").innerHTML = P.quadros[k].nomes.map((q, i) => `<div data-f="${q}"><canvas></canvas><b>${i + 1}</b></div>`).join("");
+    $j("#qdFita").classList.toggle("muitos", P.quadros[k].nomes.length > 10); const unicos = [...new Set(P.quadros[k].nomes)];
+    $j("#qdFita").innerHTML = unicos.map((q, i) => `<div data-f="${q}"><canvas></canvas><b>${i + 1}</b></div>`).join("");
     J.corpo.querySelectorAll("[data-f]").forEach(d => miniBoneco(d.querySelector("canvas"), P, d.dataset.f));
   };
   J.corpo.querySelectorAll("[data-q]").forEach(b => b.onclick = () => escolhe(b.dataset.q));
@@ -3969,7 +3969,7 @@ function abrirQuadros(id = "homem-aranha") {
     const depoisQ = agindo ? quadroDe(P, acao, t, ms) : quadroDe(P, "parado", t - ms);
     const chave = antes + depoisQ; if (chave === ultimo) return; ultimo = chave;
     poe($j("#qdA"), antes[0], antes[1]); poe($j("#qdB"), depoisQ, 0);
-    const n = P.quadros[acao].ms.length, nA = Pv ? Pv.quadros[acao].ms.length : acao === "parado" ? 2 : 1;
+    const n = new Set(P.quadros[acao].nomes).size, nA = Pv ? Pv.quadros[acao].ms.length : acao === "parado" ? 2 : 1;
     $j("#qdTA").textContent = nA + (nA > 1 ? " quadros" : " quadro"); $j("#qdTB").textContent = n + " quadros";
     J.corpo.querySelectorAll("[data-f]").forEach(d => d.classList.toggle("on", d.dataset.f === depoisQ));
   };
@@ -7698,18 +7698,23 @@ function preparaQuadros(id) {
   P.poses = { ...velhas, ...novas }; P.quadros = QUADROS_GERAL.quadros;
   dobraQuadros(P);
 }
-// 60 QUADROS POR SEGUNDO (12/12) nos movimentos: ataque, técnica, dano e ultimate.
+// 60 QUADROS POR SEGUNDO (12/12) em todos os movimentos.
 // cada linha: [desenho, ms até o próximo, ms parado nele antes de sair, jeito de ir: "" normal, "a" acelera, "s" suave]
 const ACOES_60 = {
   soco: { estica: true, passo: 16.67, chaves: [["parado#1", 50, 0, "s"], ["soco#1", 50, 0, ""], ["soco#2", 45, 0, "a"], ["soco#3", 155, 75, "s"], ["soco#4", 80, 0, ""], ["soco#5", 70, 0, "s"], ["parado#1"]] },
   tras: { passo: 16.67, chaves: [["parado#1", 60, 0, "s"], ["tras#1", 70, 10, ""], ["tras#2", 50, 0, "a"], ["tras#3", 200, 110, "s"], ["tras#4"]] },
   dano: { estica: true, passo: 8.4, chaves: [["parado#1", 25, 0, ""], ["dano#1", 55, 0, ""], ["dano#2", 200, 95, "s"], ["dano#3", 140, 0, "s"], ["parado#1"]] },   // passo menor: no golpe forte esta ação dura o dobro
   ult:  { passo: 16.67, volta: "ult#3", chaves: [["parado#1", 50, 0, "s"], ["ult#1", 120, 40, "a"], ["ult#2", 140, 0, "s"], ["ult#3", 240, 0, "s"], ["ult#4", 240, 0, "s"], ["ult#3"]] },   // volta: fica pulsando entre o 3 e o 4
+  // lentos: quando o corpo não anda nem um quarto de pixel, repete o mesmo desenho (economiza memória e não muda nada na tela)
+  parado:  { passo: 16.67, lento: true, volta: "parado#1", chaves: [["parado#1", 230, 0, ""], ["parado#2", 230, 0, ""], ["parado#3", 230, 0, ""], ["parado#4", 230, 0, ""], ["parado#1"]] },
+  defesa:  { passo: 16.67, lento: true, volta: "defesa#2", chaves: [["parado#1", 50, 0, "s"], ["defesa#1", 50, 0, ""], ["defesa#2", 420, 0, "s"], ["defesa#3", 420, 0, "s"], ["defesa#2"]] },
+  vitoria: { passo: 16.67, lento: true, volta: "vitoria#2", chaves: [["parado#1", 60, 0, "s"], ["vitoria#1", 100, 0, "a"], ["vitoria#2", 280, 60, "s"], ["vitoria#3", 280, 0, "s"], ["vitoria#2"]] },
 };
+const quartoDePixel = p => JSON.stringify([p.ox, p.oy, p.pes, p.frente, p.tras], (c, v) => typeof v === "number" ? Math.round(v * 4) / 4 : v);
 function poe60(P) {
   P.quadros51 = P.quadros; P.quadros = { ...P.quadros };
   for (const [acao, A] of Object.entries(ACOES_60)) {
-    const nomes = [], ms = [], C = A.chaves; let num = 0, volta = 0;
+    const nomes = [], ms = [], C = A.chaves; let num = 0, volta = 0; const iguais = {};
     C.forEach(([de, dura, segura, jeito], i) => {
       if (!dura) { if (!volta && de.startsWith(acao)) { nomes.push(de); ms.push(1000); } return; }       // último desenho: fica nele
       if (A.volta === de) volta = nomes.length + 1;
@@ -7719,7 +7724,10 @@ function poe60(P) {
       for (let j = 0; j < n; j++) {
         const x = (j + (segura ? 1 : 0)) / n, k = Math.min(1, jeito === "a" ? x * x : jeito === "s" ? x * x * (3 - 2 * x) : x);
         const nome = (k < .34 ? base : k < .67 || !ate.startsWith(acao) ? (de === base ? base + "m" : base) : ate) + "." + ++num;   // "soco#2m.14": o começo diz se a arma/poder aparece
-        P.poses[nome] = { ...meioPose(P.poses[de], P.poses[ate], k), mistura: [de, ate, k] }; nomes.push(nome); ms.push(anda / n);
+        const nova = { ...meioPose(P.poses[de], P.poses[ate], k), mistura: [de, ate, k] }, chave = A.lento && quartoDePixel(nova);
+        ms.push(anda / n);
+        if (chave && iguais[chave]) { nomes.push(iguais[chave]); continue; }
+        P.poses[nome] = nova; nomes.push(nome); if (chave) iguais[chave] = nome;
       }
     });
     P.quadros[acao] = { ms, nomes, estica: A.estica, volta };
@@ -7967,7 +7975,7 @@ function bateQuadros() {
   const agora = performance.now();
   for (const l of ["A", "B"]) {
     const st = PX[l]; if (!st.P || !st.P.quadros || !st.el || !st.el.isConnected) continue;
-    if (!st.fila) st.fila = ["parado", "dano", "soco", "tras", "defesa", "ult", "vitoria"].flatMap(a => st.P.quadros[a] ? st.P.quadros[a].nomes : []);
+    if (!st.fila) st.fila = [...new Set(["parado", "dano", "soco", "tras", "defesa", "ult", "vitoria"].flatMap(a => st.P.quadros[a] ? st.P.quadros[a].nomes : []))];
     if (st.fila.length && agora - ultimaFila > 30) { ultimaFila = agora; sprite(st.P, st.fila.shift(), 0, st.fora); }   // desenha os quadros aos poucos no começo, para não travar no meio da luta
     if (quadroLado(st) !== st.quadro) pintaLado(l);
   }
