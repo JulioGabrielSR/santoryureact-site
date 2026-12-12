@@ -465,11 +465,20 @@
 #batalha .hud .chip { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 3px; background: rgba(255,255,255,.1); }
 #batalha .chip.bom { background: rgba(61,220,132,.22); color: #b6ffd5; }
 #batalha .chip.ruim { background: rgba(255,77,94,.25); color: #ffc2c8; }
-#batalha .dano { position: absolute; left: 50%; top: 30%; font-family: var(--titulo); font-size: 38px; color: #fff; text-shadow: 0 0 10px var(--vermelho), 0 3px 0 #000, 0 0 2px #000; pointer-events: none; animation: sobe 1.1s ease-out forwards; z-index: 8; white-space: nowrap; }
-#batalha .dano.cura { color: #b6ffcf; text-shadow: 0 0 10px var(--verde), 0 3px 0 #000; }
-#batalha .dano.zero { color: #9fd8ff; text-shadow: 0 0 10px #4aa3ff, 0 3px 0 #000; font-size: 22px; }
-#batalha .dano.crit { color: #ffe066; font-size: 46px; text-shadow: 0 0 16px #ff8a00, 0 3px 0 #000; }
-@keyframes sobe { 0% { transform: translate(-50%, 0) scale(1.8); opacity: 0; } 12% { transform: translate(-50%, 0) scale(1); opacity: 1; } 100% { transform: translate(-50%, -90px) scale(.9); opacity: 0; } }
+#batalha .dano { position: absolute; left: 50%; top: 24%; width: 0; height: 0; pointer-events: none; z-index: 8; animation: danoVai var(--dur, 1.25s) linear forwards; }
+#batalha .dano .dentro { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%) rotate(var(--giro, 0deg)); display: flex; flex-direction: column; align-items: center; }
+#batalha .dano canvas { display: block; image-rendering: pixelated; flex: none; }
+#batalha .dano .linha { display: flex; align-items: flex-end; position: relative; z-index: 1; }
+#batalha .dano .linha canvas { position: relative; z-index: 1; animation: danoPula .34s cubic-bezier(.2,1.7,.45,1) backwards; animation-delay: calc(var(--i, 0) * 38ms); }
+#batalha .dano .rotulo { animation: danoPula .3s cubic-bezier(.2,1.7,.45,1) .08s backwards; position: relative; z-index: 2; margin-bottom: -2px; }
+#batalha .dano .linha .estrela { position: absolute; z-index: 0; left: 50%; top: 50%; translate: -50% -50%; animation: danoEstrela .5s cubic-bezier(.2,1.5,.4,1) both; animation-delay: 0s; }
+@keyframes danoPula { 0% { transform: translateY(14px) scale(.2); opacity: 0; } 45% { transform: translateY(-9px) scale(1.3); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes danoEstrela { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes danoVai {
+    0% { transform: translate(0, 0); } 16% { transform: translate(calc(var(--dx, 0px) * .7), -16px); } 60% { transform: translate(var(--dx, 0px), -24px); opacity: 1; }
+    100% { transform: translate(calc(var(--dx, 0px) * 1.15), -64px); opacity: 0; } }
+#batalha .dano.dot { animation-name: danoEscorre; }
+@keyframes danoEscorre { 0% { transform: translate(0, 0); } 65% { transform: translate(var(--dx, 0px), -22px); opacity: 1; } 100% { transform: translate(var(--dx, 0px), -40px); opacity: 0; } }
 #batalha .balao { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: linear-gradient(90deg, var(--dourado), var(--dourado2)); color: var(--azul);
     font-family: var(--titulo); font-size: 13px; letter-spacing: .5px; padding: 6px 16px; animation: habPop 1.4s ease-out forwards; z-index: 9; box-shadow: 0 4px 14px rgba(0,0,0,.5);
     clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
@@ -495,12 +504,6 @@
     62% { opacity: 1; } 68% { opacity: .15; } 74% { opacity: 1; } 80% { opacity: .15; } 86% { opacity: 1; } 92% { opacity: .15; }
     100% { transform: translateY(-11%) rotate(90deg); opacity: 0; filter: grayscale(1); } }
 @keyframes cai { to { transform: translateY(50px) rotate(14deg); opacity: 0; filter: grayscale(1); } }
-#batalha .impacto { position: absolute; left: 50%; top: 45%; width: 180px; height: 180px; transform: translate(-50%, -50%); pointer-events: none; z-index: 7; border-radius: 50%;
-    background: radial-gradient(circle, #fff 0, rgba(255,220,120,.85) 20%, rgba(255,90,60,.4) 45%, transparent 70%); animation: impacto .4s ease-out forwards; }
-#batalha .impacto.tec { background: radial-gradient(circle, #fff 0, color-mix(in srgb, var(--cor) 90%, #fff) 25%, color-mix(in srgb, var(--cor) 50%, transparent) 50%, transparent 70%); width: 260px; height: 260px; }
-@keyframes impacto { from { transform: translate(-50%, -50%) scale(.2); opacity: 1; } to { transform: translate(-50%, -50%) scale(1.5); opacity: 0; } }
-#batalha .corte { position: absolute; left: 50%; top: 45%; width: 260px; height: 6px; background: linear-gradient(90deg, transparent, #fff, transparent); box-shadow: 0 0 14px #fff; z-index: 7; pointer-events: none; animation: corte .35s ease-out forwards; }
-@keyframes corte { from { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(0); opacity: 1; } to { transform: translate(-50%, -50%) rotate(var(--r)) scaleX(1.3); opacity: 0; } }
 #batalha .flash { position: absolute; inset: 0; background: #fff; z-index: 20; pointer-events: none; animation: flash .5s ease-out forwards; }
 @keyframes flash { from { opacity: .9; } to { opacity: 0; } }
 #batalha .ult { position: absolute; inset: 0; z-index: 15; pointer-events: none; background: rgba(0,0,0,.78); animation: ultFundo 1.7s ease forwards; overflow: hidden; }
@@ -649,10 +652,13 @@
 @keyframes recuaB { 18% { transform: translateX(28px) rotate(4deg); } 55% { transform: translateX(14px) rotate(1deg); } }
 #batalha .lutador.voa-A { animation: voaA 1s cubic-bezier(.25,.8,.35,1); }
 #batalha .lutador.voa-B { animation: voaB 1s cubic-bezier(.25,.8,.35,1); }
-@keyframes voaA { 22% { transform: translate(-70px, -60px) rotate(-22deg); } 43% { transform: translate(-100px, 0) rotate(-8deg) scale(1.1, .88); }
-    56% { transform: translate(-108px, -20px) rotate(-5deg); } 68% { transform: translate(-112px, 0) scale(1.05, .94); } 82% { transform: translate(-100px, 0); } }
-@keyframes voaB { 22% { transform: translate(70px, -60px) rotate(22deg); } 43% { transform: translate(100px, 0) rotate(8deg) scale(1.1, .88); }
-    56% { transform: translate(108px, -20px) rotate(5deg); } 68% { transform: translate(112px, 0) scale(1.05, .94); } 82% { transform: translate(100px, 0); } }
+@keyframes voaA { 22% { transform: translate(calc(-70px * var(--voo, 1)), -60px) rotate(-22deg); } 43% { transform: translate(calc(-100px * var(--voo, 1)), 0) rotate(-8deg) scale(1.1, .88); }
+    56% { transform: translate(calc(-108px * var(--voo, 1)), -20px) rotate(-5deg); } 68% { transform: translate(calc(-112px * var(--voo, 1)), 0) scale(1.05, .94); } 82% { transform: translate(calc(-100px * var(--voo, 1)), 0); } }
+@keyframes voaB { 22% { transform: translate(calc(70px * var(--voo, 1)), -60px) rotate(22deg); } 43% { transform: translate(calc(100px * var(--voo, 1)), 0) rotate(8deg) scale(1.1, .88); }
+    56% { transform: translate(calc(108px * var(--voo, 1)), -20px) rotate(5deg); } 68% { transform: translate(calc(112px * var(--voo, 1)), 0) scale(1.05, .94); } 82% { transform: translate(calc(100px * var(--voo, 1)), 0); } }
+@media (max-width: 600px) {
+#batalha .lutador { --voo: .35; }
+}
 #batalha .lutador.apara-A { animation: aparaA .3s ease-out; }
 #batalha .lutador.apara-B { animation: aparaB .3s ease-out; }
 @keyframes aparaA { 30% { transform: translateX(-10px); } }
@@ -1863,7 +1869,7 @@ const IMG = location.pathname.includes("/teste-colecao/") ? "../site/personagens
 // Foto nova: é só acrescentar aqui. Sem número, usa .3
 const ROSTOS = {
   "baby-groot": .5, "capita-marvel": .4, "capitao-america": .3, deadpool: .38, "doutor-estranho": .36, falcao: .29, "feiticeira-escarlate": .36,
-  gamora: .34, "gaviao-arqueiro": .13, groot: .45, "homem-aranha": .33, "homem-de-ferro": .41, "homem-formiga": .12, loki: .21,
+  gamora: .34, "gaviao-arqueiro": .13, "homem-aranha": .33, "homem-de-ferro": .41, "homem-formiga": .12, loki: .21,
   "maquina-de-combate": .36, mistica: .27, "pantera-negra": .35, "peter-quill": .07, sentinela: .24, "soldado-invernal": .2, thanos: .14,
   thor: .32, ultron: .12, visao: .33, "viuva-negra": .15, wolverine: .3, xavier: .22,
   "jean-grey": .29, ciclope: .39, "shang-chi": .32, "miles-morales": .4,
@@ -2191,11 +2197,7 @@ const CARTAS_T2 = [
     passiva: { nome: "Olho de Gavião", txt: "Golpes e técnicas têm 20% de chance de crítico (+50% de dano)." },
     tecnica: { nome: "Flecha Explosiva", txt: "120% de dano e o inimigo queima por 2 turnos.", cd: 2, fx: { dano: 1.2, queima: 2 } },
     ultimate: { nome: "Chuva de Flechas", txt: "Dispara 4 flechas de 45% de dano.", fx: { dano: .45, golpes: 4 } } },
-  { id: "groot", nome: "Groot", img: "marvel/groot.jpg?v=1", rar: "comum", atq: 68, def: 52, vida: 470, vel: 62,
-    desc: "A árvore falante dos Guardiões da Galáxia. Só sabe dizer \"Eu sou Groot\", mas protege os amigos com a própria madeira.",
-    passiva: { nome: "Eu Sou Groot", txt: "No fim de cada turno em que está na arena, recupera 8% da vida." },
-    tecnica: { nome: "Raízes", txt: "Raízes saem do chão: 100% de dano e o rival fica 30% mais lento por 3 turnos.", cd: 2, fx: { dano: 1, debuffVel: .3 } },
-    ultimate: { nome: "Nós Somos Groot", txt: "Os galhos protegem todos: 110% de dano, cura 15% da vida do time e ganha um escudo de 15%.", fx: { dano: 1.1, curaTime: .15, escudo: .15 } } },
+  // (Groot adulto tirado em 12/12 a pedido do Julio: ficou só o Baby Groot; boneco e efeitos continuam guardados no código)
   { id: "baby-groot", nome: "Baby Groot", img: "marvel/baby-groot.jpg?v=1", rar: "comum", atq: 67, def: 40, vida: 375, vel: 95,
     desc: "O Groot que renasceu de um galhinho. Pequeno, fofo e muito mais perigoso do que parece.",
     passiva: { nome: "Fofura", txt: "Tão pequeno e fofo que desvia de 20% dos golpes e técnicas." },
@@ -2266,7 +2268,7 @@ const COMBOS_T1 = [
 ];
 const COMBOS_T2 = [
   { nome: "Mutantes", ids: ["wolverine", "mistica", "feiticeira-escarlate", "xavier", "jean-grey", "ciclope"], min: 2, txt: "+5% de velocidade", bonus: { vel: .05 } },
-  { nome: "Guardiões da Galáxia", ids: ["peter-quill", "groot", "baby-groot", "gamora"],                     min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
+  { nome: "Guardiões da Galáxia", ids: ["peter-quill", "baby-groot", "gamora"],                     min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
   { nome: "Time do Capitão",      ids: ["capitao-america", "falcao", "soldado-invernal"], min: 2, txt: "+10% de defesa", bonus: { def: .10 } },
   { nome: "Armaduras Stark",      ids: ["homem-de-ferro", "maquina-de-combate"],       min: 2, txt: "+5% de defesa",      bonus: { def: .05 } },
   { nome: "Jean & Scott",         ids: ["jean-grey", "ciclope"],                       min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
@@ -8157,12 +8159,109 @@ function desenharLado(l, est, animar) {
   hud.querySelector(".energia").classList.toggle("cheia", a.energia >= 100);
   hud.querySelector(".chips").innerHTML = a.chips.map(x => `<span class="chip ${x.bom ? "bom" : "ruim"}">${x.t}</span>`).join("");
 }
-function anima(el, classe) { if (!el) return; el.classList.remove(classe); void el.offsetWidth; el.classList.add(classe); }
+// movimentos do lutador: só um por vez (antes a "entrada" ficava presa e escondia o recuo, o arremesso e o avanço do golpe)
+const MOVIMENTOS = ["chega", "entra", "poder", "comemora", "apanha", "bate-A", "bate-B", "recua-A", "recua-B", "voa-A", "voa-B", "apara-A", "apara-B"];
+function anima(el, classe) {
+  if (!el) return;
+  if (MOVIMENTOS.includes(classe)) el.classList.remove(...MOVIMENTOS); else el.classList.remove(classe);
+  void el.offsetWidth; el.classList.add(classe);
+}
 function efeito(l, html, ms) { const d = document.createElement("div"); d.innerHTML = html; const el = d.firstElementChild; $("#lado" + l).append(el); setTimeout(() => el.remove(), ms); return el; }
-function numero(l, valor, tipo, crit) {
-  const n = efeito(l, `<div class="dano ${tipo || ""} ${crit ? "crit" : ""}"></div>`, 1100);
-  n.textContent = tipo === "cura" ? "+" + valor : valor === 0 ? "BLOQUEOU" : (crit ? "CRÍTICO! " : "") + "-" + valor;
-  n.style.left = (40 + Math.random() * 20) + "%";
+// ===== NÚMEROS DE DANO EM PIXEL (12/12) =====
+// cada letra é um desenho de 8 linhas ("#" = pixel aceso). O "´" vai em cima da letra seguinte (CRÍTICO)
+const LETRAS_DANO = {
+  0: ".####.|##..##|##..##|##..##|##..##|##..##|##..##|.####.", 1: "..##..|.###..|####..|..##..|..##..|..##..|..##..|######",
+  2: ".####.|##..##|....##|...##.|..##..|.##...|##....|######", 3: ".####.|##..##|....##|..###.|....##|....##|##..##|.####.",
+  4: "...###|..####|.##.##|##..##|######|....##|....##|....##", 5: "######|##....|##....|#####.|....##|....##|##..##|.####.",
+  6: ".####.|##..##|##....|#####.|##..##|##..##|##..##|.####.", 7: "######|....##|....##|...##.|..##..|..##..|..##..|..##..",
+  8: ".####.|##..##|##..##|.####.|##..##|##..##|##..##|.####.", 9: ".####.|##..##|##..##|##..##|.#####|....##|##..##|.####.",
+  "+": "......|......|..##..|..##..|######|######|..##..|..##..", "!": "##|##|##|##|##|..|##|##",
+  B: "#####.|##..##|##..##|#####.|##..##|##..##|##..##|#####.", C: ".####.|##..##|##....|##....|##....|##....|##..##|.####.",
+  D: "#####.|##..##|##..##|##..##|##..##|##..##|##..##|#####.", E: "######|##....|##....|#####.|##....|##....|##....|######",
+  I: "####|.##.|.##.|.##.|.##.|.##.|.##.|####", L: "##....|##....|##....|##....|##....|##....|##....|######",
+  O: ".####.|##..##|##..##|##..##|##..##|##..##|##..##|.####.", Q: ".####.|##..##|##..##|##..##|##..##|##.###|##..##|.###.#",
+  R: "#####.|##..##|##..##|#####.|####..|##.##.|##..##|##..##", S: ".####.|##..##|##....|.####.|....##|....##|##..##|.####.",
+  T: "######|..##..|..##..|..##..|..##..|..##..|..##..|..##..", U: "##..##|##..##|##..##|##..##|##..##|##..##|##..##|.####.",
+  V: "##..##|##..##|##..##|##..##|##..##|##..##|.####.|..##..",
+  fogo: "..##...|..###..|.####..|.#####.|###.###|##...##|##...##|.#####.", gota: "...#...|...#...|..###..|.#####.|#######|#######|#######|.#####.",
+  veneno: ".#####.|#######|#..#..#|#..#..#|###.###|.#####.|.#.#.#.|.#.#.#.", escudo: "###.###|#######|#######|#######|#######|.#####.|..###..|...#...",
+};
+// cores de cada tipo: [em cima, no meio, embaixo, contorno]
+const CORES_DANO = {
+  golpe: ["#ffffff", "#ffe9b8", "#ffb84a", "#3a1208"], tec: ["#ffffff", "#a8f0ff", "#3aa0ff", "#0a1840"], ult: ["#fff2a0", "#ff9a2a", "#f0281e", "#3a0410"],
+  crit: ["#ffffff", "#ffe24a", "#ff8a00", "#4a1200"], cura: ["#f0fff0", "#8affa8", "#22c060", "#042a18"], zero: ["#ffffff", "#bfe6ff", "#5aa8f0", "#0a1c40"],
+  queima: ["#fff0a0", "#ff9a2a", "#ff4a1a", "#3a0c04"], sangra: ["#ffc0c0", "#ff4a5a", "#b80c22", "#2c0208"], veneno: ["#eaffb0", "#a4ee3a", "#4aa81e", "#10280a"], dom: ["#ffffff", "#e0b0ff", "#9a4aff", "#1c0840"],
+};
+const LETRA_PRONTA = {};
+// desenha uma letra com contorno grosso, degradê e brilho; devolve um canvas novo com "px" pixels de tela por pixel
+function letraDano(ch, cores, px, acento) {
+  const chave = ch + cores.join() + (acento ? "´" : "");
+  let im = LETRA_PRONTA[chave];
+  if (!im) {
+    const L = LETRAS_DANO[ch].split("|"), w = L[0].length, sobe = acento ? 3 : 0, W = w + 2, H = L.length + 3 + sobe;
+    im = LETRA_PRONTA[chave] = document.createElement("canvas"); im.width = W; im.height = H;
+    const g = im.getContext("2d"), on = (x, y) => (L[y] && L[y][x] === "#") || (acento && ((y === -3 && x === w - 2) || (y === -3 && x === w - 1) || (y === -2 && x === w - 2)));
+    g.fillStyle = cores[3];
+    for (let y = -sobe; y < L.length; y++) for (let x = 0; x < w; x++) if (on(x, y)) g.fillRect(x, y + sobe, 3, 4);   // contorno (mais grosso embaixo)
+    for (let y = -sobe; y < L.length; y++) for (let x = 0; x < w; x++) if (on(x, y)) {
+      g.fillStyle = y < 2 ? cores[0] : y < 5 ? cores[1] : cores[2]; g.fillRect(x + 1, y + 1 + sobe, 1, 1);
+    }
+  }
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; c.getContext("2d").drawImage(im, 0, 0);
+  c.style.width = im.width * px + "px"; c.style.height = im.height * px + "px"; c.style.marginRight = -px + "px";
+  return c;
+}
+// estrela de quadrinhos atrás do crítico e da ultimate
+function estrelaDano(cor1, cor2, px, larg) {
+  const W = Math.round(larg / px) + 18, H = 24, c = document.createElement("canvas"); c.width = W; c.height = H; c.className = "estrela";
+  const g = c.getContext("2d"), n = 14;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const dx = (x - W / 2 + .5) / (W / 2), dy = (y - H / 2 + .5) / (H / 2), r = Math.hypot(dx, dy), f = Math.abs(((Math.atan2(dy, dx) / (Math.PI * 2) + 1) * n) % 1 - .5) * 2;   // f: 0 no vale, 1 na ponta
+    const lim = .62 + f * .38; if (r < lim) { g.fillStyle = r > lim - .13 ? "#1a0408" : r > lim - .3 ? cor1 : cor2; g.fillRect(x, y, 1, 1); }
+  }
+  c.style.width = W * px + "px"; c.style.height = H * px + "px"; return c;
+}
+// qual é o visual do número deste ataque
+function tipoNumero(p) {
+  if (p.dano === 0) return /desviou|esquivou/i.test(p.hab || "") ? "desvio" : "zero";
+  if (p.tipo === "dot") return /sangra/.test(p.txt) ? "sangra" : /veneno/.test(p.txt) ? "veneno" : "queima";
+  return CORES_DANO[p.tipo] ? p.tipo : "golpe";
+}
+const VEZ_NUMERO = { A: { n: 0, t: 0 }, B: { n: 0, t: 0 } };   // números seguidos saem em lugares diferentes, para não ficar um em cima do outro
+function numero(l, valor, tipo, crit, forte) {
+  const dot = ["queima", "sangra", "veneno"].includes(tipo), nada = tipo === "zero" || tipo === "desvio", grande = crit || tipo === "ult";
+  const cores = crit ? CORES_DANO.crit : CORES_DANO[tipo] || (nada ? CORES_DANO.zero : CORES_DANO.golpe);
+  const cel = escalaPx() < 3, px = (grande ? 6 : dot || nada ? 3 : forte || tipo === "tec" ? 5 : 4) - (cel ? (grande ? 2 : dot || nada ? .5 : 1) : 0);
+  const v = VEZ_NUMERO[l], agora = Date.now(); v.n = agora - v.t < 1000 ? v.n + 1 : 0; v.t = agora;
+  const dur = grande ? 1600 : 1250, n = efeito(l, `<div class="dano ${dot ? "dot" : ""}"><div class="dentro"><div class="linha"></div></div></div>`, dur);
+  $("#canto" + l).append(n);                                                               // fica preso no canto: não vai junto quando o boneco é arremessado
+  const lado = l === "A" ? -1 : 1, linha = n.querySelector(".linha"), dentro = n.firstElementChild;
+  n.style.setProperty("--dur", dur + "ms");
+  n.style.setProperty("--dx", (dot ? -lado * (cel ? 14 : 34) : [0, lado, -lado, lado * .5][v.n % 4] * (cel ? 20 : 46)) + "px");
+  n.style.top = (grande ? 2 : 6) - [0, 20, 8, 32][v.n % 4] + "%";
+  if (grande) dentro.style.setProperty("--giro", lado * -5 + "deg");
+  const icone = dot ? { queima: "fogo", sangra: "gota", veneno: "veneno" }[tipo] : tipo === "zero" ? "escudo" : "";
+  const letras = nada ? [...(tipo === "zero" ? "BLOQUEOU" : "DESVIOU")] : [...(tipo === "cura" ? "+" : "") + valor];
+  if (icone) { const ic = letraDano(icone, cores, px); ic.style.marginRight = px + "px"; linha.append(ic); }
+  letras.forEach((ch, i) => { const c = letraDano(ch, cores, px); c.style.setProperty("--i", i); linha.append(c); });
+  if (crit) {                                                                              // "CRÍTICO!" em cima do número
+    const r = document.createElement("div"); r.className = "linha rotulo"; const pr = cel ? 2 : 3;
+    [..."CRITICO!"].forEach((ch, i) => { const c = letraDano(ch, ["#ffffff", "#ffd0d0", "#ff5a5a", "#4a0410"], pr, i === 2); c.style.animation = "none"; r.append(c); });
+    dentro.prepend(r);
+  }
+  if (grande) linha.prepend(estrelaDano(crit ? "#ff5a1e" : "#8a0a1e", crit ? "#b81e0a" : "#4a0618", px, letras.length * 7 * px));
+}
+// IMPACTO EM PIXEL: estrela pontuda que abre e some + riscos para fora (maior na técnica, na ultimate e no crítico)
+function impactoPx(p, forte) {
+  const b = posLado(p.alvo), cor = p.crit ? "#ffb02a" : (FX_PERSONAGEM[idLado(p.lado)] || {}).cor || "#ffd66b";
+  const R = p.tipo === "ult" || p.crit ? 30 : forte || p.tipo === "tec" ? 23 : 15, giro = Math.random() * 6, pontas = R > 20 ? 10 : 8;
+  const x = b.x + (Math.random() - .5) * 6, y = b.y + (Math.random() - .5) * 8;
+  const estrela = (g, r, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < pontas * 2; i++) { const a = giro + i * Math.PI / pontas, d = r * (i % 2 ? .42 : i % 4 ? .75 : 1); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } g.fill(); };
+  novoFx(R > 20 ? 15 : 11, (g, k) => {
+    const r = R * Math.min(1, .45 + k * 2.2), some = Math.max(0, (k - .45) / .55);
+    if (k < .75) { estrela(g, r * (1 - some), "#1a0a14"); estrela(g, r * .88 * (1 - some), cor); estrela(g, r * .55 * (1 - some), "#ffffff"); }
+    for (let i = 0; i < pontas; i++) { const a = giro + i * Math.PI * 2 / pontas, d = R * (.7 + k * 1.1), t = (1 - k) * R * .4; for (let j = 0; j < t; j += 1.5) pxr(g, x + Math.cos(a) * (d + j), y + Math.sin(a) * (d + j), 1, 1, i % 2 ? cor : "#ffffff"); }   // riscos
+  });
 }
 function balao(l, texto, tec) { efeito(l, `<div class="balao ${tec ? "tec" : ""}">${texto}</div>`, 1400); }
 function logar(html, cls) { const lg = $("#log"); lg.insertAdjacentHTML("beforeend", `<div class="${cls || ""}">${html}</div>`); lg.scrollTop = lg.scrollHeight; }
@@ -8474,10 +8573,9 @@ async function mostrar(passos, minha) {
       reacaoApanha(p, forte);
       fxAtaque(p);
       SOM.tocar(p.dano === 0 ? "bloqueio" : p.tipo === "ult" ? "ultAcerta" : p.tipo === "tec" ? "tecAcerta" : p.tipo === "dot" ? "dot" : "golpe", p.crit);
-      numero(p.alvo, p.dano, p.dano === 0 ? "zero" : "", p.crit);
+      numero(p.alvo, p.dano, tipoNumero(p), p.crit, forte);
       if (p.dano > 0 && p.tipo !== "dot") {
-        efeito(p.alvo, `<div class="impacto ${p.tipo === "tec" || p.tipo === "ult" ? "tec" : ""}"></div>`, 450);
-        efeito(p.alvo, `<div class="corte" style="--r:${-40 + Math.random() * 80}deg"></div>`, 400);
+        impactoPx(p, forte);
       }
       if (p.tipo === "ult" && p.dano > 0) { const f = document.createElement("div"); f.className = "flash"; $("#palco").append(f); setTimeout(() => f.remove(), 500); }
       if (forte) anima($("#palco"), p.crit || p.tipo === "ult" ? "zoom" : "treme");
