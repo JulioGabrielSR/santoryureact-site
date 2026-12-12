@@ -2347,9 +2347,9 @@ const BOTS = [
   { nome: "SantoryuReact", av: "", estilo: "chefe", chefe: true, niveis: [10, 10], deck: ["thanos", "feiticeira-escarlate", "loki", "ciclope", "wolverine"], peso: .6,
     frase: "Três espadas, zero piedade.", ameaca: "Boa sorte: você vai precisar!" },
 ];
-const BONUS_CHEFE = 1.16;   // 12/12: era 1.25; com as cartas fortes mais fortes o chefão ficou invencível
+const BONUS_CHEFE = 1.13;   // Julio (12/12): um deck bom deve vencer o chefão em uns 15% das lutas
 // TESTE (só no PC): abrir a página com ?chefe no fim do endereço = toda luta contra bot é contra o chefão (lido uma vez ao abrir)
-const FORCA_CHEFE = location.pathname.includes("/teste-colecao/") && new URLSearchParams(location.search).has("chefe");   // o chefão é 25% mais forte em tudo
+const FORCA_CHEFE = location.pathname.includes("/teste-colecao/") && new URLSearchParams(location.search).has("chefe");
 // foto do chefão (a sua): no PC fica em ../site/img; no site, em img/
 // foto do chefão = Julio + Flávia (duas fotos separadas por "|")
 const PASTA_IMG = location.pathname.includes("/teste-colecao/") ? "../site/img/" : "img/";
