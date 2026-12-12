@@ -1101,6 +1101,9 @@
 #batalha .sk-tela { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
 #batalha .sk-palco { position: relative; min-height: 350px; overflow: hidden; border: 2px solid var(--cor); background: radial-gradient(ellipse 60% 45% at 50% 58%, color-mix(in srgb, var(--cor) 45%, transparent), transparent 75%), linear-gradient(180deg, #0c1530 0 76%, #1b2746 76% 77%, #111a33 77%); }
 #batalha .sk-palco::before { content: ""; position: absolute; left: 50%; bottom: 34px; width: 190px; height: 26px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,.45); box-shadow: 0 0 0 2px color-mix(in srgb, var(--cor) 55%, transparent); }
+#batalha .qd-quem { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; font-size: 18px; }
+#batalha .qd-quem b { min-width: 190px; text-align: center; }
+#batalha .qd-quem button { width: 44px; height: 40px; font-size: 22px; color: #FDAC2F; background: #0d1628; border: 1px solid rgba(255,255,255,.2); cursor: pointer; }
 #batalha .qd-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; --cor: #4aa3ff; }
 #batalha .qd-dupla h4 { margin: 0 0 6px; }
 #batalha .qd-dupla p { margin: 6px 0 0; }
@@ -3924,11 +3927,13 @@ function abrirPersonagem(idIni) {
 }
 // ANTES E DEPOIS DOS QUADROS (teste): abra a página com ?quadros=1
 function abrirQuadros(id = "homem-aranha") {
+  const TODOS = CARTAS.filter(c => BONECOS[c.id] && BONECOS[c.id].quadros);
   const P = BONECOS[id], ACOES = [["parado", "Parado", 1840], ["soco", "Ataque", 450], ["tras", "Técnica", 700], ["ult", "Ultimate", 1800], ["dano", "Dano", 420], ["defesa", "Defesa", 1800], ["vitoria", "Vitória", 1800]];
   if (!P || !P.quadros) return;
   let acao = "parado", t0 = performance.now(), lento = false, ultimo = "", contra = 8;
   const P26 = { ...P, quadros: P.quadrosBase }, conta = Q => Object.values(Q).reduce((n, q) => n + q.ms.length, 0), total = conta(P.quadros), meio = conta(P.quadrosBase);
   const J = abrirJanela({ titulo: "Antes e depois", icone: "colecao", largura: 760, html: `
+    <div class="qd-quem"><button type="button" id="qdE" aria-label="Anterior">‹</button><b>${PORID[id].nome}</b><button type="button" id="qdD" aria-label="Próximo">›</button></div>
     <div class="qd-dupla"><div><h4 id="qdNA">Antes: 8 no total</h4><div class="sk-palco"><canvas id="qdA"></canvas></div><p id="qdTA"></p></div>
       <div><h4>Agora: ${total} no total</h4><div class="sk-palco"><canvas id="qdB"></canvas></div><p id="qdTB"></p></div></div>
     <div class="sk-poses qd-acoes">${ACOES.map(([k, n]) => `<button type="button" data-q="${k}">${n}</button>`).join("")}</div>
@@ -3945,6 +3950,8 @@ function abrirQuadros(id = "homem-aranha") {
   };
   J.corpo.querySelectorAll("[data-q]").forEach(b => b.onclick = () => escolhe(b.dataset.q));
   $j("#qdLento").onclick = e => { lento = !lento; e.target.textContent = "Câmera lenta: " + (lento ? "sim" : "não"); t0 = performance.now(); };
+  const vai = n => { J.fechar(); abrirQuadros(TODOS[(TODOS.findIndex(c => c.id === id) + n + TODOS.length) % TODOS.length].id); };
+  $j("#qdE").onclick = () => vai(-1); $j("#qdD").onclick = () => vai(1);
   $j("#qdContra").onclick = e => { contra = contra === 8 ? meio : 8; ultimo = ""; $j("#qdNA").textContent = `Antes: ${contra} no total`; e.target.textContent = `Comparar com a versão de ${contra === 8 ? meio : 8}`; };
   escolhe("parado");
   const roda = setInterval(() => {
@@ -3961,7 +3968,7 @@ function abrirQuadros(id = "homem-aranha") {
     J.corpo.querySelectorAll("[data-f]").forEach(d => d.classList.toggle("on", d.dataset.f === depoisQ));
   }, 25);
 }
-if (new URLSearchParams(location.search).has("quadros")) setTimeout(abrirQuadros, 900);
+if (new URLSearchParams(location.search).has("quadros")) setTimeout(() => abrirQuadros(), 900);
 // ABA COMBOS: cada combo com o bônus e os personagens que ele precisa
 // (apagado = você ainda não tem a carta; "no deck" = já está no seu deck de batalha)
 function desenharCombos() {
@@ -6067,12 +6074,12 @@ const MAHORAGA = { id: "mahoraga", S: 2, tamanho: 1.5, parado: "baixo",   // S: 
   // ESPADA (a Lâmina de Extermínio sai do braço direito)
   arma: d => { d.poli([[40.5, 32], [47.9, 32.4], [47.9, 34.8], [40.5, 35.2]], "#eef2f8"); d.linha(40.5, 32.3, 47.9, 32.6, .25, "#ffffff", true); d.linha(40.5, 34.9, 47.9, 34.6, .25, "#8f9bb0", true); },
   extra(d, pose) {
-    if (pose === "baixo") {                                                              // espada parada, apontando para baixo
+    if (acaoDe(pose) === "baixo") {                                                              // espada parada, apontando para baixo
       d.ret(31, 45, 4, 1.2, "#e0b84e");
       d.poli([[32.2, 46.4], [35.2, 46.4], [36.6, 59.5], [35.6, 62.8], [34, 60.5]], "#eef2f8");
       d.linha(35.2, 46.6, 36.5, 59.6, .25, "#ffffff", true); d.linha(32.4, 46.6, 34.2, 60.3, .25, "#8f9bb0", true);
     }
-    if (pose === "carrega") d.poli([[41, 34], [47.9, 34.2], [47.9, 36.2], [41, 36.4]], "#eef2f8");
+    if (acaoDe(pose) === "carrega") d.poli([[41, 34], [47.9, 34.2], [47.9, 36.2], [41, 36.4]], "#eef2f8");
   } };
 
 // HAJIME KASHIMO: cabelo verde-água com dois coquinhos, roupa branca larga, faixas nas canelas e o bastão vermelho
@@ -6093,7 +6100,7 @@ const HAJIME = { id: "hajime", parado: "baixo",
   },
   arma: d => { d.linha(30, 34, 47.5, 33, .9, "#d0402a"); d.ret(46, 32, 2, 2, "#e0b84e"); },   // bastão no golpe
   extra(d, pose) {                                                                      // bastão parado, em pé ao lado
-    if (pose === "baixo") { d.linha(35, 28, 33, 62, .9, "#d0402a"); d.ret(34, 27, 2, 2, "#e0b84e"); d.ret(32, 61, 2, 2, "#e0b84e"); d.linha(34.5, 31, 34.2, 34, .9, "#3a2a2a"); }
+    if (acaoDe(pose) === "baixo") { d.linha(35, 28, 33, 62, .9, "#d0402a"); d.ret(34, 27, 2, 2, "#e0b84e"); d.ret(32, 61, 2, 2, "#e0b84e"); d.linha(34.5, 31, 34.2, 34, .9, "#3a2a2a"); }
   } };
 
 const BONECOS = { mahoraga: MAHORAGA, hajime: HAJIME, "yuji-natal": YUJI, gojo: GOJO, sukuna: SUKUNA, yuta: YUTA, toji: TOJI, geto: GETO, todo: TODO, hakari: HAKARI,
@@ -6104,7 +6111,9 @@ const BONECOS = { mahoraga: MAHORAGA, hajime: HAJIME, "yuji-natal": YUJI, gojo: 
 // ---------- MARVEL (Temporada 2) ----------
 // mão da frente na pose (mesma conta do braco()), para desenhar coisas na mão
 function maoFrente(pose) { const [, b, c] = bracoF(pose); return [c[0] + (c[0] - b[0]) * .25, c[1] + (c[1] - b[1]) * .25]; }
-const PODER = q => { const p = q.split("#")[0]; return p === "carrega" || p === "soco" || p === "tras" || p === "ult"; };      // poses em que o poder aparece na mão
+const PODER = q => {                                       // poses em que o poder aparece na mão
+  if (q.includes("#")) return /^(soco#(2m|3|3m|4)|tras#(2|2m|3|3m|4)|ult#(2|2m|3|3m|4|4m))$/.test(q);   // quadros novos: acende só na hora do golpe
+  return q === "carrega" || q === "soco" || q === "tras" || q === "ult"; };
 
 // THANOS: gigante roxo, queixo marcado, armadura azul e dourada, Manopla com as 6 Joias
 const THANOS = { id: "thanos", nome: "THANOS", parado: "baixo", olhos: "bravo", largo: 3, tamanho: 1.15,
@@ -6125,7 +6134,7 @@ const THANOS = { id: "thanos", nome: "THANOS", parado: "baixo", olhos: "bravo", 
   },
   extra(d, pose) {                                                                       // Manopla do Infinito
     const [x, y] = maoFrente(pose), o = "#e2b440";
-    d.elip(x, y, pose === "soco" || pose === "tras" ? 3.3 : 2.8, 3.1, o);
+    d.elip(x, y, acaoDe(pose) === "soco" || acaoDe(pose) === "tras" ? 3.3 : 2.8, 3.1, o);
     d.ret(x - 3, y + 2.5, 6, 2, tom(o, -30));                                            // punho da manopla
     [["#ff3a3a", -1, -1], ["#3a8aff", 0, -2], ["#ffe14a", 1, -1], ["#a050ff", -1, 1], ["#ff8a2a", 1, 1], ["#4aff6a", 0, 0]].forEach(([c, dx, dy]) => d.px(x + dx, y + dy, c, true));
   } };
@@ -6153,13 +6162,13 @@ const THOR = { id: "thor", nome: "THOR", parado: "baixo", olhos: "bravo", largo:
   extra(d, pose) {
     const [x, y] = maoFrente(pose);
     if (BONECO_FORA) return;                                                            // martelo arremessado
-    if (pose === "baixo" || pose === "dano") {                                          // martelo pendurado na mão
+    if (acaoDe(pose) === "baixo" || acaoDe(pose) === "dano") {                                          // martelo pendurado na mão
       d.linha(x, y + 1, x, y + 6, .8, "#6a4a2a"); d.ret(x - 3.5, y + 6, 7, 5, "#9aa0aa"); d.ret(x - 3.5, y + 6, 7, 1, "#d4d8e0", true);
     }
-    if (pose === "carrega") { d.linha(x + 1, y - 1, x + 5, y - 6, .4, "#bff6ff", true); d.linha(x + 2, y + 1, x + 6, y + 3, .4, "#bff6ff", true); }   // faíscas na mão
-    if (pose === "ult" || pose === "vitoria") {                                         // Mjölnir erguido para o céu
+    if (acaoDe(pose) === "carrega") { d.linha(x + 1, y - 1, x + 5, y - 6, .4, "#bff6ff", true); d.linha(x + 2, y + 1, x + 6, y + 3, .4, "#bff6ff", true); }   // faíscas na mão
+    if (acaoDe(pose) === "ult" || acaoDe(pose) === "vitoria") {                                         // Mjölnir erguido para o céu
       d.linha(x, y + 1, x, y - 4, .8, "#6a4a2a"); d.ret(x - 3.5, y - 9.5, 7, 5.5, "#9aa0aa"); d.ret(x - 3.5, y - 9.5, 7, 1, "#d4d8e0", true); d.ret(x - 1, y - 8, 2, 2.5, "#c8ccd4", true);
-      if (pose === "ult") { d.linha(x - 1, y - 10, x - 4, y - 15, .4, "#bff6ff"); d.linha(x + 1, y - 10, x + 4, y - 16, .4, "#bff6ff"); d.linha(x, y - 10, x + .5, y - 17, .4, "#ffffff"); }   // raios
+      if (acaoDe(pose) === "ult") { d.linha(x - 1, y - 10, x - 4, y - 15, .4, "#bff6ff"); d.linha(x + 1, y - 10, x + 4, y - 16, .4, "#bff6ff"); d.linha(x, y - 10, x + .5, y - 17, .4, "#ffffff"); }   // raios
     }
   } };
 
@@ -6185,7 +6194,7 @@ const WANDA = { id: "feiticeira-escarlate", nome: "WANDA", parado: "baixo",
     const [x, y] = maoFrente(pose);                                                      // magia do caos saindo da mão
     d.elip(x + 3, y, 2.6, 2.6, "#ff2a4a"); d.px(x + 3, y, "#ffd0da", true);
     d.linha(x + 1, y - 2, x + 5, y - 6, .5, "#ff5a7a"); d.linha(x + 2, y + 2, x + 6, y + 5, .5, "#ff5a7a");
-    if (pose === "carrega") { d.linha(31, 10, 35, 4, .5, "#ff5a7a"); d.px(36, 3, "#ffd0da", true); }   // brilho na cabeça
+    if (acaoDe(pose) === "carrega") { d.linha(31, 10, 35, 4, .5, "#ff5a7a"); d.px(36, 3, "#ffd0da", true); }   // brilho na cabeça
   } };
 
 // HOMEM DE FERRO: armadura vermelha e dourada, olhos brilhando, reator no peito, repulsor na mão
@@ -6808,7 +6817,7 @@ const GAVIAO = { id: "gaviao-arqueiro", nome: "CLINT", parado: "baixo", olhos: "
     const [x, y] = maoFrente(pose);
     for (let k = -8; k <= 8; k++) d.px(x + 2.5 - Math.abs(k) * Math.abs(k) / 26, y + k * .9, Math.abs(k) < 2 ? "#3a2a20" : "#5a2a7a");
     d.linha(x + 2.5 - 64 / 26, y - 7.2, x + 2.5 - 64 / 26, y + 7.2, .3, "#d8d0c0");     // corda
-    if (pose === "soco" || pose === "carrega") d.linha(x - 1, y, x + 7, y, .35, "#c9c0b0");   // flecha
+    if (acaoDe(pose) === "soco" || acaoDe(pose) === "carrega") d.linha(x - 1, y, x + 7, y, .35, "#c9c0b0");   // flecha
   },
 };
 // GROOT (refeito 12/12, no estilo da arte que o Julio mandou): adulto, alto e magro, madeira escura com veios,
@@ -6902,7 +6911,7 @@ Object.assign(BONECOS, { "gaviao-arqueiro": GAVIAO, groot: GROOT, "peter-quill":
 const FALCAO = { id: "falcao", nome: "SAM", parado: "baixo", olhos: "nenhum",
   pele: "#8a5a3c", olho: "#3a2418", cabeloCor: "#1c1614", roupa: "#b02a30", calca: "#33363f", sapato: "#1e2026", manga: "#4a4e58", mao: "#1e2026",
   costas(d, pose) {
-    if (PODER(pose) || pose === "vitoria") {                                              // asas abertas
+    if (PODER(pose) || acaoDe(pose) === "vitoria") {                                              // asas abertas
       d.poli([[19, 32], [8, 20], [-9, 13], [-7, 20], [-9, 23], [-5, 27], [-6, 31], [0, 33], [1, 37], [17, 40]], "#8d939f");
       [[-7, 14], [-7, 23], [-4, 31]].forEach(([x, y]) => d.linha(17, 35, x, y, .4, "#555b67", true));
       d.linha(18, 32, 8, 21, .9, "#b02a30", true); d.linha(8, 21, -8, 14, .9, "#b02a30", true);
@@ -6945,7 +6954,7 @@ const BUCKY = { id: "soldado-invernal", nome: "BUCKY", parado: "baixo", olhos: "
     [.35, .7].forEach(t => { const p = ponto(a, b, t); d.linha(p[0] - 2.4, p[1] + .5, p[0] + 2.4, p[1] - .5, .3, "#5f6773", true); });
     [.2, .5, .8].forEach(t => { const p = ponto(b, c, t); d.linha(p[0] - 2, p[1] + 1, p[0] + 2, p[1] - 1, .3, "#5f6773", true); });
     d.elip(a[0], a[1] + .4, 1.5, 1.5, "#d02a2a", true); d.fino(a[0], a[1] - 1.5, "#d02a2a", true);   // estrela vermelha no ombro
-    if (pose === "tras") { const [x, y] = maoFrente(pose); d.linha(x, y, x + 5, y - 5, .7, "#dfe4ec"); d.linha(x - 1, y + 1, x + 1, y - 1, 1, "#1a1b20"); }   // faca
+    if (acaoDe(pose) === "tras") { const [x, y] = maoFrente(pose); d.linha(x, y, x + 5, y - 5, .7, "#dfe4ec"); d.linha(x - 1, y + 1, x + 1, y - 1, 1, "#1a1b20"); }   // faca
   },
 };
 // MÁQUINA DE COMBATE: a armadura do Homem de Ferro em cinza-chumbo, olho vermelho e metralhadora no ombro
@@ -6973,6 +6982,13 @@ const MAQUINA = { ...IRONMAN_HD, id: "maquina-de-combate", nome: "RHODEY", largo
   },
 };
 // GAMORA: pele verde, cabelo escuro comprido com pontas magenta, couro preto e espada
+// para onde aponta a espada da Gamora em cada pose (nos quadros do meio = média dos vizinhos)
+const ESPADA_QUADROS = { soco: [[-2, -12], [6, -10], [12, -2], [11, 3], [9, 8]], tras: [[-9, -8], [-3, -12], [12, -2], [12, -1]], ult: [[7, 10], [12, 3], [8, -12], [10, -9]], vitoria: [[9, -8], [3, -14], [4, -13]] };
+function pontaEspada(pose) {
+  const [a, n] = pose.split("#"), L = ESPADA_QUADROS[a];
+  if (n && L) { const i = parseInt(n) - 1, p = L[i], q = n.endsWith("m") ? L[i + 1] || (a === "ult" ? L[2] : a === "vitoria" ? L[1] : [5, 12]) : p; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }
+  return { soco: [11, -4], carrega: [8, -11], ult: [8, -12], vitoria: [3, -14], tras: [-9, -9], defesa: [-3, -15], dano: [4, 11] }[a] || [5, 12];
+}
 const GAMORA = { id: "gamora", nome: "GAMORA", parado: "baixo", olhos: "bravo",
   pele: "#6fb455", olho: "#8a4a2a", cabeloCor: "#3a1626", roupa: "#26222a", calca: "#211e26", sapato: "#15131a", manga: "#26222a", mao: "#6fb455", mangaCurta: 1,
   costas(d) { d.poli([[14, 24], [22, 24], [20, 45], [15, 48], [10, 44]], "#3a1626"); d.poli([[12, 39], [20.3, 39], [20, 45], [15, 48], [10, 44]], "#c03a7a", true); },   // cabelão com pontas magenta
@@ -6991,7 +7007,7 @@ const GAMORA = { id: "gamora", nome: "GAMORA", parado: "baixo", olhos: "bravo",
     d.ret(14, 44, 20, 2.2, "#4a3038"); d.ret(23.5, 44, 3, 1.8, "#b8bcc6", true);
   },
   extra(d, pose) {                                                                       // espada Godslayer
-    const [x, y] = maoFrente(pose), p = { soco: [11, -4], carrega: [8, -11], ult: [8, -12], vitoria: [3, -14], tras: [-9, -9], defesa: [-3, -15], dano: [4, 11] }[pose] || [5, 12];
+    const [x, y] = maoFrente(pose), p = pontaEspada(pose);
     const l = Math.hypot(p[0], p[1]), ux = p[0] / l, uy = p[1] / l;
     d.linha(x - ux * 2, y - uy * 2, x + ux * 2, y + uy * 2, .8, "#4a3038"); d.linha(x + ux * 2 - uy * 2, y + uy * 2 + ux * 2, x + ux * 2 + uy * 2, y + uy * 2 - ux * 2, .6, "#b08a4a");
     d.linha(x + ux * 2.6, y + uy * 2.6, x + p[0], y + p[1], .9, "#d4dae4"); d.linha(x + ux * 3, y + uy * 3, x + p[0] * .95, y + p[1] * .95, .3, "#ffffff", true);
@@ -7027,7 +7043,7 @@ Object.assign(BONECOS, { "homem-de-ferro": IRONMAN_HD, "homem-aranha": ARANHA_HD
 const JEAN = { id: "jean-grey", nome: "JEAN", parado: "baixo",
   pele: "#f6d2b8", olho: "#3aa05a", cabeloCor: "#d8461e", roupa: "#1f7a68", calca: "#1f7a68", sapato: "#e0a92e", manga: "#e0a92e", mao: "#e0a92e",
   costas(d, pose) {
-    if (PODER(pose) || pose === "vitoria") {                                              // asas de fogo da Fênix
+    if (PODER(pose) || acaoDe(pose) === "vitoria") {                                              // asas de fogo da Fênix
       d.poli([[19, 34], [6, 25], [-8, 8], [-4, 24], [-10, 26], [-2, 34], [-5, 39], [6, 41], [16, 43]], "#ff7a1e");
       d.poli([[19, 35], [8, 29], [-2, 17], [1, 28], [-3, 31], [5, 37], [16, 41]], "#ffd24a", true);
     }
@@ -7181,7 +7197,7 @@ const CICLOPE_FUGITIVO = { roupa: "#1c1d26", calca: "#1c1d26", manga: "#1c1d26",
     d.ret(13.5, 43.6, 21, 2.2, "#3a3d4a"); [16, 20, 28, 32].forEach(x => d.ret(x - 1, 43, 2.4, 3.4, "#2a2c38")); d.elip(25, 44.6, 1.8, 1.8, "#c8ccd4");
   } };
 const asasFenix = (d, pose, a, b, cab) => {
-  if (PODER(pose) || pose === "vitoria") {
+  if (PODER(pose) || acaoDe(pose) === "vitoria") {
     d.poli([[19, 34], [6, 25], [-8, 8], [-4, 24], [-10, 26], [-2, 34], [-5, 39], [6, 41], [16, 43]], a);
     d.poli([[19, 35], [8, 29], [-2, 17], [1, 28], [-3, 31], [5, 37], [16, 41]], b, true);
   }
@@ -7290,7 +7306,7 @@ const ESTRANHO_SOMBRIO = { roupa: "#1a1822", calca: "#121018", manga: "#1a1822",
   extra(d, pose) { const [x, y] = maoFrente(pose); if (PODER(pose)) { d.elip(x + 3, y, 3.4, 3.4, "#a03aff"); d.elip(x + 3, y, 2, 2, "#180a28", true); d.px(x + 3, y - 3, "#f0d0ff", true); d.px(x + 6, y, "#f0d0ff", true); } } };
 const ARANHA_FERRO = { hd: false, calca: "#8e1220",
   costas(d, pose) {                                                                            // 4 patas mecânicas
-    const o = "#e0b040", e = "#8a5a14", z = PODER(pose) || pose === "vitoria" ? 3 : 0;
+    const o = "#e0b040", e = "#8a5a14", z = PODER(pose) || acaoDe(pose) === "vitoria" ? 3 : 0;
     [[[17, 33], [4, 20 - z], [-5, 27 - z]], [[17, 36], [2, 33], [-5.5, 43]], [[19, 32], [9, 12 - z], [0, 5 - z]], [[18, 39], [5, 46], [-2, 58]]].forEach(([a, b, c]) => {
       d.linha(a[0], a[1], b[0], b[1], 1.1, o); d.linha(b[0], b[1], c[0], c[1], .8, o); d.elip(b[0], b[1], 1.5, 1.5, e); d.linha(a[0], a[1] - .6, b[0], b[1] - .6, .3, "#fff0a0", true);
     });
@@ -7540,20 +7556,21 @@ const BRACO_TRAS = {
 };
 // cada boneco pode ter a pose própria em P.poses[pose] = { ox, oy, passo, frente: [...], tras: [...] } (ex.: ultimate do Thor)
 let BONECO_FORA = false;                                    // true = a arma está voando (escudo do Capitão, martelo do Thor)
+let NO_QUADRO = "";                                         // nome do quadro novo sendo desenhado ("soco#3"), vazio nas poses antigas
 let BONECO_ATUAL = null;                                    // boneco sendo desenhado agora (para maoFrente e os ajudantes)
 const poseDe = (pose, P = BONECO_ATUAL) => (P && P.poses && P.poses[pose]) || null;
 const poseQ = pose => { const e = poseDe(pose); return e ? { ox: 0, oy: 0, ...POSES[pose], ...e } : (POSES[pose] || POSES.baixo); };
 const bracoF = pose => (poseDe(pose) || {}).frente || BRACO_FRENTE[pose] || BRACO_FRENTE.baixo;
 const bracoT = pose => (poseDe(pose) || {}).tras || BRACO_TRAS[pose] || BRACO_TRAS.baixo;
 /* =========================================================
-   MAIS QUADROS POR AÇÃO (teste de 12/12, só no Homem-Aranha)
+   MAIS QUADROS POR AÇÃO (12/12): todos os personagens da 2.0
    P.quadros[ação] = { ms: [tempo de cada quadro], volta: n }
      volta: depois do último quadro repete a partir do quadro n (1 = primeiro). Sem "volta" = para no último.
      estica: true = o tempo dos quadros se ajusta à duração da ação na luta
    O desenho de cada quadro fica em P.poses["ação#número"], igual às poses normais, mais:
      pes: [[quadril x, pé x] de trás, [quadril x, pé x] da frente]
    ========================================================= */
-Object.assign(ARANHA_HD, {
+const QUADROS_GERAL = {
   quadros: {
     parado:  { ms: [230, 230, 230, 230], volta: 1 },
     soco:    { ms: [70, 70, 150, 90, 70], estica: true },
@@ -7580,11 +7597,6 @@ Object.assign(ARANHA_HD, {
     "tras#2": { ox: 0,   oy: 2,   pes: [[20.5, 14], [27.5, 33]], frente: [[31, 33], [33, 38.5], [36.5, 34], "aberta"],  tras: [[21, 33], [17, 38], [20, 42], "punho"] },
     "tras#3": { ox: 3,   oy: 1,   pes: [[22, 13], [29, 35.5]],   frente: [[31.5, 33], [37.5, 32], [43.5, 30.5], "aberta"], tras: [[20, 33], [14.5, 36], [11, 40.5], "aberta"] },
     "tras#4": { ox: 1.5, oy: 1.5, pes: [[21.5, 13], [28.5, 35]], frente: [[31, 33], [36.5, 33.5], [42, 31], "aberta"],  tras: [[20, 33], [15, 37], [13, 42], "aberta"] },
-    // ultimate: agacha bem, estica o braço, puxa as teias do alto (os 2 últimos se repetem)
-    "ult#1": { ox: 0,   oy: 5,  pes: [[20, 12], [28, 35]],     frente: [[31, 33], [35, 37.5], [38.5, 42], "aberta"],  tras: [[21, 33], [15.5, 36.5], [13, 42], "aberta"] },
-    "ult#2": { ox: 1,   oy: .5, pes: [[21, 15], [27.5, 32.5]], frente: [[31, 32.5], [35, 27], [36, 20.5], "punho"],   tras: [[22, 33], [17, 37], [18, 42.5], "punho"] },
-    "ult#3": { ox: 1,   oy: -1, pes: [[21, 16], [27.5, 32]],   frente: [[31, 32], [36.5, 27.5], [39.5, 21], "aberta"], tras: [[21, 32], [15, 28.5], [11.5, 22.5], "aberta"] },
-    "ult#4": { ox: 1.5, oy: .5, pes: [[21, 15.5], [27.5, 32.5]], frente: [[31, 32], [37, 29], [41.5, 23.5], "punho"], tras: [[21, 32], [15, 30], [10, 25.5], "punho"] },
     // dano: sente a pancada, é jogado para trás, se recupera
     "dano#1": { ox: -2.5, oy: 1,   pes: [[20.5, 18], [27, 30.5]], frente: [[31, 33], [35, 28.5], [37, 24], "aberta"],   tras: [[20, 33], [16, 38], [14, 42], "aberta"] },
     "dano#2": { ox: -5,   oy: 2.5, pes: [[18.5, 15], [25, 30]],   frente: [[31, 33], [36.5, 29.5], [41, 25.5], "aberta"], tras: [[20, 33], [14.5, 35.5], [9, 33.5], "aberta"] },
@@ -7598,8 +7610,8 @@ Object.assign(ARANHA_HD, {
     "vitoria#2": { ox: 0, oy: -.5, pes: [[21, 20], [27.5, 28.5]],  frente: [[31, 33], [34, 26.5], [34.5, 19.5], "punho"], tras: [[22, 33], [17.5, 37.5], [21, 42], "punho"] },
     "vitoria#3": { ox: 0, oy: 1.5, pes: [[21, 20], [27.5, 28.5]],  frente: [[31, 33], [36, 28.5], [35, 23], "punho"], tras: [[22, 33], [17, 37.5], [20.5, 41.5], "punho"] },
   },
-});
-const acaoDe = pose => pose.split("#")[0];                    // "soco#3" → "soco"
+};
+const acaoDe = pose => { const a = pose.split("#")[0]; return a === "parado" ? (BONECO_ATUAL && BONECO_ATUAL.parado) || "baixo" : a; };   // "soco#3" → "soco"
 // qual quadro mostrar depois de t milissegundos da ação (ms = duração da ação na luta)
 function quadroDe(P, acao, t, ms) {
   const Q = P.quadros && P.quadros[acao]; if (!Q) return null;
@@ -7637,7 +7649,47 @@ function dobraQuadros(P) {
     P.quadros[acao] = { ...Q, ms, nomes, volta };
   }
 }
-dobraQuadros(ARANHA_HD);
+// ajustes de cada um: escala = quanto o corpo se mexe (Xavier sentado na cadeira, Groot pequeno); poses = quadros próprios
+const QUADROS_PROPRIOS = {
+  xavier: { escala: [.4, .3] }, "baby-groot": { escala: [.7, .6] },
+  "homem-aranha": { poses: {
+    // ultimate: agacha bem, estica o braço, puxa as teias do alto (os 2 últimos se repetem)
+    "ult#1": { ox: 0,   oy: 5,  pes: [[20, 12], [28, 35]],     frente: [[31, 33], [35, 37.5], [38.5, 42], "aberta"],  tras: [[21, 33], [15.5, 36.5], [13, 42], "aberta"] },
+    "ult#2": { ox: 1,   oy: .5, pes: [[21, 15], [27.5, 32.5]], frente: [[31, 32.5], [35, 27], [36, 20.5], "punho"],   tras: [[22, 33], [17, 37], [18, 42.5], "punho"] },
+    "ult#3": { ox: 1,   oy: -1, pes: [[21, 16], [27.5, 32]],   frente: [[31, 32], [36.5, 27.5], [39.5, 21], "aberta"], tras: [[21, 32], [15, 28.5], [11.5, 22.5], "aberta"] },
+    "ult#4": { ox: 1.5, oy: .5, pes: [[21, 15.5], [27.5, 32.5]], frente: [[31, 32], [37, 29], [41.5, 23.5], "punho"], tras: [[21, 32], [15, 30], [10, 25.5], "punho"] },
+  } },
+  // Gavião: o braço da frente segura o arco esticado e o de trás puxa a corda
+  "gaviao-arqueiro": { poses: {
+    "soco#1": { ox: -1, oy: 1.5, pes: [[21, 15], [27.5, 32]], frente: [[31, 33], [35, 37], [39.5, 35], "punho"], tras: [[22, 33], [27, 38], [33, 36], "punho"] },
+    "soco#2": { ox: -1.5, oy: 1, pes: [[21, 14], [27.5, 33]], frente: [[31, 33], [37, 33.5], [42.5, 33], "punho"], tras: [[21, 33], [22, 39], [28.5, 37], "punho"] },
+    "soco#3": { ox: -1.5, oy: 1, pes: [[21, 14], [27.5, 33]], frente: [[31, 33], [37, 33], [43, 32.5], "punho"], tras: [[20, 33], [13.5, 35], [10, 33], "punho"] },
+    "soco#4": { ox: .5, oy: 1, pes: [[21, 14], [27.5, 33]], frente: [[31, 33], [37, 32.5], [43, 31.5], "punho"], tras: [[20, 33], [14, 33], [8.5, 31], "aberta"] },
+    "soco#5": { ox: 0, oy: .5, pes: [[21, 17], [27.5, 31]], frente: [[31, 33], [35.5, 37], [39, 39.5], "punho"], tras: [[21, 33], [18.5, 38.5], [20, 43], "aberta"] },
+  } },
+};
+function preparaQuadros(id) {
+  const P = BONECOS[id], X = QUADROS_PROPRIOS[id] || {}, velhas = P.poses || {}, novas = {};
+  const passo = [[21, 15], [27.5, 32.5]], junto = [[21, 20], [27.5, 28.5]];
+  Object.assign(novas, structuredClone(QUADROS_GERAL.poses));
+  // ultimate: agacha juntando força → sobe → chega na pose da ultimate dele e pulsa nela
+  const U = { ...POSES.ult, frente: BRACO_FRENTE.ult, tras: BRACO_TRAS.ult, ...(velhas.ult || {}) }, mF = U.frente[3], mT = U.tras[3], desce = ([o, b, c, m], x) => [o, [b[0] + x, b[1] + .6], [c[0] + x * 1.5, c[1] + 1.8], m];
+  novas["ult#1"] = { ox: U.ox - 1.5, oy: U.oy + 4, pes: [[20, 13], [27.5, 34]], frente: [[31, 33], [34, 38.5], [38, 41], mF], tras: [[21, 33], [16, 37.5], [17, 43], mT] };
+  novas["ult#3"] = { ox: U.ox, oy: U.oy, pes: passo, frente: U.frente, tras: U.tras };
+  novas["ult#2"] = { ...meioPose(novas["ult#1"], novas["ult#3"]), oy: U.oy + 1.5 };
+  novas["ult#4"] = { ox: U.ox + .5, oy: U.oy + 1.2, pes: passo, frente: desce(U.frente, .4), tras: desce(U.tras, -.4) };
+  // vitória com braço próprio (Thor ergue o martelo)
+  if (velhas.vitoria) { const f = velhas.vitoria.frente; novas["vitoria#2"].frente = f; novas["vitoria#3"].frente = desce(f, .8); }
+  if (P.arma) {                                              // com arma: segura na técnica e puxa o braço sem tapar o rosto
+    for (const n of [1, 2, 3, 4]) novas["tras#" + n].frente[3] = "punho";
+    novas["soco#1"].frente = [[31, 33], [31.5, 39], [36.5, 40.5], "punho"]; novas["tras#1"].frente = [[31, 33], [31.5, 39], [36, 42], "punho"];
+  }
+  Object.assign(novas, structuredClone(X.poses || {}));
+  if (X.escala) for (const q of Object.values(novas)) { q.ox = (q.ox || 0) * X.escala[0]; q.oy = (q.oy || 0) * X.escala[1]; }
+  P.poses = { ...velhas, ...novas }; P.quadros = QUADROS_GERAL.quadros;
+  dobraQuadros(P);
+}
+[...CARTAS.map(c => c.id), "vacuo", "galactus", "hulk", "groot"].forEach(id => BONECOS[id] && preparaQuadros(id));   // os 4 últimos não são cartas (transformação, chefe e reservas)
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
@@ -7651,7 +7703,10 @@ function braco(d, P, [a, b, c, mao], tras) {
     d.fino(b[0] - .2, b[1] + .9, tom(cor, -35), true);                         // dobra do cotovelo
   }
   if (!mao) return;
-  if (!tras && P.arma && !BONECO_FORA && mao === "punho" && c[0] > 40) P.arma(d);
+  if (!tras && P.arma && !BONECO_FORA && mao === "punho" && (P.quadros && NO_QUADRO ? /^(soco|tras)#/.test(NO_QUADRO) : c[0] > 40)) {
+    const v = d.pos(); if (NO_QUADRO) d.desl(v[0] + c[0] - 42, v[1] + c[1] - 34);   // a arma foi desenhada para a mão em (42, 34)
+    P.arma(d); d.desl(...v);
+  }
   const pele = (tras && P.maoTras) || P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .2) : pele;
   const hx = c[0] + (c[0] - b[0]) * .25, hy = c[1] + (c[1] - b[1]) * .25;
   const pm = P.maoGrande || 1;                                                // maoGrande: punho maior (Hulk)
@@ -7686,12 +7741,12 @@ function olhos(d, P, pose) {
 }
 
 function desenhaBoneco(d, P, pose, b) {
-  BONECO_ATUAL = P;
+  BONECO_ATUAL = P; NO_QUADRO = pose.includes("#") ? pose : "";
   const Q = poseQ(pose), ox = Q.ox, oy = Q.oy + b + (P.desce || 0), w = P.largo || 0;   // desce: corpo mais baixo (sentado)
   const pele = hex6(P.pele), peleS = misturar(pele, "#5a2a3a", .22);
   // 0) coisas nas costas e braço de trás
   d.grupo(0); d.desl(ox, oy);
-  if (P.costas) P.costas(d, acaoDe(pose));
+  if (P.costas) P.costas(d, pose);
   const o = P.ombro || 0;                                // ombro: ombros mais largos (tronco em V) e braços mais para fora
   const afasta = (B, dx) => dx ? [...B.slice(0, 3).map(([x, y]) => [x + dx, y]), B[3]] : B;
   braco(d, P, afasta(bracoT(pose), -o * .7), true);
@@ -7871,10 +7926,11 @@ function quadroLado(st) {
   if (st.qAcao !== acao || st.qNova) { st.qAcao = acao; st.qNova = false; st.q0 = performance.now(); }
   return quadroDe(st.P, acao, performance.now() - st.q0, st.pose === "parado" ? 0 : st.qMs);
 }
+let vezFila = 0;
 setInterval(() => { for (const l of ["A", "B"]) {
   const st = PX[l]; if (!st.P || !st.P.quadros || !st.el || !st.el.isConnected) continue;
   if (!st.fila) st.fila = Object.entries(st.P.quadros).flatMap(([, q]) => q.nomes);
-  if (st.fila.length) sprite(st.P, st.fila.shift(), 0, st.fora);             // desenha os quadros aos poucos no começo, para não travar no meio da luta
+  if (st.fila.length && ++vezFila % 3 === 0) sprite(st.P, st.fila.shift(), 0, st.fora);             // desenha os quadros aos poucos no começo, para não travar no meio da luta
   if (quadroLado(st) !== st.quadro) pintaLado(l);
 } }, 16);
 // muda a pose por um tempo (ms) e depois volta a ficar parado
@@ -10850,6 +10906,7 @@ document.addEventListener("keydown", e => {
 
 // começa uma partida (ou um replay)
 async function comecar(p, replay = false) {
+  for (const k in cache) if (k.includes("#")) delete cache[k];   // solta da memória os quadros da luta anterior
   partida = p; modoReplay = replay; idPartida++; const minha = idPartida;
   DOMINIO = null;
   SOM.musica(true);   // começa a música de batalha
