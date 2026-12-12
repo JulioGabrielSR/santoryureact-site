@@ -4958,11 +4958,11 @@ const XAVIER = { id: "xavier", nome: "XAVIER", parado: "baixo", olhos: "fino", d
   pernas(d, pose) {
     const c = this.calca, cs = tom(c, -25), sp = this.sapato, m = "#5a606c";
     d.linha(15, 46.5, 33, 46.5, .9, m);                                                // assento
-    d.linha(20, 46, 29, 46.5, 2.7, cs); d.linha(29, 46.5, 30, 54, 2.4, cs);           // perna de trás
-    d.linha(19, 45, 30.5, 45.5, 2.9, c); d.linha(30.5, 45.5, 31.5, 54, 2.6, c);       // perna da frente (coxa reta, canela para baixo)
-    d.poli([[29.5, 53.5], [34, 53.5], [36, 55.5], [36, 57], [29.5, 57]], sp);          // sapato
-    d.linha(31, 47, 32, 57.5, .7, m); d.linha(29, 58, 37, 58, .8, m);                  // apoio dos pés
-    d.elip(33.5, 57.4, 1.2, 1.2, "#1e1a18");                                           // rodinha da frente
+    d.linha(20, 46, 29, 46.5, 2.7, cs); d.linha(29, 46.5, 30, 50.5, 2.4, cs);         // perna de trás
+    d.linha(19, 45, 30.5, 45.5, 2.9, c); d.linha(30.5, 45.5, 31.5, 50.5, 2.6, c);     // perna da frente (coxa reta, canela curta: pé no apoio, longe do chão)
+    d.poli([[29.5, 50], [34, 50], [36, 52], [36, 53.5], [29.5, 53.5]], sp);            // sapato
+    d.linha(31, 47, 32, 54.5, .7, m); d.linha(29, 54.5, 37, 54.5, .8, m);              // apoio dos pés
+    d.linha(32.5, 54.5, 33.5, 56.6, .5, m); d.elip(33.5, 57.4, 1.2, 1.2, "#1e1a18");   // haste e rodinha da frente (essa sim no chão)
   },
   pele: "#f0c9a8", olho: "#4a6aa0", cabeloCor: "#d8b090", roupa: "#3a3f4c", calca: "#2e323c", sapato: "#1e1a18", manga: "#3a3f4c", mao: "#f0c9a8",
   cabelo(d) {                                                                        // careca: só o brilho na cabeça e as rugas da testa
