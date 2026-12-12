@@ -947,7 +947,7 @@
 #batalha .cbl-item { --lc: #4aa3ff; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; font: inherit; text-align: left; color: #fff; background: #0d1628; border: 2px solid color-mix(in srgb, var(--lc) 65%, transparent); cursor: pointer; transition: transform .15s, border-color .15s; }
 #batalha .cbl-item:hover { transform: translateY(-3px); border-color: var(--lc); }
 #batalha .cbl-item.destaque { --lc: #FDAC2F; }
-#batalha .cbl-foto { position: relative; flex: 1; min-height: 130px; background: #0a1020 center 22% / cover no-repeat; }
+#batalha .cbl-foto { position: relative; flex: 1; min-height: 130px; background: #0a1020 center; }
 #batalha .destaque .cbl-foto { min-height: 300px; }
 #batalha .cbl-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #0d1628); }
 #batalha .cbl-foto em { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 2px 9px; font-size: 11px; font-style: normal; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #081B40; background: var(--lc); }
@@ -961,8 +961,27 @@
 #batalha .cbl-preco .tem { color: #4fd27a; }
 #batalha .cbl-item.comprado .cbl-foto { filter: grayscale(.8) brightness(.55); }
 #batalha .cbl-item.comprado { --lc: #4fd27a; }
+#batalha .cbl-foto { background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--lc, #FDAC2F) 28%, transparent), transparent 68%), #0a1020; }
+#batalha .cbl-foto::after { display: none; }
+#batalha .cbl-arte { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+#batalha .cbl-arte canvas { max-width: 92%; height: 80%; image-rendering: pixelated; }
+#batalha .cbl-arte.t-skin { padding-top: 14px; }
+#batalha .cbl-arte.t-skin canvas { height: 88%; }
+#batalha .cbl-arte.t-vitoria canvas { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: center 60%; }
+#batalha .cbl-arte canvas[data-lj-festa="groot"] { object-fit: contain; object-position: center bottom; }
+#batalha .cbl-arte .ps-nome { padding: 0 8px; text-align: center; font-family: var(--titulo); font-size: 24px; text-transform: uppercase; }
+#batalha .cbl-titulo { display: grid; justify-items: center; gap: 8px; padding: 18px 10px 0; text-align: center; }
+#batalha .cbl-titulo svg { width: 44px; height: 44px; }
+#batalha .cbl-titulo b { font-family: var(--titulo); font-size: 17px; line-height: 1.15; color: #FDAC2F; }
+#batalha .cbl-txt small { display: block; margin: -6px 0 8px; font-size: 12px; color: #9aa6b8; }
+#batalha .cbl-grupo { margin: 20px 0 10px; font-family: var(--titulo); font-size: 18px; text-transform: uppercase; color: #FDAC2F; }
+#batalha .cbl-tudo { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+#batalha .cbl-tudo .cbl-foto { min-height: 150px; }
+#batalha .cbl-tudo .ps-nome { font-size: 17px; }
+#batalha .cbl-tudo .cbl-txt > b { font-size: 14px; }
+#batalha .cbl-tudo .cbl-preco { font-size: 11px; }
 #batalha .cbl-janela { text-align: center; }
-#batalha .cbl-janela .cbl-foto { height: 220px; margin-bottom: 14px; }
+#batalha .cbl-janela .cbl-foto { --lc: #FDAC2F; height: 250px; margin-bottom: 14px; }
 #batalha .cbl-janela h4 { margin: 0 0 4px; font-family: var(--titulo); font-size: 25px; color: #fff; }
 #batalha .cbl-janela p { margin: 0 0 16px; font-size: 14px; color: #c9d1db; }
 #batalha .cbl-pagar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1031,6 +1050,16 @@
 #batalha .cor-cosmico { color: transparent !important; text-shadow: none !important; background: linear-gradient(90deg, #7fd0ff, #c77dff, #ff7ac8, #7fd0ff) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; animation: corCosmico 4s linear infinite; }
 @keyframes corCosmico { to { background-position: -200% 0; } }
 #batalha .pf-cartao.com-fundo { background-size: cover !important; background-position: center bottom !important; image-rendering: pixelated; }
+#batalha .cor-caos { color: #ff3a52 !important; animation: corCaos 1.6s ease-in-out infinite alternate; }
+@keyframes corCaos { from { text-shadow: 0 0 3px rgba(255,42,74,.4); } to { text-shadow: 0 0 14px #ff2a4a, 0 0 4px #ff8aa0; } }
+#batalha .cor-trapaca, #batalha .cor-trovao, #batalha .cor-vibranium, #batalha .cor-fenix { color: transparent !important; text-shadow: none !important; -webkit-background-clip: text !important; background-clip: text !important; }
+#batalha .cor-trapaca { background: linear-gradient(100deg, #2fd07a 0 38%, #ffe08a 48% 52%, #2fd07a 62% 100%) 0 0 / 250% 100%; animation: corReflexo 3.2s linear infinite; }
+#batalha .cor-trovao { background: linear-gradient(100deg, #3a9aff 0 30%, #ffffff 33%, #3a9aff 36% 60%, #d0f0ff 62%, #3a9aff 65% 100%) 0 0 / 250% 100%; animation: corReflexo 1.5s steps(9) infinite; }
+#batalha .cor-vibranium { background: linear-gradient(90deg, #9a5aff, #e6e0f4, #7a3ae0, #cfc8e0, #9a5aff) 0 0 / 250% 100%; animation: corReflexo 6s linear infinite; }
+#batalha .cor-fenix { background: linear-gradient(0deg, #ff3a1e, #ff8a1e 35%, #ffe04a 60%, #ff8a1e 80%, #ff3a1e) 0 0 / 100% 300%; animation: corChama 1.4s linear infinite; }
+@keyframes corReflexo { from { background-position: 125% 0; } to { background-position: -42% 0; } }
+@keyframes corChama { to { background-position: 0 150%; } }
+#batalha .festa-tela { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 100000; pointer-events: none; image-rendering: pixelated; }
 #batalha .confete.ryu-cai { width: 26px; height: 26px; background: none !important; }
 #batalha .confete.ryu-cai svg { width: 26px; height: 26px; }
 @media (max-width: 640px) {
@@ -3016,10 +3045,11 @@ const nivelPasse = Z => Math.min(PASSE.length, Math.floor(Z.xp / PASSE_XP.nivel)
 // visual em uso: { moldura, fundo, cor, golpe, vitoria }
 const lerVisual = () => { try { return JSON.parse(localStorage.getItem(VISUAL_CHAVE)) || {}; } catch (e) { return {}; } };
 function usarVisual(tipo, v) { const U = lerVisual(); if (v) U[tipo] = v; else delete U[tipo]; try { localStorage.setItem(VISUAL_CHAVE, JSON.stringify(U)); } catch (e) {} }
-function temPremio(tipo, v) { const x = PASSE.find(k => k.tipo === tipo && k.v === v); return !!x && lerPasse().pegos.includes(x.n); }
-const premiosDe = tipo => PASSE.filter(x => x.tipo === tipo && lerPasse().pegos.includes(x.n));
+// o que a pessoa tem: prêmios pegos no Passe + itens comprados na Loja
+const premiosDe = tipo => [...PASSE.filter(x => x.tipo === tipo && lerPasse().pegos.includes(x.n)), ...LOJA_LISTA.filter(x => x.tipo === tipo && lerLoja().comprados.includes(x.id))];
+const temPremio = (tipo, v) => premiosDe(tipo).some(x => x.v === v);
 // skin que é prêmio do passe fica trancada até pegar (devolve o texto do cadeado)
-function skinTrancada(id, K) { if (K.presa) return K.presa; const x = K.id && PASSE.find(k => k.tipo === "skin" && k.v === id + "/" + K.id); return x && !lerPasse().pegos.includes(x.n) ? `Nível ${x.n} do Passe` : ""; }
+function skinTrancada(id, K) { if (K.presa) return K.presa; const x = K.id && PASSE.find(k => k.tipo === "skin" && k.v === id + "/" + K.id); if (K.id && LOJA_LISTA.some(l => l.id === "skin:" + id + "/" + K.id) && !lerLoja().comprados.includes("skin:" + id + "/" + K.id)) return "Compre na Loja"; return x && !lerPasse().pegos.includes(x.n) ? `Nível ${x.n} do Passe` : ""; }
 // depois da luta: soma o XP e devolve { v, nivel, subiu }
 function xpDaLuta(ganhou, nMissoes) {
   const Z = lerPasse(), antes = nivelPasse(Z), v = (ganhou ? PASSE_XP.vitoria : PASSE_XP.derrota) + nMissoes * PASSE_XP.missao;
@@ -3041,7 +3071,8 @@ function fundoPx(id) {
   let sem = 7; const al = () => (sem = sem * 16807 % 2147483647) / 2147483647;
   const faixas = cores => cores.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * 120 / cores.length, 90, 120 / cores.length + 1); });
   const ponto = (x, y, c, t = 1) => { g.fillStyle = c; g.fillRect(Math.floor(x), Math.floor(y), t, t); };
-  if (id === "cidade") {
+  if (FUNDOS_LOJA[id]) FUNDOS_LOJA[id]({ g, al, faixas, ponto });   // os da Loja
+  else if (id === "cidade") {
     faixas(["#0a1030", "#101a44", "#1a2458", "#2a2c68", "#453272", "#6a3a72"]);
     for (let i = 0; i < 40; i++) ponto(al() * 90, al() * 60, "#c8d8ff");
     g.fillStyle = "#f4ecc8"; g.beginPath(); g.arc(70, 20, 8, 0, 7); g.fill();
@@ -3072,6 +3103,7 @@ function artePremio(x) {
 }
 // figura parada do efeito de golpe
 function desenhaGolpe(cv, v) {
+  if (GOLPES_LOJA[v]) { cv.width = cv.height = 64; return GOLPES_LOJA[v].d(cv.getContext("2d"), 32, 32, .42, true, 0); }   // os da Loja
   cv.width = cv.height = 36; const g = cv.getContext("2d"), C = GOLPES_PASSE[v];
   let sem = 5; const al = () => (sem = sem * 16807 % 2147483647) / 2147483647;
   for (let i = 0; i < 8; i++) {
@@ -3124,7 +3156,9 @@ setInterval(() => { const b = document.querySelector('#abasBatalha [data-aba="pa
 // EFEITO DE GOLPE do passe: aparece por cima do golpe normal quando a SUA carta acerta
 const GOLPES_PASSE = { raio: ["#ffffff", "#7fd8ff", "#2a8aff"], fogo: ["#f0c8ff", "#b04aff", "#5a1ab0"], cosmico: ["#fff3c4", "#FDAC2F", "#ff5fc8", "#6ac8ff"] };
 function golpeDoPasse(b, forte) {
-  const v = lerVisual().golpe, C = GOLPES_PASSE[v]; if (!C) return;
+  const v = lerVisual().golpe, C = GOLPES_PASSE[v], G = GOLPES_LOJA[v];
+  if (G) { const s = Math.floor(Math.random() * 99); fagulhas(b.x, b.y, G.cores, forte ? 22 : 10, forte ? 2.4 : 1.6, .03); novoFx(G.dur[forte ? 1 : 0], (g, k) => { g.save(); G.d(g, b.x, b.y, k, forte, s); g.restore(); }); return; }   // os da Loja
+  if (!C) return;
   fagulhas(b.x, b.y, C, forte ? 26 : 12, forte ? 2.6 : 1.7, v === "fogo" ? -.05 : .03);
   if (v === "raio") novoFx(forte ? 20 : 12, (g, k) => { g.globalAlpha = 1 - k; for (let i = 0; i < (forte ? 7 : 4); i++) raio(g, b.x, b.y, i * 1.7 + Math.random() * .5, forte ? 24 : 15, C[i % 3]); g.globalAlpha = 1; });
   else if (v === "fogo") novoFx(forte ? 34 : 20, (g, k) => { g.globalAlpha = 1 - k; for (let i = 0; i < (forte ? 16 : 9); i++) bola(g, b.x + Math.sin(i * 2.3 + k * 7) * 10, b.pe - ((i * 5 + k * 44) % 34), 2.6 * (1 - k) + .6, C[i % 3]); g.globalAlpha = 1; });
@@ -3136,7 +3170,7 @@ function golpeDoPasse(b, forte) {
 }
 // ANIMAÇÃO DE VITÓRIA do passe (troca o confete normal). Devolve true se fez alguma.
 function festaDoPasse() {
-  const v = lerVisual().vitoria;
+  const v = lerVisual().vitoria; if (festaLoja(v)) return true;   // as da Loja
   if (v === "moedas") {
     for (let i = 0; i < 60; i++) {
       const c = document.createElement("div"); c.className = "confete ryu-cai"; c.innerHTML = iconePx("ryu"); c.style.left = Math.random() * 100 + "vw";
@@ -3160,39 +3194,282 @@ function festaDoPasse() {
   return false;
 }
 /* =========================================================
-   LOJA (12/12, versão bruta): 3 itens sorteados por dia (LOJA_ITENS), iguais para todo mundo, pagos com RYUS ou PONTOS DO CANAL (StreamElements).
-   OS ITENS SÃO SÓ ILUSTRATIVOS ("Skin 1", "Moldura 2"...), com a foto de uma carta qualquer. Comprar ainda não entrega nada.
-   LOJA_TIPOS: nome · quantos itens existem · preço em Ryus · preço em pontos (TUDO PROVISÓRIO, o Julio vai definir).
+   ITENS DA LOJA: DESENHOS (12/12, ideias aprovadas pelo Julio)
+   ========================================================= */
+// sorteio fixo (o mesmo desenho sempre): azar(5) dá sempre o mesmo número entre 0 e 1
+const azar = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const risco = (g, x1, y1, x2, y2, cor, esp = 1) => { g.strokeStyle = cor; g.lineWidth = esp; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+const forma = (g, pts, cor) => { g.fillStyle = cor; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+
+// ---------- FUNDOS DO PERFIL (90 x 120) ----------
+const FUNDOS_LOJA = {
+  asgard({ g, al, faixas, ponto }) {
+    faixas(["#1a1450", "#3a2470", "#7a3a80", "#c8687a", "#f0a070", "#ffd890"]);
+    for (let i = 0; i < 34; i++) ponto(al() * 90, al() * 44, "#fff0d0");
+    for (const [x, w, h, c] of [[4, 8, 44, "#b8802a"], [15, 9, 60, "#d8a038"], [66, 9, 58, "#d8a038"], [78, 8, 42, "#b8802a"], [27, 9, 68, "#e8b84a"], [54, 9, 66, "#e8b84a"], [38, 14, 78, "#f6cf68"]]) {
+      g.fillStyle = c; g.fillRect(x, 100 - h, w, h); forma(g, [[x - 1, 100 - h], [x + w / 2, 86 - h], [x + w + 1, 100 - h]], "#fff0b0");
+      g.fillStyle = "rgba(90,40,10,.35)"; g.fillRect(x + w - 2, 100 - h, 2, h);
+      for (let y = 104 - h; y < 96; y += 6) ponto(x + 2, y, "#7a3a1a", 2);
+    }
+    ["#ff5a6a", "#ff9a4a", "#ffe06a", "#6ae08a", "#5ab8ff", "#a07aff"].forEach((c, i) => forma(g, [[40 + i * 1.6, 98], [41.8 + i * 1.6, 98], [8 + (i + 1) * 12.5, 120], [8 + i * 12.5, 120]], c));   // ponte de arco-íris
+  },
+  wakanda({ g, al, faixas, ponto }) {
+    faixas(["#2a1248", "#5a1f62", "#a03a60", "#e0704a", "#ffb04a", "#ffd878"]);
+    g.fillStyle = "#fff0b0"; g.beginPath(); g.arc(62, 56, 13, 0, 7); g.fill();
+    forma(g, [[0, 84], [14, 62], [26, 78], [40, 66], [56, 82], [72, 60], [90, 80], [90, 120], [0, 120]], "#4a1c50");
+    for (let x = 2; x < 88; x += 11) { const h = 26 + al() * 34, w = 7 + al() * 3; g.fillStyle = "#1c0f30"; g.fillRect(x, 118 - h, w, h); g.beginPath(); g.ellipse(x + w / 2, 118 - h, w / 2 + 1.5, 4, 0, 0, 7); g.fill();
+      for (let y = 122 - h; y < 116; y += 4) if (al() < .75) ponto(x + 1 + al() * (w - 3), y, al() < .6 ? "#b06aff" : "#ffcf6a", 2); }
+    forma(g, [[40, 118], [40, 64], [45, 52], [50, 64], [50, 118]], "#150a26"); for (let y = 66; y < 114; y += 4) { ponto(43, y, "#d09aff"); ponto(46, y + 2, "#8a4aff"); }
+    g.fillStyle = "#120820"; g.fillRect(0, 115, 90, 5);
+  },
+  torre({ g, al, faixas, ponto }) {
+    faixas(["#060c24", "#0a1434", "#101e48", "#18305e", "#24406e", "#38567c"]);
+    for (let i = 0; i < 50; i++) ponto(al() * 90, al() * 70, "#cfe0ff");
+    for (let x = 0; x < 90;) { const w = 7 + al() * 8, h = 22 + al() * 30; g.fillStyle = "#0c1630"; g.fillRect(x, 120 - h, w, h); for (let y = 123 - h; y < 118; y += 4) if (al() < .6) ponto(x + 2 + al() * (w - 4), y, "#ffcf6a"); x += w + 1; }
+    forma(g, [[32, 120], [34, 40], [40, 24], [54, 18], [58, 30], [58, 120]], "#2a3e66"); forma(g, [[50, 120], [50, 20], [54, 18], [58, 30], [58, 120]], "#1c2c4e");
+    forma(g, [[26, 48], [64, 42], [64, 47], [28, 54]], "#4a6a9a"); for (let y = 56; y < 118; y += 4) for (let x = 36; x < 56; x += 4) if (al() < .65) ponto(x, y, al() < .8 ? "#8ad8ff" : "#fff0b0", 2);
+    anel(g, 46, 34, 6.5, "#dff4ff", 1.4); risco(g, 43, 39, 46.6, 28, "#ffffff", 1.6); risco(g, 46.6, 28, 49, 39, "#ffffff", 1.6); risco(g, 43, 35, 51, 35, "#ffffff", 1.2);   // o "A"
+  },
+  escola({ g, al, faixas, ponto }) {
+    faixas(["#4a90d8", "#6aaee4", "#8cc6ee", "#b0daf4", "#d4ecf8", "#eef8fa"]);
+    [[14, 18], [60, 12], [76, 32]].forEach(([x, y]) => { for (let i = 0; i < 5; i++) bola(g, x + i * 4 - 8, y + (i % 2) * 2, 4, "#ffffff"); });
+    forma(g, [[0, 84], [30, 74], [60, 78], [90, 72], [90, 120], [0, 120]], "#3f8a4a");
+    g.fillStyle = "#b86a4a"; g.fillRect(14, 58, 62, 30); g.fillRect(8, 50, 14, 38); g.fillRect(68, 50, 14, 38); g.fillRect(37, 46, 16, 42);
+    forma(g, [[12, 58], [18, 50], [72, 50], [78, 58]], "#4a4e62"); forma(g, [[5, 50], [15, 36], [25, 50]], "#5a5e74"); forma(g, [[65, 50], [75, 36], [85, 50]], "#5a5e74"); forma(g, [[34, 46], [45, 30], [56, 46]], "#5a5e74");
+    [12, 26, 31, 58, 63, 73].forEach(x => [56, 64, 74].forEach(y => { if (x > 22 && x < 68 && y < 60) return; g.fillStyle = "#f6ecd0"; g.fillRect(x, y, 4, 6); g.fillStyle = "#4a6a8a"; g.fillRect(x + 1, y + 1, 2, 4); }));
+    g.fillStyle = "#5a3018"; g.fillRect(41, 76, 8, 12); g.fillStyle = "#f6ecd0"; g.fillRect(39, 73, 12, 2); bola(g, 45, 58, 4.4, "#f0c22e"); risco(g, 42.4, 55.4, 47.6, 60.6, "#1a1a22", 1.4); risco(g, 47.6, 55.4, 42.4, 60.6, "#1a1a22", 1.4);   // X
+    forma(g, [[41, 88], [49, 88], [60, 120], [30, 120]], "#d8c8a0"); for (let y = 92; y < 120; y += 7) { const k = (y - 88) / 32; bola(g, 34 - k * 14, y, 3 + k * 2, "#2a6a38"); bola(g, 56 + k * 14, y, 3 + k * 2, "#2a6a38"); }
+    for (let i = 0; i < 26; i++) { const x = al() * 90; if (x < 24 || x > 66) ponto(x, 94 + al() * 24, ["#ff7a9a", "#ffe06a", "#ffffff"][i % 3]); }
+  },
+  santuario({ g, al, ponto }) {
+    g.fillStyle = "#2a1a14"; g.fillRect(0, 0, 90, 120); for (let x = 0; x < 90; x += 9) { g.fillStyle = "#34211a"; g.fillRect(x, 0, 1, 92); }
+    bola(g, 45, 40, 27, "#6a4426"); bola(g, 45, 40, 24, "#24407a"); bola(g, 45, 40, 24, "rgba(120,170,240,.35)"); bola(g, 52, 32, 5, "#fff4d0");
+    g.save(); g.beginPath(); g.arc(45, 40, 24, 0, 7); g.clip(); [[-30, -14, 30, 18], [-30, 14, 30, -18], [-12, -30, 12, 30], [12, -30, -12, 30]].forEach(([a, b, c, e]) => risco(g, 45 + a, 40 + b, 45 + c, 40 + e, "#6a4426", 2)); g.restore(); anel(g, 45, 40, 9, "#6a4426", 2);   // janela do Santuário
+    for (const x0 of [0, 74]) { g.fillStyle = "#4a2c1a"; g.fillRect(x0, 20, 16, 80); for (let y = 23; y < 96; y += 13) { let x = x0 + 1; while (x < x0 + 14) { const w = 2 + Math.floor(al() * 2), h = 7 + Math.floor(al() * 4); g.fillStyle = ["#b3212c", "#2a5aa0", "#3a7a4a", "#d0a040", "#6a3a8a"][Math.floor(al() * 5)]; g.fillRect(x, y + 11 - h, w, h); x += w; } } }
+    g.fillStyle = "#1c100c"; g.fillRect(0, 98, 90, 22); forma(g, [[20, 100], [70, 100], [84, 120], [6, 120]], "#8a1e2a"); forma(g, [[26, 103], [64, 103], [72, 117], [18, 117]], "#b8343e");
+    [[24, 96], [31, 92], [60, 92], [67, 96]].forEach(([x, y]) => { bola(g, x + 1, y - 6, 6, "rgba(255,180,80,.25)"); g.fillStyle = "#f2e8d0"; g.fillRect(x, y - 2, 3, 100 - y + 2); ponto(x + 1, y - 6, "#ffd24a"); ponto(x + 1, y - 5, "#ff8a2a", 1); ponto(x + 1, y - 4, "#ff8a2a"); });
+    anel(g, 45, 84, 8, "#ff9a2a", 1.2); anel(g, 45, 84, 5, "#ffd07a", 1); g.strokeStyle = "#ffb84a"; g.strokeRect(41.5, 80.5, 7, 7);   // mandala
+  },
+  tita({ g, al, faixas, ponto }) {
+    faixas(["#3a1410", "#6a2414", "#a0401a", "#d06a24", "#f09a3a", "#ffc060"]);
+    for (let i = 0; i < 30; i++) ponto(al() * 90, al() * 50, "#ffe0b0"); bola(g, 64, 26, 13, "#8a3a2a"); bola(g, 61, 23, 10, "#a84e34"); [[70, 30, 2.4], [60, 32, 1.8], [66, 20, 2]].forEach(([x, y, r]) => bola(g, x, y, r, "#6a2a20"));
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; bola(g, 66 + Math.cos(a) * (19 + al() * 4), 27 + Math.sin(a) * 8, 1 + al(), "#5a2418"); }   // pedaços da lua
+    forma(g, [[0, 90], [18, 76], [36, 86], [58, 74], [90, 88], [90, 120], [0, 120]], "#8a3a1c");
+    [[6, 40, 9], [20, 58, 8], [70, 52, 10], [82, 34, 8]].forEach(([x, h, w]) => { forma(g, [[x, 118], [x + 1, 118 - h], [x + w * .5, 110 - h], [x + w * .6, 122 - h], [x + w, 118 - h + 12], [x + w, 118]], "#4a1c12"); for (let y = 122 - h + 10; y < 112; y += 6) if (al() < .6) ponto(x + 3, y, "#f09a3a", 2); });
+    anel(g, 44, 104, 25, "#3a140e", 5); g.fillStyle = "#a84a20"; g.fillRect(0, 108, 90, 12); for (let i = 0; i < 60; i++) ponto(al() * 90, 108 + al() * 12, al() < .5 ? "#7a3014" : "#d07a34", 2);   // anel caído
+  },
+};
+
+// ---------- EFEITOS DE GOLPE ----------
+// cada um: cores das fagulhas · dur (quadros) · d(g, x, y, k, f): k vai de 0 a 1, f = golpe forte, s = sorteio daquele golpe
+const LETRAS_PX = { P: "1110100110011110100010001000", O: "0110100110011001100110010110", W: "1000110001100011010110101101010101", B: "1110100110011110100110011110", A: "0110100110011111100110011001", M: "1000111011101011010110001100011000", "!": "1111101" };
+function escreveGolpe(g, txt, cx, cy, cor, t = 1) {   // letras em pixel (7 de altura)
+  const larg = c => c === "!" ? 1 : c === "W" || c === "M" ? 5 : 4, total = [...txt].reduce((s, c) => s + larg(c) + 1, -1);
+  let x = cx - total * t / 2; g.fillStyle = cor;
+  for (const c of txt) { const w = larg(c); [...LETRAS_PX[c].padEnd(w * 7, "0")].forEach((b, i) => { if (b === "1") g.fillRect(Math.round(x + (i % w) * t), Math.round(cy - 3.5 * t + Math.floor(i / w) * t), t, t); }); x += (w + 1) * t; }
+}
+const GOLPES_LOJA = {
+  teia: { cores: ["#ffffff", "#e0e8f4", "#b8c8dc"], dur: [24, 36], d(g, x, y, k, f) {
+    const R = (f ? 26 : 17) * Math.min(1, k * 5), n = 9, p = (i, r) => { const a = i / n * 6.283 + .2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; };
+    g.globalAlpha = k < .7 ? 1 : (1 - k) / .3; const cai = k > .7 ? (k - .7) * 16 : 0; g.translate(0, cai);
+    for (let i = 0; i < n; i++) { const [a, b] = p(i, R * (1 + azar(i) * .25)); risco(g, x, y, a, b, "#ffffff", 1.4); }
+    [.3, .55, .8, 1].forEach(q => { g.strokeStyle = "#e0e8f4"; g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= n; i++) { const [a, b] = p(i, R * q), [m, h] = p(i - .5, R * q * .84); i ? g.quadraticCurveTo(m, h, a, b) : g.moveTo(a, b); } g.stroke(); });
+    bola(g, x, y, 2.2, "#ffffff"); g.translate(0, -cai);
+  } },
+  garras: { cores: ["#ffe04a", "#fff6b0", "#e8a01a"], dur: [18, 26], d(g, x, y, k, f) {
+    const L = f ? 27 : 18, vai = Math.min(1, k * 3.5); g.globalAlpha = k < .55 ? 1 : (1 - k) / .45;
+    [-1, 0, 1].forEach(i => { const m = Math.max(0, Math.min(1, vai * 1.4 - (i + 1) * .18)), ox = i * (f ? 8 : 6), x1 = x + L * .55 + ox, y1 = y - L + Math.abs(i) * 3, x2 = x1 - L * 1.1 * m, y2 = y1 + L * 2 * m, w = f ? 3 : 2.2;
+      forma(g, [[x1, y1], [(x1 + x2) / 2 + w, (y1 + y2) / 2], [x2, y2], [(x1 + x2) / 2 - w, (y1 + y2) / 2]], "#e89a10"); forma(g, [[x1, y1 + 2], [(x1 + x2) / 2 + w * .45, (y1 + y2) / 2], [x2, y2 - 2], [(x1 + x2) / 2 - w * .45, (y1 + y2) / 2]], "#fff6a0"); });
+  } },
+  quadrinho: { cores: ["#ffe04a", "#ff4a3a", "#ffffff"], dur: [28, 40], d(g, x, y, k, f, s = 0) {
+    const t = k < .2 ? k / .2 * 1.15 : k < .3 ? 1.15 - (k - .2) * 1.5 : 1; g.globalAlpha = k < .75 ? 1 : (1 - k) / .25;
+    const R = (f ? 25 : 19) * t, estrela = (r, cor) => forma(g, Array.from({ length: 22 }, (_, i) => { const a = i / 22 * 6.283, q = i % 2 ? .66 : .92 + azar(i) * .16; return [x + Math.cos(a) * r * q * 1.2, y + Math.sin(a) * r * q * .9]; }), cor);
+    estrela(R + 2.5, "#17131a"); estrela(R, "#e8322a"); estrela(R * .8, "#ffe04a");
+    if (k > .08) { const p = ["POW!", "BAM!"][s % 2], z = f ? 2 : 1; [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]].forEach(([a, b]) => escreveGolpe(g, p, x + a, y + b, "#17131a", z)); escreveGolpe(g, p, x, y, "#ffffff", z); }
+  } },
+  caos: { cores: ["#ff2a4a", "#ff8aa0", "#8a0a20"], dur: [26, 38], d(g, x, y, k, f) {
+    const R = f ? 22 : 14; g.globalAlpha = (1 - k) * .75;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + k * 3.4, r = R * (.25 + k * .85) * (.7 + azar(i) * .5); bola(g, x + Math.cos(a) * r, y + Math.sin(a) * r * .8 - k * 8, (f ? 6.5 : 4.5) * (1 - k * .6), ["#5a0616", "#a01028", "#d81f3a"][i % 3]); }
+    g.globalAlpha = 1 - k * k; for (let i = 0; i < 5; i++) { const a = i * 1.256 - k * 4; let px = x, py = y; for (let j = 1; j <= 4; j++) { const r = R * j / 4 * Math.min(1, k * 4), b = a + j * .45, nx = x + Math.cos(b) * r + (azar(i * 9 + j + Math.floor(k * 12)) - .5) * 4, ny = y + Math.sin(b) * r; risco(g, px, py, nx, ny, j % 2 ? "#ff5a78" : "#ffd0da", 1); px = nx; py = ny; } }
+    bola(g, x, y, 3.5 * (1 - k), "#ffe0e6");
+  } },
+  mistico: { cores: ["#ffb03a", "#ffe08a", "#ff7a1e"], dur: [28, 42], d(g, x, y, k, f) {
+    const R = (f ? 23 : 15) * (k < .25 ? k / .25 : k > .8 ? (1 - k) / .2 : 1), gira = k * 5;
+    anel(g, x, y, R, "#ff8a1e", 2); anel(g, x, y, R * .78, "#ffd07a", 1); anel(g, x, y, R * .32, "#ffd07a", 1);
+    [0, .785].forEach(o => { g.strokeStyle = "#ffb03a"; g.lineWidth = 1; g.beginPath(); for (let i = 0; i <= 4; i++) { const a = i * 1.571 + o + gira * .5, p = [x + Math.cos(a) * R * .78, y + Math.sin(a) * R * .78]; i ? g.lineTo(...p) : g.moveTo(...p); } g.stroke(); });
+    for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283 + gira, e = 1 + azar(i + Math.floor(k * 14)) * 6, c = ["#fff0b0", "#ffb03a", "#ff6a1e"][i % 3]; risco(g, x + Math.cos(a) * R, y + Math.sin(a) * R, x + Math.cos(a - .18) * (R + e), y + Math.sin(a - .18) * (R + e), c, 1); }
+  } },
+  gelo: { cores: ["#ffffff", "#a8e8ff", "#4ab0f0"], dur: [26, 38], d(g, x, y, k, f) {
+    const R = f ? 25 : 16, quebra = Math.max(0, (k - .5) / .5), cresce = Math.min(1, k * 5); g.globalAlpha = 1 - quebra * quebra;
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * 6.283 + .3, L = R * (.7 + azar(i) * .5) * cresce, w = (f ? 4 : 3) * cresce, v = quebra * 12, cx = x + Math.cos(a) * v, cy = y + Math.sin(a) * v + quebra * quebra * 8, c = Math.cos(a + quebra), s = Math.sin(a + quebra), p = (u, t) => [cx + c * u - s * t, cy + s * u + c * t];
+      forma(g, [p(1, 0), p(L * .6, w), p(L, 0), p(L * .6, -w)], "#3a9ae0"); forma(g, [p(1, 0), p(L * .6, 0), p(L, 0), p(L * .6, -w)], "#b8f0ff"); const [a1, b1] = p(L * .2, 0), [a2, b2] = p(L * .85, 0); risco(g, a1, b1, a2, b2, "#ffffff", .8);
+    }
+    if (quebra) for (let i = 0; i < 12; i++) { const a = azar(i + 40) * 6.283, v = R * (.4 + quebra * (1 + azar(i))); g.fillStyle = i % 2 ? "#ffffff" : "#8ad8ff"; g.fillRect(Math.round(x + Math.cos(a) * v), Math.round(y + Math.sin(a) * v + quebra * quebra * 14), 2, 2); }
+  } },
+  folhas: { cores: ["#8a5a2e", "#6ab04a", "#c89a5a"], dur: [30, 44], d(g, x, y, k, f) {
+    const R = f ? 30 : 19; g.globalAlpha = k < .65 ? 1 : (1 - k) / .35;
+    for (let i = 0; i < (f ? 18 : 12); i++) {
+      const a = azar(i) * 6.283 + k * 2.2, r = R * (1 - Math.pow(1 - k, 2.4)) * (.35 + azar(i + 20) * .8), cx = x + Math.cos(a) * r, cy = y + Math.sin(a) * r * .8 + k * k * 12, gi = a * 2 + k * 9, c = Math.cos(gi), s = Math.sin(gi), L = i % 3 ? 4.4 : 3.4, w = i % 3 ? 2 : .9, p = (u, t) => [cx + c * u - s * t, cy + s * u + c * t];
+      if (i % 3) { forma(g, [p(-L, 0), p(0, w), p(L, 0), p(0, -w)], ["#4a9a3a", "#7ac84a", "#2f7a34"][i % 3]); const [m, n] = p(-L, 0), [o, q] = p(L * .7, 0); risco(g, m, n, o, q, "#d0f09a", .7); }
+      else forma(g, [p(-L, -w), p(L, -w), p(L - 1, w), p(-L, w)], i % 2 ? "#8a5a2e" : "#c08a4a");   // lasca de madeira
+    }
+  } },
+};
+// mostra o efeito girando sem parar num quadrinho (janela da Loja)
+function animaGolpe(cv, v, vivo) {
+  const G = GOLPES_LOJA[v], g = cv.getContext("2d"); cv.width = cv.height = 72; let q = -8, s = 0;
+  const t = setInterval(() => {
+    if (!vivo()) return clearInterval(t);
+    g.clearRect(0, 0, 72, 72); if (++q > G.dur[1]) { q = -14; s++; }
+    if (q >= 0) { g.save(); G.d(g, 36, 36, q / G.dur[1], true, s); g.restore(); }
+  }, 33);
+}
+
+// ---------- ANIMAÇÕES DE VITÓRIA ----------
+// Desenhadas numa tela em pixel por cima de tudo. d(g, W, H, t, B): t = tempo de 0 a 1 · B = { eu, rival, time } (bonecos da luta)
+const boneco2 = (g, P, pose, cx, pe, alt, vira) => {   // desenha o boneco com os pés em "pe" e "alt" de altura
+  const im = sprite(P, pose, 0), S = P.S || 1, e = alt / (im.height / S - (im.mt || 0)), w = im.width / S * e, h = im.height / S * e;
+  g.save(); g.imageSmoothingEnabled = false; g.translate(cx, 0); if (vira) g.scale(-1, 1); g.drawImage(im, -w / 2, pe - h, w, h); g.restore(); return { im, e: e / S, x: cx - w / 2, y: pe - h, w, h };
+};
+const letreiro = (g, txt, x, y, tam, cor, borda = "#12060a", esp = 5) => { g.font = `900 ${Math.round(tam)}px "Russo One", Impact, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = esp; g.strokeStyle = borda; g.strokeText(txt, x, y); g.fillStyle = cor; g.fillText(txt, x, y); };
+const FESTAS_LOJA = {
+  estalo: { dur: 4200, fundo: .86, d(g, W, H, t, B) {
+    const alt = Math.min(H * .5, W * .8), pe = H * .76, cx = W / 2;
+    bola(g, cx, pe + 4, alt * .5, "rgba(160,80,255,.12)");
+    const F = B.poeira ||= (() => {                                                            // recorta o boneco em quadradinhos
+      const c = document.createElement("canvas"); c.width = W; c.height = H; const q = c.getContext("2d", { willReadFrequently: true }); boneco2(q, B.rival, "dano", cx, pe, alt, true);
+      const p = q.getImageData(0, 0, W, H).data, L = []; for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4; if (p[i + 3] > 60) L.push([x, y, `rgb(${p[i]},${p[i + 1]},${p[i + 2]})`, azar(x * 3.1 + y * 7.7)]); } return L; })();
+    for (const [x, y, c, r] of F) {
+      const ini = .2 + (1 - (x - cx + alt * .4) / (alt * .8)) * .34 + r * .12, k = (t - ini) / .26;
+      if (k <= 0) { g.fillStyle = c; g.fillRect(x, y, 2, 2); } else if (k < 1) { g.globalAlpha = 1 - k; g.fillStyle = k > .25 ? ["#8a7a6a", "#b0a08c", "#5a4c44"][Math.floor(r * 3)] : c; g.fillRect(x + k * (18 + r * 44), y - k * (10 + r * 40) + Math.sin(k * 6 + r * 9) * 3, 2, 2); }
+    }
+    g.globalAlpha = 1; if (t > .1 && t < .22) { g.fillStyle = `rgba(255,255,255,${(.22 - t) / .12 * .8})`; g.fillRect(0, 0, W, H); }   // clarão do estalo
+    if (t > .74) letreiro(g, "VITÓRIA", cx, H * .5, Math.min(34, W * .16), "#c99aff");
+  } },
+  raios: { dur: 3800, fundo: .82, d(g, W, H, t, B) {
+    const alt = Math.min(H * .5, W * .8), pe = H * .78, cx = W / 2;
+    for (let i = 0; i < 9; i++) {
+      const ini = .05 + i * .095, k = (t - ini) / .13; if (k < 0 || k > 1) continue;
+      let x = W * (.08 + azar(i) * .84), y = 0; g.globalAlpha = 1 - k * k;
+      g.fillStyle = `rgba(130,200,255,${(1 - k) * .1})`; g.fillRect(0, 0, W, H);
+      while (y < pe) { const nx = x + (azar(i * 31 + y) - .5) * 22, ny = Math.min(pe, y + 10 + azar(y + i) * 10); risco(g, x, y, nx, ny, "#3a8aff", 5); risco(g, x, y, nx, ny, "#ffffff", 2); if (azar(y * 3 + i) > .72) risco(g, nx, ny, nx + (azar(y) - .5) * 34, ny + 16, "#8ad0ff", 1.5); x = nx; y = ny; }
+      bola(g, x, pe, 9 * (1 - k), "#dff4ff"); anel(g, x, pe, 6 + k * 20, "#8ad0ff", 1.5);
+    }
+    g.globalAlpha = 1; boneco2(g, B.eu, "vitoria", cx, pe, alt);
+    if (t > .3) letreiro(g, "VITÓRIA", cx, H * .88, Math.min(34, W * .16) * Math.min(1, (t - .3) * 8), "#bfeaff", "#0a1a40");
+  } },
+  gibi: { dur: 4400, fundo: .84, d(g, W, H, t, B) {
+    const k = Math.min(1, t * 7), w = Math.min(W * .84, H * .56), h = w * 1.42, sal = 1 + Math.sin(k * Math.PI) * .08;
+    g.save(); g.translate(W / 2, H / 2); g.rotate((1 - k) * 2.6 - .05); g.scale(Math.max(.05, k) * sal, Math.max(.05, k) * sal); g.translate(-w / 2, -h / 2);
+    g.fillStyle = "#f6f0e0"; g.fillRect(-4, -4, w + 8, h + 8); g.fillStyle = "#d8222c"; g.fillRect(0, 0, w, h);
+    g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip();
+    for (let i = 0; i < 18; i++) if (i % 2) { const a = i / 18 * 6.283, b = (i + 1) / 18 * 6.283, R = h; forma(g, [[w / 2, h * .62], [w / 2 + Math.cos(a) * R, h * .62 + Math.sin(a) * R], [w / 2 + Math.cos(b) * R, h * .62 + Math.sin(b) * R]], "#ffb52e"); }
+    g.fillStyle = "rgba(120,10,20,.35)"; for (let y = h * .62; y < h; y += 5) for (let x = (y / 5 | 0) % 2 * 2.5; x < w; x += 5) g.fillRect(x, y, 2, 2);    // pontinhos de impressão
+    boneco2(g, B.eu, "vitoria", w / 2, h * .95, h * .64); g.restore();
+    g.fillStyle = "#ffe04a"; g.fillRect(0, 0, w, h * .17); g.fillStyle = "#17131a"; g.fillRect(0, h * .17, w, 2); letreiro(g, "CARDSBATTLE", w / 2, h * .09, w * .135, "#d8222c", "#17131a", 3);
+    g.fillStyle = "#ffffff"; g.fillRect(5, h * .2, w * .2, h * .12); g.strokeStyle = "#17131a"; g.lineWidth = 1.5; g.strokeRect(5, h * .2, w * .2, h * .12); letreiro(g, "Nº 1", 5 + w * .1, h * .26, w * .075, "#17131a", "#ffffff", 1);
+    g.strokeStyle = "#17131a"; g.lineWidth = 2; g.strokeRect(0, 0, w, h); g.restore();
+    if (t > .24) { const q = Math.min(1, (t - .24) * 10); g.save(); g.translate(W / 2, H / 2 + h * .36); g.rotate(-.08); g.scale(2.4 - q * 1.4, 2.4 - q * 1.4); g.globalAlpha = q; letreiro(g, "VITÓRIA!", 0, 0, w * .2, "#ffffff", "#17131a", 7); g.restore(); }
+  } },
+  portais: { dur: 4600, fundo: .86, d(g, W, H, t, B) {
+    const alt = Math.min(H * .42, W * .7), pe = H * .8, cx = W / 2;
+    [[.5, .34, 1.25, 0], [.2, .4, .9, .1], [.8, .4, .9, .16], [.1, .66, .72, .24], [.9, .66, .72, .3]].forEach(([px, py, e, ini], i) => {
+      const k = Math.min(1, Math.max(0, (t - ini) / .14)), x = W * px, y = H * py, R = Math.min(W * .24, H * .17) * e * k; if (!k) return;
+      const gr = g.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, "#ffe9b0"); gr.addColorStop(.55, "#c8601a"); gr.addColorStop(1, "#4a1c0a"); bola(g, x, y, R, gr);
+      const P = B.time[i % B.time.length]; if (i && P && k > .6) { g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip(); boneco2(g, P, "baixo", x, y + R * 1.02, R * 1.75, px > .5); g.restore(); }
+      for (let j = 0; j < 46; j++) { const a = j / 46 * 6.283 + t * 14, s = 2 + azar(j + Math.floor(t * 60)) * R * .34; risco(g, x + Math.cos(a) * R, y + Math.sin(a) * R, x + Math.cos(a - .16) * (R + s), y + Math.sin(a - .16) * (R + s), ["#fff0b0", "#ffb03a", "#ff7a1e"][j % 3], 1.3); }
+    });
+    if (t > .12) boneco2(g, B.eu, "vitoria", cx, pe, alt); if (t > .45) letreiro(g, "VITÓRIA", cx, H * .89, Math.min(34, W * .16) * Math.min(1, (t - .45) * 8), "#ffcf6a", "#3a1404");
+  } },
+  groot: { dur: 6000, fundo: 0, d(g, W, H, t) {
+    const P = BONECOS["baby-groot"], b = t * 24, passo = Math.floor(b) % 4, alt = Math.min(H * .42, W * .62), sobe = Math.min(1, t * 9, (1 - t) * 9), x = W - alt * .5 + Math.sin(b * Math.PI / 2) * alt * .09, pe = H + (1 - sobe) * alt - 2;
+    bola(g, W - alt * .5, H + alt * .3, alt * .85 * sobe, "rgba(12,30,16,.8)");
+    boneco2(g, P, ["baixo", "vitoria", "baixo", "dano"][passo], x, pe - Math.abs(Math.sin(b * Math.PI)) * alt * .08, alt, passo > 1);
+    for (let i = 0; i < 6; i++) { const k = (t * 5 + i / 6) % 1, nx = W - alt * (.95 - azar(i) * .85) + Math.sin(k * 6 + i) * 5, ny = H - alt * .65 - k * alt * .9, c = ["#ffd24a", "#7ae08a", "#ff8ac0"][i % 3]; g.globalAlpha = (1 - k) * sobe; bola(g, nx, ny, 2.6, c); g.fillStyle = c; g.fillRect(nx + 1.6, ny - 9, 1.4, 9); g.fillRect(nx + 1.6, ny - 9, 5, 2); }   // notas musicais
+    g.globalAlpha = 1;
+  } },
+  teia: { dur: 4200, fundo: .6, d(g, W, H, t) {
+    const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) * .56, n = 14, k = Math.min(1, t / .16), k2 = Math.min(1, Math.max(0, (t - .12) / .3)), p = (i, r) => { const a = i / n * 6.283 + .1; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+    for (let i = 0; i < n; i++) { const [a, b] = p(i, R), [c, e] = p(i, R * (1 - k)); risco(g, a, b, c, e, "#ffffff", 2); }                                                    // fios chegando das bordas
+    const voltas = 11; for (let j = 0; j < voltas * k2; j++) { const r = R * Math.pow((voltas - j) / voltas, 1.5); g.strokeStyle = j % 2 ? "#dfe8f4" : "#ffffff"; g.lineWidth = 1.4; g.beginPath(); for (let i = 0; i <= n; i++) { const [a, b] = p(i, r), [c, e] = p(i - .5, r * .86); i ? g.quadraticCurveTo(c, e, a, b) : g.moveTo(a, b); } g.stroke(); }
+    if (t > .4) { const q = Math.min(1, (t - .4) * 12), s = Math.min(46, W * .18) * (1.8 - q * .8); g.globalAlpha = q; letreiro(g, "VITÓRIA", cx, cy, s, "#ff3a44", "#ffffff", 8); letreiro(g, "VITÓRIA", cx, cy, s, "#e0222e", "#14060a", 4); g.globalAlpha = 1; }
+  } },
+};
+let festaTela = null;
+function festaLoja(v) {
+  const F = FESTAS_LOJA[v]; if (!F) return false;
+  if (festaTela) festaTela.remove();
+  const cv = festaTela = document.createElement("canvas"), px = Math.max(2, Math.round(innerHeight / 300)), W = cv.width = Math.ceil(innerWidth / px), H = cv.height = Math.ceil(innerHeight / px), g = cv.getContext("2d");
+  cv.className = "festa-tela"; $("#batalha").append(cv);
+  const meus = (typeof meuTime !== "undefined" ? meuTime : []).map(id => bonecoDaLuta(id, "A")).filter(Boolean);
+  const B = { eu: PX.A.P || meus[0] || BONECOS["homem-aranha"], rival: PX.B.P || BONECOS.ultron, time: meus.length ? meus : ["thor", "homem-de-ferro", "capitao-america", "doutor-estranho", "capita-marvel"].map(id => BONECOS[id]) };
+  const ini = performance.now();
+  (function quadro(agora) {
+    const t = Math.max(0, (agora - ini) / F.dur); if (t >= 1 || !cv.isConnected) { cv.remove(); return; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.globalAlpha = 1;
+    cv.style.opacity = Math.min(1, t * 14, (1 - t) * 8); if (F.fundo) { g.fillStyle = `rgba(6,8,20,${F.fundo})`; g.fillRect(0, 0, W, H); }
+    F.d(g, W, H, t, B); requestAnimationFrame(quadro);
+  })(ini);
+  return true;
+}
+// um quadro parado da animação (foto do item)
+function fotoFesta(cv, v) {
+  const F = FESTAS_LOJA[v], g = cv.getContext("2d"), W = cv.width = v === "groot" ? 74 : 150, H = cv.height = v === "groot" ? 100 : 150; g.fillStyle = "#0a1020"; g.fillRect(0, 0, W, H);
+  F.d(g, W, H, { estalo: .46, raios: .42, gibi: .6, portais: .7, groot: .4, teia: .7 }[v], { eu: BONECOS["homem-de-ferro"], rival: BONECOS.ultron, time: ["thor", "homem-aranha", "capitao-america", "doutor-estranho", "capita-marvel"].map(id => BONECOS[id]) });
+}
+
+/* =========================================================
+   LOJA (12/12): 3 itens sorteados por dia (LOJA_ITENS), iguais para todo mundo, pagos com RYUS ou PONTOS DO CANAL (StreamElements).
+   LOJA_TIPOS: nome · preço em Ryus · preço em pontos (PREÇOS PROVISÓRIOS, o Julio vai definir).
+   LOJA_LISTA: todos os itens. Para tirar um da Loja, apague a linha dele.
    QUANDO A 2.0 FOR PARA VALER: o saldo de pontos e a compra têm que passar pelo Supabase (mesmo esquema do supabase/10-loja.ts).
    ========================================================= */
 const LOJA_TIPOS = {
-  skin:     { nome: "Skin",                tem: 10, ryus: 60, pontos: 6000 },   // o destaque é sempre uma skin
-  moldura:  { nome: "Moldura",             tem: 7,  ryus: 30, pontos: 3000 },
-  titulo:   { nome: "Título",              tem: 7,  ryus: 15, pontos: 1500 },
-  golpe:    { nome: "Efeito de golpe",     tem: 7,  ryus: 35, pontos: 3500 },
-  fundo:    { nome: "Fundo do perfil",     tem: 7,  ryus: 20, pontos: 2000 },
-  vitoria:  { nome: "Animação de vitória", tem: 7,  ryus: 40, pontos: 4000 },
-  cor:      { nome: "Cor do nome",         tem: 7,  ryus: 20, pontos: 2000 },
+  skin:     { nome: "Skin",                ryus: 60, pontos: 6000 },   // o destaque é sempre uma skin
+  titulo:   { nome: "Título",              ryus: 15, pontos: 1500 },
+  golpe:    { nome: "Efeito de golpe",     ryus: 35, pontos: 3500 },
+  fundo:    { nome: "Fundo do perfil",     ryus: 20, pontos: 2000 },
+  vitoria:  { nome: "Animação de vitória", ryus: 40, pontos: 4000 },
+  cor:      { nome: "Cor do nome",         ryus: 20, pontos: 2000 },
 };
+const LOJA_LISTA = [
+  ...["ciclope/classico", "ciclope/fugitivo", "jean-grey/fenix-negra", "jean-grey/anos-90", "thor/rei", "thor/viking", "feiticeira-escarlate/classica", "feiticeira-escarlate/branca", "loki/presidente",
+    "doutor-estranho/sombrio", "homem-aranha/ferro", "homem-aranha/caseiro", "miles-morales/esportivo", "homem-de-ferro/mark1", "pantera-negra/dourado", "viuva-negra/branca", "capita-marvel/classica",
+    "wolverine/arma-x", "deadpool/unicornio", "visao/branco", "sentinela/vacuo"].map(v => ({ tipo: "skin", v })),
+  { tipo: "titulo", v: "lj-vizinhanca", nome: "Amigão da Vizinhança" }, { tipo: "titulo", v: "lj-digno", nome: "Eu Sou Digno" }, { tipo: "titulo", v: "lj-inevitavel", nome: "Eu Sou Inevitável" },
+  { tipo: "titulo", v: "lj-trapaca", nome: "Deus da Trapaça" }, { tipo: "titulo", v: "lj-tagarela", nome: "Tagarela" }, { tipo: "titulo", v: "lj-mago", nome: "Mago Supremo" }, { tipo: "titulo", v: "lj-groot", nome: "Eu Sou Groot" },
+  { tipo: "golpe", v: "teia", nome: "Golpe Teia" }, { tipo: "golpe", v: "garras", nome: "Golpe Garras" }, { tipo: "golpe", v: "quadrinho", nome: "Golpe Explosão de Quadrinho" }, { tipo: "golpe", v: "caos", nome: "Golpe Magia do Caos" },
+  { tipo: "golpe", v: "mistico", nome: "Golpe Faíscas Místicas" }, { tipo: "golpe", v: "gelo", nome: "Golpe Gelo" }, { tipo: "golpe", v: "folhas", nome: "Golpe Folhas do Groot" },
+  { tipo: "fundo", v: "asgard", nome: "Fundo Asgard" }, { tipo: "fundo", v: "wakanda", nome: "Fundo Wakanda" }, { tipo: "fundo", v: "torre", nome: "Fundo Torre dos Vingadores" }, { tipo: "fundo", v: "escola", nome: "Fundo Escola do Xavier" },
+  { tipo: "fundo", v: "santuario", nome: "Fundo Santuário do Estranho" }, { tipo: "fundo", v: "tita", nome: "Fundo Titã Destruído" },
+  { tipo: "vitoria", v: "estalo", nome: "Vitória Estalo" }, { tipo: "vitoria", v: "raios", nome: "Vitória Chuva de Raios" }, { tipo: "vitoria", v: "gibi", nome: "Vitória Capa de Gibi" }, { tipo: "vitoria", v: "portais", nome: "Vitória Portais" },
+  { tipo: "vitoria", v: "groot", nome: "Vitória Dança do Groot" }, { tipo: "vitoria", v: "teia", nome: "Vitória Teia na Tela" },
+  { tipo: "cor", v: "caos", nome: "Nome Vermelho Caos" }, { tipo: "cor", v: "trapaca", nome: "Nome Verde Trapaça" }, { tipo: "cor", v: "trovao", nome: "Nome Azul Trovão" }, { tipo: "cor", v: "vibranium", nome: "Nome Roxo Vibranium" }, { tipo: "cor", v: "fenix", nome: "Nome Fogo da Fênix" },
+].map(x => ({ ...x, id: x.tipo + ":" + x.v, ryus: LOJA_TIPOS[x.tipo].ryus, pontos: LOJA_TIPOS[x.tipo].pontos }));
+LOJA_LISTA.filter(x => x.tipo === "titulo").forEach(x => PORCONQ[x.v] = { id: x.v, nome: x.nome, ordem: -1 });
+const nomeItem = x => nomePremio(x).replace(/^(Fundo|Nome|Golpe|Vitória) /, "");
+const donoSkin = x => x.tipo === "skin" ? PORID[x.v.split("/")[0]].nome : "";
 const LOJA_CHAVE = "cb2-loja", LOJA_PONTOS_TESTE = 10000;   // pontos de mentira, só para testar a compra
 const lerLoja = () => { try { return Object.assign({ comprados: [], pontos: LOJA_PONTOS_TESTE }, JSON.parse(localStorage.getItem(LOJA_CHAVE)) || {}); } catch (e) { return { comprados: [], pontos: LOJA_PONTOS_TESTE }; } };
 const salvarLoja = L => { try { localStorage.setItem(LOJA_CHAVE, JSON.stringify(L)); } catch (e) {} };
 const LOJA_ITENS = 3;   // quantos itens aparecem: 1 skin de destaque + o resto de outros tipos
 const LOJA_DIAS = 1;    // de quantos em quantos dias os itens trocam (contando do começo da temporada)
-let lojaFrente = 0;     // só para teste: quantas trocas à frente olhar
+let lojaFrente = 0, lojaTudo = false;     // só para teste: quantas trocas à frente olhar · mostrar a lista inteira
 const lojaHoje = () => Math.floor((Date.parse(hojeBR()) - Date.parse(PASSE_DATAS.comeca)) / 864e5);   // dias desde o começo da temporada
 // sorteio: embaralha todos os itens e vai entregando 1 skin + os outros itens a cada troca.
 // Nada repete até a lista acabar (skins e outros itens têm listas separadas); aí embaralha de novo. A semente é a data, então todo mundo vê a mesma loja.
 function itensDaLoja() {
-  const troca = Math.floor(lojaHoje() / LOJA_DIAS) + lojaFrente, tipos = Object.keys(LOJA_TIPOS);
-  const todos = tipos.flatMap(tipo => Array.from({ length: LOJA_TIPOS[tipo].tem }, (_, k) => ({ id: tipo + (k + 1), tipo, ...LOJA_TIPOS[tipo], titulo: `${LOJA_TIPOS[tipo].nome} ${k + 1}` })));
-  todos.forEach((x, k) => x.foto = fotoCarta(CARTAS[k * 7 % CARTAS.length]));
-  const skins = todos.filter(x => x.tipo === "skin"), outros = todos.filter(x => x.tipo !== "skin");
+  const troca = Math.floor(lojaHoje() / LOJA_DIAS) + lojaFrente;
   const pega = (lista, qtd, sal) => {
     const volta = Math.floor(lista.length / qtd), n = Math.floor(troca / volta), v = troca - n * volta, r = gerador((n + 1000) * 7919 + sal);
-    return lista.map(x => ({ x, k: r() })).sort((a, b) => a.k - b.k).slice(v * qtd, v * qtd + qtd).map(o => o.x);
+    const M = lista.map(x => ({ x, k: r() })).sort((a, b) => a.k - b.k).map(o => o.x);
+    // no mesmo dia não saem dois itens do mesmo tipo: troca o repetido com o de outro dia que resolva para os dois
+    const igual = (i, x) => { const g = Math.floor(i / qtd) * qtd; for (let j = g; j < g + qtd; j++) if (j !== i && M[j] && M[j].tipo === x.tipo) return true; return false; };
+    if (qtd > 1) M.forEach((_, i) => { if (igual(i, M[i])) { const j = M.findIndex((y, n2) => Math.floor(n2 / qtd) !== Math.floor(i / qtd) && !igual(i, y) && !igual(n2, M[i])); if (j >= 0) [M[i], M[j]] = [M[j], M[i]]; } });
+    return M.slice(v * qtd, v * qtd + qtd);
   };
-  return [...pega(skins, 1, 1), ...pega(outros, LOJA_ITENS - 1, 2)];
+  return [...pega(LOJA_LISTA.filter(x => x.tipo === "skin"), 1, 1), ...pega(LOJA_LISTA.filter(x => x.tipo !== "skin"), LOJA_ITENS - 1, 2)];
 }
 // quanto falta para a próxima troca: "2 dias e 5h 10min"
 function faltaLoja() {
@@ -3200,38 +3477,55 @@ function faltaLoja() {
   return (d ? `${d} dia${d > 1 ? "s" : ""} e ` : "") + faltaMeiaNoite();
 }
 const pts = n => `${milhar(n)} pontos`;
+// figura do item
+const arteLoja = x => x.tipo === "vitoria" ? `<canvas data-lj-festa="${x.v}"></canvas>` : x.tipo === "titulo" ? `<div class="cbl-titulo">${iconePx("medalha")}<b>${x.nome}</b></div>` : artePremio(x);
+function pintarArtes(el) {
+  el.querySelectorAll("[data-ps-skin]").forEach(cv => { const [c, k] = cv.dataset.psSkin.split("/"); miniBoneco(cv, bonecoSkin(c, k)); });
+  el.querySelectorAll("[data-ps-golpe]").forEach(cv => desenhaGolpe(cv, cv.dataset.psGolpe));
+  el.querySelectorAll("[data-lj-festa]").forEach(cv => fotoFesta(cv, cv.dataset.ljFesta));
+}
 function desenharLoja() {
   const L = lerLoja(), E = lerRecompLocal(), caixa = $("#lojaCaixa"), itens = itensDaLoja();
+  const cartao = (x, destaque) => { const tem = L.comprados.includes(x.id);
+    return `<button type="button" class="cbl-item ${destaque ? "destaque" : ""} ${tem ? "comprado" : ""}" data-lj="${x.id}"><div class="cbl-foto"><div class="cbl-arte t-${x.tipo}">${arteLoja(x)}</div><em>${destaque ? "Destaque · " : ""}${LOJA_TIPOS[x.tipo].nome}</em></div>
+        <div class="cbl-txt"><b>${nomeItem(x)}</b>${donoSkin(x) ? `<small>${donoSkin(x)}</small>` : ""}<div class="cbl-preco">${tem ? `<span class="tem">${emUsoPremio(x) ? "Em uso" : "Comprado"}</span>` : `<span>${iconePx("ryu")}${x.ryus}</span><i>ou</i><span>${iconePx("estrela")}${pts(x.pontos)}</span>`}</div></div></button>`; };
   caixa.innerHTML = `<div class="cbl-topo"><div><h3>Loja</h3><p>${lojaFrente ? `Vendo a loja de daqui a ${lojaFrente} troca${lojaFrente > 1 ? "s" : ""} (teste)` : `Itens novos em <b>${faltaLoja()}</b>`}</p></div>
       <div class="cbl-saldos"><div>${iconePx("ryu")}<span><b>${milhar(E.fichas)}</b><small>Ryus</small></span></div><div>${iconePx("estrela")}<span><b>${milhar(L.pontos)}</b><small>pontos do canal</small></span></div></div></div>
-    <div class="cbl-grade">${itens.map((x, i) => { const tem = L.comprados.includes(x.id);
-      return `<button type="button" class="cbl-item ${i ? "" : "destaque"} ${tem ? "comprado" : ""}" data-lj="${x.id}"><div class="cbl-foto" style="background-image:url('${x.foto}')"><em>${i ? LOJA_TIPOS[x.tipo].nome : "Destaque"}</em></div>
-        <div class="cbl-txt"><b>${x.titulo}</b><div class="cbl-preco">${tem ? `<span class="tem">Comprado</span>` : `<span>${iconePx("ryu")}${x.ryus}</span><i>ou</i><span>${iconePx("estrela")}${pts(x.pontos)}</span>`}</div></div></button>`; }).join("")}</div>
-    <div class="ps-teste" style="margin-top:14px"><b>Só para teste:</b><button type="button" data-lt="ryus">+100 Ryus</button><button type="button" data-lt="troca">Ver a próxima troca</button><button type="button" data-lt="zerar">Zerar a loja</button><span>Itens, preços e pontos são de mentira.</span></div>`;
-  caixa.querySelectorAll("[data-lj]").forEach(b => b.onclick = () => abrirItemLoja(itens.find(x => x.id === b.dataset.lj)));
-  caixa.querySelectorAll("[data-lt]").forEach(b => b.onclick = () => {
-    if (b.dataset.lt === "ryus") { const R = lerRecompLocal(); R.fichas += 100; salvarRecompLocal(R); atualizarBarra(); }
-    else if (b.dataset.lt === "troca") lojaFrente++;
-    else { lojaFrente = 0; try { localStorage.removeItem(LOJA_CHAVE); } catch (e) {} }
+    <div class="cbl-grade">${itens.map((x, i) => cartao(x, !i)).join("")}</div>
+    <div class="ps-teste" style="margin-top:14px"><b>Só para teste:</b><button type="button" data-lt="tudo">${lojaTudo ? "Esconder a lista" : `Ver todos os ${LOJA_LISTA.length} itens`}</button><button type="button" data-lt="ryus">+100 Ryus</button><button type="button" data-lt="pontos">+10.000 pontos</button><button type="button" data-lt="troca">Ver a próxima troca</button><button type="button" data-lt="zerar">Zerar a loja</button><span>Preços e pontos são de mentira.</span></div>
+    ${lojaTudo ? Object.keys(LOJA_TIPOS).map(t => `<h4 class="cbl-grupo">${LOJA_TIPOS[t].nome}</h4><div class="cbl-tudo">${LOJA_LISTA.filter(x => x.tipo === t).map(x => cartao(x)).join("")}</div>`).join("") : ""}`;
+  pintarArtes(caixa);
+  caixa.querySelectorAll("[data-lj]").forEach(b => b.onclick = () => abrirItemLoja(LOJA_LISTA.find(x => x.id === b.dataset.lj)));
+  caixa.querySelectorAll("[data-lt]").forEach(b => b.onclick = async () => {
+    const q = b.dataset.lt;
+    if (q === "ryus") { const R = lerRecompLocal(); R.fichas += 100; salvarRecompLocal(R); atualizarBarra(); }
+    else if (q === "pontos") { const Y = lerLoja(); Y.pontos += 10000; salvarLoja(Y); }
+    else if (q === "tudo") lojaTudo = !lojaTudo;
+    else if (q === "troca") lojaFrente++;
+    else { lojaFrente = 0; for (const x of LOJA_LISTA) if (lerLoja().comprados.includes(x.id) && emUsoPremio(x)) await usarPremio(x, false); try { localStorage.removeItem(LOJA_CHAVE); } catch (e) {} }
     desenharLoja();
   });
 }
-// janela do item: escolher como pagar
+// janela do item: ver de perto, escolher como pagar e usar
 function abrirItemLoja(x) {
-  const J = abrirJanela({ titulo: "Comprar", icone: "loja", largura: 480, html: "" });
+  const J = abrirJanela({ titulo: "Loja", icone: "loja", largura: 480, html: "" });
   const mostra = () => {
-    const L = lerLoja(), E = lerRecompLocal(), tem = L.comprados.includes(x.id), fr = x.ryus - E.fichas, fp = x.pontos - L.pontos;
-    J.corpo.innerHTML = `<div class="cbl-janela"><div class="cbl-foto" style="background-image:url('${x.foto}')"></div><h4>${x.titulo}</h4>
-      ${tem ? `<p>Comprado! Este item já é seu.</p><button type="button" class="cb-btn" id="ljFechar">Fechar</button>`
-        : `<p>Como você quer pagar?</p><div class="cbl-pagar"><div><button type="button" class="cb-btn" data-pg="ryus" ${fr > 0 ? "disabled" : ""}>${ryus(x.ryus)}</button><small class="${fr > 0 ? "falta" : ""}">${fr > 0 ? `Faltam ${ryus(fr)}` : `Você tem ${milhar(E.fichas)}`}</small></div>
+    const L = lerLoja(), E = lerRecompLocal(), tem = L.comprados.includes(x.id), uso = tem && emUsoPremio(x), fr = x.ryus - E.fichas, fp = x.pontos - L.pontos;
+    J.corpo.innerHTML = `<div class="cbl-janela"><div class="cbl-foto"><div class="cbl-arte t-${x.tipo}">${x.tipo === "golpe" ? `<canvas id="ljGolpe"></canvas>` : arteLoja(x)}</div></div><h4>${nomeItem(x)}</h4><p>${LOJA_TIPOS[x.tipo].nome}${donoSkin(x) ? " · " + donoSkin(x) : ""}. ${TIPOS_PASSE[x.tipo][1]}</p>
+      ${x.tipo === "vitoria" ? `<button type="button" class="cb-btn leve" id="ljVer" style="margin-bottom:12px">Ver a animação</button>` : ""}
+      ${tem ? `<button type="button" class="cb-btn ${uso ? "leve" : ""}" id="ljUsar">${uso ? "Parar de usar" : "Usar agora"}</button>`
+        : `<div class="cbl-pagar"><div><button type="button" class="cb-btn" data-pg="ryus" ${fr > 0 ? "disabled" : ""}>${ryus(x.ryus)}</button><small class="${fr > 0 ? "falta" : ""}">${fr > 0 ? `Faltam ${ryus(fr)}` : `Você tem ${milhar(E.fichas)}`}</small></div>
           <div><button type="button" class="cb-btn" data-pg="pontos" ${fp > 0 ? "disabled" : ""}>${pts(x.pontos)}</button><small class="${fp > 0 ? "falta" : ""}">${fp > 0 ? `Faltam ${pts(fp)}` : `Você tem ${milhar(L.pontos)}`}</small></div></div>`}</div>`;
+    pintarArtes(J.corpo);
+    const cg = J.corpo.querySelector("#ljGolpe"); if (cg) animaGolpe(cg, x.v, () => cg.isConnected);
     J.corpo.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => {
       const L2 = lerLoja(), E2 = lerRecompLocal(); if (L2.comprados.includes(x.id)) return;
       if (b.dataset.pg === "ryus") { if (E2.fichas < x.ryus) return; E2.fichas -= x.ryus; salvarRecompLocal(E2); }
       else { if (L2.pontos < x.pontos) return; L2.pontos -= x.pontos; }
       L2.comprados.push(x.id); salvarLoja(L2); SOM.tocar("vitoria"); atualizarBarra(); desenharLoja(); mostra();
     });
-    const f = J.corpo.querySelector("#ljFechar"); if (f) f.onclick = J.fechar;
+    const ver = J.corpo.querySelector("#ljVer"); if (ver) ver.onclick = () => festaLoja(x.v);
+    const u = J.corpo.querySelector("#ljUsar"); if (u) u.onclick = async () => { await usarPremio(x, !uso); desenharLoja(); mostra(); };
   };
   mostra();
 }
@@ -6438,16 +6732,353 @@ const GOJO_PRAIA = { ...GOJO_OCULOS, id: "gojo-praia", parado: "baixo",
     });
     d.ret(15, 46, 19, 1, "#1f86a3", true);                                                // barra
   } };
+/* ===== SKINS DA LOJA (12/12, aprovadas pelo Julio) =====
+   Cada uma só desenha de novo as partes que mudam (o resto vem do boneco normal). O nome delas fica em SKINS_T2, o preço em LOJA_TIPOS. */
+// rosto que sobra de fora num capuz: o capuz cobre tudo menos a frente
+const capuzDe = (d, cor, pele) => {
+  d.elip(24, 16.6, 9.8, 9.9, cor); d.poli([[15, 18], [24, 12], [25, 28], [19, 27]], cor);
+  if (pele) d.poli([[27, 20], [34.2, 19], [34.5, 21], [33.5, 24.5], [29.5, 28.5], [25.5, 27.6]], pele);
+  d.linha(17.5, 12, 24, 8, .5, tom(cor, 45), true);
+};
+const CICLOPE_CLASSICO = { roupa: "#253a86", calca: "#253a86", manga: "#253a86", mao: "#f0c22e", sapato: "#f0c22e", hdx: { pulso: ["#f0c22e", .35], bota: ["#f0c22e", .55] },
+  cabelo(d) {
+    capuzDe(d, "#253a86", this.pele);
+    d.poli([[16.5, 16], [34.5, 15], [35.4, 20.6], [31, 21.8], [16.5, 20]], "#e0b028"); d.linha(18, 16.6, 34, 15.8, .4, "#ffe88a", true);   // visor
+    d.poli([[25.5, 17], [35.4, 16.8], [35.4, 19.4], [25.5, 19.2]], "#e01a1a", true); d.linha(27, 17.6, 34, 17.5, .35, "#ff9a8a", true);
+    d.elip(19.6, 18.2, 1.7, 1.7, "#9a7414", true); d.ret(29, 25, 3, .8, "#b0604a", true);
+  },
+  veste(d) {
+    d.linha(17, 36, 18.4, 44, .4, "#4a66c8", true); d.linha(20, 35.5, 30, 35.5, .3, "#17245a", true);
+    d.ret(13.5, 43, 21, 3, "#f0c22e"); d.ret(13.5, 43, 21, .6, "#ffe88a", true); d.elip(25, 44.5, 2.3, 2.3, "#c01a1a"); d.linha(23.8, 43.3, 26.2, 45.7, .4, "#ffe88a", true); d.linha(26.2, 43.3, 23.8, 45.7, .4, "#ffe88a", true);
+  } };
+const CICLOPE_FUGITIVO = { roupa: "#1c1d26", calca: "#1c1d26", manga: "#1c1d26", mao: "#101117", sapato: "#101117", hdx: { pulso: ["#b81c26", .75], bota: ["#101117", .55] },
+  cabelo(d) {
+    capuzDe(d, "#1c1d26", this.pele);
+    d.poli([[24, 13], [34, 14], [35, 21], [30, 23.5], [23, 22]], "#1c1d26");                 // máscara até o nariz
+    d.linha(24.5, 12.5, 34, 24, 1.1, "#8a0e16"); d.linha(34.2, 12.5, 25, 24.5, 1.1, "#8a0e16");
+    d.linha(24.5, 12.5, 34, 24, .7, "#ff2a2a", true); d.linha(34.2, 12.5, 25, 24.5, .7, "#ff2a2a", true); d.elip(29.6, 18.4, 1, 1, "#ffd0c8", true);   // X vermelho aceso
+    d.ret(29, 26, 3, .8, "#b0604a", true);
+  },
+  veste(d) {
+    d.linha(18, 31, 31.5, 43, .9, "#b81c26", true); d.linha(32, 31, 18.5, 43, .9, "#b81c26", true);   // X no peito
+    d.linha(17, 36, 18.4, 45, .4, "#3a3d52", true);
+    d.ret(13.5, 43.6, 21, 2.2, "#3a3d4a"); [16, 20, 28, 32].forEach(x => d.ret(x - 1, 43, 2.4, 3.4, "#2a2c38")); d.elip(25, 44.6, 1.8, 1.8, "#c8ccd4");
+  } };
+const asasFenix = (d, pose, a, b, cab) => {
+  if (PODER(pose) || pose === "vitoria") {
+    d.poli([[19, 34], [6, 25], [-8, 8], [-4, 24], [-10, 26], [-2, 34], [-5, 39], [6, 41], [16, 43]], a);
+    d.poli([[19, 35], [8, 29], [-2, 17], [1, 28], [-3, 31], [5, 37], [16, 41]], b, true);
+  }
+  d.poli([[13, 16], [23, 16], [21, 45], [16, 50], [12, 46], [8, 47], [9, 30]], cab); d.linha(12, 26, 11, 44, .5, tom(cab, 45), true); d.linha(17, 26, 16, 46, .5, tom(cab, -60), true);
+};
+const JEAN_NEGRA = { roupa: "#8e1220", calca: "#8e1220", olho: "#ff5a1e", cabeloCor: "#c2320f",
+  costas(d, pose) { asasFenix(d, pose, "#d3121a", "#ff8a1e", "#c2320f"); },
+  veste(d) {
+    d.poli([[18, 30], [32, 30], [25, 40]], "#e0a92e"); d.poli([[20.5, 30], [29.5, 30], [25, 36.5]], "#4a0610", true);
+    d.linha(21.5, 32.5, 25, 35, .6, "#ffd86a", true); d.linha(28.5, 32.5, 25, 35, .6, "#ffd86a", true);
+    d.linha(17, 36, 18, 45, .4, "#d84a52", true);
+    d.ret(14, 43.5, 20, 2.4, "#e0a92e"); d.poli([[25, 45], [29, 45], [32, 54], [29, 53]], "#e0a92e");
+  },
+  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x + 3, y, 3.2, 3.2, "#d3121a"); d.elip(x + 3, y, 1.8, 1.8, "#ff9a2a", true); d.linha(x + 2, y - 3, x + 5, y - 7, .6, "#ff3a1e"); } } };
+const JEAN_90 = { roupa: "#274a9e", calca: "#274a9e", manga: "#274a9e", mao: "#e8861e", sapato: "#e8861e", hdx: { pulso: ["#e8861e", .5], bota: ["#e8861e", .5] },
+  costas(d, pose) { asasFenix(d, pose, "#ff7a1e", "#ffd24a", "#d8461e"); },
+  cabelo(d) {
+    JEAN.cabelo.call(this, d);
+    d.poli([[19, 12.6], [35, 11.6], [35.2, 14.4], [19, 15.6]], "#274a9e"); d.linha(20, 13, 34.6, 12.2, .35, "#6a8ae0", true);   // faixa na cabeça
+    d.poli([[19, 15], [22, 15], [21.5, 27], [19.5, 25]], "#274a9e");                         // lateral da faixa
+  },
+  veste(d) {
+    d.poli([[19.5, 30], [30.5, 30], [32, 46.6], [18, 46.6]], "#e8861e"); d.linha(25, 31, 25, 43, .3, "#a8560e", true);   // frente laranja
+    d.linha(20.5, 31, 19.4, 43, .4, "#ffc07a", true);
+    d.elip(15.5, 32, 3.4, 2.6, "#e8861e"); d.linha(13.5, 31, 17, 30.2, .4, "#ffc07a", true);                              // ombreira de trás
+    d.ret(13.5, 43.4, 21, 2.4, "#274a9e"); d.elip(25, 44.6, 2, 2, "#c01a1a"); d.linha(24, 43.6, 26, 45.6, .35, "#ffe88a", true); d.linha(26, 43.6, 24, 45.6, .35, "#ffe88a", true);
+  },
+  extra(d, pose) { const [a] = segBraco(pose); d.elip(a[0] + .4, a[1] - 1, 3.6, 2.7, "#e8861e"); d.linha(a[0] - 2, a[1] - 2.4, a[0] + 2, a[1] - 2.8, .4, "#ffc07a", true); JEAN.extra.call(this, d, pose); } };
+const THOR_REI = { roupa: "#d9a63a", calca: "#6a1a22", manga: "#b8862a", mao: "#f2c9a8", sapato: "#d9a63a", hdx: { pulso: ["#f0c860", .3], bota: ["#d9a63a", .5] },
+  cabelo(d) {
+    THOR.cabelo.call(this, d);
+    d.linha(16.2, 16.4, 34.4, 14.8, .7, "#5a3408", true); d.poli([[16, 12.6], [34, 11], [34.4, 14], [16.4, 15.8]], "#ffd23a");                      // coroa
+    [[17, 12.6, 6], [21.5, 12, 4], [26, 11.6, 2.4], [30, 11.2, 4], [33.4, 11, 6]].forEach(([x, y, t]) => d.tri([x - 1.9, y + .6], [x + 1.9, y + .4], [x, t - 1.5], "#ffd23a"));
+    d.linha(17, 13.2, 33.6, 11.8, .4, "#fff0a0", true); d.elip(26, 12.8, 1.1, 1.1, "#d01a2a", true);
+    d.linha(20, 14.5, 34, 22.5, .5, "#1a1410", true); d.poli([[27, 17.4], [33.2, 17.6], [33, 21], [30, 22.6], [27, 21]], "#1a1410");   // tapa-olho
+  },
+  veste(d) {
+    d.poli([[17, 30], [33, 30], [31, 38], [25, 41], [19, 38]], "#f0c860"); d.linha(25, 31, 25, 40, .4, "#9a6a18", true);   // peitoral
+    d.linha(19, 38, 25, 41, .5, "#9a6a18", true); d.linha(25, 41, 31, 38, .5, "#9a6a18", true); d.linha(19, 31, 31, 31, .5, "#fff0b0", true);
+    d.elip(25, 34.5, 1.8, 1.8, "#b3212c", true);
+    d.ret(14, 44, 20, 2.6, "#6a3a1a"); d.ret(23, 43.6, 4, 3.4, "#f0c860");
+  } };
+const THOR_VIKING = { roupa: "#1c2f5e", calca: "#1c2f5e", manga: "#f2c9a8", mao: "#f2c9a8", sapato: "#e8b82a", hdx: { pulso: ["#6a4426", .55], bota: ["#e8b82a", .48] },
+  cabelo(d) {
+    THOR.cabelo.call(this, d);
+    d.corte(15); d.elip(24, 15.6, 10.6, 9.4, "#a8b0bc"); d.corte(99);                         // elmo
+    d.ret(14, 13.4, 21, 2, "#7a828e"); d.linha(19, 8.6, 26, 7.2, .6, "#e8eef6", true);
+    d.poli([[21, 13], [17, 13], [9, 2], [16, 4.5], [14, -1], [20, 4], [21, 1], [23.5, 8]], "#f4f6fa");   // asa
+    d.linha(18, 11, 12, 4, .35, "#a8b4c8", true); d.linha(20.4, 10, 17, 3, .35, "#a8b4c8", true);
+  },
+  veste(d) {
+    [[19.5, 34], [30, 34], [19.5, 40], [30, 40]].forEach(([x, y]) => { d.elip(x, y, 2.2, 2.2, "#c8ccd4"); d.elip(x, y, 1.3, 1.3, "#8a92a0", true); d.px(x - .5, y - 1, "#ffffff", true); });   // discos
+    d.ret(13.5, 43.6, 21, 2.8, "#e8b82a"); d.ret(13.5, 43.6, 21, .6, "#fff0a0", true); d.elip(25, 45, 1.8, 1.8, "#c8ccd4");
+  } };
+const WANDA_CLASSICA = { roupa: "#d81f34", calca: "#ee9aa6", manga: "#ee9aa6", mao: "#d81f34", sapato: "#d81f34", hdx: { pulso: ["#d81f34", .1], bota: ["#d81f34", .74] },
+  costas(d) { d.poli([[14, 29], [25, 29], [24, 57], [16, 59], [6, 56]], "#c01a2e"); d.linha(12, 34, 8, 54, .5, "#7a0e1c", true); d.linha(18, 34, 15, 57, .5, "#7a0e1c", true); },
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { nuca: 34, corte: 14, pontas: [[33, 15], [30, 16.5], [27, 16]] });
+    d.poli([[13, 16], [20, 12], [22, 34], [17, 36], [13, 33], [11, 25]], c); d.linha(15, 22, 16, 34, .4, tom(c, 30), true);
+    d.poli([[19, 24], [18.6, 13], [16, 3], [23, 9], [28, 10.4], [32.5, 9], [38, 3.5], [36, 13], [35, 16.4], [28.5, 13.6], [23, 15], [22, 23]], "#d81f34");   // tiara pontuda
+    d.linha(18, 6, 23, 10, .5, "#ff8a94", true); d.linha(37, 5.5, 33, 10, .5, "#ff8a94", true);
+  },
+  veste(d) {
+    d.poli([[19.5, 29.8], [30.5, 29.8], [28.5, 33], [21.5, 33]], "#ee9aa6");                    // decote reto
+    d.linha(18, 35, 19, 44, .4, "#ff7a86", true); d.linha(20, 33.4, 30, 33.4, .4, "#8e1020", true);
+    d.poli([[15, 44], [34, 44], [29, 47], [25, 48], [20, 47]], "#d81f34"); d.ret(15, 43.2, 19, 1, "#a01222", true);
+  } };
+const WANDA_BRANCA = { roupa: "#f0eef2", calca: "#d8d6de", manga: "#f0eef2", sapato: "#e8e6ee", hdx: { bota: ["#f6f4f8", .45] },
+  costas(d) { d.poli([[14, 30], [24, 30], [24, 55], [18, 57], [9, 55]], "#e4e2ea"); d.linha(13, 36, 11, 54, .5, "#a8a6b8", true); },
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { nuca: 34, corte: 14, pontas: [[33, 15], [30, 16.5], [27, 16]] });
+    d.poli([[13, 16], [20, 12], [22, 34], [17, 36], [13, 33], [11, 25]], c); d.linha(15, 22, 16, 34, .4, tom(c, 30), true); d.linha(19, 20, 20, 33, .4, tom(c, -30), true);
+    d.poli([[23, 10], [25, 5], [27, 9], [29, 4], [31, 9], [33, 6], [34.5, 11], [24, 12]], "#ffffff"); d.px(29, 8, "#ff3a5a", true);
+  },
+  veste(d) {
+    d.poli([[20, 31], [30, 31], [25, 37]], "#ffffff"); d.linha(20, 31, 25, 37, .35, "#a8a6b8", true); d.linha(30, 31, 25, 37, .35, "#a8a6b8", true);
+    d.linha(21, 38.6, 29, 38.6, .4, "#b8b6c6", true); d.linha(21, 41, 29, 41, .4, "#b8b6c6", true);
+    d.ret(15, 43.6, 19, 2.2, "#c8c6d4"); d.elip(25, 44.6, 1.2, 1.2, "#ff3a5a", true);
+  } };
+const LOKI_PRESIDENTE = { roupa: "#2f6b46", calca: "#23523a", manga: "#2f6b46", mao: "#f0d8c8", sapato: "#1a1412", hdx: null, costas() {},
+  cabelo(d) {                                                                                  // os mesmos chifres, com a faixa mais fina
+    LOKI.cabelo.call(this, d); d.linha(18, 14, 34, 13.2, .35, "#fff0a0", true);
+  },
+  veste(d) {
+    const r = this.roupa;
+    d.poli([[20, 30], [30, 30], [25, 41]], "#f2efe6"); d.poli([[24, 31], [26, 31], [26.8, 37.5], [25, 40], [23.2, 37.5]], "#d4a63a");    // camisa e gravata dourada
+    d.linha(19.5, 30, 24.8, 41.5, .7, tom(r, -35), true); d.linha(30.5, 30, 25.2, 41.5, .7, tom(r, -35), true);                       // lapelas
+    d.poli([[21, 38], [29, 38], [30, 46], [20, 46]], "#3c8258", true); d.linha(25, 41, 25, 46, .3, "#173a28", true); [42.4, 44.6].forEach(y => d.elip(26.2, y, .6, .6, "#e8c860", true));   // colete
+    d.elip(29.6, 36, 2, 2, "#f4f6fa"); d.elip(29.6, 36, 1.4, 1.4, "#c81e2a", true); d.linha(28.4, 36, 30.8, 36, .4, "#ffffff", true);   // broche de campanha
+  } };
+const ESTRANHO_SOMBRIO = { roupa: "#1a1822", calca: "#121018", manga: "#1a1822", mao: "#c8b0a8", pele: "#d8c0b4", olho: "#b04aff", sapato: "#0e0c14",
+  costas(d) { d.poli([[13, 26], [24, 28], [24, 56], [18, 59], [7, 56]], "#42205e"); d.linha(11, 33, 9, 54, .5, "#220e34", true); d.linha(17, 33, 15, 57, .5, "#220e34", true); },
+  cabelo(d) {
+    ESTRANHO.cabelo.call(this, d);
+    d.elip(30.4, 13.8, 2.4, 1.5, "#f4ecff"); d.elip(30.6, 13.8, 1.2, 1.2, "#b04aff", true); d.elip(30.7, 13.8, .5, .5, "#1a0a24", true);   // terceiro olho
+    d.linha(28, 12.2, 33, 12.2, .35, "#5a2a3a", true);
+  },
+  veste(d) {
+    d.poli([[16, 22], [21, 23], [22, 31], [15, 31]], "#42205e");
+    d.poli([[20, 30], [30, 30], [27, 46], [23, 46]], "#2c2838"); d.linha(20.5, 30, 23.4, 46, .4, "#7a4ab0", true); d.linha(29.5, 30, 26.6, 46, .4, "#7a4ab0", true);
+    d.ret(14, 41, 20, 3, "#2a2030"); d.ret(16, 41, 1, 3, "#8a7aa8", true);
+    d.elip(25, 34, 2, 2, "#7a7488"); d.px(25, 34, "#d08aff", true);
+  },
+  extra(d, pose) { const [x, y] = maoFrente(pose); if (PODER(pose)) { d.elip(x + 3, y, 3.4, 3.4, "#a03aff"); d.elip(x + 3, y, 2, 2, "#180a28", true); d.px(x + 3, y - 3, "#f0d0ff", true); d.px(x + 6, y, "#f0d0ff", true); } } };
+const ARANHA_FERRO = { hd: false, calca: "#8e1220",
+  costas(d, pose) {                                                                            // 4 patas mecânicas
+    const o = "#e0b040", e = "#8a5a14", z = PODER(pose) || pose === "vitoria" ? 3 : 0;
+    [[[17, 33], [4, 20 - z], [-5, 27 - z]], [[17, 36], [2, 33], [-7, 43]], [[19, 32], [9, 12 - z], [0, 5 - z]], [[18, 39], [5, 46], [-2, 58]]].forEach(([a, b, c]) => {
+      d.linha(a[0], a[1], b[0], b[1], 1.1, o); d.linha(b[0], b[1], c[0], c[1], .8, o); d.elip(b[0], b[1], 1.5, 1.5, e); d.linha(a[0], a[1] - .6, b[0], b[1] - .6, .3, "#fff0a0", true);
+    });
+  },
+  cabeca(d) { ARANHA_HD.cabeca.call(this, d); d.poli([[25.2, 14], [34.2, 15.2], [34.6, 22.6], [28.2, 23]], "#e0b040"); d.poli([[26.8, 15.4], [33.4, 16.5], [33.4, 21.4], [29, 21.6]], "#dff8ff"); d.poli([[29, 21.6], [33.4, 21.4], [33.4, 20.4], [30, 20.6]], "#7ad0ff", true); },
+  veste(d) {
+    const o = "#e0b040", e = "#8a5a14";
+    d.poli([[14, 34], [19, 31], [19.5, 47], [16, 47]], "#8e1220"); d.linha(19.2, 32, 19.6, 46, .4, o, true); d.linha(31, 32, 31, 46, .4, o, true);
+    d.poli([[25.5, 31.5], [27.4, 34], [26.6, 39.5], [25.5, 41.5], [24.4, 39.5], [23.6, 34]], o); d.elip(25.5, 34, 1, 1, "#dff8ff", true);   // aranha dourada
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([x, y]) => { d.linha(25.5, 35.5, 25.5 + x * 4, 35 + y * 2.4, .4, o, true); d.linha(25.5 + x * 4, 35 + y * 2.4, 25.5 + x * 5, 35 + y * 6, .4, o, true); });
+    d.ret(15, 45, 19, 1.6, o); d.ret(15, 46, 19, .6, e, true);
+  },
+  extra(d, pose) {
+    const o = "#e0b040", [a, b, c] = segBraco(pose), p = ponto(b, c, .5);
+    d.linha(a[0] + .2, a[1] - 1.1, b[0] - .2, b[1] - 1.1, .3, "#ff7a7a", true); d.elip(b[0], b[1], 1.3, 1.3, o, true); d.linha(p[0], p[1], c[0], c[1], 2.2, o, true); d.linha(p[0], p[1] - .8, c[0], c[1] - .8, .3, "#fff0a0", true);
+    const volta = d.pos(); d.desl(0, 0);
+    pernasPose(pose).forEach(([hx, fx], i) => { const q = [hx, 45], pe = [fx, 58.5], k = ponto(q, pe, .5), b1 = ponto(q, pe, .72); d.elip(k[0] + .6, k[1], 1.5, 1.2, i ? o : tom(o, -40), true); d.linha(b1[0], b1[1], fx, 58.5, 2.7, i ? "#c8202c" : "#8a141e", true); d.linha(b1[0] - 2.3, b1[1], b1[0] + 2.3, b1[1] - .4, .4, i ? o : tom(o, -40), true); });
+    d.desl(...volta);
+    const [x, y] = maoFrente(pose);
+    if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.fino(x + 9, y - 1, "#ffffff", true); }
+  } };
+const ARANHA_CASEIRO = { hd: true, hdx: null, roupa: "#b8242e", manga: "#2f5aa8", calca: "#2f5aa8", mao: "#b8242e", sapato: "#b8242e",
+  cabeca(d) {
+    const v = "#b8242e";
+    d.elip(24, 17, 9, 9.5, v); d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], v);
+    d.linha(18, 11.5, 24, 8.5, .5, "#f05060", true); d.poli([[15.5, 19], [18, 25], [23, 28.5], [22, 26.8], [18.5, 23.5], [17, 18.5]], "#7a141e", true);
+    d.linha(15, 18.5, 27, 18.5, 1, "#20222c"); d.elip(30.4, 18.8, 4.4, 4.2, "#20222c"); d.elip(30.4, 18.8, 3.1, 2.9, "#8ab8d0", true); d.elip(30.4, 18.8, 2.2, 2, "#e8f6ff", true); d.linha(28.6, 17.6, 30.4, 16.6, .4, "#ffffff", true);   // óculos de mergulho
+    d.linha(29, 25.6, 33, 25.2, .3, "#7a141e", true); d.linha(22, 9, 25, 27, .25, "#7a141e", true);   // costura do pano
+  },
+  veste(d) {
+    d.poli([[17, 27.5], [30, 27.5], [32.5, 32.5], [16, 33]], "#8e1a24"); d.linha(18, 29, 30, 29, .4, "#d84a54", true);    // capuz caído no pescoço
+    d.linha(23, 32, 22.6, 37, .4, "#f4f4f4", true); d.linha(27, 32, 27.4, 37, .4, "#f4f4f4", true);                       // cordões
+    d.elip(25, 38.6, 1.1, 1.5, "#111111", true); [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([x, y]) => d.linha(25, 38.6, 25 + x * 3.2, 38.6 + y * 2.4, .35, "#111111", true));   // aranha de canetão
+    d.poli([[20, 42], [30, 42], [31, 45.5], [19, 45.5]], "#8e1a24", true); d.ret(14, 45.6, 20, 1.4, "#8e1a24");
+    d.elip(14.4, 33, 2.4, 3, "#b8242e");
+  },
+  extra(d, pose) {
+    const [a, b, c] = segBraco(pose), p = ponto(b, c, .72);
+    d.elip(a[0], a[1], 3, 3, "#b8242e"); d.linha(a[0] - 2.6, a[1] + 2.2, a[0] + 2.6, a[1] + 2.4, .4, "#7a141e", true);   // cava da manga cortada
+    d.linha(p[0], p[1], c[0], c[1], 1.4, "#4a4e5a", true);                                  // lançador de teia
+    const volta = d.pos(); d.desl(0, 0);
+    pernasPose(pose).forEach(([hx, fx], i) => { const j = ponto([hx, 45], [fx, 58.5], .72); d.linha(j[0], j[1], fx, 58.5, 2.7, i ? "#b8242e" : "#7a141e", true); d.linha(j[0] - 2.3, j[1], j[0] + 2.3, j[1], .5, "#f0f0f0", true); });
+    d.desl(...volta);
+    const [x, y] = maoFrente(pose);
+    if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.fino(x + 9, y - 1, "#ffffff", true); }
+  } };
+const MILES_ESPORTIVO = { sapato: "#d8242f", manga: "#2f3f5c", hdx: null,
+  cabeca(d) {
+    MILES.cabeca.call(this, d);
+    d.poli([[13, 14], [20, 6.4], [28, 6.6], [32, 9.6], [26, 10.6], [23.4, 15], [23.6, 26], [26, 30], [17, 30], [12.6, 23]], "#c8202c");   // capuz na cabeça
+    d.linha(23.6, 14.4, 23.8, 26, .5, "#7a0e18", true); d.linha(16, 12, 22, 7.6, .5, "#ff6a74", true);
+  },
+  veste(d) {
+    d.poli([[25, 33], [26.6, 36], [25, 41], [23.4, 36]], "#d8242f", true); [[21.4, 33.6, 24, 35.6], [28.6, 33.6, 26, 35.6], [21.4, 41, 24, 38], [28.6, 41, 26, 38]].forEach(([a, b, c, e]) => d.linha(a, b, c, e, .4, "#d8242f", true));   // aranha
+    d.poli([[13.4, 32], [16, 30], [20.6, 30], [21, 46.8], [15.4, 46.8]], "#2f3f5c"); d.poli([[29.6, 30], [32.6, 30], [35, 34], [33.4, 46.8], [29.4, 46.8]], "#2f3f5c");   // jaqueta aberta
+    d.linha(20.8, 30.4, 21, 46.4, .45, "#f2f2f4", true); d.linha(29.8, 30.4, 29.6, 46.4, .45, "#f2f2f4", true);
+    d.linha(16.6, 34, 17.4, 45, .4, "#5a72a0", true); d.ret(15.4, 45.8, 5.6, 1, "#1a2438", true); d.ret(29.4, 45.8, 4, 1, "#1a2438", true);
+  },
+  extra(d, pose) {
+    const [a, b, c] = segBraco(pose), p = ponto(b, c, .78);
+    d.linha(a[0] - 1.4, a[1] - 1.8, b[0], b[1] - 1.4, .4, "#f2f2f4", true); d.linha(p[0], p[1], c[0], c[1], 2.4, "#1a2438", true);   // listra da manga e punho
+    const volta = d.pos(); d.desl(0, 0);
+    pernasPose(pose).forEach(([hx, fx], i) => {
+      const s = cor => i ? cor : tom(cor, -32), q = [hx, 45], pe = [fx, 58.5], j = ponto(q, pe, .52);
+      d.linha(hx, 45.4, j[0], j[1], 3.2, s("#a8adb8")); d.linha(j[0] - 2.8, j[1] + 2.6, j[0] + 2.8, j[1] + 2.6, .4, s("#6a707e"), true); d.linha(hx + 1.6, 46, j[0] + 1.6, j[1], .4, s("#e0e4ec"), true);   // bermuda
+      d.poli([[fx - 3.2, 56], [fx + 2.4, 56], [fx + 3, 58.6], [fx + 5, 60.6], [fx + 5, 62], [fx - 3.2, 62]], s("#d8242f")); d.ret(fx - 3.2, 61.6, 8.2, 1.4, s("#f4f4f6")); d.linha(fx - 1, 58.6, fx + 3, 60, .5, s("#f4f4f6"), true); d.ret(fx - 3, 56, 5.4, .9, s("#1a1a22"), true);   // tênis de cano alto
+    });
+    d.desl(...volta); MILES.extra.call(this, d, pose);
+  } };
+const FERRO_MARK1 = { hd: true, hdx: null, pele: "#8a8f98", roupa: "#7d828c", calca: "#666b75", manga: "#7d828c", mao: "#555a64", sapato: "#555a64", largo: 2,
+  cabeca(d) {
+    const m = "#8a8f98", e = "#454a54", c = "#c4c9d2";
+    d.elip(24, 17, 9.6, 9.8, m); d.poli([[15, 17], [34, 15], [35, 21], [33.6, 28.6], [18, 28.6], [15.4, 23]], m);                  // balde de metal
+    d.linha(17.5, 12.6, 24, 8.4, .6, c, true); d.linha(15.6, 14.6, 34.6, 13.6, .5, e, true);                                       // emenda da testa
+    d.poli([[26.4, 17.4], [34.4, 16.8], [34.4, 19.6], [26.8, 20.2]], "#15171c", true); d.poli([[28, 18], [33.4, 17.6], [33.2, 18.8], [28.4, 19.2]], "#ffd87a", true);   // fenda acesa
+    d.linha(26, 23.6, 33.6, 23.2, .5, e, true); d.linha(26.4, 25.6, 33, 25.2, .5, e, true);                                       // grade da boca
+    d.linha(22, 14.6, 22.4, 28, .5, e, true); [[17.5, 17], [17.8, 24], [24, 16.4], [24.4, 26.8], [20, 11.4], [29, 10.4]].forEach(([x, y]) => d.elip(x, y, .55, .55, c, true));   // rebites
+    d.poli([[15.6, 19], [18, 26], [20, 28.4], [15.8, 25]], "#8a5a3a", true);                                                      // ferrugem
+  },
+  veste(d) {
+    const e = "#454a54", c = "#c4c9d2";
+    d.poli([[12, 30], [21, 29.6], [21, 35.4], [11, 35]], "#9a9fa8"); d.linha(12.4, 30.6, 20.6, 30.2, .4, c, true); d.linha(11.4, 34.8, 21, 35.2, .4, e, true);   // ombreira
+    d.elip(25.6, 35.4, 3.2, 3.2, "#3a3e48"); d.elip(25.6, 35.4, 2.2, 2.2, "#6ac8e8", true); d.elip(25.6, 35.4, 1.1, 1.1, "#ffffff", true);                       // reator
+    d.linha(18, 40, 33, 40, .5, e, true); d.linha(18, 43.4, 33, 43.4, .5, e, true); d.linha(21.4, 36, 21.4, 47, .4, e, true); d.linha(30.4, 36, 30.4, 47, .4, e, true);   // chapas
+    [[19.6, 41.8], [23, 41.8], [28.4, 41.8], [32, 41.8], [20, 37.8], [31.8, 37.8]].forEach(([x, y]) => d.elip(x, y, .55, .55, c, true));
+    d.poli([[26.8, 43.8], [30, 43.8], [29.6, 46.8], [27.4, 46.4]], "#8a5a3a", true);
+    d.ret(13, 46, 22, 1.4, "#3a3028");
+  },
+  extra(d, pose) {
+    const e = "#454a54", c = "#c4c9d2", [a, b, m] = segBraco(pose), p = ponto(b, m, .2);
+    d.elip(a[0] + .6, a[1] - .6, 3.6, 3.2, "#9a9fa8"); d.elip(a[0] + .4, a[1] - 1.8, .6, .6, c, true);
+    d.linha(p[0], p[1], m[0], m[1], 3.2, "#8a8f98"); d.linha(p[0], p[1] - 1.6, m[0], m[1] - 1.6, .4, c, true); d.elip(p[0], p[1], 1, 1, e, true);
+    const volta = d.pos(); d.desl(0, 0);
+    pernasPose(pose).forEach(([hx, fx], i) => { const s = k => i ? k : tom(k, -32), j = ponto([hx, 45], [fx, 58.5], .56), k = ponto([hx, 45], [fx, 58.5], .42); d.linha(j[0], j[1] + 1, fx, 58.5, 3.3, s("#7d828c")); d.elip(k[0] + .4, k[1], 2.2, 1.6, s("#9a9fa8"), true); d.linha(j[0] - 2.6, j[1] + 1.4, j[0] + 2.6, j[1] + 1.4, .4, s(e), true); d.elip(fx + .8, 56.6, .6, .6, s(c), true); });
+    d.desl(...volta);
+    const [x, y] = maoFrente(pose);
+    if (PODER(pose)) { d.poli([[x + 2, y - 1], [x + 8, y - 4.5], [x + 7, y - 1.6], [x + 12, y - .5], [x + 7, y + 1], [x + 8.6, y + 4], [x + 2, y + 1.6]], "#ff6a1e"); d.poli([[x + 2, y - .6], [x + 7, y - 2], [x + 8.6, y], [x + 7, y + 1.8], [x + 2, y + 1]], "#ffd24a", true); }   // lança-chamas
+  } };
+const PANTERA_DOURADO = { olho: "#ffe9a0", hdx: { risco: "#f0b83a" },
+  cabeca(d) {
+    const v = "#1c1c26", o = "#f0b83a";
+    d.elip(24, 17, 9, 9.5, v); d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], v);
+    d.tri([19, 10], [22, 8], [19, 4], v); d.tri([23, 8], [26, 8], [24, 3], v); d.linha(24, 5, 24.6, 8, .4, o, true);
+    d.poli([[28, 17], [33.5, 17.5], [33, 19.5], [29, 19]], "#fff4c8");
+    d.linha(27, 12, 33, 15, .45, o, true); d.linha(25, 20, 26, 27, .45, o, true); d.linha(28, 22, 32, 26, .4, o, true); d.linha(18, 14, 21, 22, .4, o, true);
+  },
+  veste(d) {
+    const o = "#f0b83a";
+    d.poli([[19, 30], [31, 30], [30, 33], [25, 35], [20, 33]], o); [21, 23, 25, 27, 29].forEach(x => d.linha(x, 33, x, 35.4, .5, "#fff0b0"));
+    d.linha(20, 36, 22, 46, .5, o, true); d.linha(30, 36, 28, 46, .5, o, true); d.linha(21, 40, 25, 42, .4, o, true); d.linha(29, 40, 25, 42, .4, o, true); d.ret(15, 44.6, 19, 1.4, o, true);
+  },
+  extra(d, pose) { const [x, y] = maoFrente(pose); if (PODER(pose)) d.elip(x + 1, y, 3, 3, "#f0b83a", true); [-1.5, 0, 1.5].forEach(k => d.linha(x + 1, y + k, x + (PODER(pose) ? 6 : 4), y + k - 1, .4, "#ffe07a", true)); } };
+const VIUVA_BRANCA = { roupa: "#eef0f5", calca: "#eef0f5", manga: "#eef0f5", mao: "#eef0f5", sapato: "#d8dce6", hdx: { pulso: ["#22232c", .7], bota: ["#dfe3ec", .55] },
+  veste(d) {
+    d.ret(26, 31, .6, 12, "#8a90a0", true); d.linha(18, 34, 19.4, 43, .4, "#b8bece", true); d.linha(20, 35.5, 25, 37, .3, "#b8bece", true); d.linha(27, 37, 32, 35.5, .3, "#b8bece", true);
+    d.ret(14, 43, 20, 2.4, "#22232c"); d.poli([[23, 42.6], [26, 42.6], [24.5, 44.2], [26, 45.8], [23, 45.8], [24.5, 44.2]], "#e02a3a");
+  } };
+const CAPITA_CLASSICA = { roupa: "#1a1a24", calca: "#1a1a24", manga: "#1a1a24", mao: "#1a1a24", sapato: "#1a1a24", hdx: { pulso: ["#2c2c3a", .4], bota: ["#2c2c3a", .42] },
+  veste(d) {
+    d.poli([[27.5, 30.5], [21.5, 37.6], [25, 37.6], [22, 43.4], [30, 35.4], [26.6, 35.4], [30, 30.5]], "#f6c22e"); d.linha(27.6, 31, 23, 36.6, .35, "#fff3b0", true);   // raio dourado
+    d.linha(17, 36, 18.2, 43, .4, "#4a4a62", true);
+    d.poli([[13.8, 42.4], [34.4, 43.4], [34, 46.4], [14.4, 46]], "#c8202c"); d.linha(14.4, 43.2, 34, 44.2, .35, "#ff7a84", true);
+    d.poli([[15, 45], [19, 45], [17, 57], [12.6, 55.4]], "#c8202c"); d.linha(16.6, 46.4, 15, 55, .4, "#7a0e18", true);                                                // faixa vermelha caindo
+  } };
+const WOLVERINE_X = { roupa: "#f0c8a8", manga: "#f0c8a8", mao: "#f0c8a8", calca: "#3a3d46", sapato: "#24262e", hdx: null,
+  costas(d) { [[20, 12, 3, 22, 14, 36], [18, 16, 0, 34, 15, 42], [19, 20, 6, 34, 16, 33]].forEach(([a, b, c, e, f, h], i) => { const k = ["#c8303a", "#8a92a0", "#3a8ad0"][i]; d.linha(a, b, c, e, .7, k); d.linha(c, e, f, h, .7, k); }); },   // cabos
+  cabelo(d) {
+    const m = "#8d94a2", e = "#4a505c", c = "#dfe5ee";
+    cabeloBase(d, this.cabeloCor, { nuca: 27, corte: 12 });
+    d.poli([[14, 20], [15, 11], [21, 6.6], [28, 6.4], [34, 10], [35.8, 16], [35.6, 21], [26, 22], [25, 25], [17, 25]], m);      // capacete
+    d.linha(17, 11.4, 25, 7.6, .6, c, true); d.linha(15, 14.4, 35, 13.2, .5, e, true);
+    d.poli([[25.4, 15.6], [35.6, 15], [35.6, 19.2], [26, 20]], "#3a0a0e", true); d.poli([[26.6, 16.6], [35, 16], [35, 18.2], [27, 18.8]], "#ff3a3a", true);   // visor
+    d.elip(20, 18.6, 2.6, 2.6, e, true); d.elip(20, 18.6, 1.4, 1.4, "#6ac8e8", true); [[18, 13], [23, 11.6], [30, 10.6]].forEach(([x, y]) => d.elip(x, y, .6, .6, c, true));
+    d.linha(26, 7, 28, 3, .6, "#c8303a"); d.linha(22, 7.4, 21, 3, .6, "#3a8ad0"); d.ret(29, 25.4, 3, .9, "#a8604a", true);
+    d.poli([[22, 24.6], [26, 23.6], [27.4, 27.6], [24, 27.6]], this.cabeloCor, true);                                             // costeleta
+  },
+  veste(d) {
+    const s = "#c8946e";
+    d.linha(20, 37, 24.6, 38, .4, s, true); d.linha(25.6, 38, 31, 37, .4, s, true); d.linha(25, 33, 25, 45, .35, s, true);        // peito e barriga
+    [40.4, 42.8].forEach(y => { d.linha(21.6, y, 24.2, y + .2, .35, s, true); d.linha(25.8, y + .2, 28.6, y, .35, s, true); });
+    [[20.6, 34.4], [29.6, 34.4], [19.4, 41.6], [30.4, 41.6]].forEach(([x, y]) => { d.elip(x, y, 1.3, 1.3, "#6a707e", true); d.elip(x, y, .6, .6, "#ff5a5a", true); });   // sensores
+    d.linha(14, 37, 20.6, 34.4, .5, "#c8303a"); d.linha(29.6, 34.4, 33, 40, .5, "#3a8ad0"); d.linha(30.4, 41.6, 33, 45, .5, "#8a92a0");
+    d.ret(14, 44.6, 20, 2.6, "#24262e"); d.ret(23, 44.6, 4, 2.4, "#8d94a2", true);
+  },
+  extra(d, pose) { const [, b, c] = segBraco(pose), p = ponto(b, c, .35), q = ponto(b, c, .6); d.linha(p[0], p[1], q[0], q[1], 2.7, "#8d94a2", true); d.elip((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, .8, .8, "#ff5a5a", true); WOLVERINE.extra.call(this, d, pose); } };
+const DEADPOOL_UNICORNIO = { roupa: "#f59ac8", manga: "#f59ac8", calca: "#f59ac8", mao: "#f7b4d6", sapato: "#ffffff", hdx: { pulso: ["#ffffff", .85], bota: ["#ffffff", .86] },
+  cabeca(d) {
+    DEADPOOL.cabeca.call({ ...this, pele: "#a81c26" }, d);
+    const r = "#f59ac8";
+    d.poli([[12.6, 15], [19, 6.4], [28, 6], [33.6, 10.4], [26.4, 11.6], [24, 16], [24.2, 26], [27, 30.4], [16, 30.4], [12, 23]], r);     // capuz
+    d.linha(24.2, 15, 24.4, 26, .5, "#c85a94", true); d.linha(15.6, 12, 21, 7.6, .5, "#ffd6ea", true);
+    d.tri([16, 9.6], [21, 6.8], [15.4, 2], r); d.tri([17, 8.6], [19.6, 7.2], [16.6, 4.4], "#ffffff", true);                         // orelha
+    d.tri([25, 7.4], [30, 7.8], [31.6, -4], "#ffe07a"); d.linha(26.4, 5, 30, 4, .4, "#d89a2a", true); d.linha(28, 1.6, 30.8, .6, .4, "#d89a2a", true);   // chifre
+    [["#ff5a6a", 0], ["#ffd24a", 2.6], ["#5fd08a", 5.2], ["#5aa8ff", 7.8], ["#b07aff", 10.4]].forEach(([c, k]) => d.elip(13.2 - Math.sin(k / 10 * 3) * 1.4, 10 + k * 1.7, 2.4, 2, c));   // crina arco-íris
+    d.elip(21, 15, 1.1, 1.5, "#2a1a24", true); d.px(21, 14, "#ffffff", true);                                                       // olhinho do unicórnio
+  },
+  veste(d) {
+    d.poli([[20, 31], [30, 31], [30.5, 46], [19.5, 46]], "#fff0f7"); [34, 38, 42].forEach(y => d.elip(25, y, .8, .8, "#f0b83a", true));    // barriga branca e botões
+    [[17, 35], [16.8, 42], [32.4, 37]].forEach(([x, y]) => { d.elip(x, y, .8, .8, "#ffe07a", true); });
+    d.ret(14.6, 46, 19, .9, "#d86aa4", true);
+  } };
+const VISAO_BRANCO = { pele: "#eef0f4", olho: "#3aa0ff", cabeloCor: "#b8c0cc", roupa: "#e6e9ef", calca: "#dfe3ea", manga: "#e6e9ef", mao: "#ffffff", sapato: "#ffffff", hdx: { risco: "#9aa6b8" },
+  costas: d => { d.poli([[15, 28], [25, 29], [24, 55], [18, 58], [9, 55]], "#f6f8fb"); d.linha(13, 35, 11.6, 54, .5, "#a8b2c2", true); d.linha(18, 35, 17, 56, .5, "#a8b2c2", true); },
+  cabelo(d) {
+    const s = "#9aa6b8";
+    d.linha(18, 9, 22, 24, .4, s, true); d.linha(23, 8, 26, 14, .4, s, true); d.linha(30, 10, 33, 16, .4, s, true);
+    d.elip(30, 12.5, 1.8, 1.6, "#7ac8ff"); d.px(30, 12, "#ffffff", true); d.ret(29, 20, 2.4, 1.4, "#3aa0ff", true);
+    d.poli([[16, 26], [22, 23], [24, 31], [17, 31]], "#f6f8fb");
+  },
+  veste(d) { d.poli([[22, 32], [28, 32], [25, 39]], "#c4ccd8"); d.linha(18, 34, 20, 43, .4, "#9aa6b8", true); d.linha(31.6, 34, 30, 43, .4, "#9aa6b8", true); d.ret(15, 43, 19, 2, "#c4ccd8"); } };
+const SENTINELA_VACUO = { olho: "#ff2a2a", cabeloCor: "#e6dcc0", pele: "#d8c4b8", roupa: "#17151f", calca: "#14121b", manga: "#17151f", mao: "#2a1a3c", sapato: "#2a1a3c", hdx: { pulso: ["#2a1a3c", .5], bota: ["#2a1a3c", .55] },
+  costas(d) { d.poli([[14, 29], [25, 29], [24, 54], [21, 60], [18, 55], [14, 62], [11, 55], [4, 59]], "#24163a"); d.linha(12, 34, 7, 55, .5, "#4a2a78", true); d.linha(18, 34, 15, 56, .5, "#4a2a78", true); },
+  veste(d) {
+    d.poli([[20, 30], [30, 30], [29, 32], [21, 32]], "#2a1a3c"); d.linha(17, 31, 21, 44, .5, "#6a3ab0", true); d.linha(31, 31, 27, 44, .5, "#6a3ab0", true);
+    d.elip(25, 36.5, 2.8, 2.8, "#6a0e1a"); d.elip(25, 36.5, 1.7, 1.7, "#ff3a3a", true); d.elip(25, 36.5, .9, .9, "#0a0408", true);
+    d.ret(14, 44, 20, 2.5, "#2a1a3c"); d.ret(23.5, 44, 3, 2, "#ff3a3a", true);
+  },
+  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x, y, 3, 3, "#4a1a78"); d.elip(x, y, 1.4, 1.4, "#ff3a3a", true); } } };
 /* ===== SKINS DA T2 (12/12): carta → lista de skins. Para criar outra: copie uma linha.
    id = nome curto sem espaço · nome = o que aparece · troca = cores da roupa (veja trocaCores) · presa = texto do cadeado (sem "presa" = liberada)
-   As skins que estão na lista PASSE ficam trancadas até pegar o prêmio. As outras estão liberadas só para teste (o Julio decide como ganhar). */
+   As skins que estão na lista PASSE ficam trancadas até pegar o prêmio, e as da LOJA_LISTA até comprar. As outras estão liberadas só para teste (o Julio decide como ganhar). */
 const SKINS_T2 = {
-  "homem-aranha":    [{ id: "negro", nome: "Uniforme Negro", troca: [{ de: "#c8202c", para: "#2b2e3b" }, { de: "#2446a8", para: "#171922", margem: 28 }] }],
-  "homem-de-ferro":  [{ id: "prata", nome: "Armadura de Prata", troca: [{ de: "#e0b040", para: "#d3dbe6", margem: 16 }] }],
-  "wolverine":       [{ id: "marrom", nome: "Traje Marrom", troca: [{ de: "#e8c020", para: "#c98438", margem: 14, sat: .5 }, { de: "#1e3a8a", para: "#5b3622", margem: 28 }] }],
+  "homem-aranha":    [{ id: "negro", nome: "Uniforme Negro", troca: [{ de: "#c8202c", para: "#2b2e3b" }, { de: "#2446a8", para: "#171922", margem: 28 }] },
+                      { id: "ferro", nome: "Aranha de Ferro", muda: ARANHA_FERRO }, { id: "caseiro", nome: "Uniforme Caseiro", muda: ARANHA_CASEIRO }],
+  "homem-de-ferro":  [{ id: "prata", nome: "Armadura de Prata", troca: [{ de: "#e0b040", para: "#d3dbe6", margem: 16 }] },
+                      { id: "mark1", nome: "Mark 1", muda: FERRO_MARK1 }],
+  "wolverine":       [{ id: "marrom", nome: "Traje Marrom", troca: [{ de: "#e8c020", para: "#c98438", margem: 14, sat: .5 }, { de: "#1e3a8a", para: "#5b3622", margem: 28 }] },
+                      { id: "arma-x", nome: "Arma X", muda: WOLVERINE_X }],
   "xavier":          [{ id: "turbo", nome: "Cadeira Turbo", muda: XAVIER_TURBO }],   // muda = partes do boneco desenhadas de novo
-  "deadpool":        [{ id: "cinza", nome: "Traje Cinza", troca: [{ de: "#a81c26", para: "#8b94a2" }] }],
+  "deadpool":        [{ id: "cinza", nome: "Traje Cinza", troca: [{ de: "#a81c26", para: "#8b94a2" }] },
+                      { id: "unicornio", nome: "Pijama de Unicórnio", muda: DEADPOOL_UNICORNIO }],
   "capitao-america": [{ id: "furtivo", nome: "Traje Furtivo", troca: [{ de: "#2a4a9a", para: "#2c3850", margem: 28 }, { de: "#c8202c", para: "#8a93a3", margem: 16, sat: .5 }] }],
+  "ciclope":         [{ id: "classico", nome: "Clássico", muda: CICLOPE_CLASSICO }, { id: "fugitivo", nome: "Fugitivo", muda: CICLOPE_FUGITIVO }],
+  "jean-grey":       [{ id: "fenix-negra", nome: "Fênix Negra", muda: JEAN_NEGRA }, { id: "anos-90", nome: "Anos 90", muda: JEAN_90 }],
+  "thor":            [{ id: "rei", nome: "Rei de Asgard", muda: THOR_REI }, { id: "viking", nome: "Viking", muda: THOR_VIKING }],
+  "feiticeira-escarlate": [{ id: "classica", nome: "Clássica", muda: WANDA_CLASSICA }, { id: "branca", nome: "Traje Branco", muda: WANDA_BRANCA }],
+  "loki":            [{ id: "presidente", nome: "Presidente", muda: LOKI_PRESIDENTE }],
+  "doutor-estranho": [{ id: "sombrio", nome: "Sombrio", muda: ESTRANHO_SOMBRIO }],
+  "miles-morales":   [{ id: "esportivo", nome: "Esportivo", muda: MILES_ESPORTIVO }],
+  "pantera-negra":   [{ id: "dourado", nome: "Pantera Dourado", muda: PANTERA_DOURADO }],
+  "viuva-negra":     [{ id: "branca", nome: "Viúva Branca", muda: VIUVA_BRANCA }],
+  "capita-marvel":   [{ id: "classica", nome: "Clássica", muda: CAPITA_CLASSICA }],
+  "visao":           [{ id: "branco", nome: "Visão Branco", muda: VISAO_BRANCO }],
+  "sentinela":       [{ id: "vacuo", nome: "Traje do Vácuo", muda: SENTINELA_VACUO }],
 };
 const SKIN_CHAVE = "cb2-skins";   // a skin escolhida de cada carta (só neste navegador; no lançamento vai para o Supabase)
 const lerSkins = () => { try { return JSON.parse(localStorage.getItem(SKIN_CHAVE)) || {}; } catch (e) { return {}; } };
