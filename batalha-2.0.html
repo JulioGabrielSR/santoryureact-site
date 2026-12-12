@@ -2173,6 +2173,31 @@ const CARTAS_T2 = [
     passiva: { nome: "Awesome Mix", txt: "Na primeira vez que entra na arena, chega dançando com 35% da ultimate carregada." },
     tecnica: { nome: "Blasters Elementais", txt: "2 tiros de 65% de dano.", cd: 2, fx: { dano: .65, golpes: 2 } },
     ultimate: { nome: "Dança-Off", txt: "Desafia o rival para uma dança e ataca enquanto ele está confuso: 150% de dano e 60% de chance de atordoar.", fx: { dano: 1.5, atordoa: .6 } } },
+  { id: "falcao", nome: "Falcão", img: "marvel/falcao.jpg?v=1", rar: "comum", atq: 71, def: 36, vida: 370, vel: 93,
+    desc: "Sam Wilson, o parceiro do Capitão América. Voa com asas mecânicas e nunca luta sem o drone Redwing.",
+    passiva: { nome: "Redwing", txt: "Depois de um golpe, 25% de chance de o drone Redwing atacar junto (50% de dano)." },
+    tecnica: { nome: "Rasante", txt: "Mergulha do céu: 95% de dano e desvia do próximo ataque.", cd: 3, fx: { dano: .95, esquiva: true, msgEsquiva: "levanta voo" } },
+    ultimate: { nome: "Asas de Combate", txt: "Abre as asas e dispara tudo: 170% de dano e +20% de velocidade por 3 turnos.", fx: { dano: 1.7, buffVel: [.2, 3] } } },
+  { id: "soldado-invernal", nome: "Soldado Invernal", img: "marvel/soldado-invernal.jpg?v=1", rar: "comum", atq: 81, def: 41, vida: 430, vel: 89,
+    desc: "Bucky Barnes, o melhor amigo de Steve Rogers. Foi transformado em arma, com um braço de metal que amassa até aço.",
+    passiva: { nome: "Braço de Metal", txt: "Golpes, técnicas e ultimate ignoram 20% da defesa do rival." },
+    tecnica: { nome: "Faca de Combate", txt: "110% de dano e o rival sangra por 2 turnos.", cd: 2, fx: { dano: 1.1, sangra: 2 } },
+    ultimate: { nome: "Soldado Ativado", txt: "As palavras são ditas e ele ataca sem piedade: 170% de dano que atravessa o escudo e -20% de defesa no rival.", fx: { dano: 1.7, quebraEscudo: true, debuffDef: .2 } } },
+  { id: "maquina-de-combate", nome: "Máquina de Combate", img: "marvel/maquina-de-combate.jpg?v=1", rar: "comum", atq: 83, def: 49, vida: 465, vel: 82,
+    desc: "James Rhodes, o melhor amigo de Tony Stark. Veste uma armadura pesada, cheia de armas.",
+    passiva: { nome: "Blindagem Pesada", txt: "Leva 12% menos dano de todos os ataques." },
+    tecnica: { nome: "Metralhadora de Ombro", txt: "Rajada de 4 tiros de 36% de dano.", cd: 2, fx: { dano: .36, golpes: 4 } },
+    ultimate: { nome: "Arsenal Completo", txt: "Solta todos os mísseis: 155% de dano e 15% do dano em todo o banco inimigo.", fx: { dano: 1.55, banco: .15 } } },
+  { id: "gamora", nome: "Gamora", img: "marvel/gamora.jpg?v=1", rar: "comum", atq: 77, def: 37, vida: 385, vel: 91,
+    desc: "Filha adotiva do Thanos que virou heroína com os Guardiões da Galáxia. Mestra da espada Godslayer.",
+    passiva: { nome: "A Mais Mortal da Galáxia", txt: "Causa 25% a mais de dano em rivais com menos de 40% da vida." },
+    tecnica: { nome: "Godslayer", txt: "Corte de 115% de dano que não pode ser desviado.", cd: 2, fx: { dano: 1.15, garantido: true } },
+    ultimate: { nome: "Dança das Lâminas", txt: "3 cortes de 60% de dano e o rival sangra por 2 turnos.", fx: { dano: .6, golpes: 3, sangra: 2 } } },
+  { id: "homem-formiga", nome: "Homem-Formiga", img: "marvel/homem-formiga.jpg?v=1", rar: "comum", atq: 73, def: 40, vida: 385, vel: 93,
+    desc: "Scott Lang, o ladrão que virou herói. Encolhe até o tamanho de uma formiga e cresce até virar um gigante.",
+    passiva: { nome: "Encolher", txt: "Na primeira vez que entra na arena, chega minúsculo e desvia do primeiro golpe ou técnica." },
+    tecnica: { nome: "Formigas, Atacar!", txt: "Um exército de formigas morde o rival: 95% de dano e veneno por 3 turnos.", cd: 2, fx: { dano: .95, veneno: 3 } },
+    ultimate: { nome: "Homem-Gigante", txt: "Cresce até virar um gigante e esmaga o rival: 175% de dano e 35% de chance de atordoar.", fx: { dano: 1.75, atordoa: .35 } } },
   // ---------- ESPECIAL ----------
   // (Galactus tirado em 12/12/2026: entrou o Sentinela no lugar)
   { id: "sentinela", nome: "Sentinela", img: "marvel/sentinela.jpg?v=1", rar: "especial", atq: 92, def: 41, vida: 430, vel: 84,
@@ -2208,7 +2233,9 @@ const COMBOS_T1 = [
 ];
 const COMBOS_T2 = [
   { nome: "Mutantes", ids: ["wolverine", "mistica", "feiticeira-escarlate", "xavier"], min: 2, txt: "+5% de velocidade", bonus: { vel: .05 } },
-  { nome: "Guardiões da Galáxia", ids: ["peter-quill", "groot", "baby-groot"],                     min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
+  { nome: "Guardiões da Galáxia", ids: ["peter-quill", "groot", "baby-groot", "gamora"],                     min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
+  { nome: "Time do Capitão",      ids: ["capitao-america", "falcao", "soldado-invernal"], min: 2, txt: "+10% de defesa", bonus: { def: .10 } },
+  { nome: "Armaduras Stark",      ids: ["homem-de-ferro", "maquina-de-combate"],       min: 2, txt: "+5% de defesa",      bonus: { def: .05 } },
   { nome: "Lado Sombrio",         ids: ["sentinela", "thanos", "ultron"],             min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Criador e Criação",    ids: ["homem-de-ferro", "ultron", "visao"],          min: 2, txt: "+5% de velocidade",  bonus: { vel: .05 } },
   { nome: "Deadpool & Wolverine", ids: ["deadpool", "wolverine"],                      min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
@@ -3174,6 +3201,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (temP(f, "kenjaku") && ini && ini.vivo && ini.passiva !== "kenjaku" && ini.c.passiva) { f.passiva = ini.passiva; passo({ t: "hab", lado: f.lado, hab: f.c.passiva.nome, txt: `${nome(f)} copia a passiva de ${nome(ini)}: <b>${ini.c.passiva.nome}</b>!` }); }
     if (temP(f, "xavier") && ini && ini.vivo) { ini.semPassiva = Math.max(ini.semPassiva, 2); passo({ t: "hab", lado: f.lado, hab: "Telepatia", txt: `Xavier entra na mente de ${nome(ini)}: sem passiva por 2 turnos!` }); }
     if (temP(f, "miwa") && ini && ini.vivo) { ini.semPassiva = 2; passo({ t: "hab", lado: f.lado, hab: "Domínio Simples", txt: `Miwa desliga a passiva de ${nome(ini)} por 2 turnos!` }); }
+    if (temP(f, "homem-formiga") && primeira) { f.esquiva = true; passo({ t: "hab", lado: f.lado, hab: "Encolher", txt: `${nome(f)} encolhe e vai desviar do primeiro golpe!` }); }
     if (temP(f, "peter-quill") && primeira) { ganhaEnergia(f, 35); passo({ t: "hab", lado: f.lado, hab: "Awesome Mix", txt: `${nome(f)} entra dançando ao som da Awesome Mix: +35% de ultimate!` }); }
     if (temP(f, "sentinela") && primeira) { f.escudo += Math.round(f.max * .15 * f.F); passo({ t: "hab", lado: f.lado, hab: "Um Milhão de Sóis", txt: `${nome(f)} chega brilhando com um escudo de ${f.escudo}!` }); }
     if (temP(f, "mechamaru") && primeira) { f.escudo = Math.round(f.max * .25 * f.F); passo({ t: "hab", lado: f.lado, hab: "Blindagem", txt: `${nome(f)} entra com um escudo de ${f.escudo}.` }); }
@@ -3204,11 +3232,13 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     }
     let atq = stat(at, "atq");
     if (temP(at, "yuki") || o.massa) atq *= 1 + .35 * at.F * (at.hp / at.max);
-    const def = o.ignoraDef ? 0 : stat(df, "def") * (toji ? .65 : at.furaDef ? .5 : 1);   // Toji ignora 35% da defesa (balanço 09/12, era 50%); a Maki no Despertar ignora 50%
+    const def = o.ignoraDef ? 0 : stat(df, "def") * (toji ? .65 : at.furaDef ? .5 : 1) * (temP(at, "soldado-invernal") ? 1 - .2 * at.F : 1);   // Toji ignora 35% da defesa (balanço 09/12, era 50%); a Maki no Despertar ignora 50%
     let d = atq * 2.2 * mult * (100 / (100 + def)) * (0.9 + rnd() * 0.2) * caos();
     if (temP(at, "nanami") && df.hp < df.max * .5) { d *= 1 + .5 * at.F; o.crit = true; }
     if (temP(at, "gaviao-arqueiro") && !o.crit && chance(.2 * at.F)) { d *= 1.5; o.crit = true; }   // Gavião Arqueiro: Olho de Gavião
     if (o.critBaixa && df.hp < df.max * o.critBaixa) { d *= 2; o.crit = true; }
+    if (temP(at, "gamora") && df.hp < df.max * .4) d *= 1 + .25 * at.F;                       // Gamora: A Mais Mortal da Galáxia
+    if (temP(df, "maquina-de-combate")) d *= 1 - .12 * df.F;                                 // Máquina de Combate: Blindagem Pesada
     if (df.defendendo) d *= .5;
     // MAHORAGA: cada ataque tem uma "chave" (quem ataca + qual ataque). Já adaptado 1 vez = 50%, 2 vezes = 25%
     if (temP(df, "mahoraga")) {
@@ -3299,6 +3329,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
         contra(f, df, d); if (!f.vivo) break;
         aparar(f, df, g); if (!f.vivo) break;
         if (df.vivo && df.hp > 0 && d && temP(f, "megumi") && chance(.2 * f.F)) { const d2 = aplicaDano(f, df, .5, { semProtecao: true, chave: "cachorro", nomeAtaque: "Cachorro" }); passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d2, hab: "Cachorro", habLado: f.lado, tipo: "golpe", txt: `O cachorro do Megumi morde: ${d2}.` }); }
+        if (df.vivo && df.hp > 0 && d && temP(f, "falcao") && chance(.25 * f.F)) { const d2 = aplicaDano(f, df, .5, { semProtecao: true, chave: "redwing", nomeAtaque: "Redwing" }); passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d2, semBater: true, tipo: "golpe", hab: "Redwing!", habLado: f.lado, txt: `O drone <b>Redwing</b> ataca junto: <b>${d2}</b>.` }); }
         if (df.vivo && df.hp > 0 && d && temP(f, "mai") && chance(.2 * f.F)) { const d2 = aplicaDano(f, df, .5, { semProtecao: true, chave: "tiro", nomeAtaque: "Tiro Extra" }); passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d2, hab: "Tiro Extra", habLado: f.lado, tipo: "golpe", txt: `${nome(f)} dá um tiro extra: ${d2}.` }); }
         if (checaQueda(df)) break;
       }
@@ -5301,10 +5332,132 @@ const QUILL = { id: "peter-quill", nome: "QUILL", parado: "baixo", olhos: "norma
   },
 };
 Object.assign(BONECOS, { "gaviao-arqueiro": GAVIAO, groot: GROOT, "peter-quill": QUILL });
+
+// ===== 5 COMUNS DE 12/12 =====
+// FALCÃO: óculos vermelhos, traje cinza e vermelho, asas mecânicas (fechadas parado, abertas nos golpes)
+const FALCAO = { id: "falcao", nome: "SAM", parado: "baixo", olhos: "nenhum",
+  pele: "#8a5a3c", olho: "#3a2418", cabeloCor: "#1c1614", roupa: "#b02a30", calca: "#33363f", sapato: "#1e2026", manga: "#4a4e58", mao: "#1e2026",
+  costas(d, pose) {
+    if (PODER(pose) || pose === "vitoria") {                                              // asas abertas
+      d.poli([[19, 32], [8, 20], [-9, 13], [-7, 20], [-9, 23], [-5, 27], [-6, 31], [0, 33], [1, 37], [17, 40]], "#8d939f");
+      [[-7, 14], [-7, 23], [-4, 31]].forEach(([x, y]) => d.linha(17, 35, x, y, .4, "#555b67", true));
+      d.linha(18, 32, 8, 21, .9, "#b02a30", true); d.linha(8, 21, -8, 14, .9, "#b02a30", true);
+    } else {                                                                              // asas dobradas
+      d.poli([[18, 29], [11, 26], [7, 34], [8, 52], [12, 56], [16, 46]], "#8d939f");
+      d.linha(12, 28, 10, 53, .4, "#555b67", true); d.linha(15, 30, 13, 50, .4, "#555b67", true); d.linha(11, 27, 17, 30, .9, "#b02a30", true);
+    }
+    d.ret(12, 31, 5, 10, "#33363f");                                                      // mochila a jato
+  },
+  cabelo(d) {
+    cabeloBase(d, this.cabeloCor, { nuca: 20, corte: 12, costeleta: true, pontas: [] });
+    d.poli([[25, 15.5], [34, 15.5], [34.6, 20], [30.5, 21], [26, 20.2]], "#2a2c33"); d.poli([[26.3, 16.4], [33.4, 16.4], [33.7, 19.4], [27, 19.5]], "#e03a3a", true);   // óculos
+    d.linha(27.5, 17, 30, 17, .35, "#ffb0a0", true); d.linha(17, 17, 25.5, 17.6, .6, "#2a2c33", true);
+    d.poli([[27, 24], [32.5, 23.6], [32, 27], [28.5, 28.2]], "#2a1a14", true); d.ret(29, 25, 2.5, .7, "#b0705a", true);   // cavanhaque
+  },
+  veste(d) {
+    d.poli([[20, 31], [30, 31], [25, 38]], "#d8dbe2"); d.poli([[22.5, 32], [27.5, 32], [25, 35.5]], "#b02a30", true);   // peito prateado
+    d.linha(18, 31, 20, 46, .5, "#33363f", true); d.linha(31, 31, 30, 46, .5, "#33363f", true);   // alças
+    d.ret(14, 44, 20, 2.4, "#24262c"); d.ret(23.5, 44, 3, 1.8, "#c9ced8", true);
+  },
+};
+// SOLDADO INVERNAL: cabelo castanho comprido, colete preto e braço de metal com a estrela vermelha
+const BUCKY = { id: "soldado-invernal", nome: "BUCKY", parado: "baixo", olhos: "bravo", largo: 1,
+  pele: "#eec3a0", olho: "#5a8ac0", cabeloCor: "#4a2e1e", roupa: "#23242b", calca: "#2b2c34", sapato: "#15161a", manga: "#aab2be", mao: "#aab2be", mangaTras: "#23242b", maoTras: "#1a1b20",
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { nuca: 29, corte: 14, pontas: [[33, 16], [30, 15], [27, 13]] });
+    d.poli([[13, 15], [20, 11], [21.5, 29], [16, 30], [12, 24]], c);                       // cabelo até o ombro
+    d.linha(15, 19, 16.5, 28, .4, tom(c, -30), true); d.linha(18, 17, 19.5, 28, .4, tom(c, 25), true);
+    d.poli([[23, 24.5], [28, 27], [33.5, 24.4], [32, 28], [29, 29], [24, 28]], misturar(this.pele, c, .45), true);   // barba rala
+    d.ret(29, 25, 3, .8, "#a8604a", true);
+  },
+  veste(d) {
+    [33, 36.5, 40].forEach(y => { d.linha(16, y, 33, y, .5, "#3c3e48", true); d.ret(24, y - .8, 2, 1.8, "#8a8f9a", true); });   // correias do colete
+    d.linha(19, 30.5, 22, 44, .5, "#45474f", true);
+    d.ret(14, 44, 20, 2.5, "#3a2f26"); d.ret(17, 45.5, 3, 3, "#3a2f26"); d.ret(29, 45.5, 3, 3, "#3a2f26"); d.ret(23.5, 44, 3, 2, "#9aa0aa", true);   // cinto com bolsos
+  },
+  extra(d, pose) {
+    const [a, b, c] = segBraco(pose);                                                     // placas do braço de metal
+    [.35, .7].forEach(t => { const p = ponto(a, b, t); d.linha(p[0] - 2.4, p[1] + .5, p[0] + 2.4, p[1] - .5, .3, "#5f6773", true); });
+    [.2, .5, .8].forEach(t => { const p = ponto(b, c, t); d.linha(p[0] - 2, p[1] + 1, p[0] + 2, p[1] - 1, .3, "#5f6773", true); });
+    d.elip(a[0], a[1] + .4, 1.5, 1.5, "#d02a2a", true); d.fino(a[0], a[1] - 1.5, "#d02a2a", true);   // estrela vermelha no ombro
+    if (pose === "tras") { const [x, y] = maoFrente(pose); d.linha(x, y, x + 5, y - 5, .7, "#dfe4ec"); d.linha(x - 1, y + 1, x + 1, y - 1, 1, "#1a1b20"); }   // faca
+  },
+};
+// MÁQUINA DE COMBATE: a armadura do Homem de Ferro em cinza-chumbo, olho vermelho e metralhadora no ombro
+function corMaquina(cor) {                                                                 // vermelho → chumbo, dourado → prata
+  if (typeof cor !== "string" || !/^#[0-9a-f]{6}/i.test(cor)) return cor;
+  if (cor === "#dffcff") return "#ff5a4a";                                                // olho
+  const v = [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16));
+  if (v[0] < v[2] + 25) return cor;                                                       // azul, branco e preto ficam como estão
+  const l = Math.min(225, Math.round(14 + v[0] * .3 + v[1] * .62 + v[2] * .1)), h = n => Math.max(0, Math.min(255, n)).toString(16).padStart(2, "0");
+  return "#" + h(l) + h(l + 3) + h(l + 12);
+}
+const telaMaquina = d => new Proxy(d, { get: (o, k) => typeof o[k] === "function" ? (...a) => o[k](...a.map(corMaquina)) : o[k] });   // troca as cores na hora de desenhar
+const MAQUINA = { ...IRONMAN_HD, id: "maquina-de-combate", nome: "RHODEY", largo: 2,
+  pele: "#4c505b", roupa: "#4c505b", calca: "#444853", sapato: "#8a909c", manga: "#4c505b", mao: "#4c505b", olho: "#ff5a4a",
+  costas(d, pose) {                                                                       // metralhadora no ombro (aponta para a frente nos golpes)
+    d.linha(16, 33, 12, 25, 1.4, "#3a3d46");
+    if (PODER(pose)) { d.ret(5, 1, 11, 6, "#4c505b"); d.linha(11, 25, 10, 6, 1.1, "#3a3d46"); [2, 4, 6].forEach(y => d.linha(16, y, 33, y, .5, "#9aa0ac")); d.ret(31, 1, 2, 6, "#2a2c33"); }
+    else { d.ret(8, 16, 6, 10, "#4c505b"); [9, 11, 13].forEach(x => d.linha(x, 16, x, 3, .5, "#9aa0ac")); d.ret(8, 5, 6, 1.5, "#2a2c33"); }
+  },
+  cabeca(d) { IRONMAN_HD.cabeca.call(this, telaMaquina(d)); },
+  veste(d) { IRONMAN_HD.veste.call(this, telaMaquina(d)); d.ret(15, 31.5, 4, 1, "#c03a3a", true); },
+  extra(d, pose) {
+    IRONMAN_HD.extra.call(this, telaMaquina(d), pose);
+    const [a, b, c] = segBraco(pose), p = ponto(b, c, .25); d.linha(p[0], p[1] - 3, c[0] + 1, c[1] - 3, .9, "#2a2c33");   // arma no pulso
+  },
+};
+// GAMORA: pele verde, cabelo escuro comprido com pontas magenta, couro preto e espada
+const GAMORA = { id: "gamora", nome: "GAMORA", parado: "baixo", olhos: "bravo",
+  pele: "#6fb455", olho: "#8a4a2a", cabeloCor: "#3a1626", roupa: "#26222a", calca: "#211e26", sapato: "#15131a", manga: "#26222a", mao: "#6fb455", mangaCurta: 1,
+  costas(d) { d.poli([[14, 24], [22, 24], [20, 45], [15, 48], [10, 44]], "#3a1626"); d.poli([[12, 39], [20.3, 39], [20, 45], [15, 48], [10, 44]], "#c03a7a", true); },   // cabelão com pontas magenta
+  cabelo(d) {
+    const c = this.cabeloCor;
+    cabeloBase(d, c, { nuca: 28, corte: 14, pontas: [[33, 14], [30, 13], [26, 12]] });
+    d.poli([[13, 15], [20, 11], [21, 30], [15, 32], [11, 24]], c);
+    d.linha(15, 18, 15, 31, .5, "#c03a7a", true); d.linha(19, 15, 19.5, 30, .4, "#8a2a58", true);   // mechas
+    d.linha(31, 21.5, 33, 24, .3, "#c8d0c0", true); d.linha(27.5, 22, 27, 25, .3, "#c8d0c0", true);   // marcas prateadas no rosto
+    d.ret(29, 25, 2.5, 1, "#8a3a5a", true);
+  },
+  veste(d) {
+    d.poli([[21, 30], [29, 30], [25, 35]], this.pele);                                     // decote
+    d.linha(19, 31, 22, 45, .5, "#8a2a58", true); d.linha(31, 31, 28, 45, .5, "#8a2a58", true);   // recortes magenta
+    d.linha(22.5, 38, 27.5, 38, .35, "#55505c", true); d.linha(22.5, 41, 27.5, 41, .35, "#55505c", true);
+    d.ret(14, 44, 20, 2.2, "#4a3038"); d.ret(23.5, 44, 3, 1.8, "#b8bcc6", true);
+  },
+  extra(d, pose) {                                                                       // espada Godslayer
+    const [x, y] = maoFrente(pose), p = { soco: [11, -4], carrega: [8, -11], ult: [8, -12], vitoria: [3, -14], tras: [-9, -9], defesa: [-3, -15], dano: [4, 11] }[pose] || [5, 12];
+    const l = Math.hypot(p[0], p[1]), ux = p[0] / l, uy = p[1] / l;
+    d.linha(x - ux * 2, y - uy * 2, x + ux * 2, y + uy * 2, .8, "#4a3038"); d.linha(x + ux * 2 - uy * 2, y + uy * 2 + ux * 2, x + ux * 2 + uy * 2, y + uy * 2 - ux * 2, .6, "#b08a4a");
+    d.linha(x + ux * 2.6, y + uy * 2.6, x + p[0], y + p[1], .9, "#d4dae4"); d.linha(x + ux * 3, y + uy * 3, x + p[0] * .95, y + p[1] * .95, .3, "#ffffff", true);
+  },
+};
+// HOMEM-FORMIGA: capacete prateado com olhos vermelhos e antenas, traje vermelho e preto
+const FORMIGA = { id: "homem-formiga", nome: "SCOTT", parado: "baixo", olhos: "nenhum",
+  pele: "#a9afba", olho: "#e03a3a", cabeloCor: "#8a909c", roupa: "#a8262c", calca: "#26262d", sapato: "#8a2026", manga: "#26262d", mao: "#8a2026",
+  cabeca(d) {
+    const c = "#a9afba", e = "#5f6570";
+    d.elip(24, 17, 9.4, 9.8, c); d.poli([[16, 20], [33.5, 16], [35, 20.5], [34, 25], [30, 29], [23, 29], [18, 25]], c);
+    d.linha(17, 12, 23, 8.2, .5, "#e4e8f0", true); d.linha(18, 25, 23, 28.4, .5, e, true);
+    d.poli([[26, 14], [34.4, 14.6], [34.8, 19.6], [31, 21.4], [26.6, 20]], "#3a1216"); d.poli([[27, 15.2], [33.6, 15.6], [33.8, 18.9], [30.8, 20.2], [27.6, 19]], "#e03a3a", true); d.linha(28, 16, 31, 16.2, .4, "#ffb0a0", true);   // visor
+    d.poli([[28, 22.4], [33.4, 22], [32.4, 27], [29, 27.6]], e, true); [23.6, 25, 26.4].forEach(y => d.linha(28.6, y, 33, y - .3, .25, "#d4d8e0", true));   // respirador
+    d.elip(20.5, 19.5, 2.4, 2.4, e, true); d.elip(20.5, 19.5, 1.2, 1.2, "#a8262c", true);    // disco da orelha
+    d.linha(20.5, 17.5, 17, 7, .5, e); d.linha(17, 7, 19, 3.5, .4, e); d.px(19, 3, "#e03a3a");   // antena
+  },
+  veste(d) {
+    d.poli([[14, 33], [18.5, 31], [20, 46], [16, 47]], "#26262d"); d.poli([[35, 33], [31, 31], [30, 46], [33.5, 47]], "#26262d");   // laterais pretas
+    d.linha(19, 31, 25, 37, .6, "#c9ced8", true); d.linha(31, 31, 25, 37, .6, "#c9ced8", true); d.linha(25, 37, 25, 45, .5, "#c9ced8", true);   // linhas prateadas
+    d.ret(14, 44, 20, 2.4, "#5f6570"); d.elip(25, 45, 1.8, 1.6, "#e03a3a", true);           // cinto
+  },
+};
+Object.assign(FALCAO, { hdx: { bota: ["#1e2026", .6], joelho: "#8d939f" } }); Object.assign(BUCKY, { hdx: { bota: ["#15161a", .58], joelho: "#45474f" } });
+Object.assign(GAMORA, { hdx: { bota: ["#15131a", .5], pulso: ["#26222a", .45] } }); Object.assign(FORMIGA, { hdx: { pulso: ["#8a2026", .6], bota: ["#8a2026", .66], risco: "#a8262c" } });
+Object.assign(BONECOS, { falcao: FALCAO, "soldado-invernal": BUCKY, "maquina-de-combate": MAQUINA, gamora: GAMORA, "homem-formiga": FORMIGA });
 // ESTILO DETALHADO (aprovado em 12/12): dobro de pixels (S: 2) + volume (brilho e sombra) em todos da Temporada 2.
 // O Homem de Ferro e o Homem-Aranha têm versões feitas à mão (IRONMAN_HD / ARANHA_HD).
 Object.assign(BONECOS, { "homem-de-ferro": IRONMAN_HD, "homem-aranha": ARANHA_HD });
-[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, SENTINELA, VACUO, GAVIAO, GROOT, QUILL, BABYGROOT]
+[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, SENTINELA, VACUO, GAVIAO, GROOT, QUILL, BABYGROOT, FALCAO, BUCKY, GAMORA, FORMIGA]
   .forEach(P => { P.S = 2; P.hd = true; });
 // ULTIMATE com pose própria (12/12)
 THOR.poses = { ult: { oy: 0, frente: [[31, 33], [33, 25], [34, 17], "punho"], tras: [[21, 33], [18, 38], [21, 43], "punho"] },
@@ -5382,7 +5535,7 @@ const bracoF = pose => (poseDe(pose) || {}).frente || BRACO_FRENTE[pose] || BRAC
 const bracoT = pose => (poseDe(pose) || {}).tras || BRACO_TRAS[pose] || BRACO_TRAS.baixo;
 
 function braco(d, P, [a, b, c, mao], tras) {
-  const manga = P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
+  const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
   const r = P.bracoGrosso || (P.mangaLarga ? 3 : 2.6);                       // bracoGrosso: braço bem musculoso (Hulk)
   d.linha(a[0], a[1], b[0], b[1], r, cor);
   const antebraco = P.mangaCurta ? (tras ? misturar(P.pele, "#1a1030", .22) : P.pele) : cor;   // manga curta: antebraço de fora
@@ -5394,7 +5547,7 @@ function braco(d, P, [a, b, c, mao], tras) {
   }
   if (!mao) return;
   if (!tras && P.arma && !BONECO_FORA && mao === "punho" && c[0] > 40) P.arma(d);
-  const pele = P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .2) : pele;
+  const pele = (tras && P.maoTras) || P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .2) : pele;
   const hx = c[0] + (c[0] - b[0]) * .25, hy = c[1] + (c[1] - b[1]) * .25;
   const pm = P.maoGrande || 1;                                                // maoGrande: punho maior (Hulk)
   d.elip(hx, hy, (mao === "punho" ? 2.9 : 2.4) * pm, (mao === "punho" ? 2.9 : 2.6) * pm, corMao);
@@ -5433,7 +5586,7 @@ function desenhaBoneco(d, P, pose, b) {
   const pele = hex6(P.pele), peleS = misturar(pele, "#5a2a3a", .22);
   // 0) coisas nas costas e braço de trás
   d.grupo(0); d.desl(ox, oy);
-  if (P.costas) P.costas(d);
+  if (P.costas) P.costas(d, pose);
   const o = P.ombro || 0;                                // ombro: ombros mais largos (tronco em V) e braços mais para fora
   const afasta = (B, dx) => dx ? [...B.slice(0, 3).map(([x, y]) => [x + dx, y]), B[3]] : B;
   braco(d, P, afasta(bracoT(pose), -o * .7), true);
@@ -5562,7 +5715,7 @@ function pintaLado(l) {
   if (st.P) {
     const pose = st.pose === "parado" ? (st.defende ? "defesa" : st.P.parado) : st.pose;
     const img = sprite(st.P, pose, st.pose === "parado" ? respiraPx : 0, st.fora);
-    el.width = img.width; el.height = img.height; let tam = st.P.tamanho || 1;   // tamanho: bonecos gigantes (Mahoraga = 1,5x)
+    el.width = img.width; el.height = img.height; let tam = (st.P.tamanho || 1) * (st.gigante || 1);   // tamanho: bonecos gigantes (Mahoraga = 1,5x)
     const pal = el.closest(".palco");
     if (tam > 1 && pal) {          // não deixa passar do topo da arena (no celular fica um pouco menor que 2x)
       const livre = pal.clientHeight - (parseFloat(getComputedStyle(pal).getPropertyValue("--chao")) || 0) - 6;
@@ -5594,6 +5747,12 @@ function armaFora(l) {
 function armaVolta(l) {
   const st = PX[l]; if (!l || !st || !st.fora) return;
   clearTimeout(st.timerFora); st.fora = false; if (st.P) pintaLado(l);
+}
+// CRESCER (Homem-Formiga): muda o tamanho do boneco aos poucos
+function cresce(l, ate) {
+  const st = PX[l]; if (!st || !st.P) return;
+  const de = st.gigante || 1;
+  for (let i = 1; i <= 6; i++) setTimeout(() => { if (PX[l] === st) { st.gigante = de + (ate - de) * i / 6; pintaLado(l); } }, i * 45);
 }
 function poseLado(l, pose, ms) {
   const st = PX[l]; if (!st || !st.P) return;
@@ -7634,6 +7793,50 @@ Object.assign(FX_PERSONAGEM, {
       bolha(a, "#6ac04a", 44); curaFx(a);
       novoFx(40, (g, k) => { g.fillStyle = "#5aa83a"; for (let i = 0; i < 18; i++) { const an = i * 2.4 + k * 3; g.fillRect(Math.round(a.x + Math.cos(an) * (10 + k * 30)), Math.round(a.y + Math.sin(an) * (8 + k * 20)), 2, 1); } });   // folhas girando
       depois(350, () => explosao(b, ["#ffffff", "#8a5a32", "#6ac04a"], 18));
+    } },
+  falcao: { cor: "#ff6a5a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#b02a30", "#c9ced8"], 12); },
+    tecnica(a) { novoFx(14, (g, k) => { g.globalAlpha = 1 - k; for (let i = 0; i < 4; i++) pxr(g, a.x - 12 + i * 8, a.pe - k * 40 - i * 3, 1, 10, "#ffffff"); g.globalAlpha = 1; }); return 240; },
+    tecImpacto(a, b) { voa({ x: b.x - 30 * (b.x > a.x ? 1 : -1), y: b.y - 45 }, b, { dur: 8, rastro: "#ffffff", desenho: (g, x, y) => { pxr(g, x - 6, y, 13, 2, "#8d939f"); pxr(g, x - 2, y - 1, 5, 4, "#b02a30"); }, chegou: () => estouro(b.x, b.y, ["#ffffff", "#b02a30", "#c9ced8"], 14) }); },
+    ultInicio(a) { textoFx(a.x, a.topo - 8, "REDWING!", "#ff8a7a", 40); aura(a, "#c9ced8", 34); return 400; },
+    ult(a, b) {
+      [0, 1, 2].forEach(i => voa({ x: a.x, y: a.y - 26 + i * 6 }, { x: b.x, y: b.y - 6 + i * 6 }, { dur: 12, atraso: i * 4, arco: 8, rastro: "#ffb03a", desenho: (g, x, y, k, d) => { pxr(g, x - 3 * d, y, 5, 2, "#c9ced8"); pxr(g, x + 2 * d, y, 1, 2, "#e03a3a"); } }));
+      voa({ x: a.x, y: a.y - 34 }, { x: b.x, y: b.y - 22 }, { dur: 20, desenho: DRONE });
+      depois(380, () => explosao(b, ["#ffffff", "#ffb03a", "#b02a30"], 22));
+    } },
+  "soldado-invernal": { cor: "#c9ced8",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#aab2be", "#d02a2a"], 14); },
+    tecImpacto(a, b) { cortes(b, "#e8eef8", 2, 20); fagulhas(b.x, b.y, ["#c0182a", "#ff4a5a"], 10); },
+    ultInicio(a) { textoFx(a.x, a.topo - 8, "ATIVADO", "#ff4a4a", 46); aura(a, "#d02a2a", 36); return 420; },
+    ult(a, b) {
+      [0, 130, 260].forEach((ms, i) => depois(ms, () => { estouro(b.x + (i - 1) * 5, b.y - 5 + i * 5, ["#ffffff", "#aab2be", "#d02a2a"], 14); }));
+      depois(380, () => { explosao(b, ["#ffffff", "#aab2be", "#d02a2a"], 22); textoFx(b.x, b.topo, "CRASH!", "#c9ced8", 34); });
+    } },
+  "maquina-de-combate": { cor: "#ff6a4a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#8a909c", "#ffb03a"], 12); },
+    tecnica(a, b) { for (let i = 0; i < 10; i++) voa({ x: a.x, y: a.topo + 4 }, { x: b.x, y: b.y - 8 + (i % 4) * 5 }, { dur: 6, atraso: i * 2, desenho: (g, x, y) => pxr(g, x, y, 3, 1, "#ffe88a") }); return 360; },
+    tecImpacto(a, b) { estouro(b.x, b.y, ["#ffffff", "#ffe88a", "#ffb03a"], 9); },
+    ultInicio(a) { textoFx(a.x, a.topo - 8, "FOGO!", "#ffb03a", 40); aura(a, "#8a909c", 34); return 380; },
+    ult(a, b) {
+      for (let i = 0; i < 8; i++) voa({ x: a.x, y: a.topo + 6 }, { x: b.x + (Math.random() - .5) * 20, y: b.y + (Math.random() - .5) * 20 }, { dur: 13, atraso: i * 3, arco: 10 + (i % 3) * 8, rastro: "#c9c9d6", desenho: (g, x, y) => { pxr(g, x - 2, y, 4, 2, "#5a5e68"); pxr(g, x - 3, y, 1, 2, "#ffb03a"); }, chegou: () => estouro(b.x + (Math.random() - .5) * 16, b.y + (Math.random() - .5) * 16, ["#ffffff", "#ffb03a", "#ff5a2a"], 8) });
+      depois(560, () => explosao(b, ["#ffffff", "#ffb03a", "#ff5a2a"], 26));
+    } },
+  gamora: { cor: "#ff6ab0",
+    golpe(a, b) { cortes(b, "#e8eef8", 1, 20); estouro(b.x, b.y, ["#ffffff", "#6fb455", "#c03a7a"], 8); },
+    tecImpacto(a, b) { cortes(b, "#ffffff", 1, 30); cortes(b, "#c03a7a", 1, 26); fagulhas(b.x, b.y, ["#ffffff", "#ff6ab0"], 10); },
+    ultInicio(a) { textoFx(a.x, a.topo - 8, "GODSLAYER!", "#ff8ac0", 42); aura(a, "#6fb455", 34); return 380; },
+    ult(a, b) { cortes(b, "#ffffff", 2, 28); cortes(b, "#ff6ab0", 1, 30); estouro(b.x, b.y, ["#ffffff", "#c03a7a", "#6fb455"], 12); } },
+  "homem-formiga": { cor: "#ff6a5a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#e03a3a", "#c9ced8"], 12); },
+    tecnica(a, b) {                                                                       // formigas correm pelo chão
+      for (let i = 0; i < 12; i++) voa({ x: a.x, y: a.pe - 2 }, { x: b.x + (i % 5) * 4 - 8, y: b.pe - 2 - (i % 4) * 8 }, { dur: 20, atraso: i, desenho: (g, x, y, k, d, t) => { pxr(g, x - 2, y, 2, 1, "#1a1014"); pxr(g, x + 1, y, 1, 1, "#5a2a1a"); pxr(g, x - 1 + t % 2, y + 1, 1, 1, "#1a1014"); } });
+      return 480;
+    },
+    tecImpacto(a, b) { fagulhas(b.x, b.y, ["#5aff7a", "#1a1014", "#e03a3a"], 14, 1.4); },
+    ultInicio(a) { textoFx(a.x, a.topo - 8, "HOMEM-GIGANTE!", "#ff8a7a", 46); cresce(a.l, 1.9); aura(a, "#e03a3a", 36); return 650; },
+    ult(a, b) {
+      depois(120, () => { poeiraChao(b.x, b.pe, 0, 24); anima($("#palco"), "treme"); explosao(b, ["#ffffff", "#e03a3a", "#c9ced8"], 24); textoFx(b.x, b.topo, "POU!", "#ffffff", 34); });
+      depois(1000, () => cresce(a.l, 1));
     } },
   "baby-groot": { cor: "#b8875a",
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#b8875a", "#6ac04a"], 10); },
