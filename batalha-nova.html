@@ -7971,6 +7971,15 @@ desenharFiltros(); desenharTime();
    CONTA DA TWITCH + ÁLBUM (Supabase). Mesmo projeto da página Coleção.
    ========================================================= */
 const sb = supabase.createClient("https://pjzpqulhoinqqybdtmwe.supabase.co", "sb_publishable_cu-0MFvhWVB4BKuynK-kag_FuRhLi3k");
+// o banco entrega no máximo 1.000 linhas por vez: busca de 1.000 em 1.000 até acabar
+async function lerTudo(consulta, ordem = "id") {
+  let data = [];
+  for (let i = 0; ; i += 1000) {
+    const r = await consulta().order(ordem).range(i, i + 999);
+    if (r.error) return r;
+    data = data.concat(r.data); if (r.data.length < 1000) return { data, error: null };
+  }
+}
 let meuNick = null;   // nick da Twitch de quem entrou
 // RANKING de verdade (Supabase): só pessoas reais. Tabela criada pelo supabase/16-batalha-ranking.sql
 const perfilRank = x => ({ nome: x.apelido || x.nome || x.nick, foto: x.foto || "", pts: x.pontos, v: x.vitorias, d: x.derrotas, titulo: x.titulo || null, nick: x.nick });
@@ -8048,7 +8057,7 @@ PVP.sortearOponente = async () => {
   const FORA_DA_LISTA = ["santoryureact"];
   (data || []).filter(r => r.nick !== meuNick && !FORA_DA_LISTA.includes(String(r.nick || "").toLowerCase())).forEach(r => (porPessoa[r.nick] = porPessoa[r.nick] || []).push(r));
   for (const nick of Object.keys(porPessoa).sort(() => Math.random() - .5)) {
-    const { data: col } = await sb.from("coleta").select("card_id").eq("nick", nick).limit(10000);
+    const { data: col } = await lerTudo(() => sb.from("coleta").select("card_id").eq("nick", nick));
     const qtd = {}; (col || []).forEach(c => qtd[c.card_id] = (qtd[c.card_id] || 0) + 1);
     for (const dk of porPessoa[nick].sort(() => Math.random() - .5)) {
       const ids = dk.cartas || [];
@@ -8141,7 +8150,7 @@ async function carregarAlbum() {
   RECOMP.carregarLogin().catch(() => {});
   // pontos do canal (StreamElements): a mesma consulta da página Coleção
   sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } }).then(({ data }) => { PONTOS = data && data.pontos != null ? data.pontos : null; atualizarBarra(); }).catch(() => {});
-  const { data, error } = await sb.from("coleta").select("card_id").eq("nick", nick).limit(10000);
+  const { data, error } = await lerTudo(() => sb.from("coleta").select("card_id").eq("nick", nick));
   if (error) { convite(`<h3>Não deu para ler o seu álbum</h3><p>Atualize a página e tente de novo.</p>`); return; }
   for (const k in MINHA) delete MINHA[k];
   (data || []).forEach(r => { if (PORID[r.card_id]) MINHA[r.card_id] = (MINHA[r.card_id] || 0) + 1; });

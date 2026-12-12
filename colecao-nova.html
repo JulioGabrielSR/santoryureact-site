@@ -1298,6 +1298,7 @@ body.col2 #btnSomTopo { flex: none; width: 40px; height: 40px; }
   .cc-pres-btn { border-radius: 0 !important; }
   /* celular: o título menor deixa caber o Jogar, o som e o Sair */
   @media (max-width: 480px) { body.col2 .cb-logo b { font-size: 16px; } body.col2 .cb-logo small i { font-size: 9px; letter-spacing: 0; padding: 2px 5px; } body.col2 .conta .cb-chip[class] { padding: 4px 5px; } }
+  @media (min-width: 701px) and (max-width: 1300px) { body.col2 .conta .cb-chip > span { display: none; } }   /* tela média: cabe tudo numa linha */
   /* celular: saldos numa linha, Jogar e Sair na linha do nome */
   @media (max-width: 700px) {
     body.col2 .cb-barra { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; } .col2 .cb-barra .conta { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 6px; width: 100%; }
@@ -1440,6 +1441,15 @@ const nomeLimpo = s => String(s || "").trim().replace(/^@/, "").toLowerCase();
 function avisar(texto) { const a = $("#aviso"); a.textContent = texto; a.style.display = texto ? "block" : "none"; }
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE);
+// o banco entrega no máximo 1.000 linhas por vez: busca de 1.000 em 1.000 até acabar
+async function lerTudo(consulta, ordem = "id") {
+  let data = [];
+  for (let i = 0; ; i += 1000) {
+    const r = await consulta().order(ordem).range(i, i + 999);
+    if (r.error) return r;
+    data = data.concat(r.data); if (r.data.length < 1000) return { data, error: null };
+  }
+}
 // números e golpes do CardsBattle (copiados pelo gerador)
 const CARTAS_LUTA = [
 
@@ -1779,7 +1789,7 @@ async function lerConta() {
   const [pts, g, hoje, ev, pres, meuPres] = await Promise.all([
     sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } }),
     sb.from("gratis").select("ultimo").eq("user_id", eu.id).maybeSingle(),
-    sb.from("coleta").select("pacote, quando").eq("user_id", eu.id).gte("quando", inicioDoDia().toISOString()),
+    sb.from("coleta").select("pacote, quando").eq("user_id", eu.id).in("pacote", PACOTES.map(p => p.id)).gte("quando", inicioDoDia().toISOString()),
     evAtivo ? sb.from("coleta").select("id", { count: "exact", head: true }).eq("user_id", eu.id).eq("pacote", evAtivo.id).gte("quando", evAtivo.evento_inicio) : { count: 0 },
     sb.from("pacotes").select("*").eq("id", "presente").maybeSingle(),
     sb.from("presentes").select("lendaria, megas").eq("user_id", eu.id).maybeSingle()
@@ -1855,12 +1865,12 @@ async function lerMeu() {
   if (!eu || !TEMPORADA) return;
   const [p, c, r] = await Promise.all([
     sb.from("perfis").select("*").eq("user_id", eu.id).maybeSingle(),
-    sb.from("coleta").select("card_id").eq("user_id", eu.id).eq("temporada", TEMPORADA.id).limit(10000),
+    lerTudo(() => sb.from("coleta").select("card_id").eq("user_id", eu.id).eq("temporada", TEMPORADA.id)),
     sb.rpc("minha_batalha")]);
   if (p.data) MEU.perfil = p.data;
   if (c.data) MEU.cartas = new Set(c.data.map(x => x.card_id)).size;
   if (!r.error) MEU.ryus = (r.data && r.data.fichas) || 0;
-  desenharConta();
+  desenharConta(); if (!abrindo) desenharLoja();   // com o saldo, os botões de Ryus liberam
 }
 function desenharConta() {
   if (!eu) {
@@ -1965,7 +1975,7 @@ async function mostrarAlbum(nick) {
   desenharTemps();
   $("#album").innerHTML = $("#perfil").innerHTML = `<p class="cc-vazio">Carregando...</p>`;
   const [col, pf, qtd] = await Promise.all([
-    sb.from("coleta").select("card_id, temporada").eq("nick", nick).limit(10000),
+    lerTudo(() => sb.from("coleta").select("card_id, temporada").eq("nick", nick)),
     sb.from("perfis").select("*").eq("nick", nick).maybeSingle(),   // * = inclui "titulos"
     // total de cartas ganhas (contado no banco: a lista acima vem no máximo com 1.000 linhas)
     sb.from("coleta").select("id", { count: "exact", head: true }).eq("nick", nick)
@@ -2258,16 +2268,16 @@ function desenharLoja() {
     const travado = !eu || f || p.preco == null || semPontos || noLimite || jaPegou || abrindo;
     const textoBtn = !eu ? "Entre para resgatar" : f ? "Aguarde" : p.preco == null ? "Em breve" : jaPegou ? "Você já pegou ✔" : noLimite ? "Volte amanhã" : semPontos ? "Faltam pontos" : abrindo ? "Abrindo..." : p.preco ? "Abrir " + preco : "Abrir grátis";
     const limiteTxt = ilimitado ? icone("infinito") + " Sem limite (teste)" : ev ? (p.evento_fim ? icone("relogio") + " Acaba às " + new Date(p.evento_fim).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "1 por pessoa")
-      : eu && p.limite_dia ? `Hoje: ${usados}/${p.limite_dia}` : "";
+      : eu && p.limite_dia ? (doisJeitos(p) ? `Com pontos: ${usados}/${p.limite_dia} hoje<br>Com Ryus: sem limite` : `Hoje: ${usados}/${p.limite_dia}`) : "";
     return `<div class="pacote ${esc(p.id)}${ev ? " cc-evento" : ""}">
         ${ev ? `<span class="tag tag-evento">${icone("festa")} EVENTO</span>` : ""}
         ${p.garante_raro ? `<span class="tag">RARO GARANTIDO</span>` : ""}
         <div class="pct-cena">${lequeHTML(p)}${boosterHTML(p, false)}</div>
-        <h3>${esc(p.nome)}</h3><p>${esc(p.texto)}</p>
+        <h3>${esc(p.nome)}</h3><p>${esc(doisJeitos(p) ? String(p.texto || "").replace(/\s*Até \d+ por dia\.?/i, "") : p.texto)}</p>
         <div class="espera${f ? " gratis-espera" : ""}" data-espera="${esc(p.id)}">${f ? icone("ampulheta") + " Liberado em " + tempoTexto(f) : limiteTxt}</div>
-        ${doisJeitos(p) && eu && !f && !noLimite && !jaPegou && !abrindo ? `<div class="pct-pagar">
+        ${doisJeitos(p) && eu && !f && !jaPegou && !abrindo ? `<div class="pct-pagar">
           <button class="btn-ouro" data-pacote="${esc(p.id)}" data-moeda="ryus" title="${p.preco_ryus == null ? "Ainda não ligado" : meusRyus() < p.preco_ryus ? "Faltam Ryus" : "Pagar com Ryus"}" ${p.preco_ryus == null || meusRyus() < p.preco_ryus ? "disabled" : ""}><span class="valor">${iconePx("ryu")}${precoRyus(p)}</span><small>Ryus</small></button><i>ou</i>
-          <button class="btn-ouro" data-pacote="${esc(p.id)}" title="${semPontos ? "Faltam pontos" : "Pagar com pontos"}" ${semPontos ? "disabled" : ""}><span class="valor">${iconePx("estrela")}${p.preco.toLocaleString("pt-BR")}</span><small>Pontos</small></button></div>`
+          <button class="btn-ouro" data-pacote="${esc(p.id)}" title="${noLimite ? "Limite de hoje atingido: volte amanhã" : semPontos ? "Faltam pontos" : "Pagar com pontos"}" ${semPontos || noLimite ? "disabled" : ""}><span class="valor">${iconePx("estrela")}${p.preco.toLocaleString("pt-BR")}</span><small>${noLimite ? "Amanhã" : "Pontos"}</small></button></div>`
         : `<button class="btn-ouro" data-pacote="${esc(p.id)}" ${travado ? "disabled" : ""}>${textoBtn}</button>`}
       </div>`;
   }).join("");
@@ -2469,7 +2479,7 @@ async function abrirPacote(p, moeda) {
   ultimoPacote = p; ultimaMoeda = moeda;
   if (moeda === "ryus") MEU.ryus = Math.max(0, (MEU.ryus || 0) - p.preco_ryus);
   if (p.espera_horas) ultimoGratis = Date.now();
-  usadosHoje[p.id] = (usadosHoje[p.id] || 0) + 1;
+  if (moeda !== "ryus") usadosHoje[p.id] = (usadosHoje[p.id] || 0) + 1;
   if (p.evento_inicio) pegouEvento = true;
   if (p.id === "presente" && meuPresente) meuPresente.megas = Math.max(0, meuPresente.megas - 1);
   if (data.pontos != null) meusPontos = data.pontos;
@@ -2504,11 +2514,11 @@ function desenharAbertura() {
   const p = ultimoPacote && ultimoPacote.preco > 0 ? ultimoPacote : PACOTES.find(x => x.id === "simples");
   const b = $("#btnOutro"); if (!p) return;
   // "Abrir outro" usa a mesma moeda; se ela acabou, usa a outra
-  const daRyu = p.preco_ryus > 0 && meusRyus() >= p.preco_ryus, daPonto = meusPontos >= p.preco;
+  const daRyu = p.preco_ryus > 0 && meusRyus() >= p.preco_ryus, limite = !ilimitado && p.limite_dia && (usadosHoje[p.id] || 0) >= p.limite_dia, daPonto = !limite && meusPontos >= p.preco;
   const moeda = (ultimaMoeda === "ryus" ? daRyu || !daPonto : !daPonto && daRyu) && p.preco_ryus > 0 ? "ryus" : undefined;
-  const acabou = !ilimitado && p.limite_dia && (usadosHoje[p.id] || 0) >= p.limite_dia, sem = !daRyu && !daPonto;
+  const acabou = limite && !(p.preco_ryus > 0), sem = !daRyu && !daPonto;
   b.disabled = !!(abrindo || acabou || sem);
-  b.innerHTML = abrindo ? "Abrindo..." : acabou ? "Limite de hoje atingido" : sem ? "Faltam Ryus ou pontos"
+  b.innerHTML = abrindo ? "Abrindo..." : acabou ? "Limite de hoje atingido" : sem ? (limite ? "Faltam Ryus" : "Faltam Ryus ou pontos")
     : `${p === ultimoPacote ? "Abrir outro" : "Abrir " + esc(p.nome)} <span class="valor">${iconePx(moeda ? "ryu" : "estrela")}${num(moeda ? p.preco_ryus : p.preco)}</span>`;
   b.onclick = async () => {
     document.querySelectorAll(".efeito").forEach(e => e.remove());
@@ -2641,7 +2651,7 @@ async function desenharMissoes() {
   let todas = [], total = 0;
   if (eu) {
     const [col, qtd] = await Promise.all([
-      sb.from("coleta").select("card_id, temporada").eq("nick", eu.nick).limit(10000),
+      lerTudo(() => sb.from("coleta").select("card_id, temporada").eq("nick", eu.nick)),
       sb.from("coleta").select("id", { count: "exact", head: true }).eq("nick", eu.nick)
     ]);
     todas = col.data || []; total = qtd.count ?? todas.length;
@@ -2681,7 +2691,7 @@ function desenharComo() {
     const extras = [
       `${p.cards} ${p.cards > 1 ? "cartas" : "carta"}`, preco,
       p.espera_horas ? `1 a cada ${p.espera_horas} horas` : "",
-      p.limite_dia ? `até ${p.limite_dia} por dia` : "",
+      p.limite_dia ? `até ${p.limite_dia} por dia${doisJeitos(p) ? " com pontos, sem limite com Ryus" : ""}` : "",
       p.garante_raro ? "1 Raro ou melhor garantido" : ""
     ].filter(Boolean).join(" · ");
     return `<li><b>${esc(p.nome)}:</b> ${esc(extras)}</li>`;
@@ -2747,7 +2757,7 @@ async function abrirCarta(id) {
   const caixa = $("#detalhe");
   caixa.classList.remove("cc-aberto"); void caixa.offsetWidth; caixa.classList.add("cc-aberto"); // reinicia o giro
   // quantas pessoas diferentes têm (sem as contas de teste escondidas)
-  const { data } = await sb.from("ultimos").select("nick").eq("card_id", id).limit(5000);
+  const { data } = await lerTudo(() => sb.from("ultimos").select("nick").eq("card_id", id), "quando");
   const n = new Set((data || []).map(r => r.nick)).size;
   $("#detalheQuem").textContent = n;
   $("#detalheFrase").textContent = n === 0 ? "Ninguém tem essa ainda! Seja o primeiro!"
