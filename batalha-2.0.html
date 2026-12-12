@@ -4777,9 +4777,9 @@ function mostrarEu() {
   ["#ordemAvEu", "#avA"].forEach(s => { const el = $(s); if (el && EU.foto) poeAvatar(el, EU.foto); });
 }
 /* ---------- BOTS COM CARA DE GENTE: nome e foto sorteados a cada luta ---------- */
-const NICKS_BOT = ["kuroneko_br", "StarkFan_BR", "Lu_Romanoff", "TioDoMartelo", "Pedrinho_Aranha", "ana.feiticeira", "Raposa77", "mestre_estranho",
-  "Bia_Maximoff", "KaiqueOFC", "tsuki_chan", "Dudu_Wakanda", "TitaLouco77", "Asgard_Forever", "joaozin_tv", "Nina_Danvers", "Logan_BR", "DarkLoki",
-  "lari_shuri", "Gui_Repulsor", "FuriaDoReact", "theo.ultron", "Mah_Gamora", "Zeca_Groot", "yasmin_xmen", "RafaVibranium", "Vitinho_Hulk", "neko_miles"];
+const NICKS_BOT = ["rafa_souza9", "biazinhaa", "oluquinhas", "mth_77", "carolzera", "gustavin_021", "julinha_mp", "pedrohsz", "leozin_ofc", "nandaaa_",
+  "thiagord7", "vini_mtz", "duda_lima4", "kaiozera", "brunoo_ss", "isa_ferrz", "gabsz_", "igorlopes_x", "manu_rocha", "caiogmr",
+  "leticiaaq", "dieguin88", "rodrigo_pv", "miguelzxd", "sarahvt", "felps_011", "alinezinha", "enzo_mrqs"];
 function nickAleatorio(evitar) { const l = NICKS_BOT.filter(n => n !== evitar); return l[Math.floor(Math.random() * l.length)]; }
 function fotoAleatoria() { const c = CARTAS[Math.floor(Math.random() * CARTAS.length)]; return fotoCarta(c); }
 function sortearBot(evitar) {
