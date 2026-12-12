@@ -5287,6 +5287,24 @@ function detalhesHD(d, P, pose, ox, oy) {
   d.desl(ox, oy);
 }
 
+// BORDA PRETA GROSSA (12/12): pinta de preto os pixels vazios encostados no boneco (1 pixel do boneco de grossura)
+function bordaPreta(g, W, H, S) {
+  const im = g.getImageData(0, 0, W, H), px = im.data, cheio = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) cheio[i] = px[i * 4 + 3] > 0 ? 1 : 0;
+  const R = S;                                             // grossura em pixels finos (S = 2 → 2)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (cheio[y * W + x]) continue;
+    let perto = false;
+    for (let dy = -R; dy <= R && !perto; dy++) for (let dx = -R; dx <= R; dx++) {
+      if (Math.abs(dx) + Math.abs(dy) > R + (R > 1 ? 1 : 0)) continue;   // borda arredondada
+      const X = x + dx, Y = y + dy;
+      if (X >= 0 && Y >= 0 && X < W && Y < H && cheio[Y * W + X]) { perto = true; break; }
+    }
+    if (perto) { const k = (y * W + x) * 4; px[k] = 10; px[k + 1] = 8; px[k + 2] = 18; px[k + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0);
+}
+
 function sprite(P, pose, b = 0) {
   const chave = P.id + pose + b + (P.S || 1);
   if (cache[chave]) return cache[chave];
@@ -5301,6 +5319,7 @@ function sprite(P, pose, b = 0) {
   const d = criaDesenho(P.S || 1);
   desenhaBoneco(d, P, pose, b);
   pintar(d, g, P.cabeloCor);
+  bordaPreta(g, c.width, c.height, P.S || 1);
   return cache[chave] = c;
 }
 const CORES_RAR = { comum: "#b9c0cc", raro: "#4aa3ff", epico: "#b26bff", lendario: "#FDAC2F", especial: "#ff5fa2" };
