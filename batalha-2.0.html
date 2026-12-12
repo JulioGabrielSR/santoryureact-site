@@ -5429,7 +5429,7 @@ const cenaPx = { W: 0, H: 0, CHAO: 0, fundo: null, frente: null };
 const MAPAS = {};
 let mapaAtual = "santuario";
 function sortearMapa() {
-  const ks = Object.keys(MAPAS);
+  const ks = typeof MAPAS_SORTEIO !== "undefined" ? MAPAS_SORTEIO.filter(k => MAPAS[k]) : Object.keys(MAPAS);   // 2.0: só os de carnaval
   mapaAtual = ks[Math.floor(Math.random() * ks.length)];
   cenaPx.fundo = null;                                         // força redesenhar
   return MAPAS[mapaAtual].nome;
@@ -5933,6 +5933,305 @@ MAPAS.oficina = {
   },
 };
 
+// =========================================================
+// MAPAS DA TEMPORADA 2 (12/12): lugares da Marvel em clima de CARNAVAL e BRASIL
+// (confete, serpentina, bandeirinhas, máscaras, fogos e bandeira do Brasil)
+// Na 2.0 só estes 5 são sorteados (MAPAS_SORTEIO). Os de Natal continuam no código.
+// =========================================================
+const MAPAS_SORTEIO = ["novaYork", "wakanda", "asgard", "sanctum", "tita"];
+const CORES_CARNAVAL = ["#ff3a8a", "#ffd23a", "#2fd06a", "#3a9bff", "#b45aff", "#ff7a2a"];
+const CORES_BR = ["#1f9a4a", "#ffd23a", "#2a5ad0", "#ffffff"];
+// disco cheio (lua, planeta, sol)
+function discoPx(r, cx, cy, raio, cor, sombra) {
+  for (let y = -raio; y <= raio; y++) for (let x = -raio; x <= raio; x++) if (x * x + y * y <= raio * raio + raio * .6)
+    r(cx + x, cy + y, 1, 1, sombra && x + y > raio * .5 ? sombra : cor);
+}
+// bandeira do Brasil pequena (w = largura em pixels)
+function bandeiraBR(r, x, y, w) {
+  const h = Math.max(5, Math.round(w * .7)), hi = h - 2;
+  r(x, y, w, h, "#1f9a4a");
+  for (let k = 0; k < hi; k++) { const l = Math.round((w / 2 - 1) * (1 - Math.abs(k - (hi - 1) / 2) / (hi / 2))); if (l > 0) r(x + w / 2 - l, y + 1 + k, l * 2, 1, "#ffd23a"); }
+  const c = Math.max(1, Math.round(h / 4)); r(x + w / 2 - c, y + h / 2 - c, c * 2, c * 2, "#2a5ad0"); r(x + w / 2 - c, y + h / 2 - .5, c * 2, 1, "#ffffff");
+}
+// bandeira num mastro
+function mastroBR(r, x, base, alt, w) { r(x, base - alt, 1, alt, "#d8d0c0"); r(x - 1, base - alt - 1, 3, 1, "#ffd23a"); bandeiraBR(r, x + 1, base - alt, w); }
+// varal de bandeirinhas (barriga = quanto o fio desce no meio)
+function varal(r, x0, x1, y, barriga, cores, passo = 5) {
+  for (let x = x0; x <= x1; x++) r(x, y + Math.sin((x - x0) / (x1 - x0) * Math.PI) * barriga, 1, 1, "#1a1020");
+  let i = 0;
+  for (let x = x0 + 2; x < x1 - 2; x += passo, i++) {
+    const yy = Math.round(y + Math.sin((x - x0) / (x1 - x0) * Math.PI) * barriga) + 1, c = cores[i % cores.length];
+    r(x - 1, yy, 3, 2, c); r(x, yy + 2, 1, 1, c);
+  }
+}
+// serpentina pendurada (fita ondulada)
+function serpentina(r, x, y0, L, cor, fase = 0) { for (let k = 0; k < L; k++) r(x + Math.round(Math.sin(k / 3 + fase) * 1.5), y0 + k, 1, 1, cor); }
+// máscara de carnaval com pena
+function mascara(r, x, y, cor, pena) {
+  r(x, y + 1, 9, 3, cor); r(x + 1, y, 3, 1, cor); r(x + 5, y, 3, 1, cor); r(x + 1, y + 4, 2, 1, cor); r(x + 6, y + 4, 2, 1, cor);
+  r(x + 2, y + 2, 2, 1, "#1a0a1a"); r(x + 5, y + 2, 2, 1, "#1a0a1a"); r(x, y + 1, 9, 1, "#ffffff44");
+  r(x + 8, y - 4, 1, 5, pena); r(x + 9, y - 6, 1, 4, pena); r(x + 7, y - 3, 1, 2, pena);
+}
+// tambor de bateria de escola de samba
+function tambor(r, x, base, w, h, cor) {
+  r(x, base - h, w, h, cor); r(x, base - h, w, 1, "#f4ecd8"); r(x, base - 1, w, 1, "#00000055");
+  for (let i = 1; i < w; i += 3) r(x + i, base - h + 1, 1, h - 2, "#ffd23a");
+  r(x - 1, base - h - 1, w + 2, 1, "#c9c0b0");
+}
+// fileira de lâmpadas coloridas (piscam no animLampadas)
+function cordaLampadas(r, C, x0, x1, y, barriga, passo = 6) {
+  for (let x = x0; x <= x1; x++) r(x, y + Math.sin((x - x0) / (x1 - x0) * Math.PI) * barriga, 1, 1, "#1a1020");
+  for (let x = x0 + 3; x < x1 - 2; x += passo) C.lampadas.push({ x, y: Math.round(y + Math.sin((x - x0) / (x1 - x0) * Math.PI) * barriga) + 1 });
+}
+// confete caindo (partes que mexem)
+function criaConfete(C, sorte, qtd) {
+  C.confete = [];
+  for (let i = 0; i < qtd; i++) C.confete.push({ x: sorte() * C.W, y: sorte() * C.CHAO, v: .12 + sorte() * .28, cor: CORES_CARNAVAL[i % CORES_CARNAVAL.length], f: sorte() * 6, perto: sorte() < .25 });
+}
+function animConfete(C, s, r) {
+  for (const c of C.confete || []) {
+    c.y += c.v * (c.perto ? 1.6 : 1); c.x += Math.sin(s * 2 + c.f) * .25;
+    if (c.y > C.CHAO + (c.perto ? 8 : 0)) { c.y = -2; c.x = Math.random() * C.W; }
+    const gira = Math.sin(s * 5 + c.f) > 0, t = c.perto ? 2 : 1;
+    r(c.x, c.y, gira ? t : 1, gira ? 1 : t, c.cor);
+  }
+}
+// fogos de artifício
+function animFogos(C, s, r, chance = .012) {
+  C.fogos = C.fogos || [];
+  if (Math.random() < chance && C.fogos.length < 3) C.fogos.push({ x: 15 + Math.random() * (C.W - 30), y: C.CHAO * (.12 + Math.random() * .25), t: 0, cor: CORES_CARNAVAL[Math.floor(Math.random() * CORES_CARNAVAL.length)] });
+  for (const f of C.fogos) {
+    f.t++;
+    if (f.t < 18) r(f.x, C.CHAO - (C.CHAO - f.y) * f.t / 18, 1, 2, "#fff2c0");
+    else { const k = (f.t - 18) / 40; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, d = 3 + k * 14; if (Math.random() > k * .8) r(f.x + Math.cos(a) * d, f.y + Math.sin(a) * d + k * k * 6, 1, 1, k < .25 ? "#ffffff" : f.cor); } }
+  }
+  C.fogos = C.fogos.filter(f => f.t < 58);
+}
+
+// ---------- MAPA: BLOCO DE NOVA YORK (telhado à noite, prédios, Empire State, lâmpadas e bandeira) ----------
+MAPAS.novaYork = {
+  nome: "Bloco de Nova York",
+  montar({ W, H, CHAO, nova, sorte, C }) {
+    const meio = Math.round(W / 2);
+    const [fc, , fr] = nova();
+    degrade(fr, 0, 0, W, CHAO, ["#12051f", "#1e0a33", "#2e0f45", "#4a1655", "#6a1e5e", "#8a2a5e", "#b0405a"]);
+    for (let i = 0; i < 70; i++) C.estrelas.push({ x: Math.floor(sorte() * W), y: Math.floor(sorte() * CHAO * .5), fase: sorte() * 6, vel: .5 + sorte() * 2, grande: sorte() < .08 });
+    discoPx(fr, Math.round(W * .84), Math.round(CHAO * .17), 7, "#fff0d0", "#efd6aa");                       // lua cheia
+    for (let x = -2; x < W;) {                                                                            // prédios ao longe
+      const w = 6 + Math.floor(sorte() * 9), h = 16 + Math.floor(sorte() * 26);
+      fr(x, CHAO - 12 - h, w, h + 12, "#2a1240");
+      for (let yy = CHAO - 10 - h; yy < CHAO - 12; yy += 3) for (let xx = 1; xx < w - 1; xx += 2) if (sorte() < .3) fr(x + xx, yy, 1, 1, "#7a4a80");
+      x += w + 1;
+    }
+    const ex = Math.round(W * .5);                                                                       // Empire State no meio
+    fr(ex - 8, CHAO - 58, 16, 50, "#3a1a52"); fr(ex - 5, CHAO - 68, 10, 10, "#3a1a52"); fr(ex - 3, CHAO - 76, 6, 8, "#3a1a52"); fr(ex - 1, CHAO - 88, 2, 12, "#3a1a52");
+    fr(ex - 8, CHAO - 58, 1, 50, "#5a2a72"); fr(ex - 3, CHAO - 76, 6, 1, "#ffd23a"); fr(ex - 5, CHAO - 68, 10, 1, "#2fd06a");   // luz verde e amarela no topo
+    const [nc, , nr] = nova();
+    for (let x = -3; x < W;) {                                                                           // prédios de perto, com janelas acesas
+      const w = 10 + Math.floor(sorte() * 12), h = 10 + Math.floor(sorte() * 22);
+      if (Math.abs(x + w / 2 - ex) > 14) {
+        nr(x, CHAO - 4 - h, w, h + 4, "#1c0a2a"); nr(x, CHAO - 4 - h, w, 1, "#3a1a4a");
+        for (let yy = CHAO - 2 - h; yy < CHAO - 6; yy += 3) for (let xx = 2; xx < w - 1; xx += 3) if (sorte() < .45) C.janelas.push({ x: x + xx, y: yy, cor: sorte() < .3 ? "#ff8ad0" : "#ffd88a", fase: sorte() * 9 });
+      }
+      x += w + 2;
+    }
+    if (W > 150) {                                                                                       // caixa d'água num prédio
+      const cx = Math.round(W * .08);
+      nr(cx - 5, CHAO - 26, 10, 9, "#5a3a2a"); for (let y = CHAO - 26; y < CHAO - 17; y += 2) nr(cx - 5, y, 10, 1, "#4a2e20");
+      nr(cx - 6, CHAO - 28, 12, 2, "#3a2418"); nr(cx - 4, CHAO - 17, 1, 13, "#2a1a14"); nr(cx + 3, CHAO - 17, 1, 13, "#2a1a14");
+    }
+    nr(0, CHAO - 4, W, 4, "#5a4a66"); nr(0, CHAO - 4, W, 1, "#7a6a86");                                   // mureta do telhado
+    degrade(nr, 0, CHAO, W, H, ["#4a3a52", "#3e3048", "#33283e", "#2a2034"]);
+    for (let y = CHAO + 4; y < H; y += 6) nr(0, y, W, 1, "#00000033");
+    mastroBR(nr, meio, CHAO - 4, 22, 11);                                                                // bandeira do Brasil no telhado
+    cordaLampadas(nr, C, -2, W + 2, Math.round(CHAO * .42), 8);
+    varal(nr, -2, W + 2, Math.round(CHAO * .28), 6, CORES_BR, 5);
+    for (let i = 0; i < 6; i++) serpentina(nr, Math.floor(sorte() * W), CHAO - 4, 2 + Math.floor(sorte() * 3), CORES_CARNAVAL[i], i);
+    criaConfete(C, sorte, Math.round(W * .25));
+    return { fundo: fc, frente: nc };
+  },
+  atras(g, C, s, r) { animEstrelas(C, s, r); animFogos(C, s, r); },
+  frente(g, C, s, r) { animJanelas(C, s, r); animLampadas(C, s, r); animConfete(C, s, r); },
+};
+
+// ---------- MAPA: WAKANDA EM FOLIA (pôr do sol, torres de vibranium, savana, tambores) ----------
+MAPAS.wakanda = {
+  nome: "Wakanda em Folia",
+  montar({ W, H, CHAO, nova, sorte, C }) {
+    const meio = Math.round(W / 2);
+    const [fc, , fr] = nova();
+    degrade(fr, 0, 0, W, CHAO, ["#2a1050", "#4a1a66", "#7a2468", "#b0386a", "#e0605a", "#f8964a", "#ffc070"]);
+    discoPx(fr, meio, CHAO - 50, 15, "#ffe08a", "#ffc860");                                            // sol se pondo
+    for (let x = 0; x < W; x++) {                                                                       // montanhas roxas com veios de vibranium
+      const h = Math.round(22 + 10 * Math.sin(x / 19 + 1) + 5 * Math.sin(x / 7)), b = CHAO - 10;
+      fr(x, b - h, 1, h + 10, "#3a1a4e");
+      if ((x * 7 + h) % 23 === 0) for (let k = 0; k < 6; k++) C.brilhos.push({ x: x + (k % 2), y: b - h + 3 + k * 2, fase: x });
+    }
+    const [nc, , nr] = nova();
+    const torres = [[.12, 40, 7], [.22, 54, 8], [.33, 34, 6], [.62, 46, 7], [.74, 60, 9], [.86, 38, 6]];   // torres da Cidade Dourada
+    for (const [px, h, w] of torres) {
+      const x = Math.round(W * px);
+      nr(x - w / 2, CHAO - 8 - h, w, h, "#1a2234"); nr(x - w / 2, CHAO - 8 - h, 1, h, "#2a3a54");
+      discoPx(nr, x, CHAO - 8 - h, Math.ceil(w / 2), "#1a2234");
+      nr(x - w / 2 - 3, CHAO - 8 - h * .6, w + 6, 2, "#2a3a54");                                         // plataforma redonda
+      for (let y = CHAO - 6 - h; y < CHAO - 10; y += 4) C.janelas.push({ x: x - 1 + (y % 3), y, cor: "#7af0ff", fase: y + x });
+    }
+    for (const px of [.04, .45, .55, .96]) {                                                           // baobás
+      const x = Math.round(W * px);
+      nr(x - 2, CHAO - 20, 4, 14, "#2a1a14");
+      for (let k = 0; k < 4; k++) nr(x - 9 + k * 3, CHAO - 24 + (k % 2), 7, 3, "#1e3a1e");
+    }
+    degrade(nr, 0, CHAO - 8, W, H, ["#c8903a", "#b07a32", "#966228", "#7a4c20", "#603a18"]);           // savana
+    for (let i = 0; i < W * .5; i++) { const x = Math.floor(sorte() * W), y = CHAO - 7 + Math.floor(sorte() * (H - CHAO + 6)); nr(x, y, 1, 2, sorte() < .5 ? "#6a8a2a" : "#8aa03a"); }
+    varal(nr, -2, W + 2, Math.round(CHAO * .22), 7, ["#1f9a4a", "#ffd23a", "#b45aff", "#2a5ad0"], 5);
+    varal(nr, -2, W + 2, Math.round(CHAO * .4), 5, ["#ff3a8a", "#ffd23a", "#2fd06a"], 6);
+    if (W > 140) { tambor(nr, 4, CHAO + 4, 8, 9, "#b45aff"); tambor(nr, W - 12, CHAO + 4, 8, 9, "#1f9a4a"); }
+    mastroBR(nr, meio, CHAO - 6, 18, 10);
+    criaConfete(C, sorte, Math.round(W * .22));
+    return { fundo: fc, frente: nc };
+  },
+  atras(g, C, s, r) {
+    animBrilhos(C, s, r, "#b48aff");
+    if (!C.nave && Math.random() < .002) C.nave = { x: C.W + 20, y: C.CHAO * .15 + Math.random() * 15 };   // nave de Wakanda passando
+    if (C.nave) {
+      const n = C.nave; n.x -= .8;
+      r(n.x, n.y, 12, 2, "#1a1a22"); r(n.x + 2, n.y - 1, 5, 1, "#2a2a3a"); r(n.x + 10, n.y + 2, 4, 1, "#1a1a22"); r(n.x + 1, n.y, 2, 1, "#b48aff");
+      if (Math.floor(s * 10) % 2) r(n.x + 12, n.y + 1, 2, 1, "#7af0ff");
+      if (n.x < -30) C.nave = null;
+    }
+  },
+  frente(g, C, s, r) { animJanelas(C, s, r); animConfete(C, s, r); },
+};
+
+// ---------- MAPA: ASGARD NO SAMBÓDROMO (cidade dourada, Bifrost, arquibancadas com público, pista) ----------
+MAPAS.asgard = {
+  nome: "Asgard no Sambódromo",
+  montar({ W, H, CHAO, nova, sorte, C }) {
+    const meio = Math.round(W / 2);
+    const [fc, , fr] = nova();
+    degrade(fr, 0, 0, W, CHAO, ["#060a24", "#0c1438", "#14204c", "#1c2e5e", "#26406c", "#325478"]);
+    for (let i = 0; i < 90; i++) C.estrelas.push({ x: Math.floor(sorte() * W), y: Math.floor(sorte() * CHAO * .6), fase: sorte() * 6, vel: .5 + sorte() * 2, grande: sorte() < .1 });
+    for (let i = 0; i < 3; i++) { const cx = sorte() * W, cy = sorte() * CHAO * .4; for (let k = 0; k < 40; k++) fr(cx + (sorte() - .5) * 40, cy + (sorte() - .5) * 12, 2, 1, ["#3a2a6a", "#2a3a7a", "#5a3a7a"][k % 3]); }   // nebulosas
+    for (let i = 0; i < 9; i++) {                                                                        // torres douradas de Asgard
+      const x = Math.round(W * (.1 + i * .1)), h = 20 + Math.floor(sorte() * 28), w = 3 + Math.floor(sorte() * 4);
+      fr(x - w / 2, CHAO - 30 - h, w, h, "#b08020"); fr(x - w / 2, CHAO - 30 - h, 1, h, "#f0c850");
+      for (let k = 0; k < w; k++) fr(x - w / 2 + k, CHAO - 31 - h - Math.min(k, w - 1 - k) * 2, 1, Math.min(k, w - 1 - k) * 2 + 1, "#e0b040");   // ponta
+    }
+    fr(0, CHAO - 32, W, 4, "#8a6418");
+    C.bifrost = { x0: Math.round(W * .18), y0: CHAO - 32, x1: Math.round(W * .02), y1: 0 };
+    const [nc, , nr] = nova();
+    const deg = Math.max(4, Math.round(W * .03));
+    for (const lado of [0, 1]) for (let k = 0; k < 6; k++) {                                              // arquibancadas dos dois lados
+      const w = Math.round(W * .28) - k * deg, y = CHAO - 6 - k * 4, x = lado ? W - w : 0;
+      nr(x, y, w, 4, k % 2 ? "#4a4a62" : "#55556e"); nr(x, y, w, 1, "#6a6a86");
+      for (let xx = x + 1; xx < x + w - 1; xx += 2) if (sorte() < .8) C.publico.push({ x: xx, y: y - 2, cor: CORES_CARNAVAL[Math.floor(sorte() * CORES_CARNAVAL.length)], pele: ["#f1c7a6", "#c68a5a", "#8a5a3a", "#5a3a26"][Math.floor(sorte() * 4)], f: sorte() * 6 });
+    }
+    const cx = meio, cb = CHAO - 6;                                                                     // carro alegórico: capacete dourado gigante
+    if (W > 120) {
+      nr(cx - 18, cb - 6, 36, 6, "#8a2a7a"); nr(cx - 18, cb - 6, 36, 1, "#ff6ad0");
+      for (let k = -16; k <= 16; k += 4) nr(cx + k, cb - 2, 2, 2, "#ffd23a");
+      discoPx(nr, cx, cb - 16, 9, "#e0b040", "#b08020"); nr(cx - 9, cb - 12, 18, 3, "#f0c850"); nr(cx - 4, cb - 15, 8, 4, "#3a2a14");
+      for (const d of [-1, 1]) for (let k = 0; k < 8; k++) nr(cx + d * (10 + k), cb - 20 - k + (k > 5 ? k - 5 : 0), 1, 2, "#f4f4f4");   // asas do capacete
+    }
+    degrade(nr, 0, CHAO - 6, W, H, ["#5a5a70", "#4e4e66", "#44445a", "#3a3a50"]);                         // pista do desfile
+    for (let x = 2; x < W; x += 10) nr(x, CHAO + Math.round((H - CHAO) * .45), 5, 1, "#e8e8f0");
+    varal(nr, -2, W + 2, Math.round(CHAO * .18), 6, CORES_BR, 5);
+    criaConfete(C, sorte, Math.round(W * .3));
+    return { fundo: fc, frente: nc };
+  },
+  atras(g, C, s, r) {
+    animEstrelas(C, s, r);
+    const b = C.bifrost, cores = ["#ff4a5a", "#ff9a3a", "#ffe04a", "#4aff8a", "#4ab0ff", "#a06aff"];   // Bifrost brilhando
+    for (let k = 0; k < 40; k++) { const t = k / 40, x = b.x0 + (b.x1 - b.x0) * t, y = b.y0 + (b.y1 - b.y0) * t;
+      cores.forEach((c, i) => { if (Math.sin(s * 6 - t * 20 + i) > -.6) r(x + i - 3, y, 1, 1, c); }); }
+    animFogos(C, s, r, .008);
+  },
+  frente(g, C, s, r) {
+    for (const p of C.publico) { const pula = Math.sin(s * 6 + p.f) > .5 ? 1 : 0; r(p.x, p.y - pula, 1, 1, p.pele); r(p.x, p.y + 1 - pula, 1, 1, p.cor); if (pula && Math.sin(p.f * 9) > .3) r(p.x, p.y - 2, 1, 1, p.pele); }   // público pulando
+    animConfete(C, s, r);
+  },
+};
+
+// ---------- MAPA: BAILE NO SANCTUM (salão do Doutor Estranho com a janela do selo, máscaras e serpentinas) ----------
+MAPAS.sanctum = {
+  nome: "Baile no Sanctum",
+  montar({ W, H, CHAO, nova, sorte, C }) {
+    const meio = Math.round(W / 2);
+    const [fc, , fr] = nova();
+    degrade(fr, 0, 0, W, CHAO, ["#1e0a14", "#2a0f1c", "#361424", "#401a2c"]);
+    for (let x = 0; x < W; x += 12) fr(x, 0, 1, CHAO, "#00000033");                                      // papel de parede listrado
+    const jr = Math.min(22, Math.round(CHAO * .28)), jy = Math.round(CHAO * .38);                        // janela redonda com o selo
+    discoPx(fr, meio, jy, jr + 3, "#5a3a22"); discoPx(fr, meio, jy, jr, "#1a2a4a", "#22365a");
+    for (let k = -jr; k <= jr; k++) {
+      const a = Math.round(Math.sin(k / jr * Math.PI) * jr * .45);
+      fr(meio + k, jy + a, 1, 1, "#e8d8b0"); fr(meio + a, jy + k, 1, 1, "#e8d8b0");
+      fr(meio + Math.round(k * .7), jy - Math.round(k * .7), 1, 1, "#c8b890");
+    }
+    C.selo = { x: meio, y: jy, raio: jr + 6 };
+    const [nc, , nr] = nova();
+    for (const px of [.06, .94]) { const x = Math.round(W * px); nr(x - 4, 0, 8, CHAO, "#2a1a14"); nr(x - 4, 0, 1, CHAO, "#4a3020"); nr(x - 6, CHAO - 6, 12, 6, "#3a2418"); }   // colunas
+    nr(0, CHAO - 22, W, 22, "#3a2418"); for (let x = 0; x < W; x += 9) nr(x, CHAO - 22, 1, 22, "#2a180e"); nr(0, CHAO - 22, W, 2, "#5a3a22");   // painel de madeira
+    const mx = [.2, .35, .65, .8];                                                                    // máscaras na parede
+    mx.forEach((p, i) => mascara(nr, Math.round(W * p) - 4, Math.round(CHAO * .55), CORES_CARNAVAL[i * 2 % CORES_CARNAVAL.length], CORES_CARNAVAL[(i * 2 + 1) % CORES_CARNAVAL.length]));
+    C.velas = [];
+    for (const p of [.13, .42, .58, .87]) { const x = Math.round(W * p); nr(x - 2, CHAO - 34, 5, 1, "#c9a040"); nr(x, CHAO - 33, 1, 3, "#c9a040"); nr(x, CHAO - 38, 1, 4, "#f4ecd8"); C.velas.push({ x, y: CHAO - 40 }); }
+    for (let i = 0; i < Math.round(W / 9); i++) serpentina(nr, Math.floor(sorte() * W), 0, 8 + Math.floor(sorte() * 16), CORES_CARNAVAL[i % CORES_CARNAVAL.length], i);
+    varal(nr, -2, W + 2, 3, 5, CORES_BR, 5);
+    degrade(nr, 0, CHAO, W, H, ["#6a4024", "#5a361e", "#4a2c18", "#3a2212"]);                           // assoalho
+    for (let y = CHAO + 3; y < H; y += 4) nr(0, y, W, 1, "#2a180e");
+    nr(meio - Math.round(W * .3), CHAO + 2, Math.round(W * .6), H - CHAO - 2, "#7a1a2a"); nr(meio - Math.round(W * .3), CHAO + 2, Math.round(W * .6), 1, "#c9a040");   // tapete
+    if (W > 140) { bandeiraBR(nr, Math.round(W * .27) - 6, Math.round(CHAO * .2), 12); bandeiraBR(nr, Math.round(W * .73) - 6, Math.round(CHAO * .2), 12); }
+    criaConfete(C, sorte, Math.round(W * .18));
+    return { fundo: fc, frente: nc };
+  },
+  atras(g, C, s, r) {
+    const S = C.selo;                                                                                   // círculo mágico girando em volta da janela
+    for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2 + s * .4; if ((i + Math.floor(s * 4)) % 4) r(S.x + Math.cos(a) * S.raio, S.y + Math.sin(a) * S.raio, 1, 1, i % 6 ? "#ff9a3a" : "#ffe08a"); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 - s * .6; r(S.x + Math.cos(a) * (S.raio + 3), S.y + Math.sin(a) * (S.raio + 3), 2, 1, "#ff7a2a"); }
+  },
+  frente(g, C, s, r) {
+    for (const v of C.velas) { const f = Math.sin(s * 9 + v.x) > 0; r(v.x, v.y + (f ? 0 : 1), 1, f ? 2 : 1, "#ffd23a"); r(v.x, v.y + 1, 1, 1, "#ff7a2a"); }
+    animConfete(C, s, r);
+  },
+};
+
+// ---------- MAPA: CARNAVAL CÓSMICO EM TITÃ (planeta em ruínas, pedras flutuando, luzes de festa) ----------
+MAPAS.tita = {
+  nome: "Carnaval Cósmico em Titã",
+  montar({ W, H, CHAO, nova, sorte, C }) {
+    const meio = Math.round(W / 2);
+    const [fc, , fr] = nova();
+    degrade(fr, 0, 0, W, CHAO, ["#140814", "#2a0f1e", "#4a1a24", "#7a2e28", "#a8482c", "#cc6a34"]);
+    for (let i = 0; i < 60; i++) C.estrelas.push({ x: Math.floor(sorte() * W), y: Math.floor(sorte() * CHAO * .45), fase: sorte() * 6, vel: .5 + sorte() * 2, grande: sorte() < .08 });
+    const px = Math.round(W * .78), py = Math.round(CHAO * .25);                                       // planeta com anel
+    discoPx(fr, px, py, 12, "#d88a5a", "#a85a3a");
+    for (let k = -22; k <= 22; k++) { const y = Math.round(k * .25); if (Math.abs(k) > 11 || y > 0) fr(px + k, py + y, 1, 1, "#ffd0a0"); }
+    for (let x = 0; x < W; x++) { const h = Math.round(16 + 8 * Math.sin(x / 13) + 4 * Math.sin(x / 5 + 1)); fr(x, CHAO - 12 - h, 1, h + 12, "#4a1e1e"); }   // ruínas ao longe
+    for (const [p, h, inc] of [[.1, 34, 4], [.3, 24, -3], [.7, 30, 5], [.9, 22, -2]]) { const x = Math.round(W * p); for (let k = 0; k < h; k++) fr(x + Math.round(k / h * inc), CHAO - 12 - k, 4, 1, "#3a1414"); }   // torres tortas
+    C.pedras = [];
+    for (let i = 0; i < 7; i++) C.pedras.push({ x: Math.floor(sorte() * W), y: Math.floor(CHAO * (.1 + sorte() * .4)), w: 3 + Math.floor(sorte() * 6), f: sorte() * 6 });
+    const [nc, , nr] = nova();
+    for (const [p, inc] of [[.18, 6], [.82, -6]]) {                                                    // dois pilares tortos segurando as luzes
+      const x = Math.round(W * p);
+      for (let k = 0; k < 40; k++) nr(x + Math.round(k / 40 * inc), CHAO - 4 - k, 5, 1, k % 7 ? "#5a2a20" : "#3a1a14");
+    }
+    cordaLampadas(nr, C, Math.round(W * .18) + 8, Math.round(W * .82) - 4, CHAO - 42, 8, 5);
+    varal(nr, Math.round(W * .18) + 6, Math.round(W * .82) - 2, CHAO - 34, 6, CORES_BR, 5);
+    degrade(nr, 0, CHAO - 4, W, H, ["#9a5230", "#844426", "#6a361e", "#522a18"]);                          // chão de pedra laranja
+    for (let i = 0; i < 9; i++) { let x = sorte() * W, y = CHAO + 2 + sorte() * (H - CHAO - 4); for (let k = 0; k < 10; k++) { nr(x, y, 1, 1, "#3a1a10"); x += 1; y += Math.round(sorte() * 2 - 1); } }
+    mastroBR(nr, meio, CHAO - 3, 20, 11);
+    if (W > 140) { tambor(nr, Math.round(W * .06), CHAO + 3, 7, 8, "#ff3a8a"); tambor(nr, Math.round(W * .94) - 7, CHAO + 3, 7, 8, "#2fd06a"); }
+    criaConfete(C, sorte, Math.round(W * .22));
+    return { fundo: fc, frente: nc };
+  },
+  atras(g, C, s, r) {
+    animEstrelas(C, s, r);
+    for (const p of C.pedras) { const y = p.y + Math.round(Math.sin(s * .8 + p.f) * 2); r(p.x, y, p.w, 2, "#5a2a22"); r(p.x + 1, y + 2, p.w - 2, 1, "#3a1a14"); r(p.x, y, p.w, 1, "#8a4a32"); }   // pedras flutuando
+    animFogos(C, s, r, .006);
+  },
+  frente(g, C, s, r) { animLampadas(C, s, r); animConfete(C, s, r); },
+};
+
 function montaCenario() {
   const palco = $("#palco"), pr = palco.getBoundingClientRect(), la = $("#ladoA").getBoundingClientRect();
   if (!pr.width || !la.height) return false;
@@ -5942,7 +6241,7 @@ function montaCenario() {
   const cv = $("#cenaPx"); cv.width = W; cv.height = H;
   let semente = 7; const sorte = () => (semente = semente * 16807 % 2147483647) / 2147483647;   // sorteio sempre igual
   const nova = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); return [c, g, (x, y, w, h, cor) => { g.fillStyle = cor; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }]; };
-  const C = { W, H, CHAO, estrelas: [], nuvens: [], janelas: [], luzesArvore: [], lanternas: [], brilhos: [], neve: [], lampadas: [] };
+  const C = { W, H, CHAO, estrelas: [], nuvens: [], janelas: [], luzesArvore: [], lanternas: [], brilhos: [], neve: [], lampadas: [], publico: [] };
   const { fundo, frente } = MAPAS[mapaAtual].montar({ W, H, CHAO, nova, sorte, C });
   for (const k in cenaPx) delete cenaPx[k];                    // limpa o que era do mapa anterior
   Object.assign(cenaPx, C, { fundo, frente, mapa: mapaAtual, estrelaCadente: null, treno: null });
