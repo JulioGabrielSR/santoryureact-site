@@ -1859,7 +1859,8 @@ function fotoCarta(c) {
   fundo.addColorStop(0, misturar(cor, "#081B40", .35)); fundo.addColorStop(1, "#081B40");
   g.fillStyle = fundo; g.fillRect(0, 0, cv.width, cv.height);
   g.imageSmoothingEnabled = false;
-  g.drawImage(sprite(P, P.parado || "baixo"), 8, 2, 36, 54, 0, 0, cv.width, cv.height);   // do topo da cabeça até os joelhos
+  const im = sprite(P, P.parado || "baixo"), S = P.S || 1;
+  g.drawImage(im, (8 + (im.mx || 0)) * S, (2 + (im.mt || 0)) * S, 36 * S, 54 * S, 0, 0, cv.width, cv.height);   // do topo da cabeça até os joelhos
   return FOTOS_BONECO[c.id] = cv.toDataURL();
 }
 
@@ -3864,15 +3865,19 @@ function tom(cor, n) { return n > 0 ? misturar(cor, "#ffffff", n / 255) : mistur
 // ---------- "papel" onde o boneco é montado ----------
 // S = escala: 1 = boneco normal 48x64; 2 = o dobro de pixels (96x128), usado pelo Mahoraga
 // (ele aparece 2x maior, então os pixels dele ficam do mesmo tamanho dos outros)
-function criaDesenho(S = 1) {
-  const W = BW * S, H = BH * S;
+// margem em volta do boneco (12/12): armas, chifres e golpes podem sair dos 48x64 sem serem cortados
+const MARGEM_X = 12, MARGEM_T = 10;
+function criaDesenho(S = 1, mx = 0, mt = 0) {
+  const W = (BW + 2 * mx) * S, H = (BH + mt) * S;
   const M = new Int16Array(W * H).fill(-1);   // material de cima (inclui detalhes)
   const B = new Int16Array(W * H).fill(-1);   // material de baixo (sem os detalhes chapados)
   const mats = [], chaves = {};
   let atual = 0, grupo = 1, ox = 0, oy = 0, limY = 99;
   // pinta 1 pixel "fino" (já na escala S)
   const ponto = (X, Y) => {
-    if (X < 0 || Y < 0 || X >= W || Y >= H || Math.floor(Y / S) - oy > limY) return;
+    if (Math.floor(Y / S) - oy > limY) return;
+    X += mx * S; Y += mt * S;                                // empurra para dentro da margem
+    if (X < 0 || Y < 0 || X >= W || Y >= H) return;
     const i = Y * W + X;
     if (mats[atual].plano) { if (B[i] !== -1) M[i] = atual; }   // detalhe só pinta em cima de algo
     else { M[i] = atual; B[i] = atual; }
@@ -5287,11 +5292,11 @@ function detalhesHD(d, P, pose, ox, oy) {
   d.desl(ox, oy);
 }
 
-// BORDA PRETA GROSSA (12/12): pinta de preto os pixels vazios encostados no boneco (1 pixel do boneco de grossura)
+// BORDA PRETA (12/12): pinta de preto os pixels vazios encostados no boneco
 function bordaPreta(g, W, H, S) {
   const im = g.getImageData(0, 0, W, H), px = im.data, cheio = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) cheio[i] = px[i * 4 + 3] > 0 ? 1 : 0;
-  const R = S;                                             // grossura em pixels finos (S = 2 → 2)
+  const R = Math.max(1, S - 1);                            // grossura em pixels finos (12/12: afinada a pedido do Julio; S = 2 → 1)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (cheio[y * W + x]) continue;
     let perto = false;
@@ -5310,13 +5315,14 @@ function sprite(P, pose, b = 0) {
   if (cache[chave]) return cache[chave];
   const c = document.createElement("canvas"), g = c.getContext("2d");
   if (pose === "ko") {   // caído = boneco de "dano" deitado de costas
-    const S = P.S || 1; c.width = BH * S; c.height = BH * S;
-    g.translate(0, BH * S); g.rotate(-Math.PI / 2);
-    g.drawImage(sprite(P, "dano", 0), 0, 0);
+    const im = sprite(P, "dano", 0), lado = Math.max(im.width, im.height);
+    c.width = lado; c.height = lado; c.mx = (lado / (P.S || 1) - BW) / 2; c.mt = lado / (P.S || 1) - BH;
+    g.translate(0, lado); g.rotate(-Math.PI / 2);
+    g.drawImage(im, 0, 0);
     return cache[chave] = c;
   }
-  c.width = BW * (P.S || 1); c.height = BH * (P.S || 1);
-  const d = criaDesenho(P.S || 1);
+  const d = criaDesenho(P.S || 1, MARGEM_X, MARGEM_T);
+  c.width = d.W; c.height = d.H; c.mx = MARGEM_X; c.mt = MARGEM_T;
   desenhaBoneco(d, P, pose, b);
   pintar(d, g, P.cabeloCor);
   bordaPreta(g, c.width, c.height, P.S || 1);
@@ -5338,13 +5344,17 @@ function pintaLado(l) {
     const pal = el.closest(".palco");
     if (tam > 1 && pal) {          // não deixa passar do topo da arena (no celular fica um pouco menor que 2x)
       const livre = pal.clientHeight - (parseFloat(getComputedStyle(pal).getPropertyValue("--chao")) || 0) - 6;
-      tam = Math.min(tam, livre / (img.height / (st.P.S || 1) * escalaPx()));
+      tam = Math.min(tam, livre / ((img.height / (st.P.S || 1) - (img.mt || 0)) * escalaPx()));
     }
-    el.style.width = img.width / (st.P.S || 1) * escalaPx() * tam + "px";
+    const px1 = escalaPx() * tam;                                              // tamanho de 1 pixel do boneco na tela
+    el.style.width = img.width / (st.P.S || 1) * px1 + "px";
+    el.style.margin = `${-(img.mt || 0) * px1}px ${-(img.mx || 0) * px1}px 0`;    // a margem do desenho não empurra nada
+    el.dataset.mt = (img.mt || 0) / (img.height / (st.P.S || 1));
     g.clearRect(0, 0, el.width, el.height); g.save();
     if (l === "B") { g.translate(el.width, 0); g.scale(-1, 1); }   // o rival olha para a esquerda
     g.drawImage(img, 0, 0); g.restore();
   } else {
+    el.style.margin = ""; delete el.dataset.mt;
     // carta pixelada: a arte reduzida para 24x36 "pixels" e ampliada
     el.width = 24; el.height = 36; el.style.width = 24 * (escalaPx() < 3 ? 5 : 8) + "px";   // mesmo tamanho das cartas antigas (celular 120px, PC 192px)
     const im = new Image();
@@ -6355,7 +6365,8 @@ let EFEITOS = [], FAGULHAS = [];
 const fxg = () => $("#fxPx").getContext("2d");
 // posição do lutador do lado l, em "pixels do cenário"
 function posLado(l) {
-  const pr = $("#palco").getBoundingClientRect(), el = $("#lado" + l + " .grande") || $("#lado" + l), e = el.getBoundingClientRect();
+  const pr = $("#palco").getBoundingClientRect(), el = $("#lado" + l + " .grande") || $("#lado" + l), r = el.getBoundingClientRect();
+  const fm = +(el.dataset && el.dataset.mt) || 0, e = { left: r.left, width: r.width, bottom: r.bottom, top: r.top + r.height * fm, height: r.height * (1 - fm) };   // tira a margem de cima
   return { x: (e.left + e.width / 2 - pr.left) / 3, y: (e.top + e.height * .45 - pr.top) / 3, pe: (e.bottom - pr.top) / 3, topo: (e.top - pr.top) / 3 };
 }
 const idLado = l => PX[l] && PX[l].c ? PX[l].c.id : "";
@@ -6959,7 +6970,8 @@ function copiasBoneco(a, id, dur = 40) {                               // cópia
   const im = sprite(P, P.parado || "baixo");
   novoFx(dur, (g, k) => {
     g.globalAlpha = Math.sin(k * Math.PI) * .45;
-    for (const dx of [-14, 14]) g.drawImage(im, Math.round(a.x - 24 + dx * Math.min(1, k * 3)), Math.round(a.pe - 64));
+    const S = P.S || 1, w = im.width / S, h = im.height / S;
+    for (const dx of [-14, 14]) g.drawImage(im, Math.round(a.x - w / 2 + dx * Math.min(1, k * 3)), Math.round(a.pe - h), w, h);
     g.globalAlpha = 1;
   });
 }
