@@ -1186,6 +1186,47 @@
 #batalha .pf-cq.nao b { color: #9aa6b8; }
 #batalha .pf-cq.usando { border: 2px solid #FDAC2F; box-shadow: 0 0 14px rgba(253,172,47,.45); }
 #batalha .pf-cq .uso { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 1px 8px; font-size: 9px; letter-spacing: 1px; white-space: nowrap; background: #FDAC2F; color: #081B40; }
+#batalha .pf-abas { display: flex; gap: 8px; margin: 0 0 18px; border-bottom: 1px solid rgba(253,172,47,.25); }
+#batalha .pf-abas button { display: flex; align-items: center; gap: 8px; padding: 9px 16px; font-family: var(--titulo); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: #9aa6b8; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; }
+#batalha .pf-abas button svg { width: 20px; height: 20px; }
+#batalha .pf-abas button:hover { color: #fff; }
+#batalha .pf-abas button.on { color: #FDAC2F; border-bottom-color: #FDAC2F; }
+#batalha .hs-soma { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+#batalha .hs-soma div { padding: 12px 14px; background: #0d1628; border: 1px solid rgba(255,255,255,.1); border-left: 3px solid #7fd0ff; }
+#batalha .hs-soma div + div { border-left-color: #c77dff; }
+#batalha .hs-soma small { display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: #9aa6b8; margin-bottom: 4px; }
+#batalha .hs-soma b { font-size: 17px; color: #4fd27a; }
+#batalha .hs-soma b + b { color: #ff7a84; margin-left: 12px; }
+#batalha .hs-filtro { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+#batalha .hs-filtro button { padding: 8px 14px; font: inherit; font-size: 13px; color: #c9d1db; background: #0d1628; border: 1px solid rgba(255,255,255,.14); cursor: pointer; }
+#batalha .hs-filtro button.on { color: #FDAC2F; border-color: #FDAC2F; }
+#batalha .hs-lista { display: flex; flex-direction: column; gap: 8px; }
+#batalha .hs-luta { --hc: #ff7a84; display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 14px; background: linear-gradient(90deg, rgba(255,90,100,.1), transparent 40%), #0d1628; border: 1px solid rgba(255,255,255,.08); border-left: 4px solid var(--hc); }
+#batalha .hs-luta.v { --hc: #4fd27a; background: linear-gradient(90deg, rgba(79,210,122,.12), transparent 40%), #0d1628; }
+#batalha .hs-res b { display: block; font-family: var(--titulo); font-size: 15px; color: var(--hc); }
+#batalha .hs-res small { font-size: 11px; color: #9aa6b8; }
+#batalha .hs-quem { min-width: 0; font-size: 14px; color: #c9d1db; }
+#batalha .hs-quem b { color: #fff; }
+#batalha .hs-quem p { margin: 0 0 4px; overflow: hidden; text-overflow: ellipsis; }
+#batalha .hs-quem small { color: #9aa6b8; font-size: 12px; }
+#batalha .hs-tag { display: inline-block; margin-right: 8px; padding: 2px 7px; font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #061226; background: #7fd0ff; }
+#batalha .hs-tag.ia { background: #c77dff; }
+#batalha .hs-times { display: flex; align-items: center; gap: 8px; }
+#batalha .hs-times i { font-style: normal; font-size: 11px; color: #9aa6b8; }
+#batalha .hs-time { display: flex; gap: 3px; }
+#batalha .hs-time img { width: 30px; height: 40px; object-fit: cover; border: 1px solid #5b6880; }
+#batalha .hs-time .r-raro { border-color: #4aa3ff; }
+#batalha .hs-time .r-epico { border-color: #b26bff; }
+#batalha .hs-time .r-lendario { border-color: #FDAC2F; }
+#batalha .hs-time .r-especial { border-color: #ff5fa2; }
+@media (max-width: 860px) {
+#batalha .hs-luta { grid-template-columns: 78px minmax(0, 1fr); gap: 10px; padding: 10px; }
+#batalha .hs-times { grid-column: 1 / -1; justify-content: space-between; gap: 4px; }
+#batalha .hs-time img { width: 27px; height: 36px; }
+#batalha .hs-soma b { display: block; font-size: 15px; }
+#batalha .hs-soma b + b { margin: 2px 0 0; }
+#batalha .pf-abas button { flex: 1; justify-content: center; padding: 9px 6px; font-size: 13px; }
+}
 #batalha .pf-aviso { margin: 10px 0 0; font-size: 12px; color: #9aa6b8; text-align: center; }
 #batalha #ranking .rk-linha:not(.rk-cab), #batalha #ranking .pd { cursor: pointer; }
 #batalha #ranking .rk-linha:not(.rk-cab):hover { filter: brightness(1.2); }
@@ -4646,11 +4687,58 @@ function ligarPerfil(caixa, redesenhar) {
   if (a) a.onclick = async e => { e.preventDefault(); try { await RECOMP.escolherTitulo(null); } catch (er) {} redesenhar(); };
 }
 // a aba Perfil
+let pfAba = "resumo";   // "resumo" ou "historico"
 async function desenharPerfil() {
   const caixa = $("#perfilCaixa"); if (!caixa) return;
   const P = await meuPerfil();
-  caixa.innerHTML = `<div class="painel-jogo">${htmlPerfil(P)}</div>`;
-  ligarPerfil(caixa, desenharPerfil);
+  const hist = pfAba === "historico";
+  caixa.innerHTML = `<div class="painel-jogo"><div class="pf-abas"><button type="button" data-pfaba="resumo" class="${hist ? "" : "on"}">${iconePx("perfil")}Resumo</button><button type="button" data-pfaba="historico" class="${hist ? "on" : ""}">${iconePx("calendario")}Histórico</button></div>
+    <div id="pfConteudo">${hist ? "" : htmlPerfil(P)}</div></div>`;
+  caixa.querySelectorAll("[data-pfaba]").forEach(b => b.onclick = () => { pfAba = b.dataset.pfaba; desenharPerfil(); });
+  if (hist) desenharHistorico(caixa.querySelector("#pfConteudo")); else ligarPerfil(caixa, desenharPerfil);
+}
+
+/* ===== HISTÓRICO DE PARTIDAS =====
+   Duas listas juntas: as lutas que você jogou e as que a I.A. jogou com o seu deck de defesa (quando alguém te desafia).
+   No teste fica neste navegador; no site o gerador troca HIST pelas funções do Supabase (supabase/33-historico-partidas.sql). */
+const HIST_CHAVE = "cb2-historico";
+const HIST = {
+  local() { try { return JSON.parse(localStorage.getItem(HIST_CHAVE)) || []; } catch (e) { return []; } },
+  guardarLocal(x) { try { localStorage.setItem(HIST_CHAVE, JSON.stringify([x, ...HIST.local()].slice(0, 40))); } catch (e) {} },
+  async guardar(x) { HIST.guardarLocal(x); },
+  resumoLocal() { const l = HIST.local(), v = l.filter(x => x.ganhou).length; return { lutas: l, eu_v: v, eu_d: l.length - v, ia_v: 0, ia_d: 0 }; },
+  async lista() { return HIST.resumoLocal(); },
+};
+// chamada no fim da luta e ao desistir (p = partida)
+function guardarHistorico(p, ganhou, desistiu) {
+  const ids = t => t.map(x => x.id);
+  HIST.guardar({ quando: new Date().toISOString(), ia: false, nome: p.nomeB, nick: p.nickB || null, ganhou, desistiu, turnos: jogo.estatisticas().turnos, meu: ids(p.timeA), rival: ids(p.timeB) }).catch(() => {});
+}
+function quandoFoi(t) {
+  const d = new Date(t), dia = x => x.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }), hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return (dia(d) === dia(new Date()) ? "Hoje" : dia(d) === dia(new Date(Date.now() - 864e5)) ? "Ontem" : dia(d)) + ", " + hora;
+}
+let histFiltro = "todas";
+async function desenharHistorico(caixa) {
+  caixa.innerHTML = `<p class="vazio-rank">Carregando o histórico...</p>`;
+  let H; try { H = await HIST.lista(); } catch (e) { caixa.innerHTML = `<p class="vazio-rank">Não deu para carregar o histórico agora.</p>`; return; }
+  const time = l => `<span class="hs-time">${l.map(id => PORID[id]).filter(Boolean).map(c => `<img class="r-${c.rar}" src="${fotoCarta(c)}" alt="${c.nome}" title="${c.nome}" loading="lazy">`).join("")}</span>`;
+  const linha = x => `<div class="hs-luta ${x.ganhou ? "v" : ""}">
+      <div class="hs-res"><b>${x.ganhou ? "Vitória" : "Derrota"}</b><small>${quandoFoi(x.quando)}</small></div>
+      <div class="hs-quem"><p><span class="hs-tag ${x.ia ? "ia" : ""}">${x.ia ? "I.A." : "VOCÊ"}</span>${x.ia ? `<b>${escP(x.nome)}</b> desafiou seu deck` : `contra <b>${escP(x.nome)}</b>`}</p>
+        <small>${x.turnos} turno${x.turnos === 1 ? "" : "s"}${x.desistiu ? ` · ${x.ia ? escP(x.nome) + " desistiu" : "você desistiu"}` : ""}</small></div>
+      <div class="hs-times">${time(x.meu)}<i>vs</i>${time(x.rival)}</div></div>`;
+  const vazio = { todas: "Nenhuma partida ainda. Suas próximas lutas aparecem aqui.", eu: "Você ainda não jogou nenhuma partida. A próxima aparece aqui.", ia: "Ninguém desafiou o seu deck ainda. Quando alguém desafiar, a I.A. joga por você e a partida aparece aqui." };
+  const pintar = () => {
+    const L = H.lutas.filter(x => histFiltro === "todas" || x.ia === (histFiltro === "ia"));
+    caixa.innerHTML = `<div class="hs-soma"><div><small>Você jogou</small><b>${H.eu_v} vitória${H.eu_v === 1 ? "" : "s"}</b><b>${H.eu_d} derrota${H.eu_d === 1 ? "" : "s"}</b></div>
+        <div><small>A I.A. jogou por você</small><b>${H.ia_v} vitória${H.ia_v === 1 ? "" : "s"}</b><b>${H.ia_d} derrota${H.ia_d === 1 ? "" : "s"}</b></div></div>
+      <div class="hs-filtro">${[["todas", "Todas"], ["eu", "Você jogou"], ["ia", "I.A. jogou por você"]].map(([k, n]) => `<button type="button" data-hf="${k}" class="${histFiltro === k ? "on" : ""}">${n}</button>`).join("")}</div>
+      <div class="hs-lista">${L.length ? L.map(linha).join("") : `<p class="vazio-rank">${vazio[histFiltro]}</p>`}</div>
+      <p class="pf-aviso">${H.aviso || "A I.A. usa o seu deck de defesa quando outra pessoa te desafia. Essas partidas não mudam os seus pontos no ranking."}</p>`;
+    caixa.querySelectorAll("[data-hf]").forEach(b => b.onclick = () => { histFiltro = b.dataset.hf; pintar(); });
+  };
+  pintar();
 }
 // janela com o perfil de quem você tocou no ranking
 async function abrirPerfilJanela(nome) {
@@ -11442,7 +11530,7 @@ function telaFim(venc) {
   $("#fimRecomp").innerHTML = "";
   if (!modoReplay) {
     const R = resumoLuta(ganhou);
-    guardarStats(R);
+    guardarStats(R); guardarHistorico(partida, ganhou, false);
     RANKING.registrar(ganhou).then(info => {
       $("#fimPontos").textContent = !info ? (ganhou ? "Vitória! Entre com a Twitch para aparecer no ranking." : "Tente de novo!")
         : info.fora ? (ganhou ? "Vitória! (esta conta fica fora do ranking)" : "Tente de novo! (esta conta fica fora do ranking)")
@@ -11493,7 +11581,7 @@ async function novaPartida() {
   modoAtual = op ? "pvp" : "bot";
   if (op) {
     // deck de defesa de uma pessoa (sem foto = foto aleatória, igual aos bots, para não dar pista)
-    rivalDaVez = { pessoa: true, nome: op.nome, foto: op.foto || fotoAleatoria(), time: op.time,
+    rivalDaVez = { pessoa: true, nick: op.nick, nome: op.nome, foto: op.foto || fotoAleatoria(), time: op.time,
                    bot: { nome: op.nome, av: "", estilo: "esperto", frase: "" } };
   } else {
     // sorteia um bot (diferente do último)
@@ -11550,7 +11638,7 @@ $("#ordemMeu").addEventListener("drop", e => { const s = e.target.closest("[data
 $("#ordemMeu").addEventListener("dragend", () => document.querySelectorAll(".ordem-slot.alvo").forEach(x => x.classList.remove("alvo")));
 $("#btnComecar").onclick = () => {
   $("#ordem").style.display = "none";
-  comecar({ timeA: meuTime.map(id => ({ id, nivel: MINHA[id] })), timeB: rivalDaVez.time, semente: Math.floor(Math.random() * 1e9), nomeB: rivalDaVez.nome, estiloB: rivalDaVez.bot.estilo, fotoB: rivalDaVez.foto || "", acoes: [] });
+  comecar({ timeA: meuTime.map(id => ({ id, nivel: MINHA[id] })), timeB: rivalDaVez.time, semente: Math.floor(Math.random() * 1e9), nomeB: rivalDaVez.nome, nickB: rivalDaVez.nick, estiloB: rivalDaVez.bot.estilo, fotoB: rivalDaVez.foto || "", acoes: [] });
 };
 $("#btnOrdemVoltar").onclick = () => voltar();
 
@@ -11565,6 +11653,7 @@ $("#btnDesistir").onclick = () => {
   if (modoReplay) return voltar();
   const valendo = jogo && jogo.estado !== "fim";
   if (!confirm(valendo ? "Desistir conta como DERROTA (−5 pontos no ranking). Desistir mesmo?" : "Desistir da batalha?")) return;
+  if (valendo) guardarHistorico(partida, false, true);
   if (valendo) RANKING.registrar(false).then(() => avisoDeck("Você desistiu: contou como derrota.")).catch(() => {});
   voltar();
 };
