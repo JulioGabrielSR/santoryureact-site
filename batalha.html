@@ -1873,7 +1873,7 @@
 #batalha #arena #trocarLista .opc .hpmini { height: 8px; border-radius: 0; box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
 #batalha #arena #trocarLista .lt-cancela { align-self: center; }
 #batalha .lt-dir { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-#batalha #arena .controles { flex: none; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; margin: 0; }
+#batalha #arena .controles { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 0; }
 #batalha #arena .controles .btn, #batalha #arena .controles .btn-som { width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; border-radius: 0; border: 2px solid #3a4a70; background: #14213f; color: #dfe6f2; font-family: var(--titulo); font-weight: 400; font-size: 12px; letter-spacing: 0; text-transform: none; box-shadow: inset 0 -4px 0 rgba(0,0,0,.35); clip-path: none; transform: none; }
 #batalha #arena .controles .btn:hover, #batalha #arena .controles .btn-som:hover { border-color: #FDAC2F; background: #1c2d55; transform: none; }
 #batalha #arena .controles .btn:active, #batalha #arena .controles .btn-som:active { transform: translateY(2px); }
@@ -3067,6 +3067,8 @@ const golpeDoPasse = () => {};
 
 const festaDoPasse = () => false;
 
+const forma = (g, pts, cor) => { g.fillStyle = cor; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+
 const letreiro = (g, txt, x, y, tam, cor, borda = "#12060a", esp = 5) => { g.font = `900 ${Math.round(tam)}px "Russo One", Impact, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = esp; g.strokeStyle = borda; g.strokeText(txt, x, y); g.fillStyle = cor; g.fillText(txt, x, y); };
 
 const pts = n => `${milhar(n)} pontos`;
@@ -3384,7 +3386,7 @@ async function perfilDe(nome) {
   const L = ultimoRanking, x = L && ([...(L.top || []), L.eu].find(j => j && j.nome === nome));
   if (!x || x.eu) return meuPerfil();
   const pos = L.top.indexOf(x) + 1 || x.pos;
-  return { eu: false, nome: x.nome, foto: x.foto, pts: x.pts, v: x.v, d: x.d, pos, titulo: x.titulo, conquistas: x.conquistas || (x.titulo ? [x.titulo] : []), melhorSeq: x.melhorSeq, stats: null };
+  return { eu: false, nome: x.nome, nick: x.nick, foto: x.foto, pts: x.pts, v: x.v, d: x.d, pos, titulo: x.titulo, conquistas: x.conquistas || (x.titulo ? [x.titulo] : []), melhorSeq: x.melhorSeq, stats: null };
 }
 
 function htmlPerfil(P) {
@@ -3530,6 +3532,7 @@ const HIST = {
   async guardar(x) { HIST.guardarLocal(x); },
   resumoLocal() { const l = HIST.local(), v = l.filter(x => x.ganhou).length; return { lutas: l, eu_v: v, eu_d: l.length - v, ia_v: 0, ia_d: 0 }; },
   async lista() { return HIST.resumoLocal(); },
+  async de(nick) { return null; },
 };
 
 function guardarHistorico(p, ganhou, desistiu) {
@@ -3541,23 +3544,26 @@ function quandoFoi(t) {
   return (dia(d) === dia(new Date()) ? "Hoje" : dia(d) === dia(new Date(Date.now() - 864e5)) ? "Ontem" : dia(d)) + ", " + hora;
 }
 let histFiltro = "todas";
-async function desenharHistorico(caixa) {
+
+async function desenharHistorico(caixa, P) {
+  const deles = P && !P.eu, nomeP = deles ? escP(P.nome) : ""; histFiltro = "todas";
   caixa.innerHTML = `<p class="vazio-rank">Carregando o histórico...</p>`;
-  let H; try { H = await HIST.lista(); } catch (e) { caixa.innerHTML = `<p class="vazio-rank">Não deu para carregar o histórico agora.</p>`; return; }
+  let H; try { H = deles ? await HIST.de(P.nick) : await HIST.lista(); if (!H) throw 0; } catch (e) { caixa.innerHTML = `<p class="vazio-rank">Não deu para carregar o histórico agora.</p>`; return; }
   const time = l => `<span class="hs-time">${l.map(id => PORID[id]).filter(Boolean).map(c => `<img class="r-${c.rar}" src="${fotoCarta(c)}" alt="${c.nome}" title="${c.nome}" loading="lazy">`).join("")}</span>`;
   const linha = x => `<div class="hs-luta ${x.ganhou ? "v" : ""}">
       <div class="hs-res"><b>${x.ganhou ? "Vitória" : "Derrota"}</b><small>${quandoFoi(x.quando)}</small></div>
-      <div class="hs-quem"><p><span class="hs-tag ${x.ia ? "ia" : ""}">${x.ia ? "I.A." : "VOCÊ"}</span>${x.ia ? `<b>${escP(x.nome)}</b> desafiou seu deck` : `contra <b>${escP(x.nome)}</b>`}</p>
-        <small>${x.turnos} turno${x.turnos === 1 ? "" : "s"}${x.desistiu ? ` · ${x.ia ? escP(x.nome) + " desistiu" : "você desistiu"}` : ""}</small></div>
+      <div class="hs-quem"><p><span class="hs-tag ${x.ia ? "ia" : ""}">${x.ia ? "I.A." : deles ? "JOGOU" : "VOCÊ"}</span>${x.ia ? `<b>${escP(x.nome)}</b> desafiou ${deles ? "o deck" : "seu deck"}` : `contra <b>${escP(x.nome)}</b>`}</p>
+        <small>${x.turnos} turno${x.turnos === 1 ? "" : "s"}${x.desistiu ? ` · ${x.ia ? escP(x.nome) + " desistiu" : deles ? "desistiu" : "você desistiu"}` : ""}</small></div>
       <div class="hs-times">${time(x.meu)}<i>vs</i>${time(x.rival)}</div></div>`;
   const vazio = { todas: "Nenhuma partida ainda. Suas próximas lutas aparecem aqui.", eu: "Você ainda não jogou nenhuma partida. A próxima aparece aqui.", ia: "Ninguém desafiou o seu deck ainda. Quando alguém desafiar, a I.A. joga por você e a partida aparece aqui." };
+  if (deles) Object.assign(vazio, { todas: "Nenhuma partida guardada ainda.", eu: "Nenhuma partida guardada ainda.", ia: "Ninguém desafiou esse deck ainda." });
   const pintar = () => {
     const L = H.lutas.filter(x => histFiltro === "todas" || x.ia === (histFiltro === "ia"));
-    caixa.innerHTML = `<div class="hs-soma"><div><small>Você jogou</small><b>${H.eu_v} vitória${H.eu_v === 1 ? "" : "s"}</b><b>${H.eu_d} derrota${H.eu_d === 1 ? "" : "s"}</b></div>
-        <div><small>A I.A. jogou por você</small><b>${H.ia_v} vitória${H.ia_v === 1 ? "" : "s"}</b><b>${H.ia_d} derrota${H.ia_d === 1 ? "" : "s"}</b></div></div>
-      <div class="hs-filtro">${[["todas", "Todas"], ["eu", "Você jogou"], ["ia", "I.A. jogou por você"]].map(([k, n]) => `<button type="button" data-hf="${k}" class="${histFiltro === k ? "on" : ""}">${n}</button>`).join("")}</div>
+    caixa.innerHTML = `<div class="hs-soma"><div><small>${deles ? nomeP + " jogou" : "Você jogou"}</small><b>${H.eu_v} vitória${H.eu_v === 1 ? "" : "s"}</b><b>${H.eu_d} derrota${H.eu_d === 1 ? "" : "s"}</b></div>
+        <div><small>A I.A. jogou por ${deles ? nomeP : "você"}</small><b>${H.ia_v} vitória${H.ia_v === 1 ? "" : "s"}</b><b>${H.ia_d} derrota${H.ia_d === 1 ? "" : "s"}</b></div></div>
+      <div class="hs-filtro">${[["todas", "Todas"], ["eu", deles ? "Jogou" : "Você jogou"], ["ia", deles ? "I.A. jogou" : "I.A. jogou por você"]].map(([k, n]) => `<button type="button" data-hf="${k}" class="${histFiltro === k ? "on" : ""}">${n}</button>`).join("")}</div>
       <div class="hs-lista">${L.length ? L.map(linha).join("") : `<p class="vazio-rank">${vazio[histFiltro]}</p>`}</div>
-      <p class="pf-aviso">${H.aviso || "A I.A. usa o seu deck de defesa quando outra pessoa te desafia. Essas partidas não mudam os seus pontos no ranking."}</p>`;
+      <p class="pf-aviso">${H.aviso || (deles ? "O histórico guarda as partidas a partir de 12/12/2026." : "A I.A. usa o seu deck de defesa quando outra pessoa te desafia. Essas partidas não mudam os seus pontos no ranking.")}</p>`;
     caixa.querySelectorAll("[data-hf]").forEach(b => b.onclick = () => { histFiltro = b.dataset.hf; pintar(); });
   };
   pintar();
@@ -3565,8 +3571,15 @@ async function desenharHistorico(caixa) {
 
 async function abrirPerfilJanela(nome) {
   const P = await perfilDe(nome);
-  const J = abrirJanela({ titulo: P.eu ? "Seu perfil" : "Perfil de " + escP(P.nome), icone: "perfil", largura: 980, html: htmlPerfil(P) });
-  if (P.eu) ligarPerfil(J.corpo, () => { J.fechar(); abrirPerfilJanela(EU.nome); });
+  const J = abrirJanela({ titulo: P.eu ? "Seu perfil" : "Perfil de " + escP(P.nome), icone: "perfil", largura: 980, html: `<div class="pf-abas"><button type="button" data-pj="resumo" class="on">${iconePx("perfil")}Resumo</button><button type="button" data-pj="historico">${iconePx("calendario")}Histórico</button></div><div class="pj-corpo"></div>` });
+  const dentro = J.corpo.querySelector(".pj-corpo"), bts = J.corpo.querySelectorAll("[data-pj]");
+  const mostra = qual => {
+    bts.forEach(b => b.classList.toggle("on", b.dataset.pj === qual));
+    if (qual === "historico") return desenharHistorico(dentro, P);
+    dentro.innerHTML = htmlPerfil(P);
+    if (P.eu) ligarPerfil(J.corpo, () => { J.fechar(); abrirPerfilJanela(EU.nome); });
+  };
+  bts.forEach(b => b.onclick = () => mostra(b.dataset.pj)); mostra("resumo");
 }
 document.addEventListener("click", e => {
   const x = e.target.closest("#ranking [data-nome]"); if (x) abrirPerfilJanela(x.dataset.nome);
@@ -7068,7 +7081,7 @@ function logar(html, cls) { const lg = $("#log"); lg.insertAdjacentHTML("beforee
 
 async function cortarCena(l, nomeHab) {
   const g = $("#lado" + l + " .grande"); if (!g) return;
-  const c = PORID[g.dataset.id.split(">")[0]];
+  const id = g.dataset.id, forma = id.split("~")[1], c = PORID[forma || id.split(">")[0]]; if (!c) return;
   const d = document.createElement("div");
   d.className = "ult r-" + c.rar;
   d.innerHTML = `<div class="ult-faixa"><img src="${fotoCarta(c)}" alt="" style="object-position:center ${rostoUlt(c)}%"><div class="txt"><small>${c.nome.toUpperCase()} · ULTIMATE</small><strong>${nomeHab}</strong></div></div>`;
@@ -7762,7 +7775,8 @@ document.addEventListener("keydown", e => {
 
 async function comecar(p, replay = false) {
   for (const k in cache) if (k.includes("#")) delete cache[k];
-  partida = p; modoReplay = replay; idPartida++; const minha = idPartida;
+  partida = p; modoReplay = replay; idPartida++; vel = 1; $("#btnVel").hidden = !replay; desenharVel();
+  const minha = idPartida;
   DOMINIO = null;
   SOM.musica(true);
   $("#fim").classList.remove("on");
@@ -8049,6 +8063,12 @@ HIST.lista = async () => {
   const { data, error } = await sb.rpc("meu_historico");
   if (!error && data) return data;
   return { ...HIST.resumoLocal(), aviso: "Por enquanto aparecem só as partidas jogadas neste aparelho." };
+};
+// histórico de outra pessoa. Criado pelo supabase/38-historico-de-todos.sql
+HIST.de = async nick => {
+  if (!nick) return null;
+  const { data, error } = await sb.rpc("historico_de", { p_nick: nick });
+  return error ? null : data;
 };
 // LOGIN DO MÊS de verdade. Criado pelo supabase/32-login-do-mes.sql
 RECOMP.lerLogin = async () => {
