@@ -943,10 +943,10 @@
 #batalha .cbl-saldos svg { width: 24px; height: 24px; }
 #batalha .cbl-saldos b { display: block; font-family: var(--titulo); font-size: 18px; line-height: 1.1; color: #fff; }
 #batalha .cbl-saldos small { font-size: 11px; color: #9aa6b8; }
-#batalha .cbl-grade { display: grid; grid-template-columns: 1.35fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+#batalha .cbl-grade { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 12px; }
 #batalha .cbl-item { --lc: #4aa3ff; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; font: inherit; text-align: left; color: #fff; background: #0d1628; border: 2px solid color-mix(in srgb, var(--lc) 65%, transparent); cursor: pointer; transition: transform .15s, border-color .15s; }
 #batalha .cbl-item:hover { transform: translateY(-3px); border-color: var(--lc); }
-#batalha .cbl-item.destaque { --lc: #FDAC2F; grid-row: span 2; }
+#batalha .cbl-item.destaque { --lc: #FDAC2F; }
 #batalha .cbl-foto { position: relative; flex: 1; min-height: 130px; background: #0a1020 center 22% / cover no-repeat; }
 #batalha .destaque .cbl-foto { min-height: 300px; }
 #batalha .cbl-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #0d1628); }
@@ -1895,7 +1895,7 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
     </div>
     <!-- sub-aba PASSE DE BATALHA (montada pelo desenharPasse) -->
     <div class="aba-ranking" id="abaPasse" hidden><div class="painel-jogo" id="passeCaixa"></div></div>
-    <!-- sub-aba LOJA: 5 itens a cada 3 dias (montada pelo desenharLoja) -->
+    <!-- sub-aba LOJA: 3 itens por dia (montada pelo desenharLoja) -->
     <div class="aba-ranking" id="abaLoja" hidden><div class="painel-jogo" id="lojaCaixa"></div></div>
     <div class="aba-ranking" id="abaMissoes" hidden>
       <div class="painel-jogo"><div class="missoes" id="missoes"></div></div>
@@ -3160,7 +3160,7 @@ function festaDoPasse() {
   return false;
 }
 /* =========================================================
-   LOJA (12/12, versão bruta): 5 itens sorteados que ficam LOJA_DIAS dias, iguais para todo mundo, pagos com RYUS ou PONTOS DO CANAL (StreamElements).
+   LOJA (12/12, versão bruta): 3 itens sorteados por dia (LOJA_ITENS), iguais para todo mundo, pagos com RYUS ou PONTOS DO CANAL (StreamElements).
    OS ITENS SÃO SÓ ILUSTRATIVOS ("Skin 1", "Moldura 2"...), com a foto de uma carta qualquer. Comprar ainda não entrega nada.
    LOJA_TIPOS: nome · quantos itens existem · preço em Ryus · preço em pontos (TUDO PROVISÓRIO, o Julio vai definir).
    QUANDO A 2.0 FOR PARA VALER: o saldo de pontos e a compra têm que passar pelo Supabase (mesmo esquema do supabase/10-loja.ts).
@@ -3177,20 +3177,22 @@ const LOJA_TIPOS = {
 const LOJA_CHAVE = "cb2-loja", LOJA_PONTOS_TESTE = 10000;   // pontos de mentira, só para testar a compra
 const lerLoja = () => { try { return Object.assign({ comprados: [], pontos: LOJA_PONTOS_TESTE }, JSON.parse(localStorage.getItem(LOJA_CHAVE)) || {}); } catch (e) { return { comprados: [], pontos: LOJA_PONTOS_TESTE }; } };
 const salvarLoja = L => { try { localStorage.setItem(LOJA_CHAVE, JSON.stringify(L)); } catch (e) {} };
-const LOJA_DIAS = 3;    // de quantos em quantos dias os itens trocam (contando do começo da temporada)
+const LOJA_ITENS = 3;   // quantos itens aparecem: 1 skin de destaque + o resto de outros tipos
+const LOJA_DIAS = 1;    // de quantos em quantos dias os itens trocam (contando do começo da temporada)
 let lojaFrente = 0;     // só para teste: quantas trocas à frente olhar
 const lojaHoje = () => Math.floor((Date.parse(hojeBR()) - Date.parse(PASSE_DATAS.comeca)) / 864e5);   // dias desde o começo da temporada
-// sorteio: embaralha todos os itens e vai entregando 1 skin + 4 itens por troca.
-// Ninguém repete até a lista acabar; aí embaralha de novo. A semente é a data, então todo mundo vê a mesma loja.
+// sorteio: embaralha todos os itens e vai entregando 1 skin + os outros itens a cada troca.
+// Nada repete até a lista acabar (skins e outros itens têm listas separadas); aí embaralha de novo. A semente é a data, então todo mundo vê a mesma loja.
 function itensDaLoja() {
   const troca = Math.floor(lojaHoje() / LOJA_DIAS) + lojaFrente, tipos = Object.keys(LOJA_TIPOS);
   const todos = tipos.flatMap(tipo => Array.from({ length: LOJA_TIPOS[tipo].tem }, (_, k) => ({ id: tipo + (k + 1), tipo, ...LOJA_TIPOS[tipo], titulo: `${LOJA_TIPOS[tipo].nome} ${k + 1}` })));
   todos.forEach((x, k) => x.foto = fotoCarta(CARTAS[k * 7 % CARTAS.length]));
   const skins = todos.filter(x => x.tipo === "skin"), outros = todos.filter(x => x.tipo !== "skin");
-  const volta = Math.min(skins.length, Math.floor(outros.length / 4)), n = Math.floor(troca / volta), v = troca - n * volta;
-  const r = gerador((n + 1000) * 7919), mistura = l => l.map(x => ({ x, k: r() })).sort((a, b) => a.k - b.k).map(o => o.x);
-  const S = mistura(skins), O = mistura(outros);
-  return [S[v], ...O.slice(v * 4, v * 4 + 4)];
+  const pega = (lista, qtd, sal) => {
+    const volta = Math.floor(lista.length / qtd), n = Math.floor(troca / volta), v = troca - n * volta, r = gerador((n + 1000) * 7919 + sal);
+    return lista.map(x => ({ x, k: r() })).sort((a, b) => a.k - b.k).slice(v * qtd, v * qtd + qtd).map(o => o.x);
+  };
+  return [...pega(skins, 1, 1), ...pega(outros, LOJA_ITENS - 1, 2)];
 }
 // quanto falta para a próxima troca: "2 dias e 5h 10min"
 function faltaLoja() {
@@ -3498,7 +3500,7 @@ const GUIAS = {
   missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
             ["Pacote de Batalha", "Use os Ryus para abrir pacotes e ganhar cartas novas para o seu álbum."]],
   ranking: [["Ranking", "Vitória dá pontos e derrota tira. Os melhores da temporada aparecem aqui, e o Top 1 cria uma carta personalizada para a temporada seguinte!"]],
-  loja: [["Itens da Loja", "A cada 3 dias são sorteados 5 itens novos. Eles trocam à meia-noite."],
+  loja: [["Itens da Loja", "Todo dia são sorteados 3 itens novos. Eles trocam à meia-noite."],
          ["Como pagar", "Você escolhe: paga com Ryus, que ganha jogando, ou com pontos do canal, que ganha assistindo à live."]],
   passe: [["Passe de Batalha", "Lute e cumpra as missões do dia para ganhar XP. Cada nível libera um prêmio: Ryus, skins, molduras, títulos e efeitos."],
           ["Pegar e usar", "Toque num prêmio da trilha para ver de perto. Quando chegar no nível, aperte Pegar prêmio e depois Usar."]],
