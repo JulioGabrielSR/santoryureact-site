@@ -5246,24 +5246,36 @@ const GROOT = { id: "groot", nome: "GROOT", parado: "baixo", olhos: "nenhum", ta
     d.linha(x, y, x + 2.5, y - 3, .35, "#6a4224"); d.linha(x, y, x + 3.5, y - 1, .35, "#6a4224"); d.linha(x, y, x + 3, y + 1.5, .35, "#6a4224");
   },
 };
-// BABY GROOT: pequenininho, cabeção de madeira clara com pontas, olhões pretos brilhando, placas e folhinhas
-const BABYGROOT = { id: "baby-groot", nome: "BABY", parado: "baixo", olhos: "nenhum", tamanho: .78, largo: -1,
+// BABY GROOT: bem pequenininho, cabeção de madeira clara com pontas, olhões brilhando, bochechas rosadas, sorriso e perninhas curtas
+const BABYGROOT = { id: "baby-groot", nome: "BABY", parado: "baixo", olhos: "nenhum", tamanho: .72, largo: -2.5, desce: 7,   // desce: corpo mais baixo (perninhas curtas)
   pele: "#b8875a", olho: "#140c08", cabeloCor: "#7a5030", roupa: "#b08050", calca: "#a87848", sapato: "#8a5e36", manga: "#b08050", mao: "#b08050",
-  costas(d) { d.elip(13, 36, 1.8, 1.1, "#5aa83a"); d.elip(12, 34.8, 1.2, .8, "#7ac85a"); },   // folhinha no ombro
+  pernas(d, pose) {                                                                      // perninhas curtas e gordinhas
+    const volta = d.pos(); d.desl(0, 0);
+    pernasPose(pose).forEach(([hx, fx], i) => {
+      const x = hx + (fx - hx) * .45, c = i ? "#a87848" : "#8a5e36";
+      d.poli([[hx - 2.6, 52], [hx + 2.6, 52], [x + 3, 61.5], [x - 2.8, 61.5]], c);
+      d.elip(x + .8, 60.6, 3.8, 1.7, i ? "#9a6c40" : "#7a5030");                            // pezinho
+    });
+    d.desl(...volta);
+  },
+  costas(d) { d.elip(14.5, 36, 1.8, 1.1, "#5aa83a"); d.elip(13.5, 34.8, 1.2, .8, "#7ac85a"); },   // folhinha no ombro
   cabeca(d) {
     const b = "#b8875a", e = "#7a5030";
-    d.poli([[14, 23], [13.5, 11], [15.5, 3.5], [17.5, 8], [19.5, 1.5], [22, 7], [24.5, .5], [27, 6.5], [29.5, 2], [31, 8], [33.5, 4.5], [34.5, 12], [34.5, 21],
-            [32, 27.5], [25, 30], [18, 28.5]], b);                                          // cabeção com pontas
-    [[16.5, 6, 17, 13], [20, 4, 20.5, 12], [24.5, 3, 24.5, 11], [28.5, 4.5, 28, 12], [32.5, 7, 32, 13]].forEach(([a, c, x, y]) => d.linha(a, c, x, y, .4, e, true));   // veios
-    d.linha(14.5, 15, 17, 26, .4, e, true);
-    d.elip(24.6, 17.5, 2.9, 3.3, "#140c08"); d.elip(31, 17.5, 2.5, 3.1, "#140c08");          // olhões
-    d.ret(25, 15.5, 1.5, 1.5, "#ffffff", true); d.ret(31.2, 15.5, 1.2, 1.5, "#ffffff", true); d.px(23.6, 19.2, "#8a7a6a", true);   // brilho
-    d.linha(27, 24.3, 29.5, 24, .35, e, true);                                            // boquinha
+    d.poli([[12.5, 22], [12, 12], [14.5, 4.5], [17, 9], [19.5, 2.5], [22, 7.5], [24.5, 1], [27, 7], [30, 3], [31.8, 8.5], [34.8, 5.5], [36.2, 13], [36.2, 22],
+            [33.5, 28], [28, 30.5], [20, 30.5], [14.8, 28]], b);                            // cabeção redondinho com pontas
+    [[15, 7, 15.8, 12], [19.8, 5, 20.2, 11], [24.5, 3.5, 24.5, 10], [29.6, 5.5, 29.2, 11], [34, 8, 33.5, 12]].forEach(([a, c, x, y]) => d.linha(a, c, x, y, .4, e, true));   // veios
+    d.linha(13.8, 16, 15.6, 25, .35, e, true);
+    d.elip(23.4, 19, 3.5, 4, "#140c08"); d.elip(31.4, 19, 3, 3.8, "#140c08");                // olhões
+    d.elip(24.5, 17.2, 1.3, 1.4, "#ffffff", true); d.elip(32.2, 17.2, 1.1, 1.3, "#ffffff", true);   // brilho grande
+    d.px(22, 21, "#c8b8a8", true); d.px(30.2, 21, "#c8b8a8", true);                         // brilho pequeno
+    d.elip(19.8, 24.6, 1.8, 1, "#e0907a", true); d.elip(34.3, 24.4, 1.3, 1, "#e0907a", true);   // bochechas rosadas
+    d.linha(26, 25, 27.4, 26.2, .35, "#5a3418", true); d.linha(27.4, 26.2, 29, 25, .35, "#5a3418", true);   // sorriso
+    d.linha(17, 5, 14.5, 1.5, .4, e); d.elip(14, 1, 1.7, 1.1, "#6ac04a");                    // folhinha na cabeça
   },
   veste(d) {
     const e = "#7a5030";
-    d.linha(24.5, 30, 24.5, 46, .4, e, true); d.linha(18, 34, 31, 34, .35, e, true); d.linha(17.5, 39.5, 31.5, 39.5, .35, e, true);   // placas de madeira
-    d.elip(32, 40, 1.8, 1.1, "#5aa83a"); d.elip(16, 44, 1.6, 1, "#5aa83a");                // folhinhas
+    d.linha(24.5, 31, 24.5, 46, .35, e, true); d.linha(18, 38.5, 31, 38.5, .35, e, true);     // placas de madeira
+    d.elip(30, 42, 1.6, 1, "#5aa83a");                                                     // folhinha
   },
 };
 Object.assign(BONECOS, { "baby-groot": BABYGROOT });
