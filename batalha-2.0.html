@@ -934,6 +934,71 @@
 #batalha .pe-fotos { max-height: 208px; }
 #batalha .pe-pe .cb-btn { flex: 1; }
 }
+#batalha .ps-topo { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+#batalha .ps-nivel { flex: 0 0 auto; width: 78px; padding: 8px 0; text-align: center; background: #0a1222; border: 2px solid #FDAC2F; }
+#batalha .ps-nivel small { display: block; font-size: 10px; letter-spacing: 1.5px; color: #FDAC2F; }
+#batalha .ps-nivel b { font-family: var(--titulo); font-size: 34px; line-height: 1; color: #fff; }
+#batalha .ps-prog { flex: 1; min-width: 0; }
+#batalha .ps-prog h3 { margin: 0 0 2px; font-family: var(--titulo); font-size: 22px; text-transform: uppercase; color: #fff; }
+#batalha .ps-prog p { margin: 0 0 8px; font-size: 13px; color: #9aa6b8; }
+#batalha .ps-barra { height: 14px; background: #0a1222; border: 1px solid rgba(253,172,47,.5); }
+#batalha .ps-barra i { display: block; height: 100%; background: linear-gradient(90deg, #e0222e, #FDAC2F); }
+#batalha .ps-prog small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 5px; font-size: 12px; color: #c9d1db; }
+#batalha .ps-palco { display: grid; grid-template-columns: 260px 1fr; gap: 20px; align-items: center; padding: 16px; margin-bottom: 14px; background: #0b1426; border: 1px solid rgba(253,172,47,.35); }
+#batalha .ps-ver { position: relative; height: 210px; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 55%, rgba(253,172,47,.25), transparent 65%), #0a1020; border: 2px solid rgba(253,172,47,.45); }
+#batalha .ps-ver canvas { height: 180px; image-rendering: pixelated; }
+#batalha .ps-ver > svg { width: 96px; height: 96px; }
+#batalha .ps-ver .pf-av { --mc: #8fa0b8; margin: 0; }
+#batalha .ps-ver .ps-nome { font-family: var(--titulo); font-size: 26px; text-transform: uppercase; }
+#batalha .ps-fundo { position: absolute; inset: 0; background-size: cover; background-position: center bottom; image-rendering: pixelated; }
+#batalha .ps-info small { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #FDAC2F; }
+#batalha .ps-info h4 { margin: 4px 0 6px; font-family: var(--titulo); font-size: 25px; line-height: 1.1; color: #fff; }
+#batalha .ps-info p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #c9d1db; }
+#batalha .ps-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+#batalha .ps-trilha { position: relative; display: flex; gap: 10px; padding: 4px 4px 14px; overflow-x: auto; scrollbar-color: #FDAC2F #0a1222; }
+#batalha .ps-item { position: relative; flex: 0 0 112px; padding: 0; font: inherit; color: #d8dee8; background: #0d1628; border: 2px solid rgba(255,255,255,.14); cursor: pointer; }
+#batalha .ps-item .ps-n { display: block; padding: 3px 0; font-family: var(--titulo); font-size: 13px; color: #9aa6b8; background: #0a1222; }
+#batalha .ps-item.ok .ps-n { color: #081B40; background: #FDAC2F; }
+#batalha .ps-mini { position: relative; height: 84px; display: grid; place-items: center; overflow: hidden; }
+#batalha .ps-mini > svg { width: 42px; height: 42px; }
+#batalha .ps-mini canvas { height: 74px; image-rendering: pixelated; }
+#batalha .ps-mini .pf-av { --mc: #8fa0b8; width: 44px; height: 44px; margin: 0; }
+#batalha .ps-mini .pf-av svg { width: 26px; height: 26px; }
+#batalha .ps-mini .ps-nome { font-family: var(--titulo); font-size: 13px; text-transform: uppercase; }
+#batalha .ps-item .ps-t { display: grid; place-items: center; min-height: 36px; padding: 3px 5px 6px; font-size: 12px; font-weight: 700; line-height: 1.15; }
+#batalha .ps-item:not(.ok) .ps-mini { opacity: .45; }
+#batalha .ps-item.pode { border-color: #FDAC2F; box-shadow: 0 0 12px rgba(253,172,47,.5); }
+#batalha .ps-item.sel { border-color: #fff; }
+#batalha .ps-item .ps-ok { position: absolute; top: 30px; right: 5px; padding: 1px 6px; font-size: 10px; font-style: normal; color: #081B40; background: #4fd27a; }
+#batalha .ps-teste { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; font-size: 12px; color: #9aa6b8; border: 1px dashed rgba(255,255,255,.25); }
+#batalha .ps-teste button { min-height: 34px; padding: 4px 12px; font: inherit; color: #d8dee8; background: #0d1628; border: 1px solid rgba(255,255,255,.2); cursor: pointer; }
+#batalha #abasBatalha [data-aba="passe"].tem-premio { position: relative; }
+#batalha #abasBatalha [data-aba="passe"].tem-premio::before { content: ""; position: absolute; top: 4px; right: 12px; z-index: 2; width: 10px; height: 10px; border-radius: 50%; background: #ff3a4a; box-shadow: 0 0 0 2px #0a1222; }
+#batalha .fim-recomp .r-passe { font-weight: 700; color: #7fd0ff; }
+#batalha .pf-av[class*="mold-"]::before { content: ""; position: absolute; inset: -11px; padding: 8px; z-index: 1; pointer-events: none; background: var(--mold); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+#batalha .pf-av .pf-nv { z-index: 2; }
+#batalha .mold-reator { --mold: repeating-linear-gradient(45deg, #dff9ff 0 6px, #35b8e8 6px 12px, #14506e 12px 18px); }
+#batalha .mold-vibranium { --mold: repeating-linear-gradient(135deg, #17131f 0 9px, #7a3fe0 9px 12px, #cdb4ff 12px 14px, #17131f 14px 20px); }
+#batalha .mold-caos { --mold: conic-gradient(#ff4a6a, #5a0818, #ff2a4a, #2a040c, #ff6a8a, #5a0818, #ff4a6a); }
+#batalha .mold-infinito { --mold: conic-gradient(from -20deg, #a14aff 0 40deg, #d8a63a 40deg 60deg, #2a7aff 60deg 100deg, #d8a63a 100deg 120deg, #ff3a3a 120deg 160deg, #d8a63a 160deg 180deg, #ff9a2a 180deg 220deg, #d8a63a 220deg 240deg, #3ad06a 240deg 280deg, #d8a63a 280deg 300deg, #ffe04a 300deg 340deg, #d8a63a 340deg); }
+#batalha .cor-dourado { color: #FDAC2F !important; text-shadow: 0 0 10px rgba(253,172,47,.6) !important; }
+#batalha .cor-cosmico { color: transparent !important; text-shadow: none !important; background: linear-gradient(90deg, #7fd0ff, #c77dff, #ff7ac8, #7fd0ff) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; animation: corCosmico 4s linear infinite; }
+@keyframes corCosmico { to { background-position: -200% 0; } }
+#batalha .pf-cartao.com-fundo { background-size: cover !important; background-position: center bottom !important; image-rendering: pixelated; }
+#batalha .confete.ryu-cai { width: 26px; height: 26px; background: none !important; }
+#batalha .confete.ryu-cai svg { width: 26px; height: 26px; }
+@media (max-width: 640px) {
+#batalha .ps-topo { gap: 12px; }
+#batalha .ps-nivel { width: 64px; }
+#batalha .ps-prog h3 { font-size: 17px; }
+#batalha .ps-prog p { font-size: 12px; }
+#batalha .ps-palco { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+#batalha .ps-ver { height: 180px; }
+#batalha .ps-ver canvas { height: 156px; }
+#batalha .ps-info h4 { font-size: 21px; }
+#batalha .ps-acoes .cb-btn { flex: 1; }
+#batalha .ps-item { flex-basis: 98px; }
+}
 #batalha .al-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
 #batalha .al-topo .al-conta { margin-left: auto; display: flex; gap: 14px; font-size: 13px; color: #9aa6b8; }
 #batalha .al-conta b { color: #fff; }
@@ -1781,15 +1846,8 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
         <div class="lista-combos" id="listaCombos"></div>
       </div>
     </div>
-    <!-- sub-aba PASSE DE BATALHA: ainda não existe, só o aviso "Em breve" -->
-    <div class="aba-ranking" id="abaPasse" hidden>
-      <div class="painel-jogo em-breve">
-        <span class="eb-ic" data-ic="passe"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg></span>
-        <small>PASSE DE BATALHA</small>
-        <h2>Em breve<span class="eb-pts"><i>.</i><i>.</i><i>.</i></span></h2>
-        <div class="eb-trilha"><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-    </div>
+    <!-- sub-aba PASSE DE BATALHA (montada pelo desenharPasse) -->
+    <div class="aba-ranking" id="abaPasse" hidden><div class="painel-jogo" id="passeCaixa"></div></div>
     <div class="aba-ranking" id="abaMissoes" hidden>
       <div class="painel-jogo"><div class="missoes" id="missoes"></div></div>
     </div>
@@ -2495,7 +2553,7 @@ const CONQUISTAS = [
 const PORCONQ = Object.fromEntries(CONQUISTAS.map((c, i) => [c.id, { ...c, ordem: i }]));
 const tituloDe = ids => (ids || []).filter(id => PORCONQ[id]).sort((a, b) => PORCONQ[b].ordem - PORCONQ[a].ordem)[0] || null;
 // título que aparece no ranking: o que a pessoa escolheu (se ainda tiver a conquista) ou, sem escolha, a mais difícil
-const tituloAtual = E => E.titulo && E.conquistas.includes(E.titulo) ? E.titulo : tituloDe(E.conquistas);
+const tituloAtual = E => E.titulo && (E.conquistas.includes(E.titulo) || temPremio("titulo", E.titulo)) ? E.titulo : tituloDe(E.conquistas);
 // o dia vira à meia-noite de Brasília (igual aos pacotes da Coleção)
 const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
 // as 3 missões do dia: sorteio com a data como semente (todo mundo recebe as mesmas)
@@ -2719,11 +2777,11 @@ async function desenharRanking() {
   ultimoRanking = L;
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   // TABELA EM PÉ: uma linha por jogador (posição, foto, nome + título, V, D, % e pontos)
-  const linha = (x, pos) => `<div data-nome="${esc(x.nome)}" class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r">${esc(x.nome)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
+  const linha = (x, pos) => `<div data-nome="${esc(x.nome)}" class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r"><span class="${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</span>${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
   // PÓDIO: os 3 primeiros em destaque (2º, 1º, 3º), o resto vai para a tabela
   const podioItem = (x, pos) => `<div data-nome="${esc(x.nome)}" class="pd pd${pos} ${x.eu ? "eu" : ""}">${pos === 1 ? `<span class="pd-coroa">${ic("coroa", "")}</span>` : ""}
     <div class="pd-av">${x.foto ? `<img src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ic("pessoa", "")}</span>`}</div>
-    <b class="pd-nome">${esc(x.nome)}</b>${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}
+    <b class="pd-nome ${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</b>${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}
     <span class="pd-pts">${x.pts}<small> pts</small></span><span class="pd-vd">${x.v}V · ${x.d}D</span><div class="pd-base">${pos}º</div></div>`;
   const podio = L.top.length >= 3 ? `<div class="podio">${[1, 0, 2].map(k => podioItem(L.top[k], k + 1)).join("")}</div>` : "";
   let html = L.top.map((x, i) => linha(x, i + 1)).slice(podio ? 3 : 0).join("");
@@ -2843,7 +2901,7 @@ async function trocarAba(aba) {
   avisoDeck("");
   if (perf) { desenharPerfil(); return; }
   if (cole) { desenharAlbum2(); return; }
-  if (passe) return;   // só o aviso "Em breve"
+  if (passe) { desenharPasse(); return; }
   if (rank) { desenharRanking(); return; }   // não mexe no deck
   if (comb) { desenharCombos(); return; }
   if (miss) { desenharMissoes(); return; }
@@ -2857,15 +2915,209 @@ async function trocarAba(aba) {
     editDef = null; cartaAberta = null; desenharTime();
   }
 }
+/* =========================================================
+   PASSE DE BATALHA (12/12, versão bruta): 30 níveis, um prêmio por nível. TUDO AQUI É PROVISÓRIO: é só mexer nos números e na lista.
+   tipo: ryus (v = quantos) · skin (v = "carta/skin", de SKINS_T2) · moldura (.mold-...) · titulo · golpe · vitoria · fundo · cor (.cor-...)
+   QUANDO A 2.0 FOR PARA VALER: XP e prêmios pegos precisam ficar no Supabase (aqui ficam só neste navegador). E tirar o quadro "Só para teste".
+   ========================================================= */
+const PASSE_XP = { nivel: 150, vitoria: 30, derrota: 10, missao: 20 };        // XP por nível e quanto cada coisa dá
+const PASSE_DATAS = { comeca: "2027-01-18", acaba: "2027-03-04" };            // acaba à meia-noite (último dia: 03/03)
+const PASSE = [
+  { tipo: "ryus", v: 5 },                                                              // 1
+  { tipo: "titulo", v: "ps-recruta", nome: "Recruta da S.H.I.E.L.D." },
+  { tipo: "ryus", v: 5 },
+  { tipo: "moldura", v: "reator", nome: "Moldura Arco Reator" },
+  { tipo: "skin", v: "deadpool/cinza" },                                               // 5
+  { tipo: "ryus", v: 5 },
+  { tipo: "cor", v: "dourado", nome: "Nome Dourado" },
+  { tipo: "golpe", v: "raio", nome: "Golpe Raio Azul" },
+  { tipo: "ryus", v: 8 },
+  { tipo: "skin", v: "wolverine/marrom" },                                             // 10
+  { tipo: "fundo", v: "cidade", nome: "Fundo Cidade à Noite" },
+  { tipo: "ryus", v: 8 },
+  { tipo: "titulo", v: "ps-mutante", nome: "Mutante Nível Ômega" },
+  { tipo: "moldura", v: "vibranium", nome: "Moldura Vibranium" },
+  { tipo: "vitoria", v: "moedas", nome: "Vitória Chuva de Ryus" },                     // 15
+  { tipo: "ryus", v: 10 },
+  { tipo: "golpe", v: "fogo", nome: "Golpe Fogo Roxo" },
+  { tipo: "ryus", v: 10 },
+  { tipo: "moldura", v: "caos", nome: "Moldura Magia do Caos" },
+  { tipo: "skin", v: "capitao-america/furtivo" },                                      // 20
+  { tipo: "ryus", v: 12 },
+  { tipo: "fundo", v: "cosmos", nome: "Fundo Cosmos" },
+  { tipo: "cor", v: "cosmico", nome: "Nome Cósmico" },
+  { tipo: "ryus", v: 12 },
+  { tipo: "vitoria", v: "fogos", nome: "Vitória Fogos de Artifício" },                 // 25
+  { tipo: "golpe", v: "cosmico", nome: "Golpe Energia Cósmica" },
+  { tipo: "moldura", v: "infinito", nome: "Moldura Joias do Infinito" },
+  { tipo: "ryus", v: 20 },
+  { tipo: "titulo", v: "ps-lenda", nome: "Lenda do Multiverso" },
+  { tipo: "skin", v: "xavier/turbo" },                                                 // 30
+].map((x, i) => ({ ...x, n: i + 1 }));
+const TIPOS_PASSE = {
+  ryus: ["Moeda", "Para abrir pacotes e ganhar cartas."], skin: ["Skin", "Muda o visual do personagem na arena."], moldura: ["Moldura", "Fica em volta da sua foto no perfil."],
+  titulo: ["Título", "Aparece embaixo do seu nome no perfil e no ranking."], golpe: ["Efeito de golpe", "Aparece quando as suas cartas acertam o rival."],
+  vitoria: ["Animação de vitória", "Aparece na tela quando você ganha uma luta."], fundo: ["Fundo do perfil", "Fica atrás da sua foto no perfil."], cor: ["Cor do nome", "Muda a cor do seu nome no perfil e no ranking."] };
+PASSE.filter(x => x.tipo === "titulo").forEach(x => PORCONQ[x.v] = { id: x.v, nome: x.nome, ordem: -1 });   // os títulos do passe funcionam igual aos das conquistas
+const PASSE_CHAVE = "cb2-passe", VISUAL_CHAVE = "cb2-visual";
+const lerPasse = () => { try { return Object.assign({ xp: 0, pegos: [] }, JSON.parse(localStorage.getItem(PASSE_CHAVE)) || {}); } catch (e) { return { xp: 0, pegos: [] }; } };
+const salvarPasse = Z => { try { localStorage.setItem(PASSE_CHAVE, JSON.stringify(Z)); } catch (e) {} };
+const nivelPasse = Z => Math.min(PASSE.length, Math.floor(Z.xp / PASSE_XP.nivel));
+// visual em uso: { moldura, fundo, cor, golpe, vitoria }
+const lerVisual = () => { try { return JSON.parse(localStorage.getItem(VISUAL_CHAVE)) || {}; } catch (e) { return {}; } };
+function usarVisual(tipo, v) { const U = lerVisual(); if (v) U[tipo] = v; else delete U[tipo]; try { localStorage.setItem(VISUAL_CHAVE, JSON.stringify(U)); } catch (e) {} }
+function temPremio(tipo, v) { const x = PASSE.find(k => k.tipo === tipo && k.v === v); return !!x && lerPasse().pegos.includes(x.n); }
+const premiosDe = tipo => PASSE.filter(x => x.tipo === tipo && lerPasse().pegos.includes(x.n));
+// skin que é prêmio do passe fica trancada até pegar (devolve o texto do cadeado)
+function skinTrancada(id, K) { if (K.presa) return K.presa; const x = K.id && PASSE.find(k => k.tipo === "skin" && k.v === id + "/" + K.id); return x && !lerPasse().pegos.includes(x.n) ? `Nível ${x.n} do Passe` : ""; }
+// depois da luta: soma o XP e devolve { v, nivel, subiu }
+function xpDaLuta(ganhou, nMissoes) {
+  const Z = lerPasse(), antes = nivelPasse(Z), v = (ganhou ? PASSE_XP.vitoria : PASSE_XP.derrota) + nMissoes * PASSE_XP.missao;
+  Z.xp += v; salvarPasse(Z);
+  return { v, nivel: nivelPasse(Z), subiu: nivelPasse(Z) > antes };
+}
+const nomePremio = x => x.tipo === "ryus" ? ryus(x.v) : x.tipo === "skin" ? skinsDe(x.v.split("/")[0]).find(k => k.id === x.v.split("/")[1]).nome : x.nome;
+const emUsoPremio = x => x.tipo === "skin" ? lerSkins()[x.v.split("/")[0]] === x.v.split("/")[1] : x.tipo === "titulo" ? lerRecompLocal().titulo === x.v : lerVisual()[x.tipo] === x.v;
+async function usarPremio(x, usar) {
+  if (x.tipo === "skin") { const [c, k] = x.v.split("/"); usarSkin(c, usar ? k : ""); }
+  else if (x.tipo === "titulo") await RECOMP.escolherTitulo(usar ? x.v : null);
+  else usarVisual(x.tipo, usar ? x.v : "");
+}
+// fundos do perfil desenhados em pixel
+const FUNDOS_PRONTOS = {};
+function fundoPx(id) {
+  if (FUNDOS_PRONTOS[id]) return FUNDOS_PRONTOS[id];
+  const cv = document.createElement("canvas"), g = cv.getContext("2d"); cv.width = 90; cv.height = 120;
+  let sem = 7; const al = () => (sem = sem * 16807 % 2147483647) / 2147483647;
+  const faixas = cores => cores.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * 120 / cores.length, 90, 120 / cores.length + 1); });
+  const ponto = (x, y, c, t = 1) => { g.fillStyle = c; g.fillRect(Math.floor(x), Math.floor(y), t, t); };
+  if (id === "cidade") {
+    faixas(["#0a1030", "#101a44", "#1a2458", "#2a2c68", "#453272", "#6a3a72"]);
+    for (let i = 0; i < 40; i++) ponto(al() * 90, al() * 60, "#c8d8ff");
+    g.fillStyle = "#f4ecc8"; g.beginPath(); g.arc(70, 20, 8, 0, 7); g.fill();
+    for (const [cor, luz, alt] of [["#1a1c44", "#6a5a8a", 44], ["#0b0e24", "#FDAC2F", 26]]) for (let x = 0; x < 90;) {
+      const w = 8 + Math.floor(al() * 8), h = alt + Math.floor(al() * 22);
+      g.fillStyle = cor; g.fillRect(x, 120 - h, w, h);
+      for (let y = 122 - h; y < 118; y += 4) for (let k = x + 2; k < x + w - 1; k += 3) if (al() < .4) ponto(k, y, luz);
+      x += w + 1;
+    }
+  } else {
+    faixas(["#12062a", "#1a0a3c", "#240e4c", "#1c1050", "#101244", "#0a0c30"]);
+    for (let i = 0; i < 260; i++) { const t = al() * 90; ponto(t, 30 + t * .5 + (al() - .5) * (al() * 46), ["#5a2a9a", "#8a3ac0", "#c05ad8", "#3a4ac0"][i % 4], 2); }
+    for (let i = 0; i < 90; i++) ponto(al() * 90, al() * 120, al() < .8 ? "#e8e4ff" : "#ffd66b");
+    g.fillStyle = "#d8783a"; g.beginPath(); g.arc(15, 26, 9, 0, 7); g.fill(); g.fillStyle = "#b05028"; g.fillRect(7, 26, 16, 2); g.fillRect(9, 31, 12, 1);
+  }
+  return FUNDOS_PRONTOS[id] = cv.toDataURL();
+}
+// desenho de um prêmio (pequeno na trilha, grande no palco)
+function artePremio(x) {
+  if (x.tipo === "ryus") return iconePx("ryu");
+  if (x.tipo === "skin") return `<canvas data-ps-skin="${x.v}"></canvas>`;
+  if (x.tipo === "moldura") return `<div class="pf-av mold-${x.v}">${EU.foto ? `<img src="${escP(EU.foto)}" alt="">` : iconePx("perfil")}</div>`;
+  if (x.tipo === "titulo") return iconePx("medalha");
+  if (x.tipo === "fundo") return `<div class="ps-fundo" style="background-image:url(${fundoPx(x.v)})"></div>`;
+  if (x.tipo === "cor") return `<b class="ps-nome cor-${x.v}">${escP(EU.nome)}</b>`;
+  if (x.tipo === "golpe") return `<canvas data-ps-golpe="${x.v}"></canvas>`;
+  return iconePx(x.v === "moedas" ? "ryu" : "estrela");
+}
+// figura parada do efeito de golpe
+function desenhaGolpe(cv, v) {
+  cv.width = cv.height = 36; const g = cv.getContext("2d"), C = GOLPES_PASSE[v];
+  let sem = 5; const al = () => (sem = sem * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2 + .2, R = i % 2 ? 10 : 16;
+    for (let d = 3; d < R; d++) { const z = v === "raio" ? (al() - .5) * 4 : v === "fogo" ? Math.sin(d) * 1.5 : 0, t = d < 8 ? 2 : 1;
+      g.fillStyle = C[d % C.length]; g.fillRect(Math.round(18 + Math.cos(a) * d + z), Math.round(18 + Math.sin(a) * d + z), t, t); }
+  }
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(18, 18, 3.4, 0, 7); g.fill();
+}
+let passeVer = 0;   // qual nível está no palco
+function desenharPasse() {
+  const Z = lerPasse(), nv = nivelPasse(Z), caixa = $("#passeCaixa"), fim = nv >= PASSE.length, resto = fim ? PASSE_XP.nivel : Z.xp % PASSE_XP.nivel;
+  const pode = x => x.n <= nv && !Z.pegos.includes(x.n), livres = PASSE.filter(pode);
+  if (!passeVer) passeVer = livres.length ? livres[0].n : Math.min(PASSE.length, nv + 1);
+  const dias = d => Math.ceil((new Date(d + "T00:00:00-03:00") - Date.now()) / 864e5), ate = dias(PASSE_DATAS.comeca), falta = dias(PASSE_DATAS.acaba);
+  const rolagem = caixa.querySelector(".ps-trilha")?.scrollLeft;
+  const x = PASSE[passeVer - 1], tem = Z.pegos.includes(x.n), uso = tem && x.tipo !== "ryus" && emUsoPremio(x);
+  const dono = x.tipo === "skin" ? PORID[x.v.split("/")[0]].nome : "";
+  const quando = ate > 0 ? `começa em ${ate} dia${ate > 1 ? "s" : ""}` : falta > 0 ? `acaba em ${falta} dia${falta > 1 ? "s" : ""}` : "encerrado";
+  const botao = pode(x) ? `<button type="button" class="cb-btn" id="psPegar">Pegar prêmio</button>` : !tem ? `<button type="button" class="cb-btn" disabled>Chegue ao nível ${x.n}</button>`
+    : x.tipo === "ryus" ? `<button type="button" class="cb-btn" disabled>Já pegou</button>` : `<button type="button" class="cb-btn ${uso ? "leve" : ""}" id="psUsar">${uso ? "Parar de usar" : "Usar"}</button>`;
+  caixa.innerHTML = `<div class="ps-topo"><div class="ps-nivel"><small>NÍVEL</small><b>${nv}</b></div>
+      <div class="ps-prog"><h3>Passe de Batalha</h3><p>Temporada 2 · Marvel · ${quando}</p>
+        <div class="ps-barra"><i style="width:${resto / PASSE_XP.nivel * 100}%"></i></div><small><span>${fim ? "Passe completo!" : `${resto} / ${PASSE_XP.nivel} XP`}</span><span>Vitória +${PASSE_XP.vitoria} · Derrota +${PASSE_XP.derrota} · Missão +${PASSE_XP.missao}</span></small></div></div>
+    <div class="ps-palco"><div class="ps-ver">${artePremio(x)}</div><div class="ps-info"><small>Nível ${x.n} · ${TIPOS_PASSE[x.tipo][0]}${dono ? " · " + dono : ""}</small><h4>${nomePremio(x)}</h4><p>${TIPOS_PASSE[x.tipo][1]}</p>
+        <div class="ps-acoes">${botao}${livres.length > 1 ? `<button type="button" class="cb-btn leve" id="psTudo">Pegar todos (${livres.length})</button>` : ""}</div></div></div>
+    <div class="ps-trilha">${PASSE.map(k => `<button type="button" class="ps-item ${k.n <= nv ? "ok" : ""} ${pode(k) ? "pode" : ""} ${k.n === passeVer ? "sel" : ""}" data-ps="${k.n}"><span class="ps-n">${k.n}</span><div class="ps-mini">${artePremio(k)}</div>${Z.pegos.includes(k.n) ? `<i class="ps-ok">PEGO</i>` : ""}<span class="ps-t">${nomePremio(k)}</span></button>`).join("")}</div>
+    <div class="ps-teste"><b>Só para teste:</b><button type="button" data-pt="1">+1 nível</button><button type="button" data-pt="30">Ir para o nível ${PASSE.length}</button><button type="button" data-pt="0">Zerar o passe</button></div>`;
+  caixa.querySelectorAll("[data-ps-skin]").forEach(cv => { const [c, k] = cv.dataset.psSkin.split("/"); miniBoneco(cv, bonecoSkin(c, k)); });
+  caixa.querySelectorAll("[data-ps-golpe]").forEach(cv => desenhaGolpe(cv, cv.dataset.psGolpe));
+  const T = caixa.querySelector(".ps-trilha"), sel = caixa.querySelector(".ps-item.sel");
+  T.scrollLeft = rolagem ?? sel.offsetLeft - T.clientWidth / 2 + sel.clientWidth / 2;
+  caixa.querySelectorAll("[data-ps]").forEach(b => b.onclick = () => { passeVer = +b.dataset.ps; desenharPasse(); });
+  const pegar = lista => {
+    const Y = lerPasse(), E = lerRecompLocal();
+    lista.filter(k => !Y.pegos.includes(k.n)).forEach(k => { Y.pegos.push(k.n); if (k.tipo === "ryus") E.fichas += k.v; });
+    salvarPasse(Y); salvarRecompLocal(E); SOM.tocar("vitoria"); atualizarBarra(); desenharPasse();
+  };
+  const q = (id, fn) => { const b = caixa.querySelector(id); if (b) b.onclick = fn; };
+  q("#psPegar", () => pegar([x])); q("#psTudo", () => pegar(livres)); q("#psUsar", async () => { await usarPremio(x, !uso); desenharPasse(); });
+  caixa.querySelectorAll("[data-pt]").forEach(b => b.onclick = async () => {   // botões do quadro "Só para teste"
+    const v = +b.dataset.pt, Y = lerPasse();
+    if (!v) { for (const k of PASSE) if (k.tipo !== "ryus" && emUsoPremio(k)) await usarPremio(k, false); salvarPasse({ xp: 0, pegos: [] }); }
+    else { Y.xp = (v === 1 ? Math.min(PASSE.length, nivelPasse(Y) + 1) : PASSE.length) * PASSE_XP.nivel; salvarPasse(Y); }
+    passeVer = 0; caixa.innerHTML = ""; desenharPasse();
+  });
+}
+// bolinha vermelha na aba quando tem prêmio para pegar
+setInterval(() => { const b = document.querySelector('#abasBatalha [data-aba="passe"]'), Z = lerPasse(); if (b) b.classList.toggle("tem-premio", PASSE.some(x => x.n <= nivelPasse(Z) && !Z.pegos.includes(x.n))); }, 1000);
+// EFEITO DE GOLPE do passe: aparece por cima do golpe normal quando a SUA carta acerta
+const GOLPES_PASSE = { raio: ["#ffffff", "#7fd8ff", "#2a8aff"], fogo: ["#f0c8ff", "#b04aff", "#5a1ab0"], cosmico: ["#fff3c4", "#FDAC2F", "#ff5fc8", "#6ac8ff"] };
+function golpeDoPasse(b, forte) {
+  const v = lerVisual().golpe, C = GOLPES_PASSE[v]; if (!C) return;
+  fagulhas(b.x, b.y, C, forte ? 26 : 12, forte ? 2.6 : 1.7, v === "fogo" ? -.05 : .03);
+  if (v === "raio") novoFx(forte ? 20 : 12, (g, k) => { g.globalAlpha = 1 - k; for (let i = 0; i < (forte ? 7 : 4); i++) raio(g, b.x, b.y, i * 1.7 + Math.random() * .5, forte ? 24 : 15, C[i % 3]); g.globalAlpha = 1; });
+  else if (v === "fogo") novoFx(forte ? 34 : 20, (g, k) => { g.globalAlpha = 1 - k; for (let i = 0; i < (forte ? 16 : 9); i++) bola(g, b.x + Math.sin(i * 2.3 + k * 7) * 10, b.pe - ((i * 5 + k * 44) % 34), 2.6 * (1 - k) + .6, C[i % 3]); g.globalAlpha = 1; });
+  else novoFx(forte ? 28 : 18, (g, k) => {
+    g.globalAlpha = 1 - k; C.forEach((c, i) => anel(g, b.x, b.y, k * (forte ? 30 : 18) - i * 3, c, 1));
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28 + k * 5, r = 6 + k * 18; g.fillStyle = C[i % 4]; g.fillRect(Math.round(b.x + Math.cos(a) * r), Math.round(b.y + Math.sin(a) * r), 2, 2); }
+    g.globalAlpha = 1;
+  });
+}
+// ANIMAÇÃO DE VITÓRIA do passe (troca o confete normal). Devolve true se fez alguma.
+function festaDoPasse() {
+  const v = lerVisual().vitoria;
+  if (v === "moedas") {
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement("div"); c.className = "confete ryu-cai"; c.innerHTML = iconePx("ryu"); c.style.left = Math.random() * 100 + "vw";
+      c.style.animationDuration = 2 + Math.random() * 2 + "s"; c.style.animationDelay = Math.random() * 1.6 + "s"; $("#batalha").append(c); setTimeout(() => c.remove(), 6000);
+    }
+    return true;
+  }
+  if (v === "fogos") {
+    const CF = ["#FDAC2F", "#ff4a6a", "#5fc8ff", "#b26bff", "#5fe08a"];
+    for (let n = 0; n < 11; n++) setTimeout(() => {
+      const x = 10 + Math.random() * 80, y = 10 + Math.random() * 45, cor = CF[n % 5];
+      for (let i = 0; i < 22; i++) {
+        const f = document.createElement("div"), a = i / 22 * Math.PI * 2, R = i % 2 ? 130 : 75, X = Math.cos(a) * R, Y = Math.sin(a) * R;
+        f.style.cssText = `position:fixed;left:${x}vw;top:${y}vh;width:7px;height:7px;background:${i % 3 ? cor : "#fff"};z-index:101;pointer-events:none`; $("#batalha").append(f);
+        f.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${X}px, ${Y}px)`, opacity: 1, offset: .6 }, { transform: `translate(${X * 1.1}px, ${Y + 60}px)`, opacity: 0 }], { duration: 1300, easing: "cubic-bezier(.1,.7,.4,1)" });
+        setTimeout(() => f.remove(), 1280);
+      }
+    }, n * 330);
+    return true;
+  }
+  return false;
+}
 // ABA COLEÇÃO: todas as cartas da temporada (arte normal). As que faltam ficam apagadas com cadeado.
 let filtroAlbum = "todas";
 const listaAlbum = () => { const o = { especial: 0, lendario: 1, epico: 2, raro: 3, comum: 4 };
   return CARTAS.filter(c => filtroAlbum === "todas" || (filtroAlbum === "skins" ? SKINS_T2[c.id] : c.rar === filtroAlbum)).sort((a, b) => o[a.rar] - o[b.rar]); };
 function desenharAlbum2() {
   const F = [["todas", "Todas"], ["especial", "Especial"], ["lendario", "Lendário"], ["epico", "Épico"], ["raro", "Raro"], ["comum", "Comum"], ["skins", "Com skin"]];
-  const todas = Object.values(SKINS_T2).flat(), usando = lerSkins();
+  const todas = Object.entries(SKINS_T2).flatMap(([c, l]) => l.map(k => skinTrancada(c, k))), usando = lerSkins();
   $("#colecaoCaixa").innerHTML = `<div class="al-topo">${F.map(([k, n]) => `<button type="button" data-fa="${k}" class="${filtroAlbum === k ? "on" : ""}">${n}</button>`).join("")}
-      <div class="al-conta"><span>Cartas <b>${CARTAS.filter(c => MINHA[c.id]).length}/${CARTAS.length}</b></span><span>Skins <b>${todas.filter(k => !k.presa).length}/${todas.length}</b></span></div></div>
+      <div class="al-conta"><span>Cartas <b>${CARTAS.filter(c => MINHA[c.id]).length}/${CARTAS.length}</b></span><span>Skins <b>${todas.filter(k => !k).length}/${todas.length}</b></span></div></div>
     <div class="al-grade">${listaAlbum().map(c => { const tem = MINHA[c.id], nSk = (SKINS_T2[c.id] || []).length;
       return `<button type="button" class="al-carta r-${c.rar} ${tem ? "" : "falta"}" data-al="${c.id}"><img src="${fotoCarta(c)}" alt="" loading="lazy">
         ${tem ? `<span class="al-nv">Nv ${nivelDe(tem)}</span>` : `<span class="al-cad">${iconePx("cadeado")}</span>`}${nSk ? `<span class="al-sk">${usando[c.id] ? "Com skin" : nSk + (nSk > 1 ? " skins" : " skin")}</span>` : ""}
@@ -2884,12 +3136,12 @@ function abrirPersonagem(idIni) {
   const J = abrirJanela({ titulo: "Personagem", icone: "colecao", largura: 860, html: "" });
   const mostra = () => {
     const c = PORID[id], tem = MINHA[id], L = skinsDe(id), emUso = lerSkins()[id] || "", K = L.find(x => x.id === ver) || L[0];
-    const botao = !tem ? ["Você ainda não tem esta carta", 1] : K.presa ? [K.presa, 1] : emUso === K.id ? ["Em uso", 1] : ["Usar esta skin", 0];
+    const botao = !tem ? ["Você ainda não tem esta carta", 1] : skinTrancada(id, K) ? [skinTrancada(id, K), 1] : emUso === K.id ? ["Em uso", 1] : ["Usar esta skin", 0];
     J.corpo.innerHTML = `<div class="sk-tela r-${c.rar}"><div><div class="sk-palco"><canvas id="skGrande"></canvas><button type="button" class="sk-seta e" data-ir="-1" aria-label="Personagem anterior">‹</button><button type="button" class="sk-seta d" data-ir="1" aria-label="Próximo personagem">›</button></div>
         <div class="sk-poses"><button type="button" data-pose="soco">Golpe</button><button type="button" data-pose="ult">Ultimate</button><button type="button" data-pose="vitoria">Vitória</button></div></div>
       <div class="sk-info"><h4>${c.nome}</h4><div class="sk-tag"><b>${NOME_RAR[c.rar]}</b>${tem ? `Nível ${nivelDe(tem)} de 10` : "Você não tem"}</div><p>${c.desc}</p>
         <div class="pe-rot">Skins</div>
-        <div class="sk-lista">${L.map(k => `<button type="button" class="sk-op ${k.id === K.id ? "sel" : ""} ${k.presa ? "presa" : ""}" data-sk="${k.id}">${tem && emUso === k.id ? `<i class="sk-uso">EM USO</i>` : ""}<canvas></canvas>${k.presa ? `<i class="sk-cad">${iconePx("cadeado")}</i>` : ""}<span>${k.nome}</span></button>`).join("")}</div>
+        <div class="sk-lista">${L.map(k => `<button type="button" class="sk-op ${k.id === K.id ? "sel" : ""} ${skinTrancada(id, k) ? "presa" : ""}" data-sk="${k.id}">${tem && emUso === k.id ? `<i class="sk-uso">EM USO</i>` : ""}<canvas></canvas>${skinTrancada(id, k) ? `<i class="sk-cad">${iconePx("cadeado")}</i>` : ""}<span>${k.nome}</span></button>`).join("")}</div>
         ${L.length < 2 ? `<p class="sk-vazio">Este personagem ainda não tem outras skins.</p>` : `<button type="button" class="cb-btn" id="skUsar" ${botao[1] ? "disabled" : ""}>${botao[0]}</button>`}</div></div>`;
     J.corpo.querySelectorAll("[data-sk]").forEach(b => { miniBoneco(b.querySelector("canvas"), bonecoSkin(id, b.dataset.sk)); b.onclick = () => { ver = b.dataset.sk; mostra(); }; });
     J.corpo.querySelectorAll("[data-pose]").forEach(b => b.onclick = () => { pose = b.dataset.pose; fimPose = Date.now() + 1100; pinta(); });
@@ -3119,7 +3371,8 @@ const GUIAS = {
   missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
             ["Pacote de Batalha", "Use os Ryus para abrir pacotes e ganhar cartas novas para o seu álbum."]],
   ranking: [["Ranking", "Vitória dá pontos e derrota tira. Os melhores da temporada aparecem aqui, e o Top 1 cria uma carta personalizada para a temporada seguinte!"]],
-  passe: [["Passe de Batalha", "Em breve: suba de nível jogando e libere um prêmio a cada nível."]],
+  passe: [["Passe de Batalha", "Lute e cumpra as missões do dia para ganhar XP. Cada nível libera um prêmio: Ryus, skins, molduras, títulos e efeitos."],
+          ["Pegar e usar", "Toque num prêmio da trilha para ver de perto. Quando chegar no nível, aperte Pegar prêmio e depois Usar."]],
   perfil: [["Seu cartão", "Aqui fica o seu cartão de jogador: nível (vitória dá 30 XP e derrota 10), faixa (bronze, prata, ouro e diamante), posição no ranking e pontos. Toque no lápis para trocar o nome, a foto e o título."],
            ["Títulos", "Toque numa conquista que você já tem para usá-la como título. Os outros jogadores veem o seu perfil tocando no seu nome no Ranking."]],
 };
@@ -3194,10 +3447,11 @@ function htmlPerfil(P) {
   const nv = nivelJogador(xpDe(P.v, P.d)), [fx, fxNome] = faixaDe(nv.n), lutas = P.v + P.d, S = P.stats;
   const tit = P.titulo && PORCONQ[P.titulo];
   const st = (ico, rot, val, cor) => `<div class="pf-st" style="--sc:${cor}"><span>${iconePx(ico)}${rot}</span><b>${val}</b></div>`;
-  const cartao = `<div class="pf-cartao ${fx}">
+  const U = P.eu ? lerVisual() : {};   // moldura, fundo e cor do nome do passe (por enquanto só no seu)
+  const cartao = `<div class="pf-cartao ${fx} ${U.fundo ? "com-fundo" : ""}" ${U.fundo ? `style="background-image:linear-gradient(rgba(6,10,24,.35), rgba(6,10,24,.8)), url(${fundoPx(U.fundo)})"` : ""}>
       ${P.eu ? `<button type="button" class="pf-editar" data-editar title="Editar perfil" aria-label="Editar perfil">${iconePx("lapis")}</button>` : ""}
-      <div class="pf-av ${P.eu ? "toca" : ""}" ${P.eu ? "data-editar" : ""}>${P.foto ? `<img src="${escP(P.foto)}" alt="">` : iconePx("perfil")}<span class="pf-nv">${nv.n}</span></div>
-      <h3>${escP(P.nome)}</h3>
+      <div class="pf-av ${P.eu ? "toca" : ""} ${U.moldura ? "mold-" + U.moldura : ""}" ${P.eu ? "data-editar" : ""}>${P.foto ? `<img src="${escP(P.foto)}" alt="">` : iconePx("perfil")}<span class="pf-nv">${nv.n}</span></div>
+      <h3 class="${U.cor ? "cor-" + U.cor : ""}">${escP(P.nome)}</h3>
       ${tit ? `<span class="pf-tit ${P.titulo === "boss" ? "boss" : ""}">${tit.nome}</span>` : `<span class="pf-tit sem">Sem título</span>`}
       <span class="pf-faixa">JOGADOR · FAIXA ${fxNome}</span>
       <div class="pf-xp"><small><span>NÍVEL <b>${nv.n}</b></span><span>${nv.xp} / ${nv.prox} XP</span></small><div class="b"><i style="width:${Math.round(nv.xp / nv.prox * 100)}%"></i></div></div>
@@ -3261,7 +3515,8 @@ async function salvarPerfil(nome, avatar) {
   await aplicarPerfil();
 }
 function editarPerfil(depois) {
-  const E = lerRecompLocal(), tits = CONQUISTAS.filter(c => E.conquistas.includes(c.id));
+  const E = lerRecompLocal(), tits = [...CONQUISTAS.filter(c => E.conquistas.includes(c.id)), ...premiosDe("titulo").map(x => PORCONQ[x.v])], visual = lerVisual();
+  const TV = ["moldura", "fundo", "cor", "golpe", "vitoria"].filter(t => premiosDe(t).length);   // visuais que você já pegou no Passe
   let avatar = lerPerfil().avatar, titulo = E.titulo || "";
   const J = abrirJanela({ titulo: "Editar perfil", icone: "lapis", largura: 620, html: `
     <div class="pe-topo"><div class="pf-av" id="peFoto"></div>
@@ -3270,12 +3525,15 @@ function editarPerfil(depois) {
     <div class="pe-fotos"><button type="button" data-av="" title="Sem foto">${iconePx("perfil")}</button>${CARTAS.map(c => `<button type="button" data-av="${c.id}" title="${escP(c.nome)}"><img alt="${escP(c.nome)}"></button>`).join("")}</div>
     <div class="pe-rot">Título</div>
     <div class="pe-tits">${tits.length ? `<button type="button" data-tit="">Automático (o mais difícil)</button>` + tits.map(c => `<button type="button" data-tit="${c.id}">${c.nome}</button>`).join("") : `<p>Você ainda não tem títulos. Ganhe conquistas para liberar.</p>`}</div>
+    ${TV.map(t => `<div class="pe-rot">${TIPOS_PASSE[t][0]}</div><div class="pe-tits"><button type="button" data-vt="${t}" data-vv="">Padrão</button>${premiosDe(t).map(x => `<button type="button" data-vt="${t}" data-vv="${x.v}">${x.nome.replace(/^(Moldura|Fundo|Nome|Golpe|Vitória) /, "")}</button>`).join("")}</div>`).join("")}
     <div class="pe-pe"><button type="button" class="cb-btn leve" id="peCancelar">Cancelar</button><button type="button" class="cb-btn" id="peSalvar">Salvar</button></div>` });
   const q = x => J.corpo.querySelector(x), campo = q("#peNome");
   campo.value = EU.nome;
   const marcar = async () => {
     J.corpo.querySelectorAll("[data-av]").forEach(b => b.classList.toggle("sel", b.dataset.av === avatar));
     J.corpo.querySelectorAll("[data-tit]").forEach(b => b.classList.toggle("sel", b.dataset.tit === titulo));
+    J.corpo.querySelectorAll("[data-vt]").forEach(b => b.classList.toggle("sel", (visual[b.dataset.vt] || "") === b.dataset.vv));
+    q("#peFoto").className = "pf-av" + (visual.moldura ? " mold-" + visual.moldura : "");
     const de = avatar, f = de ? await fotoRosto(de) : "";
     if (de === avatar) q("#peFoto").innerHTML = f ? `<img src="${f}" alt="">` : iconePx("perfil");
   };
@@ -3284,12 +3542,13 @@ function editarPerfil(depois) {
   J.corpo.querySelectorAll("[data-av] img").forEach(im => fotoRosto(im.parentElement.dataset.av).then(f => { if (f) im.src = f; }));
   J.corpo.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { avatar = b.dataset.av; marcar(); });
   J.corpo.querySelectorAll("[data-tit]").forEach(b => b.onclick = () => { titulo = b.dataset.tit; marcar(); });
+  J.corpo.querySelectorAll("[data-vt]").forEach(b => b.onclick = () => { visual[b.dataset.vt] = b.dataset.vv; marcar(); });
   q("#peCancelar").onclick = J.fechar;
   const salvar = async () => {
     const nome = campo.value.replace(/\s+/g, " ").trim();
     if (nome.length < 2) { q("#peErro").textContent = "O nome precisa ter pelo menos 2 letras."; campo.focus(); return; }
     q("#peSalvar").disabled = true;
-    try { await salvarPerfil(nome, avatar); await RECOMP.escolherTitulo(titulo || null); }
+    try { await salvarPerfil(nome, avatar); await RECOMP.escolherTitulo(titulo || null); TV.forEach(t => usarVisual(t, visual[t])); }
     catch (e) { q("#peErro").textContent = "Não deu para salvar agora. Tente de novo."; q("#peSalvar").disabled = false; return; }
     J.fechar(); if (ultimoRanking) desenharRanking(); depois();
   };
@@ -6050,14 +6309,14 @@ const GOJO_PRAIA = { ...GOJO_OCULOS, id: "gojo-praia", parado: "baixo",
   } };
 /* ===== SKINS DA T2 (12/12): carta → lista de skins. Para criar outra: copie uma linha.
    id = nome curto sem espaço · nome = o que aparece · troca = cores da roupa (veja trocaCores) · presa = texto do cadeado (sem "presa" = liberada)
-   TESTE: todas ficam liberadas, menos as que têm "presa". Como cada skin vai ser ganha, o Julio decide. */
+   As skins que estão na lista PASSE ficam trancadas até pegar o prêmio. As outras estão liberadas só para teste (o Julio decide como ganhar). */
 const SKINS_T2 = {
   "homem-aranha":    [{ id: "negro", nome: "Uniforme Negro", troca: [{ de: "#c8202c", para: "#2b2e3b" }, { de: "#2446a8", para: "#171922", margem: 28 }] }],
   "homem-de-ferro":  [{ id: "prata", nome: "Armadura de Prata", troca: [{ de: "#e0b040", para: "#d3dbe6", margem: 16 }] }],
   "wolverine":       [{ id: "marrom", nome: "Traje Marrom", troca: [{ de: "#e8c020", para: "#c98438", margem: 14, sat: .5 }, { de: "#1e3a8a", para: "#5b3622", margem: 28 }] }],
   "xavier":          [{ id: "turbo", nome: "Cadeira Turbo", muda: XAVIER_TURBO }],   // muda = partes do boneco desenhadas de novo
   "deadpool":        [{ id: "cinza", nome: "Traje Cinza", troca: [{ de: "#a81c26", para: "#8b94a2" }] }],
-  "capitao-america": [{ id: "furtivo", nome: "Traje Furtivo", presa: "Vem no Passe de Batalha", troca: [{ de: "#2a4a9a", para: "#2c3850", margem: 28 }, { de: "#c8202c", para: "#8a93a3", margem: 16, sat: .5 }] }],
+  "capitao-america": [{ id: "furtivo", nome: "Traje Furtivo", troca: [{ de: "#2a4a9a", para: "#2c3850", margem: 28 }, { de: "#c8202c", para: "#8a93a3", margem: 16, sat: .5 }] }],
 };
 const SKIN_CHAVE = "cb2-skins";   // a skin escolhida de cada carta (só neste navegador; no lançamento vai para o Supabase)
 const lerSkins = () => { try { return JSON.parse(localStorage.getItem(SKIN_CHAVE)) || {}; } catch (e) { return {}; } };
@@ -6067,7 +6326,7 @@ function bonecoSkin(id, skin) {
   return P && K ? (K.pronto ||= { ...P, ...(K.muda || {}), skin, troca: K.troca }) : P;
 }
 // boneco que aparece na luta: do seu lado (A) vai com a skin que você escolheu
-const bonecoDaLuta = (id, l) => { const k = l === "A" && lerSkins()[id], K = k && skinsDe(id).find(x => x.id === k); return K && !K.presa ? bonecoSkin(id, k) : BONECOS[id]; };
+const bonecoDaLuta = (id, l) => { const k = l === "A" && lerSkins()[id], K = k && skinsDe(id).find(x => x.id === k); return K && !skinTrancada(id, K) ? bonecoSkin(id, k) : BONECOS[id]; };
 function usarSkin(id, skin) { const K = lerSkins(); if (skin) K[id] = skin; else delete K[id]; localStorage.setItem(SKIN_CHAVE, JSON.stringify(K)); }
 // SKINS (teste): abra a página com ?skin=gojo-oculos para lutar com o Gojo de óculos
 const SKINS = { "gojo-oculos": { carta: "gojo", boneco: GOJO_OCULOS }, "gojo-praia": { carta: "gojo", boneco: GOJO_PRAIA } };
@@ -9078,6 +9337,7 @@ function reacaoApanha(p, forte) {
   const cx = $("#lado" + p.alvo), b = posLado(p.alvo), dir = p.alvo === "A" ? -1 : 1;
   if (!cx || p.tipo === "dot") return;
   if (p.dano === 0) { anima(cx, "apara-" + p.alvo); fagulhas(b.x - dir * 6, b.y, ["#ffffff", "#7cc8ff", "#bfe6ff"], 12, 1.8); return; }
+  if (p.alvo === "B") golpeDoPasse(b, forte);
   if (forte) {
     anima(cx, "voa-" + p.alvo);
     fagulhas(b.x, b.y, ["#ffffff", "#ffe8a0", "#ffb03a"], 16, 2.6);
@@ -9363,10 +9623,12 @@ function telaFim(venc) {
         if (res.fichas > 0) L.push(`<div class="r-fichas">+${ryus(res.fichas)} ${ic("moeda")} <small>(você tem ${res.total})</small></div>`);
         res.missoes.forEach(m => L.push(`<div class="r-missao">Missão cumprida: <b>${m.txt}</b></div>`));
         res.conquistas.forEach(c => L.push(`<div class="r-conq">Conquista nova: <b>${c.nome}</b></div>`));
+        const X = xpDaLuta(ganhou, res.missoes.length);
+        L.push(`<div class="r-passe">+${X.v} XP no Passe de Batalha${X.subiu ? ` · <b>nível ${X.nivel}! Tem prêmio para pegar</b>` : ""}</div>`);
         $("#fimRecomp").innerHTML = L.join("");
       }).catch(() => {});
   }
-  if (ganhou) for (let i = 0; i < 90; i++) {
+  if (ganhou && !festaDoPasse()) for (let i = 0; i < 90; i++) {
     const c = document.createElement("div"); c.className = "confete";
     c.style.left = Math.random() * 100 + "vw"; c.style.background = ["#FDAC2F", "#fff3c4", "#4aa3ff", "#b26bff", "#3ddc84", "#ff5fa2"][i % 6];
     c.style.animationDuration = 2.5 + Math.random() * 2.5 + "s"; c.style.animationDelay = Math.random() * 1.2 + "s";
