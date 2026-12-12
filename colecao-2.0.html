@@ -918,6 +918,7 @@
   .cb-logo { display: flex; flex-direction: column; line-height: 1; margin-right: auto; }
   .cb-logo b { font-family: var(--titulo); font-size: 26px; font-style: italic; letter-spacing: 1px; color: #fff; text-shadow: 0 3px 0 #000, 0 0 14px rgba(253,172,47,.35); }
   .cb-logo b span { color: #FDAC2F; }
+  .cb-logo img { display: block; width: 190px; height: auto; margin: -4px 0 -2px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
   .cb-logo small { display: flex; gap: 6px; margin-top: 5px; }
   .cb-logo small i { font-style: normal; font-size: 10px; letter-spacing: 1.5px; padding: 2px 7px; border-radius: 4px; background: #FDAC2F; color: #081B40; font-weight: 700; }
   .cb-logo small i + i { background: rgba(255,255,255,.1); color: #c9d1db; }
@@ -968,7 +969,8 @@
     background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 12% 86%, rgba(0,0,0,.4)), linear-gradient(155deg, var(--s1), var(--s2) 48%, var(--s3)); border-top: .12em solid rgba(255,255,255,.5); border-bottom: .12em solid rgba(0,0,0,.4); }
   .sa-corpo::before { content: ""; position: absolute; left: 50%; top: 48%; width: 24em; height: 24em; margin: -12em; background: repeating-conic-gradient(rgba(255,214,130,.28) 0 9deg, transparent 9deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 58%); mask: radial-gradient(circle, #000 12%, transparent 58%); }
   .sa-corpo > * { position: relative; }
-  .sa-logo { font-size: 1.36em; letter-spacing: .02em; text-shadow: 0 .12em 0 #16093a; } .sa-logo i { display: block; font-style: normal; color: #ffd27a; }
+  .sache .sa-logo img { display: block; position: static !important; width: 9.4em !important; height: auto !important; max-width: none; margin: .2em auto 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; animation: none !important; filter: drop-shadow(0 .2em .25em rgba(0,0,0,.55)) !important; }
+  .sa-logo { font-size: 1em; letter-spacing: .02em; text-shadow: 0 .12em 0 #16093a; } .sa-logo i { display: block; font-style: normal; color: #ffd27a; }
   .sa-moeda svg { display: block; width: 4.9em; height: 4.9em; filter: drop-shadow(0 .25em 0 rgba(0,0,0,.45)) drop-shadow(0 0 .8em rgba(253,172,47,.75)); }
   .sa-faixa { align-self: stretch; padding: .34em 0 .3em; font-size: .86em; letter-spacing: .08em; color: #1a0d40; background: linear-gradient(90deg, #d98a1a, #ffe19a 50%, #d98a1a); }
   .sa-brilho { position: absolute !important; inset: -10% -60%; background: linear-gradient(105deg, transparent 44%, rgba(255,255,255,.5) 50%, transparent 56%); transform: translateX(-60%); animation: saBrilho 4s ease-in-out infinite; }

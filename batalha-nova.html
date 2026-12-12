@@ -699,6 +699,7 @@
 #batalha .cb-logo { display: flex; flex-direction: column; line-height: 1; margin-right: auto; }
 #batalha .cb-logo b { font-family: var(--titulo); font-size: 26px; font-style: italic; letter-spacing: 1px; color: #fff; text-shadow: 0 3px 0 #000, 0 0 14px rgba(253,172,47,.35); }
 #batalha .cb-logo b span { color: #FDAC2F; }
+#batalha .cb-logo img { display: block; width: 190px; height: auto; margin: -4px 0 -2px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
 #batalha .cb-logo small { display: flex; gap: 6px; margin-top: 5px; }
 #batalha .cb-logo small i { font-style: normal; font-size: 10px; letter-spacing: 1.5px; padding: 2px 7px; border-radius: 4px; background: #FDAC2F; color: #081B40; font-weight: 700; }
 #batalha .cb-logo small i + i { background: rgba(255,255,255,.1); color: #c9d1db; }
@@ -733,6 +734,12 @@
 @media (max-width: 700px) {
 #batalha .cb-barra { padding: 8px 10px; gap: 8px; }
 #batalha .cb-logo b { font-size: 20px; }
+#batalha .cb-logo img { width: 128px; }
+#batalha .cb-logo small i { letter-spacing: .3px; font-size: 9px; padding: 2px 5px; white-space: nowrap; }
+#batalha .cb-botoes { gap: 5px; }
+#batalha .cb-ic { width: 31px; height: 31px; }
+#batalha .cb-eu { gap: 0; }
+#batalha .cb-eu .av { width: 34px; height: 34px; }
 #batalha .cb-chips { order: 3; width: 100%; }
 #batalha .cb-chip { flex: 1; justify-content: center; padding: 4px 6px; }
 #batalha .cb-chip span { display: none; }
@@ -809,8 +816,53 @@
 #batalha .cb-btn:active { transform: translateY(2px); }
 #batalha .cb-btn[disabled] { background: #2a3448; border-color: #4a5468; box-shadow: none; color: #9aa6b8; cursor: default; filter: none; transform: none; }
 #batalha .cb-btn.leve { background: none; border-color: rgba(253,172,47,.5); color: #FDAC2F; box-shadow: none; }
+#batalha .ld-cima { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; margin-bottom: 14px; }
+#batalha .ld-hoje { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px; text-align: center; border: 2px solid #FDAC2F;
+    background: radial-gradient(circle at 50% 40%, rgba(253,172,47,.25), transparent 60%), #0d1628; }
+#batalha .ld-hoje::before { content: ""; position: absolute; inset: -50%; background: repeating-conic-gradient(rgba(253,172,47,.08) 0 10deg, transparent 10deg 20deg); animation: ldGira 20s linear infinite; pointer-events: none; }
+@keyframes ldGira { to { transform: rotate(1turn); } }
+#batalha .ld-hoje > * { position: relative; }
+#batalha .ld-hoje small { font-size: 11px; letter-spacing: 2px; color: #FDAC2F; }
+#batalha .ld-hoje .ld-premio { display: flex; align-items: center; gap: 8px; font-family: var(--titulo); font-size: 30px; color: #fff; text-shadow: 0 3px 0 #000; }
+#batalha .ld-hoje .ld-premio svg { width: 54px; height: 54px; filter: drop-shadow(0 0 10px rgba(253,172,47,.7)); animation: ldPula 1.4s ease-in-out infinite; }
+@keyframes ldPula { 50% { transform: translateY(-5px); } }
+#batalha .ld-lado { display: flex; flex-direction: column; gap: 10px; }
+#batalha .ld-trilha { padding: 12px; background: #0d1628; border: 1px solid rgba(255,255,255,.1); }
+#batalha .ld-marcos { display: flex; justify-content: space-between; margin-bottom: 8px; }
+#batalha .ld-marcos span { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: #9aa6b8; }
+#batalha .ld-marcos span i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 2px solid #4a5468; background: #121d35; }
+#batalha .ld-marcos span.ok i { border-color: #4fd27a; }
+#batalha .ld-marcos span i svg { width: 15px; height: 15px; }
+#batalha .ld-barra { height: 8px; background: rgba(255,255,255,.08); }
+#batalha .ld-barra i { display: block; height: 100%; background: linear-gradient(90deg, #FDAC2F, #ffe88a); }
+#batalha .ld-barra + small { display: block; text-align: center; margin-top: 5px; font-size: 11px; color: #9aa6b8; }
+#batalha .ld-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#batalha .ld-mini div { padding: 10px; text-align: center; background: #0d1628; border: 1px solid rgba(127,208,255,.3); }
+#batalha .ld-mini small { display: block; font-size: 10px; letter-spacing: 1.5px; color: #7fd0ff; }
+#batalha .ld-mini b { display: block; font-size: 14px; color: #fff; margin-top: 3px; }
+#batalha .ld-grade { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+#batalha .ld-dia { position: relative; min-height: 70px; padding: 6px; background: #121a30; border: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+#batalha .ld-dia .n { position: absolute; top: 3px; left: 6px; font-size: 11px; color: #9aa6b8; }
+#batalha .ld-dia svg { width: 28px; height: 28px; }
+#batalha .ld-dia b { font-size: 12px; color: #fff; }
+#batalha .ld-dia .tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 9px; letter-spacing: 1px; padding: 1px 7px; background: #2a6ad0; color: #fff; }
+#batalha .ld-dia.marco { background: #16224a; border-color: rgba(127,208,255,.45); }
+#batalha .ld-dia.final { background: #2a1e08; border-color: #FDAC2F; }
+#batalha .ld-dia.final .tag { background: #FDAC2F; color: #081B40; }
+#batalha .ld-dia.pego { opacity: .45; }
+#batalha .ld-dia.pego::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 700; color: #4fd27a; text-shadow: 0 2px 0 #000; }
+#batalha .ld-dia.hoje { border: 2px solid #FDAC2F; box-shadow: 0 0 14px rgba(253,172,47,.5); animation: ldBrilho 1.4s ease-in-out infinite; }
+@keyframes ldBrilho { 50% { box-shadow: 0 0 22px rgba(253,172,47,.85); } }
+#batalha .ld-ganhou { animation: ldGanhou .6s ease; }
+@keyframes ldGanhou { 40% { transform: scale(1.15); } }
 #batalha .cb-ic { position: relative; }
+#batalha .cb-ic .bolinha { position: absolute; top: -4px; right: -4px; width: 11px; height: 11px; border-radius: 50%; background: #ff3a4a; border: 2px solid #0a1222; display: none; }
+#batalha .cb-ic.tem .bolinha { display: block; animation: ldBrilho 1.2s infinite; }
 @media (max-width: 640px) {
+#batalha .ld-cima { grid-template-columns: 1fr; }
+#batalha .ld-grade { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+#batalha .ld-dia { min-height: 58px; }
+#batalha .ld-dia svg { width: 22px; height: 22px; }
 #batalha .cb-jtopo h3 { font-size: 16px; }
 #batalha .cb-janela { padding: 16px 12px; }
 }
@@ -1332,6 +1384,7 @@
     padding: 26px; border-radius: 20px; background: var(--vidro); border: 2px solid rgba(253,172,47,.55); box-shadow: 0 0 60px rgba(253,172,47,.35), 0 20px 60px rgba(0,0,0,.6); animation: avSobe .6s cubic-bezier(.2,1.3,.4,1); }
 #batalha .aviso-novo .av-topo { grid-column: 1 / -1; text-align: center; font-family: var(--titulo); font-size: clamp(18px, 3.4vw, 30px); letter-spacing: 1.5px; line-height: 1.1;
     background: linear-gradient(90deg, #ffd27a, #FDAC2F, #fff3c8, #FDAC2F, #ffd27a); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: avBrilho 3s linear infinite; }
+#batalha .aviso-novo .av-logo { display: block; width: min(300px, 70%); height: auto; margin: 0 auto 8px; }
 #batalha .aviso-novo .av-topo small { display: block; font-family: var(--texto); font-size: 13px; letter-spacing: 4px; color: var(--creme); -webkit-text-fill-color: var(--creme); opacity: .8; margin-bottom: 6px; }
 #batalha .aviso-novo .av-carta { position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: 14px; overflow: hidden; border: 3px solid #FDAC2F;
     box-shadow: 0 0 0 2px rgba(0,0,0,.4), 0 0 40px rgba(253,172,47,.7); animation: avFlutua 3.5s ease-in-out infinite;
@@ -1528,7 +1581,8 @@
     background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 12% 86%, rgba(0,0,0,.4)), linear-gradient(155deg, var(--s1), var(--s2) 48%, var(--s3)); border-top: .12em solid rgba(255,255,255,.5); border-bottom: .12em solid rgba(0,0,0,.4); }
 #batalha .sa-corpo::before { content: ""; position: absolute; left: 50%; top: 48%; width: 24em; height: 24em; margin: -12em; background: repeating-conic-gradient(rgba(255,214,130,.28) 0 9deg, transparent 9deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 58%); mask: radial-gradient(circle, #000 12%, transparent 58%); }
 #batalha .sa-corpo > * { position: relative; }
-#batalha .sa-logo { font-size: 1.36em; letter-spacing: .02em; text-shadow: 0 .12em 0 #16093a; }
+#batalha .sache .sa-logo img { display: block; position: static !important; width: 9.4em !important; height: auto !important; max-width: none; margin: .2em auto 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; animation: none !important; filter: drop-shadow(0 .2em .25em rgba(0,0,0,.55)) !important; }
+#batalha .sa-logo { font-size: 1em; letter-spacing: .02em; text-shadow: 0 .12em 0 #16093a; }
 #batalha .sa-logo i { display: block; font-style: normal; color: #ffd27a; }
 #batalha .sa-moeda svg { display: block; width: 4.9em; height: 4.9em; filter: drop-shadow(0 .25em 0 rgba(0,0,0,.45)) drop-shadow(0 0 .8em rgba(253,172,47,.75)); }
 #batalha .sa-faixa { align-self: stretch; padding: .34em 0 .3em; font-size: .86em; letter-spacing: .08em; color: #1a0d40; background: linear-gradient(90deg, #d98a1a, #ffe19a 50%, #d98a1a); }
@@ -1897,7 +1951,7 @@
 #batalha .aviso-novo .av-ex-cena .av-dano { top: 8px; }
 @media (max-width: 700px) {
 #batalha .aviso-novo .av-passos { grid-template-columns: minmax(0, 1fr); }
-#batalha .cb-logo small i { letter-spacing: .5px; font-size: 9px; padding-left: 5px; padding-right: 5px; }
+#batalha .cb-logo small i { letter-spacing: 0; font-size: 8.5px; }
 }
 #batalha .pf-nota { margin: 10px 0 0; font-size: 12px; opacity: .6; }
 #batalha .av-ex-ic { gap: 14px; }
@@ -2066,7 +2120,7 @@ body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-fai
   <section id="montar">
     <div class="cb-hud" id="cbHud">
       <div class="cb-barra">
-        <div class="cb-logo"><b>CARDS<span>BATTLE</span></b><small><i>TEMPORADA 1 · JUJUTSU KAISEN</i></small></div>
+        <div class="cb-logo"><b><img src="img/logo-cardsbattle.webp" alt="CardsBattle"></b><small><i>TEMPORADA 1 · JUJUTSU KAISEN</i></small></div>
         <div class="cb-chips">
           <div class="cb-chip" title="Ryus: a moeda do jogo (abre pacotes)"><span data-px="ryu"></span><div><b id="cbFichas">0</b> <span>ryus</span></div></div>
           <a class="cb-chip" href="colecao.html#loja" title="Pontos do canal: você ganha assistindo à live e usa para abrir pacotes na Coleção"><span data-px="estrela"></span><div><b id="cbPontos">–</b> <span>pontos</span></div></a>
@@ -2074,6 +2128,7 @@ body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-fai
           <div class="cb-chip" title="Vitórias"><span data-px="trofeu"></span><div><b id="cbVitorias">0</b> <span>vitórias</span></div></div>
         </div>
         <div class="cb-botoes">
+          <button class="cb-ic" id="cbLogin" title="Login do mês: um prêmio por dia" type="button"><span data-px="calendario"></span><i class="bolinha"></i></button>
           <button class="cb-ic" id="cbGuia" title="Guia desta aba" type="button"><span data-px="guia"></span></button>
           <button class="cb-ic" id="cbNovidades" title="Novidades" type="button"><span data-px="sino"></span></button>
           <button class="cb-ic" id="cbSom" title="Som" type="button"><span data-px="som"></span></button>
@@ -2469,6 +2524,8 @@ const BONUS_CHEFE = 1.25;
 const FORCA_CHEFE = location.pathname.includes("/teste-colecao/") && new URLSearchParams(location.search).has("chefe");
 
 const PASTA_IMG = location.pathname.includes("/teste-colecao/") ? "../site/img/" : "img/";
+const LOGO_JOGO = PASTA_IMG + "logo-cardsbattle.webp";
+const IMG_LOGO = new Image(); IMG_LOGO.src = LOGO_JOGO;
 const FOTO_CHEFE = PASTA_IMG + "foto-julio.png|" + PASTA_IMG + "foto-flavia.png";
 
 const RANK_CHAVE = "santoryu-batalha-ranking";
@@ -2660,7 +2717,7 @@ async function montarMissoes() {
   $("#btnPacoteBatalha").onclick = $("#cenaPacote").onclick = telaPacote;
 }
 
-const sacheHTML = () => `<div class="sache" aria-hidden="true"><i class="sa-topo"></i><div class="sa-corpo"><span class="sa-logo">CARDS<i>BATTLE</i></span><span class="sa-moeda">${iconePx("ryu")}</span><span class="sa-faixa">TEMPORADA ${TEMPORADA_ATUAL}</span><i class="sa-brilho"></i></div><i class="sa-base"></i></div>`;
+const sacheHTML = () => `<div class="sache" aria-hidden="true"><i class="sa-topo"></i><div class="sa-corpo"><span class="sa-logo"><img src="${LOGO_JOGO}" alt="CardsBattle"></span><span class="sa-moeda">${iconePx("ryu")}</span><span class="sa-faixa">TEMPORADA ${TEMPORADA_ATUAL}</span><i class="sa-brilho"></i></div><i class="sa-base"></i></div>`;
 
 let vitrineIds = null;
 function vitrinePacote() {
@@ -2726,12 +2783,13 @@ function telaPacote() {
 
 const NOVIDADE = {
   data: "20261212cara-nova",
-  chamada: "NOVIDADE NO CARDSBATTLE",
-  titulo: "O CARDSBATTLE ESTÁ DE CARA NOVA!",
+  chamada: "NOVIDADE",
+  titulo: "O JOGO ESTÁ DE CARA NOVA!",
   texto: "Suas cartas, Ryus, títulos e pontos do ranking continuam iguais.",
   regras: [
     "<b>Luta pelo toque:</b> toque no rival para atacar, segure para usar a técnica e toque em você para defender.",
     "<b>Aba Perfil:</b> nível, estatísticas, conquistas e o seu título. Dá para trocar o nome e a foto.",
+    "<b>Login do mês:</b> entre todo dia e pegue Ryus no calendário do topo.",
     "<b>Volume do som:</b> toque no ícone de som para aumentar, diminuir ou mudar.",
     "<b>Guia:</b> cada aba explica como funciona na primeira vez que você entra.",
   ],
@@ -2749,7 +2807,7 @@ function avisoNovidades() {
 
   d.innerHTML = `<div class="av-raios"></div>
     <div class="av-caixa">
-      <div class="av-topo"><small>${NOVIDADE.chamada}</small>${NOVIDADE.titulo}</div>
+      <div class="av-topo"><img class="av-logo" src="${LOGO_JOGO}" alt="CardsBattle"><small>${NOVIDADE.chamada}</small>${NOVIDADE.titulo}</div>
       <p class="av-sub">${NOVIDADE.texto}</p>
       <div class="av-passos">
         <div class="av-passo"><h5><b>Personagens</b> refeitos</h5>
@@ -3127,8 +3185,54 @@ function abrirJanela({ titulo, icone, html, largura = 760 }) {
   return { el: f, corpo: f.querySelector(".cb-jcorpo"), fechar };
 }
 
-const podePegarLogin = () => false;
-const abrirLogin = () => {};
+let LOGIN_PREMIOS = [1, 1, 2, 1, 2, 2, 5,   1, 2, 2, 1, 2, 3, 6,   2, 2, 1, 2, 3, 3, 7,   2, 2, 3, 2, 3, 3, 8,   3, 10];
+
+const LOGIN = { ligado: false, pegos: 0, ultimo: "" };
+const lerLogin = () => LOGIN;
+const podePegarLogin = () => LOGIN.ligado && LOGIN.ultimo !== hojeBR();
+RECOMP.lerLogin = async () => LOGIN; RECOMP.pegarLogin = async () => ({ ganhou: 0 });
+RECOMP.carregarLogin = async () => {
+  await RECOMP.lerLogin(); atualizarBarra();
+  const abre = () => {
+    if (!podePegarLogin() || localStorage.getItem("cb1-login-visto") === hojeBR() || !$("#montar").offsetParent) return;
+    if (document.querySelector(".aviso-novo, .cb-fundo")) { setTimeout(abre, 700); return; }
+    localStorage.setItem("cb1-login-visto", hojeBR()); abrirLogin();
+  };
+  setTimeout(abre, 600);
+};
+function abrirLogin() {
+  const J = abrirJanela({ titulo: "Login do mês", icone: "calendario", largura: 820, html: "" });
+  const desenhar = () => {
+    const L = lerLogin(), pode = L.ultimo !== hojeBR(), ok = L.ligado, hoje = pode ? L.pegos : L.pegos - 1;
+    const prox = [7, 14, 21, 28, 30].find(d => d > L.pegos) || 30;
+    const tag = d => d === 30 ? "PRÊMIO FINAL" : d % 7 === 0 ? `SEMANA ${d / 7}` : "";
+    J.corpo.innerHTML = `
+      <p class="cb-jsub">Entre todo dia e pegue o próximo prêmio. <b>Não precisa ser seguido:</b> faltou um dia, você continua de onde parou.</p>
+      <div class="ld-cima">
+        <div class="ld-hoje"><small>${pode ? `HOJE · DIA ${L.pegos % 30 + 1} DE 30` : "PRÊMIO DE HOJE PEGO"}</small>
+          <div class="ld-premio">${iconePx("ryu")}× ${LOGIN_PREMIOS[Math.max(0, hoje) % 30]}</div>
+          <button class="cb-btn" id="ldPegar" ${pode && ok ? "" : "disabled"}>${!RECOMP.logado() ? "Entre com a Twitch" : !ok ? "Ainda não ligado" : pode ? `Pegar o dia ${L.pegos % 30 + 1}` : "Volte amanhã"}</button></div>
+        <div class="ld-lado">
+          <div class="ld-trilha"><div class="ld-marcos">${[7, 14, 21, 28, 30].map(d => `<span class="${L.pegos >= d ? "ok" : ""}"><i>${iconePx(d === 30 ? "ranking" : "ryu")}</i>${d}</span>`).join("")}</div>
+            <div class="ld-barra"><i style="width:${L.pegos / 30 * 100}%"></i></div><small>${L.pegos} / 30 dias</small></div>
+          <div class="ld-mini"><div><small>AMANHÃ</small><b>${L.pegos < 30 ? `Dia ${Math.min(30, L.pegos + (pode ? 2 : 1))} · ${ryus(LOGIN_PREMIOS[Math.min(29, L.pegos + (pode ? 1 : 0))])}` : "Recomeça"}</b></div>
+            <div><small>PRÓXIMO PRÊMIO GRANDE</small><b>Dia ${prox} · ${ryus(LOGIN_PREMIOS[prox - 1])}</b></div></div>
+        </div>
+      </div>
+      <div class="ld-grade">${LOGIN_PREMIOS.map((v, i) => { const d = i + 1;
+        return `<div class="ld-dia ${i < L.pegos ? "pego" : ""} ${pode && i === L.pegos ? "hoje" : ""} ${d === 30 ? "final" : d % 7 === 0 ? "marco" : ""}">${tag(d) ? `<span class="tag">${tag(d)}</span>` : ""}<span class="n">${d}</span>${iconePx("ryu")}<b>× ${v}</b></div>`; }).join("")}</div>`;
+    const b = J.corpo.querySelector("#ldPegar");
+    if (b) b.onclick = async () => {
+      b.disabled = true; b.textContent = "Pegando...";
+      let v; try { v = (await RECOMP.pegarLogin()).ganhou; await RECOMP.estado(); } catch (e) { b.disabled = false; b.textContent = "Tentar de novo"; return; }
+      if (!v) { desenhar(); return; }
+      if (typeof SOM !== "undefined") SOM.tocar("vitoria");
+      desenhar(); atualizarBarra(); J.corpo.querySelector(".ld-hoje").classList.add("ld-ganhou");
+      J.corpo.querySelector(".ld-hoje small").textContent = `+${ryus(v)}!`;
+    };
+  };
+  desenhar();
+}
 
 const GUIAS = {
   batalha: [["Monte seu deck", "Escolha 5 cartas da sua coleção. Regra: 1 Lendário + 1 Especial, ou 2 Lendários (sem Especial)."],
@@ -3136,7 +3240,7 @@ const GUIAS = {
             ["Hora da luta", "Com o deck pronto, escolha um rival. Na arena: toque no rival para atacar, segure para técnica (e mais tempo para a ultimate) e toque em você para defender."]],
   defesa: [["Seus decks", "Salve até 5 decks para trocar rápido. O deck de defesa é o que os outros jogadores enfrentam quando desafiam você."]],
   combos: [["Combos", "Algumas cartas juntas no mesmo deck ganham bônus. Veja quais combos você já pode montar e quais cartas faltam."]],
-  missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas (as 5 primeiras vitórias do dia) e cumprindo as missões do dia."],
+  missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas (as 5 primeiras vitórias do dia), cumprindo as missões do dia e no Login do mês."],
             ["Pacote de Batalha", "Use os Ryus para abrir pacotes e ganhar cartas novas para o seu álbum."]],
   ranking: [["Ranking", "Vitória dá pontos e derrota tira. Os melhores da temporada aparecem aqui, e o Top 1 cria uma carta personalizada para a temporada seguinte!"]],
   perfil: [["Seu cartão", "Aqui fica o seu cartão de jogador: nível (vitória dá 30 XP e derrota 10), categoria (bronze, prata, ouro e diamante), posição no ranking e pontos. Toque no lápis para trocar o nome, a foto e o título."],
@@ -3342,10 +3446,12 @@ document.addEventListener("click", e => {
   const x = e.target.closest("#ranking [data-nome]"); if (x) abrirPerfilJanela(x.dataset.nome);
 });
 document.getElementById("cbGuia").onclick = () => abrirGuia(abaAtual2, true);
+document.getElementById("cbLogin").onclick = () => abrirLogin();
+
+setInterval(() => { const b = document.getElementById("cbLogin"); if (b) b.classList.toggle("tem", podePegarLogin()); }, 1000);
 
 function aoEntrar() {
   if (document.querySelector(".aviso-novo")) { setTimeout(aoEntrar, 700); return; }
-  if (podePegarLogin() && localStorage.getItem("cb2-login-visto") !== hojeBR()) { localStorage.setItem("cb2-login-visto", hojeBR()); abrirLogin(); }
   const esperaLogin = () => { if (document.querySelector(".cb-fundo")) setTimeout(esperaLogin, 700); else abrirGuia("batalha"); };
   setTimeout(esperaLogin, 400);
 }
@@ -7804,6 +7910,19 @@ PVP.sortearOponente = async () => {
   }
   return null;
 };
+// LOGIN DO MÊS de verdade. Criado pelo supabase/32-login-do-mes.sql
+RECOMP.lerLogin = async () => {
+  const { data, error } = await sb.rpc("meu_login");
+  if (error || !data) return LOGIN;
+  if (data.premios && data.premios.length === 30) LOGIN_PREMIOS = data.premios;
+  return Object.assign(LOGIN, { ligado: true, pegos: data.pegos || 0, ultimo: data.ultimo || "" });
+};
+RECOMP.pegarLogin = async () => {
+  const { data, error } = await sb.rpc("pegar_login");
+  if (error) throw error;
+  Object.assign(LOGIN, { pegos: data.pegos, ultimo: data.ultimo });
+  return data;
+};
 // PERFIL de verdade: o nome e a foto ficam na tabela "perfis" (a mesma da vitrine da Coleção)
 const meuPf = { padrao: "", fotoPadrao: "", apelido: "", avatar: "" };
 lerPerfil = () => ({ nome: meuPf.apelido, avatar: meuPf.avatar });
@@ -7853,6 +7972,7 @@ async function carregarAlbum() {
     aplicarPerfil();
   });
   RECOMP.estado().then(atualizarBarra).catch(() => {});
+  RECOMP.carregarLogin().catch(() => {});
   // pontos do canal (StreamElements): a mesma consulta da página Coleção
   sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } }).then(({ data }) => { PONTOS = data && data.pontos != null ? data.pontos : null; atualizarBarra(); }).catch(() => {});
   const { data, error } = await sb.from("coleta").select("card_id").eq("nick", nick).limit(10000);
