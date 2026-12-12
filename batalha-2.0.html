@@ -482,6 +482,16 @@
 #batalha .entra { animation: entra .5s cubic-bezier(.2,1.4,.5,1); }
 @keyframes entra { from { transform: scale(.3) rotate(-10deg); opacity: 0; filter: brightness(3); } }
 #batalha .cai { animation: cai .7s ease-in forwards; }
+@keyframes tombaA {
+    0% { transform: none; } 8% { transform: translateX(-3px) rotate(-5deg); } 16% { transform: translateX(3px) rotate(4deg); } 24% { transform: rotate(-2deg); }
+    40% { transform: translateY(-11%) rotate(-90deg); } 46% { transform: translateY(-15%) rotate(-84deg); } 52% { transform: translateY(-11%) rotate(-90deg); }
+    62% { opacity: 1; } 68% { opacity: .15; } 74% { opacity: 1; } 80% { opacity: .15; } 86% { opacity: 1; } 92% { opacity: .15; }
+    100% { transform: translateY(-11%) rotate(-90deg); opacity: 0; filter: grayscale(1); } }
+@keyframes tombaB {
+    0% { transform: none; } 8% { transform: translateX(3px) rotate(5deg); } 16% { transform: translateX(-3px) rotate(-4deg); } 24% { transform: rotate(2deg); }
+    40% { transform: translateY(-11%) rotate(90deg); } 46% { transform: translateY(-15%) rotate(84deg); } 52% { transform: translateY(-11%) rotate(90deg); }
+    62% { opacity: 1; } 68% { opacity: .15; } 74% { opacity: 1; } 80% { opacity: .15; } 86% { opacity: 1; } 92% { opacity: .15; }
+    100% { transform: translateY(-11%) rotate(90deg); opacity: 0; filter: grayscale(1); } }
 @keyframes cai { to { transform: translateY(50px) rotate(14deg); opacity: 0; filter: grayscale(1); } }
 #batalha .impacto { position: absolute; left: 50%; top: 45%; width: 180px; height: 180px; transform: translate(-50%, -50%); pointer-events: none; z-index: 7; border-radius: 50%;
     background: radial-gradient(circle, #fff 0, rgba(255,220,120,.85) 20%, rgba(255,90,60,.4) 45%, transparent 70%); animation: impacto .4s ease-out forwards; }
@@ -7497,7 +7507,7 @@ async function mostrar(passos, minha) {
     if (p.t === "turno") { logar(`— Turno ${p.n} —`, "turno"); continue; }
     if (p.t === "fim") { await espera(350); if (minha !== idPartida) return; await comemoracao(p.venc); if (minha === idPartida) telaFim(p.venc); return; }
     if (p.t === "escolhaTroca") { logar(p.txt, "h"); continue; }
-    if (p.t === "cai") { SOM.tocar("cai"); poseLado(p.lado, "ko"); anima($("#lado" + p.lado + " .grande"), "cai"); logar(p.txt); await espera(750); desenharLado("A", p.foto.A); desenharLado("B", p.foto.B); continue; }
+    if (p.t === "cai") { logar(p.txt); await morreLado(p.lado); desenharLado("A", p.foto.A); desenharLado("B", p.foto.B); continue; }
     if (p.t === "ultimate") { logar(p.txt, "h"); SOM.tocar("ultCorte"); poseLado(p.lado, "ult", 2400); auraPoder(p.lado, 40); await cortarCena(p.lado, p.nomeHab); const espU = fxUltInicio(p.lado); if (espU) await espera(espU); continue; }
     if (p.t === "dominio") { logar(p.txt, "h"); if (p.on) { abreCenaDominio(p.lado, p.id); anima($("#palco"), "treme"); SOM.tocar("ultAcerta"); } else fechaCenaDominio(); await espera(p.on ? 1100 : 700); continue; }
     if (p.t === "invoca") {   // MAHORAGA entrando na arena
@@ -7542,6 +7552,23 @@ function hitStop(ms) {
   return new Promise(r => setTimeout(() => { pal.classList.remove("congela"); r(); }, ms));
 }
 // poeira levantando do chão (dir = para onde ela vai: -1 esquerda, 1 direita, 0 os dois lados)
+// QUEDA (12/12): cambaleia na pose de dano, tomba para trás girando no pé, bate no chão (poeira + tremida + "K.O."),
+// quica, pisca e some. Quem não tem boneco (carta pixelada) usa a queda antiga.
+async function morreLado(l) {
+  const el = $("#lado" + l + " .grande"); if (!el) { await espera(300); return; }
+  if (!(PX[l] && PX[l].P)) { SOM.tocar("cai"); anima(el, "cai"); await espera(750); return; }
+  clearTimeout(PX[l].timer); PX[l].pose = "dano"; PX[l].defende = false; pintaLado(l);
+  el.style.transformOrigin = "50% 100%";
+  el.style.animation = `tomba${l} 1.35s ease-in forwards`;
+  SOM.tocar("bloqueio");                                                      // pancada de quem cambaleia
+  await espera(560);                                                          // tempo de cambalear e tombar
+  const c = posLado(l), dir = l === "A" ? -1 : 1;
+  poeiraChao(c.x + dir * 14, c.pe, dir, 26); anima($("#palco"), "treme"); SOM.tocar("cai");
+  textoFx(c.x, c.topo - 2, "K.O.", "#ff5a5a", 42);
+  depois(160, () => poeiraChao(c.x + dir * 18, c.pe, dir, 8));               // quica
+  await espera(800);                                                          // pisca e some
+  el.style.animation = ""; el.style.opacity = "0";
+}
 function poeiraChao(x, pe, dir, n) {
   for (let i = 0; i < n; i++) {
     const d = dir || (i % 2 ? 1 : -1);
