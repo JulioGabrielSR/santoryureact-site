@@ -2163,6 +2163,11 @@ const CARTAS_T2 = [
     passiva: { nome: "Eu Sou Groot", txt: "No fim de cada turno em que está na arena, recupera 8% da vida." },
     tecnica: { nome: "Raízes", txt: "Raízes saem do chão: 100% de dano e o rival fica 30% mais lento por 3 turnos.", cd: 2, fx: { dano: 1, debuffVel: .3 } },
     ultimate: { nome: "Nós Somos Groot", txt: "Os galhos protegem todos: 110% de dano, cura 15% da vida do time e ganha um escudo de 15%.", fx: { dano: 1.1, curaTime: .15, escudo: .15 } } },
+  { id: "baby-groot", nome: "Baby Groot", img: "marvel/baby-groot.jpg?v=1", rar: "comum", atq: 67, def: 40, vida: 375, vel: 95,
+    desc: "O Groot que renasceu de um galhinho. Pequeno, fofo e muito mais perigoso do que parece.",
+    passiva: { nome: "Fofura", txt: "Tão pequeno e fofo que desvia de 20% dos golpes e técnicas." },
+    tecnica: { nome: "Galhinhos", txt: "Estica os bracinhos: 2 golpes de 60% de dano.", cd: 2, fx: { dano: .6, golpes: 2 } },
+    ultimate: { nome: "Botão Errado", txt: "Aperta o botão que não podia: uma explosão de 170% de dano, e ele recupera 20% da vida.", fx: { dano: 1.7, cura: .2 } } },
   { id: "peter-quill", nome: "Senhor das Estrelas", img: "marvel/peter-quill.jpg?v=1", rar: "comum", atq: 78, def: 36, vida: 385, vel: 92,
     desc: "Peter Quill, o líder dos Guardiões da Galáxia. Viaja pelo espaço com seus blasters e a sua fita Awesome Mix.",
     passiva: { nome: "Awesome Mix", txt: "Na primeira vez que entra na arena, chega dançando com 35% da ultimate carregada." },
@@ -2203,7 +2208,7 @@ const COMBOS_T1 = [
 ];
 const COMBOS_T2 = [
   { nome: "Mutantes", ids: ["wolverine", "mistica", "feiticeira-escarlate", "xavier"], min: 2, txt: "+5% de velocidade", bonus: { vel: .05 } },
-  { nome: "Guardiões da Galáxia", ids: ["peter-quill", "groot"],                     min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
+  { nome: "Guardiões da Galáxia", ids: ["peter-quill", "groot", "baby-groot"],                     min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
   { nome: "Lado Sombrio",         ids: ["sentinela", "thanos", "ultron"],             min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Criador e Criação",    ids: ["homem-de-ferro", "ultron", "visao"],          min: 2, txt: "+5% de velocidade",  bonus: { vel: .05 } },
   { nome: "Deadpool & Wolverine", ids: ["deadpool", "wolverine"],                      min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
@@ -3194,6 +3199,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
       if (df.esquiva && !o.garantido && !eletrico) { df.esquiva = false; o.msg = "esquivou"; return 0; }
       if (temP(df, "gojo") && !o.furaInfinito && chance(.15 * df.F)) { o.msg = "infinito"; return 0; }   // o Desmantelar do Sukuna fura o Infinito
       if (temP(df, "momo") && !o.garantido && !eletrico && chance(.17 * df.F)) { o.msg = "voo"; return 0; }
+      if (temP(df, "baby-groot") && !o.garantido && !eletrico && chance(.2 * df.F)) { o.msg = "voo"; return 0; }   // Baby Groot: Fofura
       if (temP(df, "mistica") && !o.garantido && !eletrico && chance(.15 * df.F)) { o.msg = "voo"; return 0; }   // Mística: Metamorfa
     }
     let atq = stat(at, "atq");
@@ -5240,6 +5246,27 @@ const GROOT = { id: "groot", nome: "GROOT", parado: "baixo", olhos: "nenhum", ta
     d.linha(x, y, x + 2.5, y - 3, .35, "#6a4224"); d.linha(x, y, x + 3.5, y - 1, .35, "#6a4224"); d.linha(x, y, x + 3, y + 1.5, .35, "#6a4224");
   },
 };
+// BABY GROOT: pequenininho, cabeção de madeira clara com pontas, olhões pretos brilhando, placas e folhinhas
+const BABYGROOT = { id: "baby-groot", nome: "BABY", parado: "baixo", olhos: "nenhum", tamanho: .78, largo: -1,
+  pele: "#b8875a", olho: "#140c08", cabeloCor: "#7a5030", roupa: "#b08050", calca: "#a87848", sapato: "#8a5e36", manga: "#b08050", mao: "#b08050",
+  costas(d) { d.elip(13, 36, 1.8, 1.1, "#5aa83a"); d.elip(12, 34.8, 1.2, .8, "#7ac85a"); },   // folhinha no ombro
+  cabeca(d) {
+    const b = "#b8875a", e = "#7a5030";
+    d.poli([[14, 23], [13.5, 11], [15.5, 3.5], [17.5, 8], [19.5, 1.5], [22, 7], [24.5, .5], [27, 6.5], [29.5, 2], [31, 8], [33.5, 4.5], [34.5, 12], [34.5, 21],
+            [32, 27.5], [25, 30], [18, 28.5]], b);                                          // cabeção com pontas
+    [[16.5, 6, 17, 13], [20, 4, 20.5, 12], [24.5, 3, 24.5, 11], [28.5, 4.5, 28, 12], [32.5, 7, 32, 13]].forEach(([a, c, x, y]) => d.linha(a, c, x, y, .4, e, true));   // veios
+    d.linha(14.5, 15, 17, 26, .4, e, true);
+    d.elip(24.6, 17.5, 2.9, 3.3, "#140c08"); d.elip(31, 17.5, 2.5, 3.1, "#140c08");          // olhões
+    d.ret(25, 15.5, 1.5, 1.5, "#ffffff", true); d.ret(31.2, 15.5, 1.2, 1.5, "#ffffff", true); d.px(23.6, 19.2, "#8a7a6a", true);   // brilho
+    d.linha(27, 24.3, 29.5, 24, .35, e, true);                                            // boquinha
+  },
+  veste(d) {
+    const e = "#7a5030";
+    d.linha(24.5, 30, 24.5, 46, .4, e, true); d.linha(18, 34, 31, 34, .35, e, true); d.linha(17.5, 39.5, 31.5, 39.5, .35, e, true);   // placas de madeira
+    d.elip(32, 40, 1.8, 1.1, "#5aa83a"); d.elip(16, 44, 1.6, 1, "#5aa83a");                // folhinhas
+  },
+};
+Object.assign(BONECOS, { "baby-groot": BABYGROOT });
 // SENHOR DAS ESTRELAS: casaco de couro vermelho, cabelo castanho, fone laranja e blaster
 const QUILL = { id: "peter-quill", nome: "QUILL", parado: "baixo", olhos: "normal", mangaLarga: 1,
   pele: "#eec3a0", olho: "#4a8a5a", cabeloCor: "#7a4a2a", roupa: "#8a2a20", calca: "#2e2a30", sapato: "#5a3a22", manga: "#8a2a20", mao: "#5a3a22",
@@ -5265,7 +5292,7 @@ Object.assign(BONECOS, { "gaviao-arqueiro": GAVIAO, groot: GROOT, "peter-quill":
 // ESTILO DETALHADO (aprovado em 12/12): dobro de pixels (S: 2) + volume (brilho e sombra) em todos da Temporada 2.
 // O Homem de Ferro e o Homem-Aranha têm versões feitas à mão (IRONMAN_HD / ARANHA_HD).
 Object.assign(BONECOS, { "homem-de-ferro": IRONMAN_HD, "homem-aranha": ARANHA_HD });
-[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, SENTINELA, VACUO, GAVIAO, GROOT, QUILL]
+[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, SENTINELA, VACUO, GAVIAO, GROOT, QUILL, BABYGROOT]
   .forEach(P => { P.S = 2; P.hd = true; });
 // ULTIMATE com pose própria (12/12)
 THOR.poses = { ult: { oy: 0, frente: [[31, 33], [33, 25], [34, 17], "punho"], tras: [[21, 33], [18, 38], [21, 43], "punho"] },
@@ -7595,6 +7622,15 @@ Object.assign(FX_PERSONAGEM, {
       bolha(a, "#6ac04a", 44); curaFx(a);
       novoFx(40, (g, k) => { g.fillStyle = "#5aa83a"; for (let i = 0; i < 18; i++) { const an = i * 2.4 + k * 3; g.fillRect(Math.round(a.x + Math.cos(an) * (10 + k * 30)), Math.round(a.y + Math.sin(an) * (8 + k * 20)), 2, 1); } });   // folhas girando
       depois(350, () => explosao(b, ["#ffffff", "#8a5a32", "#6ac04a"], 18));
+    } },
+  "baby-groot": { cor: "#b8875a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#b8875a", "#6ac04a"], 10); },
+    tecnica(a) { textoFx(a.x, a.topo - 4, "EU SOU GROOT!", "#8ae06a", 30); return 260; },
+    tecImpacto(a, b) { linhaTeia(a, b, 10); estouro(b.x, b.y, ["#b8875a", "#6ac04a", "#ffffff"], 12); },
+    ult(a, b) {                                                                          // aperta o botão errado...
+      textoFx(a.x, a.topo - 8, "QUAL BOTÃO?", "#ffd66b", 34);
+      novoFx(30, (g, k) => { if (Math.floor(k * 10) % 2) { g.fillStyle = "#ff3a3a"; g.fillRect(Math.round(a.x + 9), Math.round(a.y + 4), 3, 3); } });   // botão vermelho piscando
+      depois(320, () => { flashTela("rgba(255,180,80,.7)", 14); explosao(b, ["#ffffff", "#ffb03a", "#ff5a2a"], 30, 34); textoFx(b.x, b.topo, "BOOM!", "#ff8a3a", 44); curaFx(a); });
     } },
   "peter-quill": { cor: "#ffb03a",
     golpe(a, b) { voa(a, b, { dur: 7, desenho: (g, x, y) => pxr(g, x, y, 3, 1, "#ffb03a") }); depois(110, () => estouro(b.x, b.y, ["#ffffff", "#ffb03a"], 10)); },
