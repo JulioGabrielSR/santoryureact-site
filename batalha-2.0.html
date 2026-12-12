@@ -5150,14 +5150,11 @@ const SENTINELA = { id: "sentinela", nome: "SENTRY", parado: "baixo", olhos: "br
   },
   extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x, y, 2.5, 2.5, "#fff4b0"); d.px(x, y, "#ffffff", true); } },   // mão brilhando
 };
-// O VÁCUO: apenas uma sombra do Sentinela (silhueta escura com capa rasgada e tentáculos; sombra: true pinta tudo de escuro)
+// O VÁCUO: apenas uma sombra do Sentinela (silhueta escura com capa rasgada; sombra: true pinta tudo de escuro)
 const VACUO = { id: "vacuo", nome: "VOID", parado: "baixo", olhos: "bravo", largo: 1, sombra: true,
   pele: "#1a1624", olho: "#ff3a3a", cabeloCor: "#0c0a12", roupa: "#16121f", calca: "#110e19", sapato: "#0a0810", manga: "#16121f", mao: "#0a0810",
   costas(d) {
     d.poli([[14, 29], [25, 29], [24, 52], [21, 58], [18, 53], [14, 61], [11, 54], [5, 58]], "#0c0a14");   // capa rasgada
-    d.linha(13, 30, 4, 20, 1, "#1e1636"); d.linha(4, 20, 2, 11, .6, "#1e1636"); d.linha(2, 11, 4, 7, .4, "#1e1636");   // tentáculos de sombra
-    d.linha(13, 39, 2, 43, 1, "#1e1636"); d.linha(2, 43, 0, 50, .6, "#1e1636");
-    d.linha(14, 34, 6, 26, .5, "#3a2a6a", true);
   },
   cabelo(d) {
     cabeloBase(d, this.cabeloCor, { nuca: 25, corte: 15, costeleta: false, pontas: [[32, 12], [29, 12], [26, 12]] });
@@ -5167,7 +5164,6 @@ const VACUO = { id: "vacuo", nome: "VOID", parado: "baixo", olhos: "bravo", larg
     d.linha(18, 31, 22, 40, .4, "#4a2a8a", true); d.linha(31, 32, 27, 42, .4, "#4a2a8a", true); d.linha(22, 40, 20, 46, .4, "#4a2a8a", true);   // veias roxas
     d.elip(25, 36.5, 2.4, 2.4, "#05040a"); d.elip(25, 36.5, 1, 1, "#ff3a3a", true);       // o sol virou um buraco negro
   },
-  extra(d, pose) { const [x, y] = maoFrente(pose); d.linha(x, y, x + 3, y + 4, .5, "#2a1f4a"); d.linha(x, y, x - 2, y + 5, .4, "#2a1f4a"); },   // sombra escorrendo da mão
 };
 Object.assign(BONECOS, { sentinela: SENTINELA, vacuo: VACUO });
 // ESTILO DETALHADO (aprovado em 12/12): dobro de pixels (S: 2) + volume (brilho e sombra) em todos da Temporada 2.
@@ -7499,11 +7495,7 @@ Object.assign(FX_PERSONAGEM, {
     tecImpacto(a, b) { explosao(b, ["#05040a", "#2a1f4a", "#ff3a3a"], 16); },
     ult(a, b) {
       novoFx(60, (g, k, W, H) => { g.fillStyle = `rgba(5,3,12,${.6 * Math.sin(k * Math.PI)})`; g.fillRect(0, 0, W, H); });   // a arena escurece
-      for (let i = 0; i < 5; i++) depois(i * 90, () => {                                // tentáculos de sombra agarram o rival
-        const ox = (i - 2) * 6;
-        novoFx(26, (g, k) => { g.strokeStyle = i % 2 ? "#1e1636" : "#3a2a6a"; g.lineWidth = 3; g.beginPath(); g.moveTo(a.x, a.y);
-          g.quadraticCurveTo((a.x + b.x) / 2 + ox, a.y - 30 + i * 8, a.x + (b.x + ox / 2 - a.x) * Math.min(1, k * 2), a.y + (b.y - a.y) * Math.min(1, k * 2)); g.stroke(); });
-      });
+      voa(a, b, { dur: 14, desenho: (g, x, y) => { g.fillStyle = "rgba(12,8,20,.85)"; g.beginPath(); g.arc(x, y, 9, 0, Math.PI * 2); g.fill(); } });   // uma onda de sombra vai até o rival
       depois(550, () => { explosao(b, ["#05040a", "#2a1f4a", "#ff3a3a", "#ffffff"], 26, 30); textoFx(b.x, b.topo, "ENGOLIDO", "#ff3a3a", 44); });
     } },
   xavier: { cor: "#c88aff",
