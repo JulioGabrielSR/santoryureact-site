@@ -6992,6 +6992,8 @@ const MAQUINA = { ...IRONMAN_HD, id: "maquina-de-combate", nome: "RHODEY", largo
 // para onde aponta a espada da Gamora em cada pose (nos quadros do meio = média dos vizinhos)
 const ESPADA_QUADROS = { soco: [[-2, -12], [6, -10], [12, -2], [11, 3], [9, 8]], tras: [[-9, -8], [-3, -12], [12, -2], [12, -1]], ult: [[7, 10], [12, 3], [8, -12], [10, -9]], vitoria: [[9, -8], [3, -14], [4, -13]] };
 function pontaEspada(pose) {
+  const M = (poseDe(pose) || {}).mistura;                    // quadros a 60 FPS: a espada gira junto com o braço
+  if (M) { const a = pontaEspada(M[0]), b = pontaEspada(M[1]); return [a[0] + (b[0] - a[0]) * M[2], a[1] + (b[1] - a[1]) * M[2]]; }
   const [a, n] = pose.split(".")[0].split("#"), L = ESPADA_QUADROS[a];
   if (n && L) { const i = parseInt(n) - 1, p = L[i], q = n.endsWith("m") ? L[i + 1] || (a === "ult" ? L[2] : a === "vitoria" ? L[1] : [5, 12]) : p; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }
   return { soco: [11, -4], carrega: [8, -11], ult: [8, -12], vitoria: [3, -14], tras: [-9, -9], defesa: [-3, -15], dano: [4, 11] }[a] || [5, 12];
@@ -7696,7 +7698,7 @@ function preparaQuadros(id) {
   P.poses = { ...velhas, ...novas }; P.quadros = QUADROS_GERAL.quadros;
   dobraQuadros(P);
 }
-// 60 QUADROS POR SEGUNDO (teste de 12/12, só no Homem-Aranha) nos movimentos rápidos: ataque, técnica e dano.
+// 60 QUADROS POR SEGUNDO (12/12) nos movimentos rápidos: ataque, técnica e dano.
 // cada linha: [desenho, ms até o próximo, ms parado nele antes de sair, jeito de ir: "" normal, "a" acelera, "s" suave]
 const ACOES_60 = {
   soco: { estica: true, passo: 16.67, chaves: [["parado#1", 50, 0, "s"], ["soco#1", 50, 0, ""], ["soco#2", 45, 0, "a"], ["soco#3", 155, 75, "s"], ["soco#4", 80, 0, ""], ["soco#5", 70, 0, "s"], ["parado#1"]] },
@@ -7715,14 +7717,13 @@ function poe60(P) {
       for (let j = 0; j < n; j++) {
         const x = (j + (segura ? 1 : 0)) / n, k = Math.min(1, jeito === "a" ? x * x : jeito === "s" ? x * x * (3 - 2 * x) : x);
         const nome = (k < .34 ? base : k < .67 || !ate.startsWith(acao) ? (de === base ? base + "m" : base) : ate) + "." + ++num;   // "soco#2m.14": o começo diz se a arma/poder aparece
-        P.poses[nome] = meioPose(P.poses[de], P.poses[ate], k); nomes.push(nome); ms.push(anda / n);
+        P.poses[nome] = { ...meioPose(P.poses[de], P.poses[ate], k), mistura: [de, ate, k] }; nomes.push(nome); ms.push(anda / n);
       }
     });
     P.quadros[acao] = { ms, nomes, estica: A.estica, volta: 0 };
   }
 }
-[...CARTAS.map(c => c.id), "vacuo", "galactus", "hulk", "groot"].forEach(id => BONECOS[id] && preparaQuadros(id));
-poe60(BONECOS["homem-aranha"]);   // os 4 últimos não são cartas (transformação, chefe e reservas)
+[...CARTAS.map(c => c.id), "vacuo", "galactus", "hulk", "groot"].forEach(id => { if (BONECOS[id]) { preparaQuadros(id); poe60(BONECOS[id]); } });   // os 4 últimos não são cartas (transformação, chefe e reservas)
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
