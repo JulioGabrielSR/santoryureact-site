@@ -4758,11 +4758,11 @@ function criarJogo(timeA, timeB, semente, estiloB) {
 
   function chips(f) {
     const c = [];
-    f.mods.forEach(m => c.push({ t: (m.s === "atq" ? "ATQ " : m.s === "def" ? "DEF " : "VEL ") + (m.v > 1 ? "+" : "") + Math.round((m.v - 1) * 100) + "%" + (m.t < 50 ? ` (${m.t})` : ""), bom: m.v > 1 }));
+    f.mods.forEach(m => c.push({ t: (m.s === "atq" ? "Ataque " : m.s === "def" ? "Defesa " : "Velocidade ") + (m.v > 1 ? "+" : "") + Math.round((m.v - 1) * 100) + "%" + (m.t < 50 ? ` (${m.t})` : ""), bom: m.v > 1 }));
     if (f.parado) c.push({ t: "atordoado", bom: false });
-    if (f.queima) c.push({ t: `${f.queima}`, bom: false });
-    if (f.sangra) c.push({ t: `${f.sangra}`, bom: false });
-    if (f.veneno) c.push({ t: `${f.veneno}`, bom: false });
+    if (f.queima) c.push({ t: `Queima ${f.queima}`, bom: false });
+    if (f.sangra) c.push({ t: `Sangra ${f.sangra}`, bom: false });
+    if (f.veneno) c.push({ t: `Veneno ${f.veneno}`, bom: false });
     if (f.semPassiva) c.push({ t: `passiva (${f.semPassiva})`, bom: false });
     if (f.semTecnica) c.push({ t: `técnica (${f.semTecnica})`, bom: false });
     if (f.copia) c.push({ t: `cópia (${f.copia - 1 || "último"})`, bom: true });
@@ -5857,7 +5857,7 @@ const terno = (camisa, gravata, padrao) => d => {
 const oculos = cor => d => { d.ret(27, 17, 6, 1, cor, true); d.ret(32, 18, 1, 3, cor, true); d.ret(28, 22, 4, 1, tom(cor, 60), true); d.ret(27, 18, 1, 4, cor, true); d.ret(20, 18, 7, 1, cor, true); };   // de perfil: lente da frente + haste até a orelha
 // armas (aparecem no soco, saindo do punho em ~(44,34))
 const katana = (lamina = "#dfe7f0") => d => { d.linha(44.5, 33, 46, 6, 1, lamina); d.ret(42, 31, 6, 1, "#d9b24a"); d.linha(44.5, 36, 44.5, 38, 1, "#3a2a2a"); };
-const bainhaCostas = (cor = "#2a2030") => d => { d.linha(11, 27, 31, 50, 1.4, cor); d.linha(8, 23, 11, 27, 1.2, "#d9cfb8"); };
+const bainhaCostas = (cor = "#2a2030") => d => { d.linha(11, 27, 31, 50, 1.4, cor); if (!ARMA_NA_MAO) d.linha(8, 23, 11, 27, 1.2, "#d9cfb8"); };   // com a espada na mão fica só a bainha
 
 // ---------- OS 30 PERSONAGENS ----------
 const YUJI = { id: "yuji", nome: "YUJI DE NATAL", parado: "baixo",
@@ -5996,7 +5996,7 @@ const NANAMI = { id: "nanami", parado: "baixo", olhos: "nenhum",
 
 const MAKI = { id: "maki", parado: "baixo",
   pele: "#f1cba6", olho: "#4a3418", cabeloCor: "#2f5442", roupa: "#1d2340", calca: "#1d2340", sapato: "#222228",
-  costas: d => { d.linha(8, 20, 34, 56, .9, "#5a4030"); d.tri([5, 14], [9, 17], [7, 22], "#dfe6ef"); },
+  costas: d => { if (ARMA_NA_MAO) return; d.linha(8, 20, 34, 56, .9, "#5a4030"); d.tri([5, 14], [9, 17], [7, 22], "#dfe6ef"); },
   cabelo(d) { const c = this.cabeloCor;
     cabeloBase(d, c, { pontas: [[34, 15], [31, 16], [28, 15], [25, 16]], nuca: 22 });
     d.poli([[15, 11], [12, 12], [6, 22], [8, 27], [12, 20]], c); d.ret(13, 11, 2, 2, "#c02a3a");   // rabo de cavalo
@@ -6179,7 +6179,7 @@ const MAI = { id: "mai", parado: "baixo", olhos: "fino",
 
 const MOMO = { id: "momo", parado: "baixo",
   pele: "#f6d6b6", olho: "#5a3a2a", cabeloCor: "#f0d070", roupa: "#2b2339", calca: "#1a1a22", sapato: "#5a3a2a",
-  costas: d => { d.linha(9, 22, 33, 56, .9, "#8a6a40"); d.poli([[30, 50], [36, 56], [33, 62], [27, 58]], "#d9b24a"); },
+  costas: d => { if (ARMA_NA_MAO) return; d.linha(9, 22, 33, 56, .9, "#8a6a40"); d.poli([[30, 50], [36, 56], [33, 62], [27, 58]], "#d9b24a"); },
   cabelo(d) { const c = this.cabeloCor;
     cabeloBase(d, c, { pontas: [[34, 15], [31, 16], [28, 15], [25, 16]], nuca: 24 });
     d.poli([[15, 14], [18, 18], [14, 34], [10, 36], [11, 26]], c); d.ret(15, 14, 3, 2, "#e86aa0");   // maria-chiquinha
@@ -6459,7 +6459,7 @@ const IRONMAN = { id: "homem-de-ferro", nome: "STARK", parado: "baixo", largo: 1
 const CAPITAO = { id: "capitao-america", nome: "CAP", parado: "baixo", olhos: "bravo",
   pele: "#f1c7a6", olho: "#3a6ad0", cabeloCor: "#d8b060", roupa: "#2a4a9a", calca: "#1f3a7c", sapato: "#5a3a20", manga: "#2a4a9a", mao: "#7a4a2a",
   costas(d) {                                                                            // escudo nas costas
-    if (BONECO_FORA) return;                                                             // escudo arremessado
+    if (ARMA_NA_MAO) return;                                                             // escudo na mão ou arremessado
     d.elip(13, 38, 7, 7, "#c62a2a"); d.elip(13, 38, 5.3, 5.3, "#f0f0f0", true); d.elip(13, 38, 3.7, 3.7, "#c62a2a", true);
     d.elip(13, 38, 2.2, 2.2, "#2a4a9a", true); d.px(13, 38, "#ffffff", true); d.px(12, 38, "#ffffff", true); d.px(13, 37, "#ffffff", true);
   },
@@ -6646,7 +6646,7 @@ const LOKI = { id: "loki", nome: "LOKI", parado: "baixo", olhos: "fino",
   },
   extra(d, pose) {
     const [x, y] = maoFrente(pose);
-    if (PODER(pose)) { d.linha(x + 1, y - 1, x + 6, y - 5, .7, "#dfe7f0"); d.px(x + 6, y - 5, "#ffffff", true); d.elip(x + 2, y, 1.5, 1.5, "#4aff8a"); }   // adaga com brilho verde
+    if (PODER(pose) && !BONECO_FORA) { d.linha(x + 1, y - 1, x + 6, y - 5, .7, "#dfe7f0"); d.px(x + 6, y - 5, "#ffffff", true); d.elip(x + 2, y, 1.5, 1.5, "#4aff8a"); }   // adaga com brilho verde
   } };
 // DOUTOR ESTRANHO: cabelo com as têmporas grisalhas, cavanhaque, túnica azul, Capa da Levitação vermelha e o Olho de Agamotto
 const ESTRANHO = { id: "doutor-estranho", nome: "STRANGE", parado: "baixo", olhos: "bravo",
@@ -6797,7 +6797,8 @@ const WOLVERINE = { id: "wolverine", nome: "LOGAN", parado: "baixo", olhos: "nen
 // DEADPOOL: uniforme vermelho, máscara com manchas pretas nos olhos, katanas nas costas, cintos
 const DEADPOOL = { id: "deadpool", nome: "WADE", parado: "baixo",
   pele: "#a81c26", olho: "#ffffff", roupa: "#a81c26", calca: "#a81c26", sapato: "#1a1a1a", manga: "#a81c26", mao: "#1a1a1a",
-  costas(d) { d.linha(10, 24, 22, 46, .7, "#c8ccd4"); d.linha(8, 28, 20, 48, .7, "#c8ccd4"); d.linha(10, 24, 7, 19, 1, "#1a1a1a"); d.linha(8, 28, 5, 23, 1, "#1a1a1a"); },   // katanas cruzadas
+  costas(d) { d.linha(10, 24, 22, 46, .7, "#c8ccd4"); d.linha(10, 24, 7, 19, 1, "#1a1a1a");
+    if (!ARMA_NA_MAO) { d.linha(8, 28, 20, 48, .7, "#c8ccd4"); d.linha(8, 28, 5, 23, 1, "#1a1a1a"); } },   // katanas cruzadas (a da mão some das costas)
   cabeca(d) {
     const v = "#a81c26";
     d.elip(24, 17, 9, 9.5, v);
@@ -7034,7 +7035,8 @@ const GAVIAO = { id: "gaviao-arqueiro", nome: "CLINT", parado: "baixo", olhos: "
   pele: "#eec3a0", olho: "#4a6a9a", cabeloCor: "#9a7a4a", roupa: "#26222e", calca: "#1e1b26", sapato: "#2a2430", manga: "#5a2a7a", mao: "#2a2430",
   costas(d) {                                                                            // aljava com flechas
     d.poli([[13, 30], [17, 28], [21, 44], [17, 46]], "#4a2e1e"); d.linha(14, 31, 18, 45, .4, "#6a4a32", true);
-    [[13.5, 27], [15.5, 26], [17.5, 25.5]].forEach(([x, y]) => { d.linha(x + 1, y + 4, x, y, .4, "#c9c0b0"); d.px(x, y - .5, "#8a3ac0"); });
+    const usando = BONECO_FORA || /^(soco|carrega)/.test(NO_QUADRO || "");               // uma flecha está no arco (ou voando)
+    [[13.5, 27], [15.5, 26], [17.5, 25.5]].slice(usando ? 1 : 0).forEach(([x, y]) => { d.linha(x + 1, y + 4, x, y, .4, "#c9c0b0"); d.px(x, y - .5, "#8a3ac0"); });
   },
   cabelo(d) {
     cabeloBase(d, this.cabeloCor, { nuca: 22, corte: 14, costeleta: true, pontas: [[32, 12], [29, 11]] });
@@ -7049,7 +7051,7 @@ const GAVIAO = { id: "gaviao-arqueiro", nome: "CLINT", parado: "baixo", olhos: "
     const [x, y] = maoFrente(pose);
     for (let k = -8; k <= 8; k++) d.px(x + 2.5 - Math.abs(k) * Math.abs(k) / 26, y + k * .9, Math.abs(k) < 2 ? "#3a2a20" : "#5a2a7a");
     d.linha(x + 2.5 - 64 / 26, y - 7.2, x + 2.5 - 64 / 26, y + 7.2, .3, "#d8d0c0");     // corda
-    if (acaoDe(pose) === "soco" || acaoDe(pose) === "carrega") d.linha(x - 1, y, x + 7, y, .35, "#c9c0b0");   // flecha
+    if (!BONECO_FORA && (acaoDe(pose) === "soco" || acaoDe(pose) === "carrega")) d.linha(x - 1, y, x + 7, y, .35, "#c9c0b0");   // flecha
   },
 };
 // GROOT (refeito 12/12, no estilo da arte que o Julio mandou): adulto, alto e magro, madeira escura com veios,
@@ -7332,6 +7334,7 @@ const SHANG = { id: "shang-chi", nome: "SHAUN", parado: "baixo", olhos: "bravo",
   },
   extra(d, pose) {                                                                       // os anéis no antebraço (acesos nos golpes)
     const [, b, c] = segBraco(pose), l = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1, nx = -(c[1] - b[1]) / l, ny = (c[0] - b[0]) / l, on = PODER(pose);
+    if (BONECO_FORA) return;                                                             // anéis arremessados
     [.15, .4, .65, .9].forEach(t => { const p = ponto(b, c, t); d.linha(p[0] - nx * 2.7, p[1] - ny * 2.7, p[0] + nx * 2.7, p[1] + ny * 2.7, .55, on ? "#ffb02a" : "#7d8aa0"); if (on) d.fino(p[0], p[1], "#fff0b0", true); });
   },
 };
@@ -7790,6 +7793,7 @@ const BRACO_TRAS = {
 };
 // cada boneco pode ter a pose própria em P.poses[pose] = { ox, oy, passo, frente: [...], tras: [...] } (ex.: ultimate do Thor)
 let BONECO_FORA = false;                                    // true = a arma está voando (escudo do Capitão, martelo do Thor)
+let ARMA_NA_MAO = false;                                    // true = a arma está na mão ou voando: não desenhar nas costas também
 let NO_QUADRO = "";                                         // nome do quadro novo sendo desenhado ("soco#3"), vazio nas poses antigas
 let BONECO_ATUAL = null;                                    // boneco sendo desenhado agora (para maoFrente e os ajudantes)
 const poseDe = (pose, P = BONECO_ATUAL) => (P && P.poses && P.poses[pose]) || null;
@@ -7972,7 +7976,7 @@ function braco(d, P, [a, b, c, mao], tras) {
     d.fino(b[0] - .2, b[1] + .9, tom(cor, -35), true);                         // dobra do cotovelo
   }
   if (!mao) return;
-  if (!tras && P.arma && !BONECO_FORA && mao === "punho" && (P.quadros && NO_QUADRO ? /^(soco|tras)#/.test(NO_QUADRO) : c[0] > 40)) {
+  if (!tras && armaNaMao(P, [a, b, c, mao])) {
     const v = d.pos(); if (NO_QUADRO) d.desl(v[0] + c[0] - 42, v[1] + c[1] - 34);   // a arma foi desenhada para a mão em (42, 34)
     P.arma(d); d.desl(...v);
   }
@@ -8028,8 +8032,11 @@ function bracoPerto(pose, largo = 0) {
   return [o, b, c, mao];
 }
 
+// a arma aparece na mão da frente nesta pose?
+const armaNaMao = (P, [, , c, mao]) => !!P.arma && !BONECO_FORA && mao === "punho" && (P.quadros && NO_QUADRO ? /^(soco|tras)#/.test(NO_QUADRO) : c[0] > 40);
 function desenhaBoneco(d, P, pose, b) {
   BONECO_ATUAL = P; NO_QUADRO = pose.includes("#") ? pose : "";
+  ARMA_NA_MAO = BONECO_FORA || armaNaMao(P, bracoF(pose));
   const Q = poseQ(pose), ox = Q.ox, oy = Q.oy + b + (P.desce || 0), w = P.largo || 0;   // desce: corpo mais baixo (sentado)
   const pele = hex6(P.pele), peleS = misturar(pele, "#5a2a3a", .22);
   // 0) coisas nas costas e braço de trás
@@ -8232,10 +8239,10 @@ function bateQuadros() {
 setInterval(bateQuadros, 100);                                                             // reserva: se a aba ficar escondida
 // muda a pose por um tempo (ms) e depois volta a ficar parado
 // ARMA ARREMESSADA (12/12): enquanto o escudo do Capitão ou o martelo do Thor está voando, o boneco fica sem ele
-function armaFora(l) {
+function armaFora(l, ms = 2500) {                             // ms: quando volta sozinha
   const st = PX[l]; if (!l || !st || !st.P) return;
   st.fora = true; pintaLado(l);
-  clearTimeout(st.timerFora); st.timerFora = setTimeout(() => armaVolta(l), 2500);   // segurança: se não voltar, volta sozinha
+  clearTimeout(st.timerFora); st.timerFora = setTimeout(() => armaVolta(l), ms);
 }
 function armaVolta(l) {
   const st = PX[l]; if (!l || !st || !st.fora) return;
@@ -10180,6 +10187,7 @@ Object.assign(FX_PERSONAGEM, {
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#4aff8a", "#d4a63a"], 12); },
     tecnica(a) { copiasBoneco(a, "loki", 44); fagulhas(a.x, a.y, ["#4aff8a", "#d4a63a", "#fff"], 14, 1.2); textoFx(a.x, a.topo - 4, "TRUQUE!", "#4aff8a", 30); return 520; },
     tecImpacto(a, b) {
+      armaFora(a.l, 700);
       [0, 1, 2].forEach(i => voa({ x: a.x, y: a.y - 6 + i * 6 }, { x: b.x, y: b.y - 4 + i * 4 }, { dur: 10, atraso: i * 3, rastro: "#4aff8a", desenho: (g, x, y, k, d) => { pxr(g, x - 3 * d, y, 5, 1, "#dfe7f0"); pxr(g, x - 4 * d, y, 1, 1, "#d4a63a"); } }));
       depois(120, () => cortes(b, "#4aff8a", 3, 18));
     },
@@ -10275,8 +10283,8 @@ Object.assign(FX_PERSONAGEM, {
       depois(700, () => { explosao(b, ["#ffffff", "#9ff6ff", "#a070e0", "#4fa24a"], 30, 34); fagulhas(b.x, b.y, ["#9ff6ff", "#a070e0", "#ffffff"], 30, 3); textoFx(b.x, b.topo, "DEVORADO", "#9ff6ff", 44); });
     } },
   "gaviao-arqueiro": { cor: "#b45aff",
-    golpe(a, b) { voa(a, b, { dur: 8, desenho: (g, x, y, k, d) => { pxr(g, x - 4 * d, y, 7, 1, "#c9c0b0"); pxr(g, x + 3 * d, y, 1, 1, "#b45aff"); } }); depois(130, () => estouro(b.x, b.y, ["#ffffff", "#b45aff"], 10)); },
-    tecnica(a, b) { voa(a, b, { dur: 12, arco: 4, rastro: "#ff9a3a", desenho: (g, x, y, k, d) => { pxr(g, x - 4 * d, y, 7, 1, "#c9c0b0"); pxr(g, x + 3 * d, y - 1, 2, 3, "#ff5a2a"); } }); return 380; },
+    golpe(a, b) { armaFora(a.l, 600); voa(a, b, { dur: 8, desenho: (g, x, y, k, d) => { pxr(g, x - 4 * d, y, 7, 1, "#c9c0b0"); pxr(g, x + 3 * d, y, 1, 1, "#b45aff"); } }); depois(130, () => estouro(b.x, b.y, ["#ffffff", "#b45aff"], 10)); },
+    tecnica(a, b) { armaFora(a.l, 700); voa(a, b, { dur: 12, arco: 4, rastro: "#ff9a3a", desenho: (g, x, y, k, d) => { pxr(g, x - 4 * d, y, 7, 1, "#c9c0b0"); pxr(g, x + 3 * d, y - 1, 2, 3, "#ff5a2a"); } }); return 380; },
     tecImpacto(a, b) { explosao(b, ["#ffffff", "#ffb03a", "#ff5a2a"], 16); textoFx(b.x, b.topo, "BUM!", "#ffb03a", 30); },
     ult(a, b) {
       textoFx(a.x, a.topo - 6, "CHUVA DE FLECHAS", "#d8b0ff", 40);
@@ -10320,11 +10328,12 @@ Object.assign(FX_PERSONAGEM, {
     } },
   "shang-chi": { cor: "#ffb02a",
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ffb02a", "#c8301e"], 13); },
-    tecnica(a) { novoFx(24, (g, k) => { for (let i = 0; i < 5; i++) { const an = k * 9 + i * 1.257, x = a.x + Math.cos(an) * 17, y = a.y + Math.sin(an) * 7; anel(g, x, y, 3, "#ffb02a", 2); anel(g, x, y, 3, "#fff0b0", 1); } }); return 380; },
-    tecImpacto(a, b) { [0, 1, 2].forEach(i => voa(a, b, { dur: 9, atraso: i * 2, arco: (i - 1) * 9, rastro: "#ffb02a", desenho: ANEL_SHANG, chegou: () => estouro(b.x, b.y + (i - 1) * 6, ["#ffffff", "#ffb02a", "#c8301e"], 9) })); },
-    ultInicio(a) { textoFx(a.x, a.topo - 8, "OS DEZ ANÉIS!", "#ffb02a", 44); aura(a, "#ffb02a", 38);
+    tecnica(a) { armaFora(a.l); novoFx(24, (g, k) => { for (let i = 0; i < 5; i++) { const an = k * 9 + i * 1.257, x = a.x + Math.cos(an) * 17, y = a.y + Math.sin(an) * 7; anel(g, x, y, 3, "#ffb02a", 2); anel(g, x, y, 3, "#fff0b0", 1); } }); return 380; },
+    tecImpacto(a, b) { [0, 1, 2].forEach(i => voa(a, b, { dur: 9, atraso: i * 2, arco: (i - 1) * 9, rastro: "#ffb02a", desenho: ANEL_SHANG, chegou: () => estouro(b.x, b.y + (i - 1) * 6, ["#ffffff", "#ffb02a", "#c8301e"], 9) }));
+      [0, 1, 2].forEach(i => voa(b, a, { dur: 12, atraso: 14 + i * 2, arco: (i - 1) * 9, rastro: "#ffb02a", desenho: ANEL_SHANG, chegou: () => { if (i === 2) armaVolta(a.l); } })); },   // os anéis voltam para o braço
+    ultInicio(a) { textoFx(a.x, a.topo - 8, "OS DEZ ANÉIS!", "#ffb02a", 44); aura(a, "#ffb02a", 38); armaFora(a.l, 3000);
       novoFx(28, (g, k) => { for (let i = 0; i < 10; i++) { const an = k * 7 + i * .628, r = 8 + k * 16; anel(g, a.x + Math.cos(an) * r, a.y + Math.sin(an) * r, 3, "#ffb02a", 2); } }); return 460; },
-    ult(a, b) { [-1, 1].forEach(s => voa(a, b, { dur: 7, arco: s * 12, rastro: "#ffb02a", desenho: ANEL_SHANG })); depois(120, () => { estouro(b.x + (Math.random() - .5) * 12, b.y + (Math.random() - .5) * 14, ["#ffffff", "#ffb02a", "#c8301e"], 13); fagulhas(b.x, b.y, ["#ffe07a", "#ffb02a"], 8); }); } },
+    ult(a, b) { armaFora(a.l, 800); [-1, 1].forEach(s => voa(a, b, { dur: 7, arco: s * 12, rastro: "#ffb02a", desenho: ANEL_SHANG })); depois(120, () => { estouro(b.x + (Math.random() - .5) * 12, b.y + (Math.random() - .5) * 14, ["#ffffff", "#ffb02a", "#c8301e"], 13); fagulhas(b.x, b.y, ["#ffe07a", "#ffb02a"], 8); }); } },
   "miles-morales": { cor: "#7ad8ff",
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#d8242f", "#1b1c26"], 12); },
     tecnica(a, b) { textoFx(a.x, a.topo - 4, "THWIP!", "#ff6a70", 28); linhaTeia(a, b, 12); return 260; },
