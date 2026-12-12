@@ -2083,7 +2083,7 @@ const CARTAS_T1 = [
    ========================================================= */
 const CARTAS_T2 = [
   // ---------- LENDÁRIOS ----------
-  { id: "thanos", nome: "Thanos", img: "marvel/thanos.jpg?v=2", rar: "lendario", atq: 92, def: 40, vida: 395, vel: 84, passivaDe: "mahito",
+  { id: "thanos", nome: "Thanos", img: "marvel/thanos.jpg?v=2", rar: "lendario", atq: 96, def: 40, vida: 420, vel: 84, passivaDe: "mahito",
     desc: "O Titã Louco. Juntou as Joias do Infinito para equilibrar o universo do jeito dele.",
     passiva: { nome: "Manopla do Infinito", txt: "Cada golpe e técnica baixa a defesa do inimigo em 10% (acumula)." },
     tecnica: { nome: "Joia do Poder", txt: "130% de dano que atravessa o escudo.", cd: 2, fx: { dano: 1.3, quebraEscudo: true } },
@@ -2125,12 +2125,12 @@ const CARTAS_T2 = [
     tecnica: { nome: "Escudo Mandala", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
     ultimate: { nome: "Dimensão Espelhada", txt: "Distorção da Realidade: 130% de dano. O rival fica preso na Dimensão Espelhada por 3 turnos: os ataques do Estranho não podem ser desviados e, no fim de cada turno, o mundo se dobra sobre o rival (30% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .3, energia: 20, msg: "A Dimensão Espelhada" } } } },
   // ---------- RAROS ----------
-  { id: "xavier", nome: "Professor Xavier", img: "marvel/xavier.jpg?v=2", rar: "epico", atq: 81, def: 40, vida: 400, vel: 80,   // entrou em 12/12
+  { id: "xavier", nome: "Professor Xavier", img: "marvel/xavier.jpg?v=2", rar: "epico", atq: 83, def: 40, vida: 412, vel: 80,   // entrou em 12/12
     desc: "Charles Xavier, o telepata mais poderoso do mundo e fundador dos X-Men.",
     passiva: { nome: "Telepatia", txt: "Ao entrar na luta, entra na mente do inimigo da frente: ele fica sem passiva por 2 turnos." },
     tecnica: { nome: "Ataque Psíquico", txt: "Golpe mental: 120% de dano e 35% de chance de atordoar.", cd: 2, fx: { dano: 1.2, atordoa: .35 } },
     ultimate: { nome: "Cérebro", txt: "Amplifica a mente com o Cérebro: 160% de dano, o inimigo fica sem passiva por 3 turnos e 50% de chance de atordoar.", fx: { dano: 1.6, semPassiva: 3, atordoa: .5 } } },
-  { id: "jean-grey", nome: "Jean Grey", img: "marvel/jean-grey.jpg?v=1", rar: "epico", atq: 81, def: 39, vida: 390, vel: 84,   // entrou em 12/12
+  { id: "jean-grey", nome: "Jean Grey", img: "marvel/jean-grey.jpg?v=1", rar: "epico", atq: 79, def: 39, vida: 380, vel: 84,   // entrou em 12/12
     desc: "Telepata e telecinética dos X-Men. Dentro dela vive a Fênix, uma força cósmica que nem a morte segura.",
     passiva: { nome: "Renascer da Fênix", txt: "Na 1ª vez que cair, renasce das chamas com 15% da vida e o inimigo queima por 3 turnos." },
     tecnica: { nome: "Telecinese", txt: "Levanta o rival e joga no chão: 115% de dano e -20% de defesa por 3 turnos.", cd: 2, fx: { dano: 1.15, debuffDef: .2 } },
@@ -2146,12 +2146,12 @@ const CARTAS_T2 = [
     passiva: { nome: "Pistolas Gêmeas", txt: "20% de chance de dar um tiro extra (50% de dano) a cada golpe." },
     tecnica: { nome: "Ferrão da Viúva", txt: "Choque elétrico: 90% de dano e 50% de chance de atordoar.", cd: 3, fx: { dano: .9, atordoa: .5 } },
     ultimate: { nome: "Ataque da Viúva", txt: "Sequência de golpes e tiros: 3 golpes de 65% de dano.", fx: { dano: .65, golpes: 3 } } },
-  { id: "pantera-negra", nome: "Pantera Negra", img: "marvel/pantera-negra.jpg?v=2", rar: "raro", atq: 80, def: 45, vida: 420, vel: 84,
+  { id: "pantera-negra", nome: "Pantera Negra", img: "marvel/pantera-negra.jpg?v=2", rar: "raro", atq: 86, def: 45, vida: 450, vel: 84,
     desc: "T'Challa, rei de Wakanda. O traje de vibranium guarda a energia de cada golpe.",
     passiva: { nome: "Traje de Vibranium", txt: "Cada golpe que leva dá +15 de energia para ele." },
     tecnica: { nome: "Garras de Vibranium", txt: "110% de dano e o inimigo sangra por 3 turnos.", cd: 2, fx: { dano: 1.1, sangra: 3 } },
     ultimate: { nome: "Pulso Cinético", txt: "Solta toda a energia guardada: 180% de dano e 20% do dano em todo o banco inimigo.", fx: { dano: 1.8, banco: .2 } } },
-  { id: "capita-marvel", nome: "Capitã Marvel", img: "marvel/capita-marvel.jpg?v=2", rar: "raro", atq: 80, def: 40, vida: 400, vel: 86, passivaDe: "yuki",
+  { id: "capita-marvel", nome: "Capitã Marvel", img: "marvel/capita-marvel.jpg?v=2", rar: "raro", atq: 83, def: 40, vida: 412, vel: 86, passivaDe: "yuki",
     desc: "Carol Danvers. Absorveu a energia de um motor cósmico e virou uma das heroínas mais fortes.",
     passiva: { nome: "Energia Binária", txt: "Quanto mais vida ela tem, mais forte bate (até +35% de ataque)." },
     tecnica: { nome: "Rajada de Fótons", txt: "120% de dano e o inimigo queima por 2 turnos.", cd: 2, fx: { dano: 1.2, queima: 2 } },
@@ -2166,7 +2166,7 @@ const CARTAS_T2 = [
     passiva: { nome: "Imortal (quase)", txt: "Na 1ª vez que cair, se regenera e levanta com 20% da vida." },
     tecnica: { nome: "Katanas Duplas", txt: "2 golpes de 70% de dano.", cd: 2, fx: { dano: .7, golpes: 2 } },
     ultimate: { nome: "Máximo Esforço", txt: "Tiros, katanas e piadas: 3 golpes de 60% de dano, cada um com 25% de chance de atordoar.", fx: { dano: .6, golpes: 3, atordoa: .25 } } },
-  { id: "visao", nome: "Visão", img: "marvel/visao.jpg?v=2", rar: "raro", atq: 77, def: 45, vida: 400, vel: 82, passivaDe: "momo",
+  { id: "visao", nome: "Visão", img: "marvel/visao.jpg?v=2", rar: "raro", atq: 79, def: 45, vida: 400, vel: 82, passivaDe: "momo",
     desc: "Um androide com a Joia da Mente na testa. Consegue ficar intangível e atravessar tudo.",
     passiva: { nome: "Intangível", txt: "17% de chance de os golpes e técnicas atravessarem ele sem dano." },
     tecnica: { nome: "Raio da Joia da Mente", txt: "110% de dano e 30% de chance de atordoar.", cd: 2, fx: { dano: 1.1, atordoa: .3 } },
@@ -2176,7 +2176,7 @@ const CARTAS_T2 = [
     passiva: { nome: "Vírus", txt: "Cada golpe e técnica envenena o inimigo por 2 turnos." },
     tecnica: { nome: "Exército de Drones", txt: "3 drones atacam: 3 golpes de 45% de dano.", cd: 2, fx: { dano: .45, golpes: 3 } },
     ultimate: { nome: "Extinção", txt: "160% de dano e 25% do dano em TODAS as cartas do banco inimigo.", fx: { dano: 1.6, banco: .25 } } },
-  { id: "mistica", nome: "Mística", img: "marvel/mistica.jpg?v=2", rar: "raro", atq: 77, def: 38, vida: 390, vel: 93,   // entrou no lugar do Hulk (12/12)
+  { id: "mistica", nome: "Mística", img: "marvel/mistica.jpg?v=2", rar: "raro", atq: 72, def: 38, vida: 375, vel: 93,   // entrou no lugar do Hulk (12/12)
     desc: "Raven Darkhölme. Mutante que muda de forma e vira qualquer pessoa, até o próprio inimigo.",
     passiva: { nome: "Metamorfa", txt: "15% de chance de desviar de golpes e técnicas (muda de forma no último segundo)." },
     tecnica: { nome: "Golpe Disfarçado", txt: "Chega disfarçada: 120% de dano e -20% de ataque do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.2, debuffAtq: .2 } },
@@ -2192,7 +2192,7 @@ const CARTAS_T2 = [
     tecnica: { nome: "Choque de Veneno", txt: "Toque elétrico: 95% de dano e 45% de chance de atordoar.", cd: 3, fx: { dano: .95, atordoa: .45 } },
     ultimate: { nome: "Salto de Fé", txt: "Se joga do prédio carregado de eletricidade: 175% de dano e 35% de chance de atordoar.", fx: { dano: 1.75, atordoa: .35 } } },
   // ---------- COMUM (12/12) ----------
-  { id: "gaviao-arqueiro", nome: "Gavião Arqueiro", img: "marvel/gaviao-arqueiro.jpg?v=1", rar: "comum", atq: 77, def: 37, vida: 395, vel: 90,
+  { id: "gaviao-arqueiro", nome: "Gavião Arqueiro", img: "marvel/gaviao-arqueiro.jpg?v=1", rar: "comum", atq: 79, def: 37, vida: 395, vel: 90,
     desc: "Clint Barton, o arqueiro dos Vingadores. Não tem superpoderes, mas nunca erra o alvo.",
     passiva: { nome: "Olho de Gavião", txt: "Golpes e técnicas têm 20% de chance de crítico (+50% de dano)." },
     tecnica: { nome: "Flecha Explosiva", txt: "120% de dano e o inimigo queima por 2 turnos.", cd: 2, fx: { dano: 1.2, queima: 2 } },
@@ -2223,7 +2223,7 @@ const CARTAS_T2 = [
     passiva: { nome: "Blindagem Pesada", txt: "Leva 12% menos dano de todos os ataques." },
     tecnica: { nome: "Metralhadora de Ombro", txt: "Rajada de 4 tiros de 36% de dano.", cd: 2, fx: { dano: .36, golpes: 4 } },
     ultimate: { nome: "Arsenal Completo", txt: "Solta todos os mísseis: 155% de dano e 15% do dano em todo o banco inimigo.", fx: { dano: 1.55, banco: .15 } } },
-  { id: "gamora", nome: "Gamora", img: "marvel/gamora.jpg?v=1", rar: "comum", atq: 77, def: 37, vida: 385, vel: 91,
+  { id: "gamora", nome: "Gamora", img: "marvel/gamora.jpg?v=1", rar: "comum", atq: 80, def: 37, vida: 385, vel: 91,
     desc: "Filha adotiva do Thanos que virou heroína com os Guardiões da Galáxia. Mestra da espada Godslayer.",
     passiva: { nome: "A Mais Mortal da Galáxia", txt: "Causa 25% a mais de dano em rivais com menos de 40% da vida." },
     tecnica: { nome: "Godslayer", txt: "Corte de 115% de dano que não pode ser desviado.", cd: 2, fx: { dano: 1.15, garantido: true } },
@@ -2241,6 +2241,45 @@ const CARTAS_T2 = [
     tecnica: { nome: "Explosão Solar", txt: "Uma rajada de luz dourada: 130% de dano e cega o rival (-20% de ataque).", cd: 2, fx: { dano: 1.3, debuffAtq: .2 } },
     ultimate: { nome: "O Vácuo", txt: "O Vácuo toma o corpo do Sentinela: 180% de dano e, por 2 turnos, +20% de ataque e cada golpe rouba 15% como vida. Quando o Vácuo vai embora, o Sentinela perde 10% da vida.", fx: { dano: 1.8, vacuo: true } } },
 ];
+/* TALENTOS (12/12/2026): a 4ª habilidade de cada carta da T2, junto com passiva, técnica e ultimate.
+   Aqui fica só o TEXTO. A regra está em criarJogo (procure por "TALENTOS NA LUTA"). Quem fica sem passiva também fica sem talento. */
+const TALENTOS = {
+  // Especial e Lendários
+  "sentinela":            { nome: "Energia do Vácuo",       txt: "Cada ataque que leva dá 1 carga. Com 3 cargas, o próximo ataque causa +30% de dano." },
+  "thanos":               { nome: "Desequilíbrio Universal", txt: "Quando a técnica acerta, rouba 15 de energia do inimigo." },
+  "thor":                 { nome: "Sobrecarga Elétrica",    txt: "Cada ataque que acerta deixa 1 carga no inimigo. Na 3ª, cai um raio de 35% de dano." },
+  "feiticeira-escarlate": { nome: "Paradoxo do Caos",       txt: "20% de chance de devolver ao inimigo cada efeito ruim que ele colocar nela." },
+  // Épicos
+  "homem-de-ferro":       { nome: "Sobrecarga da Armadura", txt: "Depois de acertar um Raio Repulsor, o próximo causa +25% de dano." },
+  "capitao-america":      { nome: "Reflexão de Vibranium",  txt: "Guarda metade do dano que o escudo ou a defesa seguram (até 30% da vida) e solta no próximo Arremesso do Escudo." },
+  "homem-aranha":         { nome: "Instinto Aracnídeo",     txt: "Quando desvia, o próximo ataque causa +25% de dano." },
+  "loki":                 { nome: "Ilusão Mental",          txt: "Quando o inimigo acerta a Ilusão em vez dele, Loki ganha 10 de energia." },
+  "doutor-estranho":      { nome: "Retrocesso Temporal",    txt: "1 vez por luta, com menos de metade da vida, recupera 30% do dano que levou no turno anterior." },
+  "xavier":               { nome: "Dominação Psíquica",     txt: "O Ataque Psíquico atrasa a técnica do inimigo em 1 turno." },
+  "jean-grey":            { nome: "Evolução da Fênix",      txt: "1 vez por luta, ao ficar com menos de metade da vida, ganha +20% de ataque por 2 turnos." },
+  "ciclope":              { nome: "Concentração Óptica",    txt: "Depois de acertar um golpe, a próxima Rajada Óptica causa +30% de dano." },
+  // Raros
+  "viuva-negra":          { nome: "Neurotoxina",            txt: "O Ferrão da Viúva tira 10% da velocidade por 2 turnos. Nesse tempo, cada ataque dela tira 10 de energia do inimigo." },
+  "pantera-negra":        { nome: "Predador",               txt: "+20% de dano em quem está sangrando. Se derrubar um inimigo sangrando, recupera 10% da vida." },
+  "capita-marvel":        { nome: "Energia Instável",       txt: "A técnica dá 1 carga e a ultimate dá 2 (duram 3 turnos). Cada carga dá +10% de dano. Quando leva um ataque, gasta 1 carga e devolve 30% de dano." },
+  "wolverine":            { nome: "Sede de Sangue",         txt: "+15% de dano em quem está sangrando, e recupera 5% da vida ao acertar." },
+  "deadpool":             { nome: "Último Suspiro",         txt: "Na 1ª vez que cair, dá um último golpe de 70% de dano antes de levantar." },
+  "visao":                { nome: "Densidade Adaptativa",   txt: "1 vez por luta, depois de levar 2 ataques, leva 15% menos dano por 2 turnos." },
+  "ultron":               { nome: "Infecção Evolutiva",     txt: "Cada ataque que acerta deixa 1 carga de vírus. Na 2ª, o vírus explode: 40% de dano." },
+  "mistica":              { nome: "Metamorfose Adaptativa", txt: "Toda vez que entra na arena, ganha +15% de ataque ou de defesa por 3 turnos (sorteado)." },
+  "shang-chi":            { nome: "Combo Marcial",          txt: "Cada ataque seguido que acerta dá +8% de dano no próximo (até +24%). Perde tudo se errar ou for atordoado." },
+  "miles-morales":        { nome: "Eletrificação",          txt: "O Choque de Veneno deixa o inimigo eletrificado: o próximo ataque que ele levar solta mais 35% de dano." },
+  // Comuns
+  "gaviao-arqueiro":      { nome: "Marca do Caçador",       txt: "A Flecha Explosiva marca o inimigo por 2 turnos: os ataques do Gavião nele causam +15% de dano." },
+  "baby-groot":           { nome: "Crescimento Surpresa",   txt: "Cada turno na arena dá +5% de dano (até +15%). O Botão Errado usa o bônus em dobro e zera." },
+  "peter-quill":          { nome: "Dança Estratégica",      txt: "Depois de usar a técnica, pega o ritmo: o próximo ataque causa +25% de dano." },
+  "falcao":               { nome: "Reconhecimento Aéreo",   txt: "Depois de um golpe, Redwing marca o inimigo por 2 turnos: os ataques do Falcão nele não podem ser desviados." },
+  "soldado-invernal":     { nome: "Hemorragia Profunda",    txt: "Os ataques dele em quem já está sangrando causam mais 30% de dano." },
+  "maquina-de-combate":   { nome: "Arsenal Adaptativo",     txt: "Depois de levar 2 ataques, o próximo causa 30% menos dano nela." },
+  "gamora":               { nome: "Execução",               txt: "Em rivais com menos de 25% da vida, o bônus de dano dela sobe de 25% para 40%." },
+  "homem-formiga":        { nome: "Neurotoxina Mini",       txt: "O veneno das formigas tira 10% da velocidade, e o próximo ataque dele no envenenado causa +20% de dano." },
+};
+CARTAS_T2.forEach(c => { c.talento = TALENTOS[c.id]; });
 // só lutam as cartas da temporada atual
 const CARTAS = TEMPORADA_ATUAL === 2 ? CARTAS_T2 : CARTAS_T1;
 /* FORÇA POR RARIDADE: quanto mais rara, mais forte (ataque, defesa e vida).
@@ -3168,6 +3207,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
                danoFeito: 0, danoLevado: 0,
                levouTurno: 0, levouAnt: 0,          // dano levado neste turno e no anterior (Osso de Dragão da Maki)
                domSimples: 0, contra: 0, furaDef: 0, preso: 0,
+               cargas: {}, marcas: {}, bonus: 1, reduz: 1, ac: null, guardado: 0,   // TALENTOS: cargas da própria carta, marcas que o rival deixou nela (veja "TALENTOS NA LUTA")
                mahoraga: 0, adapta: {}, adaptaNova: {} };   // Mahoraga: turnos que faltam, adaptações feitas e as que vão acontecer   // Domínio Simples, contra-ataque (Kusakabe), Despertar (Maki), preso pelo Sapo (Megumi)
     });
   }
@@ -3180,6 +3220,9 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   // bônus e penalidades se multiplicam, mas ficam entre 40% e 250% (para ninguém zerar nem virar deus)
   const stat = (f, s) => Math.round(f[s] * Math.min(2.5, Math.max(.4, f.mods.filter(m => m.s === s).reduce((a, m) => a * m.v, 1))));
   const temP = (f, id) => f.passiva === id && !f.semPassiva;
+  // talento vai pela carta que está na arena (a Mística transformada usa o da carta copiada)
+  const temT = (f, id) => f.c.id === id && !f.semPassiva;
+  const cg = (f, id) => f.cargas[id] || 0;
   const combos = { A: combosAtivos(timeA.map(t => t.id)).map(c => c.nome), B: combosAtivos(timeB.map(t => t.id)).map(c => c.nome) };
 
   function chips(f) {
@@ -3200,6 +3243,20 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (f.contra) c.push({ t: `contra-ataque (${f.contra})`, bom: true });
     if (f.furaDef) c.push({ t: `despertar (${f.furaDef})`, bom: true });
     if (f.preso) c.push({ t: "preso", bom: false });
+    // talentos
+    const K = f.cargas, M = f.marcas, carga = (id, t) => { if (K[id] && f.c.id === id) c.push({ t, bom: true }); };
+    carga("sentinela", `vácuo ${K.sentinela}/3`); carga("homem-de-ferro", "repulsor +25%"); carga("homem-aranha", "instinto +25%");
+    carga("ciclope", "foco +30%"); carga("capita-marvel", `binária ${K["capita-marvel"]} (${Math.min(3, f.binaria)})`); carga("shang-chi", `combo +${K["shang-chi"] * 8}%`);
+    carga("baby-groot", `+${K["baby-groot"] * 5}%`); carga("peter-quill", "ritmo +25%"); carga("maquina-de-combate", K["maquina-de-combate"] >= 2 ? "arsenal pronto" : `arsenal ${K["maquina-de-combate"]}/2`);
+    if (f.guardado) c.push({ t: `guardado ${f.guardado}`, bom: true });
+    if (f.densidade) c.push({ t: `-15% dano (${Math.min(2, f.densidade)})`, bom: true });
+    if (M.raio) c.push({ t: `raio ${M.raio}/3`, bom: false });
+    if (M.virus) c.push({ t: `vírus ${M.virus}/2`, bom: false });
+    if (M.choque) c.push({ t: "eletrificado", bom: false });
+    if (M.formiga) c.push({ t: "formigas +20%", bom: false });
+    if (M.gaviao) c.push({ t: `marcado (${Math.min(2, M.gaviao)})`, bom: false });
+    if (M.falcao) c.push({ t: `na mira (${Math.min(2, M.falcao)})`, bom: false });
+    if (M.neuro) c.push({ t: `neurotoxina (${Math.min(2, M.neuro)})`, bom: false });
     if (f.mahoraga) c.push({ t: `Mahoraga (${f.mahoraga - 1 || "último"})`, bom: true });
     const nAdapta = Object.keys(f.adapta).length;
     if (nAdapta) c.push({ t: `adaptado a ${nAdapta} ataque${nAdapta > 1 ? "s" : ""}`, bom: true });
@@ -3242,6 +3299,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (temP(f, "homem-formiga") && primeira) { f.esquiva = true; passo({ t: "hab", lado: f.lado, hab: "Encolher", txt: `${nome(f)} encolhe e vai desviar do primeiro golpe!` }); }
     if (temP(f, "peter-quill") && primeira) { ganhaEnergia(f, 35); passo({ t: "hab", lado: f.lado, hab: "Awesome Mix", txt: `${nome(f)} entra dançando ao som da Awesome Mix: +35% de ultimate!` }); }
     if (temP(f, "sentinela") && primeira) { f.escudo += Math.round(f.max * .15 * f.F); passo({ t: "hab", lado: f.lado, hab: "Um Milhão de Sóis", txt: `${nome(f)} chega brilhando com um escudo de ${f.escudo}!` }); }
+    if (temT(f, "mistica")) { const a = chance(.5); f.mods.push({ s: a ? "atq" : "def", v: 1.15, t: 3 }); avisaT(f, "Metamorfose!", `${nome(f)} se adapta: +15% de ${a ? "ataque" : "defesa"} por 3 turnos.`); }
     if (temP(f, "mechamaru") && primeira) { f.escudo = Math.round(f.max * .25 * f.F); passo({ t: "hab", lado: f.lado, hab: "Blindagem", txt: `${nome(f)} entra com um escudo de ${f.escudo}.` }); }
     if (temP(f, "yuji-natal") && primeira) presente(f, "Presente");
     if (temP(f, "geto") && primeira && ini && ini.vivo) {
@@ -3260,15 +3318,21 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   function aplicaDano(at, df, mult, o = {}) {
     const toji = temP(at, "toji");
     const noDominio = J.dominio && J.dominio.dono === at && !df.domSimples;   // dentro do domínio o ataque do dono sempre acerta (menos contra o Domínio Simples)
+    const ac = o.semProtecao ? null : at.ac;                                                 // ação de agora (só o ataque principal conta para os talentos)
+    if (temT(at, "falcao") && df.marcas.falcao) o.garantido = true;                          // Falcão: alvo na mira do Redwing
     if (temP(at, "ciclope")) o.garantido = true;                                             // Ciclope: Mira de Rubi
     if (!toji && !o.semProtecao && !o.ultimate && !noDominio) {
       const eletrico = temP(at, "hajime");   // Hajime: o raio não pode ser desviado
-      if (df.esquiva && !o.garantido && !eletrico) { df.esquiva = false; o.msg = "esquivou"; return 0; }
-      if (temP(df, "gojo") && !o.furaInfinito && chance(.15 * df.F)) { o.msg = "infinito"; return 0; }   // o Desmantelar do Sukuna fura o Infinito
-      if (temP(df, "momo") && !o.garantido && !eletrico && chance(.17 * df.F)) { o.msg = "voo"; return 0; }
-      if (temP(df, "baby-groot") && !o.garantido && !eletrico && chance(.2 * df.F)) { o.msg = "voo"; return 0; }   // Baby Groot: Fofura
-      if (temP(df, "miles-morales") && !o.garantido && !eletrico && chance(.15 * df.F)) { o.msg = "voo"; df.camuflado = true; return 0; }   // Miles: Camuflagem
-      if (temP(df, "mistica") && !o.garantido && !eletrico && chance(.15 * df.F)) { o.msg = "voo"; return 0; }   // Mística: Metamorfa
+      if (df.esquiva && !o.garantido && !eletrico) {
+        df.esquiva = false; o.msg = "esquivou"; if (ac) ac.errou = true;
+        if (temT(df, "loki")) { ganhaEnergia(df, 10); passo({ t: "info", txt: `O golpe acerta uma ilusão: ${nome(df)} ganha 10 de energia.` }); }
+        return 0;
+      }
+      if (temP(df, "gojo") && !o.furaInfinito && chance(.15 * df.F)) { o.msg = "infinito"; if (ac) ac.errou = true; return 0; }   // o Desmantelar do Sukuna fura o Infinito
+      if (temP(df, "momo") && !o.garantido && !eletrico && chance(.17 * df.F)) { o.msg = "voo"; if (ac) ac.errou = true; if (temT(df, "homem-aranha")) df.cargas["homem-aranha"] = 1; return 0; }
+      if (temP(df, "baby-groot") && !o.garantido && !eletrico && chance(.2 * df.F)) { o.msg = "voo"; if (ac) ac.errou = true; return 0; }   // Baby Groot: Fofura
+      if (temP(df, "miles-morales") && !o.garantido && !eletrico && chance(.15 * df.F)) { o.msg = "voo"; df.camuflado = true; if (ac) ac.errou = true; return 0; }   // Miles: Camuflagem
+      if (temP(df, "mistica") && !o.garantido && !eletrico && chance(.15 * df.F)) { o.msg = "voo"; if (ac) ac.errou = true; return 0; }   // Mística: Metamorfa
     }
     let atq = stat(at, "atq");
     if (temP(at, "yuki") || o.massa) atq *= 1 + .35 * at.F * (at.hp / at.max);
@@ -3279,19 +3343,22 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (o.critBaixa && df.hp < df.max * o.critBaixa) { d *= 2; o.crit = true; }
     if (at.camuflado && !o.semProtecao) { at.camuflado = false; if (!o.crit) { d *= 1.5; o.crit = true; } }   // Miles: saiu da camuflagem
     if (temP(at, "ciclope")) d *= 1 + .08 * at.F;
-    if (temP(at, "gamora") && df.hp < df.max * .4) d *= 1 + .25 * at.F;                       // Gamora: A Mais Mortal da Galáxia
+    if (temP(at, "gamora") && df.hp < df.max * .4) d *= 1 + (temT(at, "gamora") && df.hp < df.max * .25 ? .4 : .25) * at.F;   // Gamora: A Mais Mortal da Galáxia + Execução
     if (temP(df, "maquina-de-combate")) d *= 1 - .12 * df.F;                                 // Máquina de Combate: Blindagem Pesada
-    if (df.defendendo) d *= .5;
+    if (ac) d *= at.bonus * df.reduz;                                                        // bônus dos talentos (calculado no começo da ação)
+    const guarda = v => { if (temT(df, "capitao-america")) df.guardado = Math.min(Math.round(df.max * .3), df.guardado + Math.round(v * .5)); };   // Capitão: Reflexão de Vibranium
+    if (df.defendendo) { d *= .5; guarda(d); }
     // MAHORAGA: cada ataque tem uma "chave" (quem ataca + qual ataque). Já adaptado 1 vez = 50%, 2 vezes = 25%
     if (temP(df, "mahoraga")) {
       const ch = at.id + ":" + (o.chave || "golpe"), n = df.adapta[ch] || 0;
       if (n) { d *= n === 1 ? .5 : .25; if (!o.msg) o.msg = "adaptado"; }
       if (n < 2) df.adaptaNova[ch] = o.nomeAtaque || "Golpe";   // se ele aguentar, adapta no fim da ação
     }
-    if (!toji && temP(df, "kusakabe") && !df.jaApanhou[at.id]) { d *= .5; df.jaApanhou[at.id] = true; o.msg = df.c.id === "capitao-america" ? "vibranium" : "metade"; }
+    if (!toji && temP(df, "kusakabe") && !df.jaApanhou[at.id]) { d *= .5; guarda(d); df.jaApanhou[at.id] = true; o.msg = df.c.id === "capitao-america" ? "vibranium" : "metade"; }
     d = Math.max(1, Math.round(d));
     if (df.escudo > 0 && !toji && !o.quebraEscudo) { const abs = Math.min(df.escudo, d); df.escudo -= abs; d -= abs; if (!d) o.msg = "escudo"; }
     df.hp -= d; df.danoLevado += d; df.levouTurno += d; at.danoFeito += d;
+    if (ac) { ac.tocou = true; ac.total += d; }
     ganhaEnergia(df, 10);
     return d;
   }
@@ -3340,7 +3407,11 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   // carta caiu?
   function checaQueda(f) {
     if (f.hp > 0 || !f.vivo) return false;
-    if (temP(f, "yuta") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); passo({ t: "hab", lado: f.lado, hab: TEMPORADA_ATUAL === 2 ? "Olho de Agamotto!" : "Rika!", txt: TEMPORADA_ATUAL === 2 ? `${nome(f)} cai... e o <b>Olho de Agamotto</b> volta o tempo!` : `${nome(f)} cai... e a <b>Rika</b> traz ele de volta!` }); return false; }
+    if (temP(f, "yuta") && !f.reviveu) { f.reviveu = true; f.turnoReviveu = J.turno; f.hp = Math.round(f.max * .2 * f.F); passo({ t: "hab", lado: f.lado, hab: TEMPORADA_ATUAL === 2 ? "Olho de Agamotto!" : "Rika!", txt: TEMPORADA_ATUAL === 2 ? `${nome(f)} cai... e o <b>Olho de Agamotto</b> volta o tempo!` : `${nome(f)} cai... e a <b>Rika</b> traz ele de volta!` }); return false; }
+    if (temP(f, "panda") && !f.reviveu && temT(f, "deadpool") && ativo[f.lado] === f) {      // Deadpool: Último Suspiro (bate antes de levantar)
+      const riv = ativo[outro(f.lado)];
+      if (riv && riv.vivo && riv.hp > 0) { f.reviveu = true; golpeExtra(f, riv, .7, "Último Suspiro!", `${nome(f)} cai, mas dá um último golpe`); f.reviveu = false; }
+    }
     if (temP(f, "panda") && !f.reviveu) { f.reviveu = true; f.hp = Math.round(f.max * .2 * f.F); /* balanço 09/12: era 35% */ passo({ t: "hab", lado: f.lado, hab: TEMPORADA_ATUAL === 2 ? "Imortal (quase)" : "Três Núcleos", txt: TEMPORADA_ATUAL === 2 ? `${nome(f)} se regenera e levanta de novo: "Achou que ia ser fácil?"` : `${nome(f)} troca de núcleo e levanta de novo!` }); return false; }
     if (temP(f, "jean-grey") && !f.reviveu) {                                               // Jean Grey: Renascer da Fênix
       f.reviveu = true; f.hp = Math.round(f.max * .15 * f.F);
@@ -3360,8 +3431,114 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     return true;
   }
 
+  /* ---------- TALENTOS NA LUTA (12/12/2026) ----------
+     Os textos estão em TALENTOS. Cada ação passa por 3 passos: antesDaAcao (bônus), ageBase (a ação em si) e depoisDaAcao (cargas, marcas e explosões).
+     Ataque de vários golpes conta como 1 ataque só. */
+  function golpeExtra(at, df, mult, hab, txt) {
+    const d = aplicaDano(at, df, mult, { semProtecao: true, chave: "talento", nomeAtaque: hab });
+    passo({ t: "ataque", lado: at.lado, alvo: df.lado, dano: d, semBater: true, tipo: "golpe", hab, habLado: at.lado, txt: `${txt}: <b>${d}</b>.` });
+    checaQueda(df);
+  }
+  const avisaT = (f, hab, txt) => passo({ t: "hab", lado: f.lado, hab, txt });
+  function antesDaAcao(f, df, tipo) {
+    let b = 1; const gasta = (id, v, hab) => { f.cargas[id] = 0; b *= 1 + v; avisaT(f, hab, `${nome(f)} ataca com <b>+${Math.round(v * 100)}%</b> de dano!`); };
+    if (temT(f, "sentinela") && cg(f, "sentinela") >= 3) gasta("sentinela", .3, "Energia do Vácuo!");
+    if (temT(f, "homem-de-ferro") && tipo === "tecnica" && cg(f, "homem-de-ferro")) gasta("homem-de-ferro", .25, "Sobrecarga!");
+    if (temT(f, "homem-aranha") && cg(f, "homem-aranha")) gasta("homem-aranha", .25, "Instinto Aracnídeo!");
+    if (temT(f, "ciclope") && tipo === "tecnica" && cg(f, "ciclope")) gasta("ciclope", .3, "Concentração Óptica!");
+    if (temT(f, "peter-quill") && cg(f, "peter-quill")) gasta("peter-quill", .25, "No ritmo!");
+    if (temT(f, "baby-groot") && cg(f, "baby-groot")) { if (tipo === "ultimate") gasta("baby-groot", .1 * cg(f, "baby-groot"), "Crescimento Surpresa!"); else b *= 1 + .05 * cg(f, "baby-groot"); }
+    if (temT(f, "shang-chi")) b *= 1 + .08 * cg(f, "shang-chi");
+    if (temT(f, "capita-marvel")) b *= 1 + .1 * cg(f, "capita-marvel");
+    if (temT(f, "pantera-negra") && df.sangra) b *= 1.2;
+    if (temT(f, "wolverine") && df.sangra) b *= 1.15;
+    if (temT(f, "gaviao-arqueiro") && df.marcas.gaviao) b *= 1.15;
+    if (temT(f, "homem-formiga") && df.marcas.formiga) { df.marcas.formiga = 0; b *= 1.2; avisaT(f, "Neurotoxina Mini!", `${nome(df)} está envenenado: +20% de dano!`); }
+    f.bonus = b;
+    df.reduz = df.densidade ? .85 : 1;
+    if (temT(df, "maquina-de-combate") && cg(df, "maquina-de-combate") >= 2) df.reduz *= .7;
+  }
+  function depoisDaAcao(f, df, tipo, ac, antes) {
+    const acertou = ac.total > 0, caiu = !df.vivo;
+    // 1) quem atacou
+    if (f.vivo) {
+      if (temT(f, "shang-chi")) f.cargas["shang-chi"] = acertou ? Math.min(3, cg(f, "shang-chi") + 1) : 0;
+      if (acertou) {
+        if (temT(f, "homem-de-ferro") && tipo === "tecnica") f.cargas["homem-de-ferro"] = 1;
+        if (temT(f, "ciclope") && tipo === "golpe") f.cargas.ciclope = 1;
+        if (temT(f, "pantera-negra") && caiu && antes.sangra) curar(f, f.max * .1, `Predador: ${nome(f)} recupera vida.`);
+        if (temT(f, "wolverine") && antes.sangra) curar(f, f.max * .05, `Sede de Sangue: ${nome(f)} recupera vida.`);
+      }
+      if (temT(f, "peter-quill") && tipo === "tecnica") f.cargas["peter-quill"] = 1;
+      if (temT(f, "capita-marvel") && tipo !== "golpe") { f.cargas["capita-marvel"] = Math.min(2, cg(f, "capita-marvel") + (tipo === "ultimate" ? 2 : 1)); f.binaria = 4; }
+      if (acertou && !caiu) {
+        const M = df.marcas, pe = () => df.vivo && df.hp > 0 && f.vivo;
+        if (temT(f, "thanos") && tipo === "tecnica") { const v = Math.min(15, df.energia); if (v) { df.energia -= v; ganhaEnergia(f, v); avisaT(f, "Energia roubada!", `${nome(f)} rouba <b>${v}</b> de energia de ${nome(df)}.`); } }
+        if (temT(f, "xavier") && tipo === "tecnica") { df.cd = Math.max(df.cd, 1) + 1; avisaT(f, "Bloqueio Mental!", `A técnica de ${nome(df)} atrasa 1 turno.`); }
+        if (temT(f, "viuva-negra")) {
+          if (antes.neuro) { const v = Math.min(10, df.energia); df.energia -= v; if (v) passo({ t: "info", txt: `A neurotoxina tira ${v} de energia de ${nome(df)}.` }); }
+          if (tipo === "tecnica") { if (!M.neuro) df.mods.push({ s: "vel", v: .9, t: 3 }); M.neuro = 3; }
+        }
+        if (temT(f, "gaviao-arqueiro") && tipo === "tecnica") M.gaviao = 3;
+        if (temT(f, "falcao") && tipo === "golpe") M.falcao = 3;
+        if (temT(f, "homem-formiga") && tipo === "tecnica") { M.formiga = 1; df.mods.push({ s: "vel", v: .9, t: 3 }); }
+        if (temT(f, "soldado-invernal") && antes.sangra && pe()) golpeExtra(f, df, .3, "Hemorragia!", `A ferida de ${nome(df)} abre ainda mais`);
+        if (temT(f, "capitao-america") && tipo === "tecnica" && f.guardado && pe()) {          // solta o dano guardado (valor fixo)
+          const d = f.guardado; f.guardado = 0; df.hp -= d; df.danoLevado += d; df.levouTurno += d; f.danoFeito += d;
+          passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d, semBater: true, tipo: "tec", hab: "Reflexão de Vibranium!", habLado: f.lado, txt: `O escudo solta o impacto guardado: <b>${d}</b>.` }); checaQueda(df);
+        }
+        if (temT(f, "thor") && pe()) { M.raio = (M.raio || 0) + 1; if (M.raio >= 3) { M.raio = 0; golpeExtra(f, df, .35, "Sobrecarga!", `As cargas explodem em ${nome(df)}`); } }
+        if (temT(f, "ultron") && pe()) { M.virus = (M.virus || 0) + 1; if (M.virus >= 2) { M.virus = 0; golpeExtra(f, df, .4, "Infecção!", `O vírus explode em ${nome(df)}`); } }
+        if (antes.choque && pe()) { M.choque = 0; golpeExtra(f, df, .35, "Eletrificado!", `O choque estoura em ${nome(df)}`); }
+        if (temT(f, "miles-morales") && tipo === "tecnica" && df.vivo) M.choque = 1;
+      }
+    }
+    // 2) quem levou
+    if (!df.vivo) return;
+    if (ac.tocou) {
+      if (temT(df, "maquina-de-combate")) { if (cg(df, "maquina-de-combate") >= 2) { df.cargas["maquina-de-combate"] = 0; avisaT(df, "Arsenal Adaptativo!", `O sistema de defesa de ${nome(df)} segura 30% do dano.`); } else df.cargas["maquina-de-combate"] = cg(df, "maquina-de-combate") + 1; }
+      if (temT(df, "sentinela")) df.cargas.sentinela = Math.min(3, cg(df, "sentinela") + 1);
+      if (temT(df, "visao") && !df.usouDens) { df.cargas.visao = cg(df, "visao") + 1; if (df.cargas.visao >= 2) { df.usouDens = true; df.densidade = 3; avisaT(df, "Densidade Adaptativa!", `${nome(df)} fica mais denso: 15% menos dano por 2 turnos.`); } }
+      if (temT(df, "capita-marvel") && cg(df, "capita-marvel") && f.vivo && f.hp > 0 && df.hp > 0) { df.cargas["capita-marvel"]--; golpeExtra(df, f, .3, "Energia Instável!", `${nome(df)} solta uma descarga`); }
+    }
+    if (df.parado && !antes.parado) df.cargas["shang-chi"] = 0;
+    if (temT(df, "feiticeira-escarlate") && f.vivo) {                                          // Wanda: Paradoxo do Caos
+      const volta = txt => avisaT(df, "Paradoxo do Caos!", `${nome(df)} devolve ${txt} para ${nome(f)}!`);
+      for (const [k, txt] of [["queima", "a queimadura"], ["sangra", "o sangramento"], ["veneno", "o veneno"], ["parado", "o atordoamento"]])
+        if (df[k] > antes[k] && chance(.2)) { f[k] = Math.max(f[k], df[k]); df[k] = antes[k]; volta(txt); }
+      df.mods.filter(m => m.v < 1 && !antes.mods.includes(m)).forEach(m => { if (chance(.2)) { df.mods = df.mods.filter(x => x !== m); f.mods.push(m); volta("a fraqueza"); } });
+    }
+    checaFenix(df);
+  }
+  // Jean Grey: Evolução da Fênix (1 vez por luta)
+  function checaFenix(f) {
+    if (!f || !f.vivo || f.usouFenix || f.hp <= 0 || f.hp >= f.max * .5 || !temT(f, "jean-grey")) return;
+    f.usouFenix = true; f.mods.push({ s: "atq", v: 1.2, t: 3 });
+    avisaT(f, "Evolução da Fênix!", `A Fênix desperta em ${nome(f)}: +20% de ataque por 2 turnos!`);
+  }
+  // fim do turno: marcas e cargas com tempo
+  function tiqueTalentos(f) {
+    ["gaviao", "falcao", "neuro"].forEach(k => { if (f.marcas[k]) f.marcas[k]--; });
+    if (f.densidade) f.densidade--;
+    if (f.binaria && --f.binaria === 0) f.cargas["capita-marvel"] = 0;
+    if (f.vivo && ativo[f.lado] === f) { if (temT(f, "baby-groot")) f.cargas["baby-groot"] = Math.min(3, cg(f, "baby-groot") + 1); checaFenix(f); }
+  }
+
   // executa a ação de uma carta
   function age(f, acao) {
+    const df = ativo[outro(f.lado)];
+    let tipo = acao.tipo;
+    if (tipo === "tecnica" && (f.cd || f.semTecnica)) tipo = "golpe";
+    if (tipo === "ultimate" && f.energia < 100) tipo = "golpe";
+    if (!f.vivo || f.parado || !df || !df.vivo || !["golpe", "tecnica", "ultimate"].includes(tipo)) { if (f.parado) f.cargas["shang-chi"] = 0; return ageBase(f, acao); }
+    const antes = { sangra: df.sangra, queima: df.queima, veneno: df.veneno, parado: df.parado, mods: df.mods.slice(), neuro: df.marcas.neuro, choque: df.marcas.choque };
+    const ac = f.ac = { total: 0, tocou: false, errou: false };
+    antesDaAcao(f, df, tipo);
+    ageBase(f, acao);
+    f.ac = null; f.bonus = 1; df.reduz = 1;
+    depoisDaAcao(f, df, tipo, ac, antes);
+  }
+  function ageBase(f, acao) {
     if (!f.vivo || ativo[f.lado] !== f) return;
     const df = ativo[outro(f.lado)];
     if (!df || !df.vivo) return;
@@ -3460,6 +3637,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
       if (checaQueda(df)) break;
       contra(f, df, d); if (!f.vivo) break;
     }
+    if (!f.vivo) return;   // caiu no contra-ataque (ou no Último Suspiro do Deadpool)
     if (blackFlash) { f.mods.push({ s: "atq", v: 1.25, t: 3 }); passo({ t: "hab", lado: f.lado, hab: "Na Zona!", txt: `${nome(f)} entra na Zona: +25% de ataque por 3 turnos.` }); }
     if (fx.osso && df.vivo) {   // Maki: o Osso de Dragão solta o impacto guardado
       const extra = Math.round((f.levouAnt + f.levouTurno) * fx.osso);
@@ -3654,6 +3832,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
       if (f.furaDef) f.furaDef--;
       if (f.preso) f.preso--;
       f.levouAnt = f.levouTurno; f.levouTurno = 0;
+      tiqueTalentos(f);
       if (f.semPassiva) f.semPassiva--;
       if (f.semTecnica) f.semTecnica--;
       f.mods.forEach(m => { if (m.t < 50) m.t--; });
@@ -3704,6 +3883,9 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     for (const l of ["A", "B"]) {
       const f = ativo[l]; if (!f || !f.vivo) continue;
       ganhaEnergia(f, 10);
+      if (temT(f, "doutor-estranho") && !f.usouRetro && f.levouAnt > 0 && f.hp < f.max * .5 && f.turnoReviveu !== J.turno - 1) {   // Doutor Estranho: Retrocesso Temporal
+        f.usouRetro = true; avisaT(f, "Retrocesso Temporal!", `${nome(f)} volta o relógio!`); curar(f, f.levouAnt * .3, `${nome(f)} desfaz parte do dano.`);
+      }
       if (temP(f, "hanami") && f.hp < f.max) curar(f, f.max * .05 * f.F, TEMPORADA_ATUAL === 2 ? `O fator de cura de ${nome(f)} fecha as feridas.` : `As raízes da Hanami curam.`);
       if (temP(f, "hakari") && f.hp < f.max * .8 && chance(.09 * f.F)) { passo({ t: "hab", lado: l, hab: "SORTE GRANDE!", txt: `<b>Sorte grande!</b>` }); curar(f, f.max, `Hakari cura a vida toda!`); }
     }
@@ -3912,6 +4094,7 @@ function abrirPainel(id, abrirNoCelular = true) {
         ${barra("VEL", c.vel, 100, "linear-gradient(90deg,#ffd84a,#fff3a0)")}
       </div>
       <div class="hab-box" style="--c:#c9c3b8"><span class="ic">${ICO.sol}</span><div><span class="tp">Passiva · sempre ligada</span><b>${c.passiva.nome}</b><p>${c.passiva.txt}${nv >= 5 ? " <i style='color:#ffd84a'>(Nv 5+: 15% mais forte)</i>" : ""}</p></div></div>
+      ${c.talento ? `<div class="hab-box" style="--c:#4fd27a"><span class="ic"></span><div><span class="tp">Talento · sempre ligado</span><b>${c.talento.nome}</b><p>${c.talento.txt}</p></div></div>` : ""}
       <div class="hab-box" style="--c:#4aa3ff"><span class="ic">${ICO.brilho}</span><div><span class="tp">Técnica · recarga de ${c.tecnica.cd} turnos</span><b>${c.tecnica.nome}</b><p>${c.tecnica.txt}</p></div></div>
       <div class="hab-box" style="--c:#c08cff"><span class="ic">${ICO.espiral}</span><div><span class="tp">Ultimate · 100 de energia</span><b>${c.ultimate.nome}</b><p>${c.ultimate.txt}</p></div></div>
       ${combosDela.length ? `<div class="hab-box" style="--c:var(--dourado)"><span class="ic">${ICO.link}</span><div><span class="tp">Combos</span>${combosDela.map(cb => `<p><b style="display:inline">${cb.nome}</b> (${cb.ids.map(i => PORID[i].nome).join(" + ")}): ${cb.txt}</p>`).join("")}</div></div>` : ""}
