@@ -1218,17 +1218,99 @@
 #batalha #montar.estilo-jogo #filtros button { background: #0d1628; border: 1px solid rgba(255,255,255,.12); }
 #batalha #montar.estilo-jogo #filtros button.on { background: rgba(253,172,47,.14); border-color: #FDAC2F; color: #FDAC2F; }
 #batalha #montar.estilo-jogo #painel .vazio { text-transform: uppercase; letter-spacing: 1px; font-size: 12px; }
-#batalha .jogo-main.ej #ordem .painel-jogo { position: relative; border-radius: 3px; background: linear-gradient(180deg, #0f1a30, #0a1222); border: 1px solid rgba(253,172,47,.22); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
-#batalha .jogo-main.ej #ordem .painel-jogo::before, #batalha .jogo-main.ej #ordem .painel-jogo::after { content: ""; display: block; position: absolute; width: 16px; height: 16px; pointer-events: none; z-index: 3;
-    background: linear-gradient(45deg, transparent calc(50% - 1px), #FDAC2F calc(50% - 1px), #FDAC2F calc(50% + 1px), transparent calc(50% + 1px)); }
-#batalha .jogo-main.ej #ordem .painel-jogo::before { top: 0; right: 0; }
-#batalha .jogo-main.ej #ordem .painel-jogo::after { bottom: 0; left: 0; }
-#batalha .jogo-main.ej #ordem .painel-jogo > .cab h2 { text-transform: uppercase; letter-spacing: 1.5px; }
-#batalha .jogo-main.ej #ordem .lado-ordem { border-radius: 3px; background: #0d1628; border: 1px solid rgba(253,172,47,.3); }
-#batalha .jogo-main.ej #ordem .lado-ordem.voce { box-shadow: inset 3px 0 0 #2a8cff; }
-#batalha .jogo-main.ej #ordem .lado-ordem.rival { box-shadow: inset -3px 0 0 #ff3a4a; }
-#batalha .jogo-main.ej #ordem .placa b { font-family: var(--titulo); letter-spacing: 1px; text-transform: uppercase; }
-#batalha .jogo-main.ej #ordem .ordem-slot .num { border-radius: 2px; font-family: var(--titulo); }
+#batalha #ordem .od-tela { position: relative; overflow: hidden; padding: 18px 22px 22px; border: 1px solid rgba(253,172,47,.3); border-radius: 3px;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    background: radial-gradient(ellipse 70% 46% at 50% 0, rgba(224,48,62,.3), transparent 70%), radial-gradient(ellipse 80% 60% at 50% 100%, rgba(42,110,255,.34), transparent 70%),
+                repeating-linear-gradient(45deg, rgba(255,255,255,.016) 0 8px, transparent 8px 16px), #0a1222; }
+#batalha #ordem .od-cab { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+#batalha #ordem .od-cab svg { display: block; width: 34px; height: 34px; }
+#batalha #ordem .od-cab h2 { margin: 0; font-family: var(--titulo); font-weight: 700; font-size: 22px; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; }
+#batalha #ordem .od-cab small { margin-left: auto; font-size: 14px; color: #c6cfdd; }
+#batalha #ordem .od-lado { display: grid; grid-template-columns: 215px 1fr 215px; align-items: center; gap: 16px; }
+#batalha #ordem .od-lado.rival .od-placa { grid-column: 3; grid-row: 1; flex-direction: row-reverse; text-align: right; }
+#batalha #ordem .od-placa { display: flex; align-items: center; gap: 12px; min-width: 0; }
+#batalha #ordem .od-placa > div:last-child { min-width: 0; }
+#batalha #ordem .od-placa b { display: block; font-family: var(--titulo); font-size: 16px; letter-spacing: 0; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; line-height: 1.15; }
+#batalha #ordem .od-placa small { font-size: 13px; color: #aeb8c8; }
+#batalha #ordem .od-placa .avatar:not(.duplo) { width: 62px; height: 62px; border-radius: 6px; border: 3px solid #4aa3ff; background: #14213f; }
+#batalha #ordem .od-placa .avatar:not(.duplo) img { border-radius: 3px; object-position: 50% 15%; }
+#batalha #ordem .od-placa .avatar svg { width: 34px; height: 34px; }
+#batalha #ordem .od-lado.rival .avatar:not(.duplo) { border-color: #ff4d5e; }
+#batalha #ordem .od-cartas { grid-column: 2; grid-row: 1; display: flex; justify-content: center; align-items: flex-end; gap: 12px; }
+#batalha #ordem .od-verso { width: 84px; aspect-ratio: 2 / 3; display: grid; place-items: center; position: relative; border: 2px solid #ff8a94; border-radius: 8px; box-shadow: 0 6px 14px rgba(0,0,0,.5);
+    transform: rotate(calc((var(--i) - 2) * -3deg)) translateY(calc((var(--i) - 2) * (var(--i) - 2) * -3px));
+    background: radial-gradient(circle, rgba(255,140,150,.32), transparent 58%), repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px), repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px), linear-gradient(160deg, #8f1d30, #2d0814); }
+#batalha #ordem .od-verso::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(253,172,47,.7); border-radius: 4px; }
+#batalha #ordem .od-verso svg { width: 46%; height: auto; filter: drop-shadow(0 3px 0 rgba(0,0,0,.45)); }
+#batalha #ordem .od-vs { display: flex; align-items: center; gap: 18px; margin: 8px 0 12px; }
+#batalha #ordem .od-vs i { flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #FDAC2F); }
+#batalha #ordem .od-vs i:last-child { transform: scaleX(-1); }
+#batalha #ordem .od-vs span { padding: 5px 24px 6px; font-family: var(--titulo); font-size: 28px; font-weight: 700; font-style: italic; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.45); background: linear-gradient(105deg, #2a6eff 50%, #d32a3a 50%);
+    clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+#batalha #ordem .od-carta { --rc: #b9c0cc; width: 138px; cursor: grab; outline: none; transition: transform .18s; -webkit-tap-highlight-color: transparent; user-select: none; }
+#batalha #ordem .od-carta.r-raro { --rc: #4aa3ff; }
+#batalha #ordem .od-carta.r-epico { --rc: #b26bff; }
+#batalha #ordem .od-carta.r-lendario { --rc: #FDAC2F; }
+#batalha #ordem .od-carta.r-especial { --rc: #ff5fa2; }
+#batalha #ordem .od-arte { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border: 3px solid var(--rc); border-radius: 10px; background: #0b1d45; box-shadow: 0 8px 18px rgba(0,0,0,.5); }
+#batalha #ordem .od-arte img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#batalha #ordem .od-nv { position: absolute; top: 6px; right: 6px; padding: 2px 8px; font-family: var(--titulo); font-size: 12px; font-weight: 700; color: #0a1222; background: var(--rc); clip-path: polygon(5px 0, 100% 0, 100% 100%, 0 100%, 0 5px); }
+#batalha #ordem .od-nome { position: absolute; inset: auto 0 0; padding: 30px 5px 8px; text-align: center; background: linear-gradient(transparent, rgba(4,10,30,.8) 45%, rgba(4,10,30,.97)); }
+#batalha #ordem .od-nome span { display: block; font-size: 10px; letter-spacing: 1.5px; color: var(--rc); }
+#batalha #ordem .od-nome b { display: block; font-size: 14px; font-weight: 900; line-height: 1.1; text-transform: uppercase; color: #fff; }
+#batalha #ordem .od-pos { width: fit-content; min-width: 44px; margin: 8px auto 0; padding: 3px 12px; text-align: center; font-family: var(--titulo); font-size: 14px; font-weight: 700; color: #dfe5ef; background: #16223f; border: 0; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); white-space: nowrap; }
+#batalha #ordem .od-carta:first-child { width: 160px; }
+#batalha #ordem .od-carta:first-child .od-pos { color: #0a1222; background: #FDAC2F; }
+#batalha #ordem .od-carta:hover { transform: translateY(-6px); }
+#batalha #ordem .od-carta:focus-visible .od-arte { outline: 3px solid #fff; outline-offset: 2px; }
+#batalha #ordem .od-carta.escolhida { transform: translateY(-12px); }
+#batalha #ordem .od-carta.escolhida .od-arte { border-color: #fff; box-shadow: 0 0 0 3px #fff, 0 12px 26px rgba(0,0,0,.6); }
+#batalha #ordem .od-carta.troca .od-arte, #batalha #ordem .od-carta.alvo .od-arte { outline: 2px dashed rgba(255,255,255,.75); outline-offset: 3px; }
+#batalha #ordem .ordem-botoes { margin-top: 20px; align-items: stretch; gap: 12px; }
+#batalha #ordem .ordem-botoes .btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; }
+#batalha #ordem .ordem-botoes svg { display: block; width: 26px; height: 26px; }
+#batalha #ordem.chefe .od-tela { border-color: #FDAC2F; background: radial-gradient(ellipse 80% 55% at 50% 0, rgba(253,172,47,.36), rgba(150,20,40,.22) 50%, transparent 75%), radial-gradient(ellipse 80% 60% at 50% 100%, rgba(42,110,255,.34), transparent 70%), #0a1222; }
+#batalha #ordem.chefe .od-verso { border-color: #FDAC2F; }
+#batalha #ordem.chefe .od-placa .avatar.duplo { height: 62px; }
+#batalha #ordem.chefe .od-lado.rival .od-placa { flex-direction: column; align-items: flex-end; gap: 6px; }
+#batalha #ordem.chefe #ordemNomeRival { font-size: 19px; }
+#batalha #ordem.chefe #ordemInfoRival { letter-spacing: .5px; font-size: 12px; }
+#batalha #ordem .chegando .od-verso { animation: odCai .5s cubic-bezier(.2,.9,.3,1) calc(var(--i) * 70ms) both; }
+#batalha #ordem .chegando .od-carta { animation: odSobe .55s cubic-bezier(.2,.9,.3,1) calc(.25s + var(--i) * 70ms) both; }
+#batalha #ordem .chegando .od-vs span { animation: odVs .45s cubic-bezier(.2,1.5,.4,1) .45s both; }
+@keyframes odCai { from { opacity: 0; transform: translateY(-90px) rotate(8deg); } }
+@keyframes odSobe { from { opacity: 0; transform: translateY(90px); } }
+@keyframes odVs { from { opacity: 0; transform: scale(2.4); } }
+@media (max-width: 1000px) {
+#batalha #ordem .od-lado { grid-template-columns: 1fr; gap: 10px; }
+#batalha #ordem .od-lado .od-cartas, #batalha #ordem .od-lado.rival .od-placa, #batalha #ordem .od-placa { grid-column: 1; grid-row: auto; }
+#batalha #ordem .od-lado.rival .od-placa, #batalha #ordem.chefe .od-lado.rival .od-placa { flex-direction: row; text-align: left;  align-items: center; }
+#batalha #ordem .od-placa .avatar:not(.duplo) { width: 46px; height: 46px; }
+#batalha #ordem .od-carta { width: 118px; }
+#batalha #ordem .od-carta:first-child { width: 136px; }
+}
+@media (max-width: 700px) {
+#batalha #ordem .od-tela { padding: 14px 12px 16px; }
+#batalha #ordem .od-cab { flex-wrap: wrap; gap: 4px 10px; margin-bottom: 12px; }
+#batalha #ordem .od-cab svg { width: 28px; height: 28px; }
+#batalha #ordem .od-cab h2 { font-size: 18px; }
+#batalha #ordem .od-cab small { width: 100%; margin: 0; font-size: 13px; }
+#batalha #ordem .od-verso { width: 50px; border-radius: 6px; }
+#batalha #ordem .od-lado.rival .od-cartas { gap: 8px; margin-top: 8px; }
+#batalha #ordem .od-vs { margin: 6px 0 10px; }
+#batalha #ordem .od-vs span { font-size: 22px; }
+#batalha #ordem .od-lado.voce .od-cartas { display: grid; grid-template-columns: 2.16fr 1fr 1fr; gap: 10px 8px; align-items: start; }
+#batalha #ordem .od-carta, #batalha #ordem .od-carta:first-child { width: auto; }
+#batalha #ordem .od-carta:first-child { grid-row: 1 / 3; }
+#batalha #ordem .od-carta:not(:first-child) .od-nome { padding: 22px 2px 6px; }
+#batalha #ordem .od-carta:not(:first-child) .od-nome b { font-size: 10.5px; letter-spacing: 0; }
+#batalha #ordem .od-carta:not(:first-child) .od-nome span { font-size: 8px; letter-spacing: .5px; }
+#batalha #ordem .od-carta:not(:first-child) .od-nv { top: 4px; right: 4px; font-size: 10.5px; padding: 1px 6px; }
+#batalha #ordem .od-pos { margin-top: 5px; font-size: 12.5px; padding: 2px 10px; }
+#batalha #ordem .ordem-botoes { margin-top: 14px; flex-wrap: nowrap; gap: 8px; }
+#batalha #ordem .ordem-botoes .btn { padding: 8px 10px; font-size: 14px; min-height: 50px; letter-spacing: .3px; }
+#batalha #ordem .ordem-botoes .btn-principal { flex: 1; }
+}
 #batalha .jogo-main.ej .arena-topo .placa-jog { border-radius: 2px; background: linear-gradient(90deg, rgba(42,140,255,.18), #0d1628 60%); border: 1px solid rgba(127,208,255,.35); clip-path: var(--corte); }
 #batalha .jogo-main.ej .arena-topo .placa-jog.rival { background: linear-gradient(270deg, rgba(255,58,74,.18), #0d1628 60%); border-color: rgba(255,120,130,.35); }
 #batalha .jogo-main.ej .arena-topo .placa-jog b { font-family: var(--titulo); letter-spacing: 1px; text-transform: uppercase; }
@@ -2327,23 +2409,21 @@ body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-fai
 
   <!-- ========== ORDEM DE BATALHA (antes de cada luta) ========== -->
   <section id="ordem">
-    <div class="painel-jogo">
-      <div class="cab"><h2><span class="ic"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg></span> Ordem de batalha</h2></div>
-      <div class="confronto">
-        <div class="lado-ordem voce">
-          <div class="placa"><div class="avatar" id="ordemAvEu"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div><b id="ordemNomeEu">VOCÊ</b><small>Arraste para mudar a ordem</small></div></div>
-          <div class="ordem-meu" id="ordemMeu"></div>
-        </div>
-        <div class="vs-grande"><span>VS</span></div>
-        <div class="lado-ordem rival">
-          <div class="placa"><div class="avatar" id="ordemAvRival"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div><b id="ordemNomeRival">Rival</b><small id="ordemInfoRival">Time escondido até a luta</small></div></div>
-          <div class="ordem-rival" id="ordemRival"></div>
-        </div>
+    <div class="od-tela" id="odTela">
+      <div class="od-cab"><span data-px="batalha"></span><h2>Ordem de batalha</h2><small>Toque em duas cartas para trocar de lugar, ou arraste</small></div>
+      <div class="od-lado rival">
+        <div class="od-placa"><div class="avatar" id="ordemAvRival"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><div><b id="ordemNomeRival">Rival</b><small id="ordemInfoRival"></small></div></div>
+        <div class="od-cartas" id="ordemRival"></div>
+      </div>
+      <div class="od-vs"><i></i><span>VS</span><i></i></div>
+      <div class="od-lado voce">
+        <div class="od-placa"><div class="avatar" id="ordemAvEu"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><div><b id="ordemNomeEu">VOCÊ</b><small>Seu deck</small></div></div>
+        <div class="od-cartas" id="ordemMeu"></div>
       </div>
       <div class="bot-frase" id="ordemFrase"></div>
       <div class="ordem-botoes">
-        <button class="btn btn-principal grande-btn" id="btnComecar">Começar a luta!</button>
-        <button class="btn fraco" id="btnOrdemVoltar">← Mudar deck</button>
+        <button class="btn fraco" id="btnOrdemVoltar">Mudar deck</button>
+        <button class="btn btn-principal grande-btn" id="btnComecar"><span data-px="batalha"></span>Começar a luta!</button>
       </div>
     </div>
   </section>
@@ -7881,12 +7961,12 @@ function poe60(P) {
 [...CARTAS.map(c => c.id), "vacuo"].forEach(id => { if (BONECOS[id]) { preparaQuadros(id); poe60(BONECOS[id]); } });   // O Vácuo não é carta: é a transformação do Sentinela
 
 function braco(d, P, [a, b, c, mao], tras) {
-  const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
+  const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .07) : manga;
   const r = P.bracoGrosso || (P.mangaLarga ? 3 : 2.6);                       // bracoGrosso: braço bem musculoso (Hulk)
   d.linha(a[0], a[1], b[0], b[1], r, cor);
-  const antebraco = P.mangaCurta ? (tras ? misturar(P.pele, "#1a1030", .22) : P.pele) : cor;   // manga curta: antebraço de fora
+  const antebraco = P.mangaCurta ? (tras ? misturar(P.pele, "#1a1030", .07) : P.pele) : cor;   // manga curta: antebraço de fora
   d.linha(b[0], b[1], c[0], c[1], P.bracoGrosso ? P.bracoGrosso * .95 : (P.mangaLarga ? 2.7 : 2.4), antebraco);
-  if (P.hd && !tras) {                                                        // estilo detalhado: brilho em cima do braço e do antebraço
+  if (P.hd) {                                                                 // estilo detalhado: brilho em cima do braço e do antebraço
     d.linha(a[0] + .2, a[1] - 1.1, b[0] - .2, b[1] - 1.1, .3, tom(cor, 38), true);
     d.linha(b[0] + .2, b[1] - 1, c[0] - .2, c[1] - 1, .3, tom(antebraco, 34), true);
     d.fino(b[0] - .2, b[1] + .9, tom(cor, -35), true);                         // dobra do cotovelo
@@ -7896,7 +7976,7 @@ function braco(d, P, [a, b, c, mao], tras) {
     const v = d.pos(); if (NO_QUADRO) d.desl(v[0] + c[0] - 42, v[1] + c[1] - 34);   // a arma foi desenhada para a mão em (42, 34)
     P.arma(d); d.desl(...v);
   }
-  const pele = (tras && P.maoTras) || P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .2) : pele;
+  const pele = (tras && P.maoTras) || P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .07) : pele;
   const hx = c[0] + (c[0] - b[0]) * .25, hy = c[1] + (c[1] - b[1]) * .25;
   const pm = P.maoGrande || 1;                                                // maoGrande: punho maior (Hulk)
   d.elip(hx, hy, (mao === "punho" ? 2.9 : 2.4) * pm, (mao === "punho" ? 2.9 : 2.6) * pm, corMao);
@@ -7929,6 +8009,25 @@ function olhos(d, P, pose) {
   d.ret(29, 25, 2, 1, boca, true);
 }
 
+// BRAÇO DE CÁ (12/12): antes ficava escondido atrás do corpo e parecia que faltava um braço.
+// Agora o ombro fica na ponta esquerda do tronco e o braço passa na frente dele. A mão vai para onde a pose manda,
+// até onde o braço alcança, e o cotovelo é calculado (osso de cima 6,6 + osso de baixo 6,2).
+const PARADO_PERTO = { baixo: [13.4, 44.4], "parado#1": [13.4, 44.4], "parado#2": [13, 44.1], "parado#3": [12.5, 43.5], "parado#4": [13, 43.9], bolso: [17.5, 43.5] };
+function bracoPerto(pose, largo = 0) {
+  const [, b0, c0, mao] = bracoT(pose), A = 6.6, B = 6.2, o = [16 - largo, 33];
+  const parado = /^parado#/.test(pose);
+  let alvo = PARADO_PERTO[pose.replace(/m$/, "")] || c0;
+  if (parado) alvo = [13.2 - (c0[0] - 24) * -.4, c0[1] + .3];                       // parado: pendurado do lado, balançando junto
+  if (parado || pose === "baixo") alvo = [alvo[0] - largo, alvo[1]];
+  let dx = alvo[0] - o[0], dy = alvo[1] - o[1], dist = Math.hypot(dx, dy) || .1;
+  const alcance = Math.min(dist, A + B - .15), k = alcance / dist;
+  const c = [o[0] + dx * k, o[1] + dy * k], a = (A * A - B * B + alcance * alcance) / (2 * alcance), h = Math.sqrt(Math.max(0, A * A - a * a));
+  // o cotovelo dobra para trás/baixo: escolhe o lado mais perto do cotovelo desenhado na pose
+  const ux = dx / dist, uy = dy / dist, m = [o[0] + ux * a, o[1] + uy * a], e1 = [m[0] - uy * h, m[1] + ux * h], e2 = [m[0] + uy * h, m[1] - ux * h];
+  const b = parado || pose === "baixo" ? (e1[0] < e2[0] ? e1 : e2) : (e1[1] - e1[0] * .5 > e2[1] - e2[0] * .5 ? e1 : e2);
+  return [o, b, c, mao];
+}
+
 function desenhaBoneco(d, P, pose, b) {
   BONECO_ATUAL = P; NO_QUADRO = pose.includes("#") ? pose : "";
   const Q = poseQ(pose), ox = Q.ox, oy = Q.oy + b + (P.desce || 0), w = P.largo || 0;   // desce: corpo mais baixo (sentado)
@@ -7938,7 +8037,6 @@ function desenhaBoneco(d, P, pose, b) {
   if (P.costas) P.costas(d, pose);
   const o = P.ombro || 0;                                // ombro: ombros mais largos (tronco em V) e braços mais para fora
   const afasta = (B, dx) => dx ? [...B.slice(0, 3).map(([x, y]) => [x + dx, y]), B[3]] : B;
-  braco(d, P, afasta(bracoT(pose), -o * .7), true);
   // 1) pernas (a de trás mais escura) e sapatos
   d.grupo(1); d.desl(0, 0);
   if (P.pernas) { d.desl(ox, oy); P.pernas.call(P, d, pose); }               // pernas próprias (ex.: Xavier sentado)
@@ -7969,6 +8067,8 @@ function desenhaBoneco(d, P, pose, b) {
     d.poli([[19 - w, 30.6], [31 + w, 30.6], [30.6 + w, 32], [19.4 - w, 32]], tom(P.roupa, 16), true);
   }
   if (P.veste) P.veste.call(P, d);                     // detalhes da roupa
+  // 2b) braço de cá (o da esquerda): na frente do tronco, para os dois braços aparecerem
+  d.grupo(5); braco(d, P, bracoPerto(pose, w + o * .9), true);
   // 3) cabeça
   d.grupo(2);
   if (P.cabeca) P.cabeca.call(P, d);
@@ -7995,9 +8095,12 @@ function desenhaBoneco(d, P, pose, b) {
 //   bota:  [cor, começo] = bota subindo pela canela (começo de 0 a 1 a partir do quadril)
 //   joelho: cor da joelheira · risco: cor de uma linha fina ao longo do braço e das pernas
 function detalhesHD(d, P, pose, ox, oy) {
-  const X = P.hdx, [a, b, c] = segBraco(pose);
+  const X = P.hdx, o = P.ombro || 0;
+  // luva e risco nos dois braços (o de cá só se ele não tiver cor própria, como o braço de metal)
+  for (const [a, b, c] of P.mangaTras || P.maoTras ? [segBraco(pose)] : [segBraco(pose), bracoPerto(pose, (P.largo || 0) + o * .9)]) {
   if (X.pulso) { const p = ponto(b, c, X.pulso[1]); d.linha(p[0], p[1], c[0], c[1], 2.6, X.pulso[0], true); d.linha(p[0], p[1] - .9, c[0], c[1] - .9, .3, tom(X.pulso[0], 40), true); }
   if (X.risco) { d.linha(a[0], a[1] + .6, b[0], b[1] + .6, .3, X.risco, true); d.linha(b[0], b[1] + .6, c[0], c[1] + .6, .3, X.risco, true); }
+  }
   d.desl(0, 0);
   pernasPose(pose).forEach(([hx, fx], i) => {
     const q = [hx, 45], pe = [fx, 58.5], esc = cor => i ? cor : tom(cor, -32);
@@ -11316,6 +11419,9 @@ async function novaPartida() {
   $("#fim").classList.remove("on"); $("#montar").style.display = "none"; $("#arena").style.display = "none"; $("#ordem").style.display = "block";
   window.scrollTo({ top: 0, behavior: "smooth" });
   desenharOrdem();
+  // entrada das cartas: só quando a tela abre (trocar de lugar não repete a animação)
+  const tela = $("#odTela"); tela.classList.remove("chegando"); void tela.offsetWidth; tela.classList.add("chegando");
+  setTimeout(() => tela.classList.remove("chegando"), 1300);
 }
 function desenharOrdem() {
   const b = rivalDaVez.bot;
@@ -11331,9 +11437,15 @@ function desenharOrdem() {
   // frase de ameaça do chefão: grande e vermelha
   if (chefe && b.ameaca) { const am = document.createElement("strong"); am.className = "ameaca"; am.textContent = b.ameaca; $("#ordemFrase").append(am); }
   // o time do rival fica ESCONDIDO até a luta começar (para ninguém montar a ordem "colando" do rival)
-  $("#ordemRival").innerHTML = rivalDaVez.time.map(() => `<div class="mini oculta"><span>?</span></div>`).join("");
-  $("#ordemMeu").innerHTML = meuTime.map((id, i) => `<div class="ordem-slot ${escolhida === i ? "escolhida" : ""}" data-o="${i}" draggable="true">
-      <div class="num">${i + 1}º</div>${miniHTML(id, nivelDe(MINHA[id]))}</div>`).join("");
+  $("#ordemRival").innerHTML = rivalDaVez.time.map((_, i) => `<div class="od-verso" style="--i:${i}">${iconePx("ryu")}</div>`).join("");
+  $("#ordemMeu").innerHTML = meuTime.map((id, i) => {
+    const c = PORID[id];
+    return `<div class="ordem-slot od-carta r-${c.rar}${escolhida === i ? " escolhida" : ""}${escolhida !== null && escolhida !== i ? " troca" : ""}" data-o="${i}" draggable="true" role="button" tabindex="0" style="--i:${i}"
+        aria-label="${i + 1}º: ${c.nome}. Toque para trocar de lugar">
+      <div class="od-arte"><img src="${fotoCarta(c)}" alt="" draggable="false"><span class="od-nv">Nv ${nivelDe(MINHA[id])}</span>
+        <div class="od-nome"><span>${ESTRELAS[c.rar]}</span><b>${c.nome}</b></div></div>
+      <div class="od-pos">${i === 0 ? "Entra primeiro" : i + 1 + "º"}</div></div>`;
+  }).join("");
 }
 function trocarOrdem(i, j) { if (i === j) return; [meuTime[i], meuTime[j]] = [meuTime[j], meuTime[i]]; escolhida = null; desenharOrdem(); desenharTime(); }
 // tocar em uma e depois em outra = trocam de lugar
@@ -11342,6 +11454,7 @@ $("#ordemMeu").addEventListener("click", e => {
   const i = +s.dataset.o;
   if (escolhida === null) { escolhida = i; desenharOrdem(); } else trocarOrdem(escolhida, i);
 });
+$("#ordemMeu").addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const s = e.target.closest("[data-o]"); if (!s) return; e.preventDefault(); const i = s.dataset.o; s.click(); const n = $(`#ordemMeu [data-o="${i}"]`); if (n) n.focus(); });
 // arrastar (no computador)
 $("#ordemMeu").addEventListener("dragstart", e => { const s = e.target.closest("[data-o]"); if (s) e.dataTransfer.setData("text/plain", s.dataset.o); });
 $("#ordemMeu").addEventListener("dragover", e => { const s = e.target.closest("[data-o]"); if (s) { e.preventDefault(); document.querySelectorAll(".ordem-slot.alvo").forEach(x => x.classList.remove("alvo")); s.classList.add("alvo"); } });
