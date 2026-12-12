@@ -435,13 +435,6 @@
 #batalha .btn-som { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--dourado); background: rgba(8,16,44,.9); font-size: 18px; box-shadow: 0 4px 14px rgba(0,0,0,.5); transition: transform .15s; }
 #batalha .btn-som:hover { transform: scale(1.08); }
 #batalha .controles { align-items: center; }
-#batalha .painel-som { display: none; position: absolute; bottom: 52px; left: 50%; transform: translateX(-50%); z-index: 70; width: 230px; padding: 14px; background: rgba(8,16,44,.98); border: 1px solid var(--dourado); border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.7); text-align: left; }
-#batalha .painel-som.on { display: block; animation: comboOn .25s ease; }
-#batalha .linha-som { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
-#batalha .linha-som span { margin-left: auto; font-size: 12px; opacity: .7; }
-#batalha .painel-som input[type=range] { width: 100%; margin: 6px 0 12px; accent-color: var(--dourado); cursor: pointer; }
-#batalha .painel-som input[type=range]:last-child { margin-bottom: 0; }
-#batalha .painel-som input:disabled { opacity: .35; }
 #batalha .hud { position: relative; z-index: 5; width: 260px; padding: 8px 12px 9px; background: linear-gradient(135deg, rgba(10,18,48,.94), rgba(5,10,30,.88)); backdrop-filter: blur(6px);
     border: 1px solid color-mix(in srgb, var(--cor, #fff) 55%, transparent); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.55);
     clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
@@ -729,8 +722,7 @@
 #batalha .cb-ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); cursor: pointer; padding: 0; transition: transform .15s, background .15s; }
 #batalha .cb-ic:hover { background: rgba(253,172,47,.15); transform: translateY(-2px); }
 #batalha .cb-ic svg { width: 22px; height: 22px; }
-#batalha .cb-ic.mudo { opacity: .5; position: relative; }
-#batalha .cb-ic.mudo::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; background: #ff5a64; transform: rotate(-40deg); }
+#batalha .cb-ic.mudo { border-color: #ff4d5e; }
 #batalha .cb-eu { display: flex; align-items: center; gap: 9px; }
 #batalha .cb-eu .av { width: 38px; height: 38px; border-radius: 8px; border: 2px solid #FDAC2F; background: #1a2640 center/cover; display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 12px rgba(253,172,47,.35); }
 #batalha .cb-eu .av svg { width: 26px; height: 26px; }
@@ -1778,6 +1770,23 @@
 #batalha .rv-som { position: absolute; z-index: 6; top: 14px; left: 14px; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; background: rgba(10,18,34,.8); border: 2px solid #5b6c92; cursor: pointer; }
 #batalha .rv-som svg { width: 26px; height: 26px; }
 #batalha .rv-som:hover { border-color: #FDAC2F; }
+#batalha .cx-som { position: fixed; z-index: 100020; width: 290px; padding: 14px 16px; box-sizing: border-box; background: #0a1222; border: 2px solid #FDAC2F; color: #fff; text-align: left; box-shadow: 0 14px 34px rgba(0,0,0,.7); animation: cxSom .15s ease-out; }
+@keyframes cxSom { from { opacity: 0; transform: translateY(-6px); } }
+#batalha .cx-som .vs-tit { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font: 700 14px var(--titulo, inherit); letter-spacing: 1px; text-transform: uppercase; }
+#batalha .cx-som .vs-tit b { color: #FDAC2F; font-size: 16px; }
+#batalha .cx-som .vs-linha { display: flex; align-items: center; gap: 12px; }
+#batalha .cx-som input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: linear-gradient(90deg, #FDAC2F var(--v, 50%), #26355c var(--v, 50%)) center / 100% 12px no-repeat; cursor: pointer; touch-action: none; }
+#batalha .cx-som input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; background: #fff; border: 3px solid #0a1222; box-shadow: 0 0 0 2px #FDAC2F; border-radius: 0; }
+#batalha .cx-som input[type=range]::-moz-range-thumb { width: 12px; height: 22px; background: #fff; border: 3px solid #0a1222; box-shadow: 0 0 0 2px #FDAC2F; border-radius: 0; }
+#batalha .cx-som input[type=range]:focus-visible, #batalha .cx-som .vs-mudo:focus-visible { outline: 2px solid #7fd0ff; outline-offset: 2px; }
+#batalha .cx-som .vs-mudo { flex: none; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; background: #14213f; border: 2px solid #5b6c92; cursor: pointer; }
+#batalha .cx-som .vs-mudo svg { width: 28px; height: 28px; }
+#batalha .cx-som .vs-mudo:hover { border-color: #FDAC2F; }
+#batalha .cx-som.mudo .vs-mudo { background: #3a1220; border-color: #ff4d5e; }
+#batalha .cx-som.mudo input[type=range] { filter: grayscale(1); opacity: .55; }
+#batalha .cx-som .vs-mais { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2b3a60; display: grid; grid-template-columns: auto 1fr 44px; align-items: center; gap: 0 10px; font-size: 14px; }
+#batalha .cx-som .vs-mais input[type=range] { height: 36px; background-size: 100% 8px; }
+#batalha .cx-som .vs-mais span { text-align: right; opacity: .8; }
 #batalha .sache { --s1: #8d55f5; --s2: #4a22a8; --s3: #1b0d45; position: relative; width: 10em; height: 14.6em; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.5)); }
 #batalha .sa-topo, #batalha .sa-base { position: absolute; left: 0; right: 0; height: 1.5em; z-index: 1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 .12em, rgba(0,0,0,.2) .12em .34em), linear-gradient(90deg, var(--s2), color-mix(in srgb, var(--s1) 70%, #fff) 40%, var(--s1) 65%, var(--s2)); }
 #batalha .sa-topo { top: 0; clip-path: polygon(0% 30%, 3.125% 0%, 6.25% 30%, 9.375% 0%, 12.5% 30%, 15.62% 0%, 18.75% 30%, 21.88% 0%, 25% 30%, 28.12% 0%, 31.25% 30%, 34.38% 0%, 37.5% 30%, 40.62% 0%, 43.75% 30%, 46.88% 0%, 50% 30%, 53.12% 0%, 56.25% 30%, 59.38% 0%, 62.5% 30%, 65.62% 0%, 68.75% 30%, 71.88% 0%, 75% 30%, 78.12% 0%, 81.25% 30%, 84.38% 0%, 87.5% 30%, 90.62% 0%, 93.75% 30%, 96.88% 0%, 100% 30%, 100% 100%, 0 100%); }
@@ -2038,7 +2047,6 @@
 #batalha #arena .controles svg { width: 20px; height: 20px; flex: none; }
 #batalha #arena .controles #btnDesistir { border-color: #7a2a3a; color: #ffb4bc; }
 #batalha #arena .controles #btnVel.rapido { border-color: #FDAC2F; color: #ffd66b; }
-#batalha #arena .painel-som { border-radius: 4px; background: #0a1222; border: 2px solid #FDAC2F; }
 #batalha #arena #log { flex: 1 1 0; height: auto; min-height: 150px; contain: size; padding: 0 12px 10px; border: 2px solid rgba(127,178,255,.28); border-radius: 4px; background: #0a1222; clip-path: none; font-size: 14px; line-height: 1.4; }
 #batalha #arena #log::before { margin: 0 -12px 6px; padding: 7px 12px; font-size: 11px; background: #14213f; border: 0; }
 @media (max-width: 900px) {
@@ -2464,13 +2472,7 @@ body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-fai
         <div class="controles">
           <button class="btn fraco" id="btnVel">1x</button>
           <!-- som: volume da música e dos efeitos (o painel abre para cima) -->
-          <div class="som-wrap"><button class="btn-som" id="btnSom" title="Som"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
-            <div class="painel-som" id="painelSom">
-              <label class="linha-som"><input type="checkbox" id="chkMus"> Música <span id="numMus"></span></label>
-              <input type="range" id="volMus" min="0" max="100" step="5">
-              <label class="linha-som"><input type="checkbox" id="chkEf"> Efeitos <span id="numEf"></span></label>
-              <input type="range" id="volEf" min="0" max="100" step="5">
-            </div></div>
+          <div class="som-wrap"><button class="btn-som" id="btnSom" title="Som"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button></div>
           <button class="btn fraco" id="btnDesistir"><i data-px="bandeira"></i> Desistir</button>
         </div>
         <div class="log" id="log"></div>
@@ -3240,8 +3242,8 @@ function telaPacote() {
           <div class="rv-botoes"><button type="button" class="rv-guardar">Guardar</button><button type="button" class="rv-outra" ${E.fichas < PRECO_PACOTE ? "disabled" : ""}>${E.fichas < PRECO_PACOTE ? "Sem Ryus" : `Abrir outra ${ic("moeda", "")}${PRECO_PACOTE}`}</button></div></div></div>
       <div class="rv-clarao"></div>`;
     d.querySelector(".rv-guardar").onclick = e => { e.stopPropagation(); if (fase === "pronta") { SOM.tocar("pacote", ["guarda"]); fechar(); } };
-    const bs = d.querySelector(".rv-som"), pintaSom = () => { bs.innerHTML = iconePx(SOM.cfg.efeitos ? "som" : "mudo"); bs.setAttribute("aria-label", SOM.cfg.efeitos ? "Desligar o som" : "Ligar o som"); };
-    pintaSom(); bs.onclick = e => { e.stopPropagation(); SOM.mudar("efeitos", !SOM.cfg.efeitos); pintaSom(); desenharBotaoSom(); };
+    const bs = d.querySelector(".rv-som"); bs.innerHTML = iconePx(SOM.calado() ? "mudo" : "som"); bs.setAttribute("aria-label", "Volume do som");
+    bs.onclick = e => { e.stopPropagation(); janelaSom(bs, SOM_JANELA); };
     d.querySelector(".rv-outra").onclick = e => { e.stopPropagation(); if (fase === "pronta") novo(); };
     SOM.tocar("pacote", ["chega"]); d.classList.add("chegou"); fase = "chegou";
     await desenharMissoes(); desenharFiltros(); desenharTime(); atualizarBarra();
@@ -4357,7 +4359,6 @@ function atualizarBarra() {
   $id("cbCartas").textContent = `${CARTAS.filter(c => MINHA[c.id]).length}/${CARTAS.length}`;
   $id("cbVitorias").textContent = E.vitorias;
   $id("cbNome").textContent = EU.nome || "Você";
-  if (typeof SOM !== "undefined") $id("cbSom").classList.toggle("mudo", !(SOM.cfg.musica || SOM.cfg.efeitos));
   const av = $id("cbAvatar");
   if ((av.dataset.foto || "") !== EU.foto) { av.dataset.foto = EU.foto; av.innerHTML = EU.foto ? "" : iconePx("perfil"); av.style.backgroundImage = EU.foto ? `url("${EU.foto}")` : ""; }
 }
@@ -4365,11 +4366,8 @@ montarAbasPx();
 document.getElementById("montar").classList.add("estilo-jogo");   // parte 2: páginas em painéis
 document.getElementById("montar").parentElement.classList.add("ej");   // <main> no teste, .jogo-main no site:           // aba Batalhas (ordem de batalha e arena) no estilo de jogo
 document.getElementById("cbNovidades").onclick = () => { localStorage.removeItem("santoryu-novidades-" + NOVIDADE.data); avisoNovidades(); };
-// botão de som da barra: liga/desliga música e efeitos de uma vez (o volume fino continua no painel da arena)
-document.getElementById("cbSom").onclick = () => {
-  const c = SOM.cfg, liga = !(c.musica || c.efeitos);
-  SOM.mudar("musica", liga); SOM.mudar("efeitos", liga); desenharBotaoSom(); atualizarBarra();
-};
+// botão de som da barra: abre a barrinha de volume
+document.getElementById("cbSom").onclick = () => janelaSom(document.getElementById("cbSom"), SOM_JANELA);
 setTimeout(atualizarBarra, 50); setInterval(atualizarBarra, 1500);
 // ===== 2.0 PARTE 3: JANELA COM MOLDURA (usada pelo login diário e pelo guia) =====
 function abrirJanela({ titulo, icone, html, largura = 760 }) {
@@ -10735,7 +10733,10 @@ function sonsDePacote(ctx, destinoFinal) {
 const SOM = (() => {
   let ctx = null, mestre = null, musGanho = null, timer = null, passo = 0, proxNota = 0;
   // configuração salva no navegador: música e efeitos com volume (0 a 100) e liga/desliga separados
-  const CFG = Object.assign({ musica: true, efeitos: true, volMus: 70, volEf: 80 }, JSON.parse(localStorage.getItem("batalhaSomCfg") || "{}"));
+  const CFG = Object.assign({ musica: true, efeitos: true, volMus: 70, volEf: 80, geral: 100, mudo: false }, JSON.parse(localStorage.getItem("batalhaSomCfg") || "{}"));
+  // geral = barrinha de volume de tudo; mudo = botão com X. Quem tinha desligado tudo no botão antigo continua no mudo.
+  if (!CFG.musica && !CFG.efeitos) { CFG.musica = CFG.efeitos = true; CFG.mudo = true; }
+  const calado = () => CFG.mudo || !CFG.geral;
   let musVol = null, efGanho = null;
   const VOL_MUSICA = 0.22, VOL_EFEITOS = 0.5;
   // MÚSICAS DE BATALHA (2.0): "Shadow Duel" em 2 versões. Cada luta sorteia uma e ela fica em loop.
@@ -10763,7 +10764,7 @@ const SOM = (() => {
     if (ctx) { if (ctx.state === "suspended") ctx.resume(); return true; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
     ctx = new AC();
-    mestre = ctx.createGain(); mestre.gain.value = 1; mestre.connect(ctx.destination);
+    mestre = ctx.createGain(); mestre.gain.value = 0; mestre.connect(ctx.destination);
     musVol = ctx.createGain(); musVol.connect(mestre);                  // volume da música (escolhido pelo jogador)
     musGanho = ctx.createGain(); musGanho.gain.value = 0; musGanho.connect(musVol);   // fade de entrada/saída
     efGanho = ctx.createGain(); efGanho.connect(mestre);                // volume dos efeitos
@@ -10919,7 +10920,7 @@ const SOM = (() => {
   let lobbyAudio = null, lobbyGanho = null, noLobby = false, lobbyPausa = 0;
   function lobby(tocar = noLobby) {
     noLobby = tocar;
-    const toca = tocar && CFG.musica && CFG.volMus > 0 && !document.hidden;
+    const toca = tocar && !calado() && CFG.musica && CFG.volMus > 0 && !document.hidden;
     if (!toca && !lobbyAudio) return;
     if (!iniciar()) return;
     if (!lobbyAudio) {
@@ -10982,12 +10983,13 @@ const SOM = (() => {
     vitoria()  { const t = ctx.currentTime; [[72, 0], [76, .15], [79, .3], [84, .45], [79, .7], [84, .85]].forEach(([n, d]) => tom(hz(n), t + d, d > .8 ? .9 : .2, "square", .2 * VOL_EFEITOS)); },
     derrota()  { const t = ctx.currentTime; [[69, 0], [68, .3], [67, .6], [66, .9]].forEach(([n, d]) => tom(hz(n), t + d, d > .8 ? 1 : .3, "triangle", .3 * VOL_EFEITOS)); },
   };
-  function tocar(nome, arg) { if (!CFG.efeitos || !CFG.volEf || !iniciar()) return; try { EF[nome](arg); } catch (e) {} }
+  function tocar(nome, arg) { if (calado() || !CFG.efeitos || !CFG.volEf || !iniciar()) return; try { EF[nome](arg); } catch (e) {} }
 
   // volume em curva (o ouvido percebe melhor assim): 100 = 1, 50 ≈ 0.25
   function aplicarVolumes() {
     if (!ctx) return;
     const v = x => Math.pow(x / 100, 2);
+    mestre.gain.setTargetAtTime(calado() ? 0 : v(CFG.geral), ctx.currentTime, .03);
     musVol.gain.setTargetAtTime(CFG.musica ? v(CFG.volMus) : 0, ctx.currentTime, .05);
     efGanho.gain.setTargetAtTime(CFG.efeitos ? v(CFG.volEf) : 0, ctx.currentTime, .05);
   }
@@ -10996,29 +10998,66 @@ const SOM = (() => {
     if (iniciar()) aplicarVolumes();
     lobby();
   }
-  return { musica, lobby, tocar, mudar, cfg: CFG };
+  return { musica, lobby, tocar, mudar, calado, cfg: CFG };
 })();
 // primeiro toque na página: começa a música do lobby (se não estiver numa luta)
 const comecaLobby = () => { ["pointerup", "keydown"].forEach(e => document.removeEventListener(e, comecaLobby)); if ($("#arena").offsetParent === null) SOM.lobby(true); };
 ["pointerup", "keydown"].forEach(e => document.addEventListener(e, comecaLobby));
 
-// botão / 
-// botão : abre um painel com o volume da música e dos efeitos
-function desenharBotaoSom() {
-  const c = SOM.cfg, mus = c.musica && c.volMus, ef = c.efeitos && c.volEf;
-  $("#btnSom").innerHTML = iconePx(!mus && !ef ? "mudo" : "som") + "<span>Som</span>";
-  $("#chkMus").checked = c.musica; $("#volMus").value = c.volMus; $("#numMus").textContent = c.musica ? c.volMus + "%" : "desligada";
-  $("#chkEf").checked = c.efeitos; $("#volEf").value = c.volEf; $("#numEf").textContent = c.efeitos ? c.volEf + "%" : "desligados";
-  $("#volMus").disabled = !c.musica; $("#volEf").disabled = !c.efeitos;
+// ===== volume do som: janelinha com a barrinha e o botão de mudo =====
+// botao = ícone que abriu · som = { cfg, mudar(chave, valor), provar() } · completo = mostra também música e efeitos separados
+function janelaSom(botao, som, completo = false) {
+  const velha = document.querySelector(".cx-som"); if (velha) { const mesma = velha._botao === botao; velha._fechar(); if (mesma) return; }
+  const c = som.cfg, d = document.createElement("div"); d.className = "cx-som"; d._botao = botao;
+  const barra = (k, nome) => `<input type="range" min="0" max="100" step="5" data-k="${k}" aria-label="${nome}">`;
+  d.innerHTML = `<div class="vs-tit"><span>Volume do som</span><b></b></div><div class="vs-linha">${barra("geral", "Volume do som")}<button type="button" class="vs-mudo"></button></div>`
+    + (completo ? `<div class="vs-mais">Música ${barra("volMus", "Volume da música")}<span data-n="volMus"></span>Efeitos ${barra("volEf", "Volume dos efeitos")}<span data-n="volEf"></span></div>` : "");
+  const pinta = () => {
+    const mudo = c.mudo || !c.geral, m = d.querySelector(".vs-mudo");
+    d.classList.toggle("mudo", mudo); d.querySelector(".vs-tit b").textContent = mudo ? "Mudo" : c.geral + "%";
+    m.innerHTML = iconePx("mudo"); m.title = mudo ? "Ligar o som" : "Tirar o som"; m.setAttribute("aria-label", m.title); m.setAttribute("aria-pressed", mudo);
+    const liga = { volMus: "musica", volEf: "efeitos" };
+    d.querySelectorAll("[data-k]").forEach(i => { const k = i.dataset.k, v = liga[k] && !c[liga[k]] ? 0 : c[k]; i.value = v; i.style.setProperty("--v", v + "%"); });
+    d.querySelectorAll("[data-n]").forEach(n => { const k = n.dataset.n; n.textContent = (c[liga[k]] ? c[k] : 0) + "%"; });
+  };
+  d.querySelectorAll("[data-k]").forEach(i => {
+    i.oninput = () => {
+      const k = i.dataset.k, v = +i.value;
+      if (c.mudo) som.mudar("mudo", false);                                  // mexeu na barrinha: o som volta
+      if (k === "volMus") som.mudar("musica", true); if (k === "volEf") som.mudar("efeitos", true);
+      som.mudar(k, v); pinta();
+    };
+    i.onchange = () => { if (i.dataset.k !== "volMus") som.provar(); };       // ao soltar, toca um som para ouvir o volume
+  });
+  d.querySelector(".vs-mudo").onclick = () => {
+    const mudo = c.mudo || !c.geral;
+    if (mudo && !c.geral) som.mudar("geral", 50);
+    som.mudar("mudo", !mudo); pinta(); if (mudo) som.provar();
+  };
+  d.addEventListener("click", e => e.stopPropagation());
+  const fora = e => { if (!d.contains(e.target) && !botao.contains(e.target)) d._fechar(); }, tecla = e => { if (e.key === "Escape") d._fechar(); };
+  const some = () => { if (!botao.isConnected || !botao.offsetWidth) d._fechar(); else poe(); };
+  // fica encostada no botão, sem sair da tela
+  const poe = () => {
+    const b = botao.getBoundingClientRect(), L = d.offsetWidth, A = d.offsetHeight;
+    d.style.left = Math.max(8, Math.min(innerWidth - L - 8, b.left + b.width / 2 - L / 2)) + "px";
+    d.style.top = (b.bottom + 8 + A < innerHeight ? b.bottom + 8 : Math.max(8, b.top - A - 8)) + "px";
+  };
+  d._fechar = () => { d.remove(); document.removeEventListener("pointerdown", fora, true); document.removeEventListener("keydown", tecla); removeEventListener("scroll", some, true); removeEventListener("resize", some); };
+  document.addEventListener("pointerdown", fora, true); document.addEventListener("keydown", tecla); addEventListener("scroll", some, true); addEventListener("resize", some);
+  $("#batalha").append(d); pinta(); poe();
 }
-$("#btnSom").addEventListener("click", e => { e.stopPropagation(); $("#painelSom").classList.toggle("on"); });
-$("#painelSom").addEventListener("click", e => e.stopPropagation());
-document.addEventListener("click", () => $("#painelSom").classList.remove("on"));   // clicar fora fecha
-$("#chkMus").addEventListener("change", e => { SOM.mudar("musica", e.target.checked); desenharBotaoSom(); });
-$("#chkEf").addEventListener("change", e => { SOM.mudar("efeitos", e.target.checked); desenharBotaoSom(); });
-$("#volMus").addEventListener("input", e => { SOM.mudar("volMus", +e.target.value); desenharBotaoSom(); });
-$("#volEf").addEventListener("input", e => { SOM.mudar("volEf", +e.target.value); desenharBotaoSom(); });
-$("#volEf").addEventListener("change", () => SOM.tocar("golpe"));   // ao soltar, toca um efeito para ouvir o volume
+// ===== fim do volume do som =====
+
+// os ícones de som do jogo (lobby, luta e pacote) abrem a mesma janelinha
+const SOM_JANELA = { cfg: SOM.cfg, mudar(k, v) { SOM.mudar(k, v); desenharBotaoSom(); }, provar: () => SOM.tocar("golpe") };
+function desenharBotaoSom() {
+  const mudo = SOM.calado();
+  $("#btnSom").innerHTML = iconePx(mudo ? "mudo" : "som") + "<span>Som</span>";
+  const b = $("#cbSom"); if (b) { b.classList.toggle("mudo", mudo); b.innerHTML = iconePx(mudo ? "mudo" : "som"); }
+  document.querySelectorAll(".rv-som").forEach(x => x.innerHTML = iconePx(mudo ? "mudo" : "som"));
+}
+$("#btnSom").addEventListener("click", e => { e.stopPropagation(); janelaSom($("#btnSom"), SOM_JANELA, true); });
 desenharBotaoSom();
 
 async function mostrar(passos, minha) {

@@ -931,7 +931,7 @@
   .cb-ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); cursor: pointer; padding: 0; transition: transform .15s, background .15s; }
   .cb-ic:hover { background: rgba(253,172,47,.15); transform: translateY(-2px); }
   .cb-ic svg { width: 22px; height: 22px; }
-  .cb-ic.mudo { opacity: .5; position: relative; } .cb-ic.mudo::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; background: #ff5a64; transform: rotate(-40deg); }
+  .cb-ic.mudo { border-color: #ff4d5e; }
   .cb-eu { display: flex; align-items: center; gap: 9px; }
   .cb-eu .av { width: 38px; height: 38px; border-radius: 8px; border: 2px solid #FDAC2F; background: #1a2640 center/cover; display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 12px rgba(253,172,47,.35); }
   .cb-eu .av svg { width: 26px; height: 26px; }
@@ -944,6 +944,22 @@
   .rv-som { position: absolute; z-index: 6; top: 14px; left: 14px; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; background: rgba(10,18,34,.8); border: 2px solid #5b6c92; cursor: pointer; }
   .rv-som svg { width: 26px; height: 26px; }
   .rv-som:hover { border-color: #FDAC2F; }
+  /* VOLUME DO SOM: janelinha que abre ao lado do ícone de som (barrinha + botão de mudo com X) */
+  .cx-som { position: fixed; z-index: 100020; width: 290px; padding: 14px 16px; box-sizing: border-box; background: #0a1222; border: 2px solid #FDAC2F; color: #fff; text-align: left; box-shadow: 0 14px 34px rgba(0,0,0,.7); animation: cxSom .15s ease-out; }
+  @keyframes cxSom { from { opacity: 0; transform: translateY(-6px); } }
+  .cx-som .vs-tit { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font: 700 14px var(--titulo, inherit); letter-spacing: 1px; text-transform: uppercase; }
+  .cx-som .vs-tit b { color: #FDAC2F; font-size: 16px; }
+  .cx-som .vs-linha { display: flex; align-items: center; gap: 12px; }
+  .cx-som input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: linear-gradient(90deg, #FDAC2F var(--v, 50%), #26355c var(--v, 50%)) center / 100% 12px no-repeat; cursor: pointer; touch-action: none; }
+  .cx-som input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; background: #fff; border: 3px solid #0a1222; box-shadow: 0 0 0 2px #FDAC2F; border-radius: 0; }
+  .cx-som input[type=range]::-moz-range-thumb { width: 12px; height: 22px; background: #fff; border: 3px solid #0a1222; box-shadow: 0 0 0 2px #FDAC2F; border-radius: 0; }
+  .cx-som input[type=range]:focus-visible, .cx-som .vs-mudo:focus-visible { outline: 2px solid #7fd0ff; outline-offset: 2px; }
+  .cx-som .vs-mudo { flex: none; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; background: #14213f; border: 2px solid #5b6c92; cursor: pointer; }
+  .cx-som .vs-mudo svg { width: 28px; height: 28px; } .cx-som .vs-mudo:hover { border-color: #FDAC2F; }
+  .cx-som.mudo .vs-mudo { background: #3a1220; border-color: #ff4d5e; } .cx-som.mudo input[type=range] { filter: grayscale(1); opacity: .55; }
+  .cx-som .vs-mais { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2b3a60; display: grid; grid-template-columns: auto 1fr 44px; align-items: center; gap: 0 10px; font-size: 14px; }
+  .cx-som .vs-mais input[type=range] { height: 36px; background-size: 100% 8px; } .cx-som .vs-mais span { text-align: right; opacity: .8; }
+
   /* ===== O PACOTE DESENHADO (painel e tela de abrir). Tudo em "em": para mudar o tamanho, mude só o font-size do .sache ===== */
   .sache { --s1: #8d55f5; --s2: #4a22a8; --s3: #1b0d45; position: relative; width: 10em; height: 14.6em; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.5)); }
   .sa-topo, .sa-base { position: absolute; left: 0; right: 0; height: 1.5em; z-index: 1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 .12em, rgba(0,0,0,.2) .12em .34em), linear-gradient(90deg, var(--s2), color-mix(in srgb, var(--s1) 70%, #fff) 40%, var(--s1) 65%, var(--s2)); }
@@ -2404,26 +2420,73 @@ function sonsDePacote(ctx, destinoFinal) {
   };
 }
 // ===== fim dos sons de pacote =====
+// ===== volume do som: janelinha com a barrinha e o botão de mudo =====
+// botao = ícone que abriu · som = { cfg, mudar(chave, valor), provar() } · completo = mostra também música e efeitos separados
+function janelaSom(botao, som, completo = false) {
+  const velha = document.querySelector(".cx-som"); if (velha) { const mesma = velha._botao === botao; velha._fechar(); if (mesma) return; }
+  const c = som.cfg, d = document.createElement("div"); d.className = "cx-som"; d._botao = botao;
+  const barra = (k, nome) => `<input type="range" min="0" max="100" step="5" data-k="${k}" aria-label="${nome}">`;
+  d.innerHTML = `<div class="vs-tit"><span>Volume do som</span><b></b></div><div class="vs-linha">${barra("geral", "Volume do som")}<button type="button" class="vs-mudo"></button></div>`
+    + (completo ? `<div class="vs-mais">Música ${barra("volMus", "Volume da música")}<span data-n="volMus"></span>Efeitos ${barra("volEf", "Volume dos efeitos")}<span data-n="volEf"></span></div>` : "");
+  const pinta = () => {
+    const mudo = c.mudo || !c.geral, m = d.querySelector(".vs-mudo");
+    d.classList.toggle("mudo", mudo); d.querySelector(".vs-tit b").textContent = mudo ? "Mudo" : c.geral + "%";
+    m.innerHTML = iconePx("mudo"); m.title = mudo ? "Ligar o som" : "Tirar o som"; m.setAttribute("aria-label", m.title); m.setAttribute("aria-pressed", mudo);
+    const liga = { volMus: "musica", volEf: "efeitos" };
+    d.querySelectorAll("[data-k]").forEach(i => { const k = i.dataset.k, v = liga[k] && !c[liga[k]] ? 0 : c[k]; i.value = v; i.style.setProperty("--v", v + "%"); });
+    d.querySelectorAll("[data-n]").forEach(n => { const k = n.dataset.n; n.textContent = (c[liga[k]] ? c[k] : 0) + "%"; });
+  };
+  d.querySelectorAll("[data-k]").forEach(i => {
+    i.oninput = () => {
+      const k = i.dataset.k, v = +i.value;
+      if (c.mudo) som.mudar("mudo", false);                                  // mexeu na barrinha: o som volta
+      if (k === "volMus") som.mudar("musica", true); if (k === "volEf") som.mudar("efeitos", true);
+      som.mudar(k, v); pinta();
+    };
+    i.onchange = () => { if (i.dataset.k !== "volMus") som.provar(); };       // ao soltar, toca um som para ouvir o volume
+  });
+  d.querySelector(".vs-mudo").onclick = () => {
+    const mudo = c.mudo || !c.geral;
+    if (mudo && !c.geral) som.mudar("geral", 50);
+    som.mudar("mudo", !mudo); pinta(); if (mudo) som.provar();
+  };
+  d.addEventListener("click", e => e.stopPropagation());
+  const fora = e => { if (!d.contains(e.target) && !botao.contains(e.target)) d._fechar(); }, tecla = e => { if (e.key === "Escape") d._fechar(); };
+  const some = () => { if (!botao.isConnected || !botao.offsetWidth) d._fechar(); else poe(); };
+  // fica encostada no botão, sem sair da tela
+  const poe = () => {
+    const b = botao.getBoundingClientRect(), L = d.offsetWidth, A = d.offsetHeight;
+    d.style.left = Math.max(8, Math.min(innerWidth - L - 8, b.left + b.width / 2 - L / 2)) + "px";
+    d.style.top = (b.bottom + 8 + A < innerHeight ? b.bottom + 8 : Math.max(8, b.top - A - 8)) + "px";
+  };
+  d._fechar = () => { d.remove(); document.removeEventListener("pointerdown", fora, true); document.removeEventListener("keydown", tecla); removeEventListener("scroll", some, true); removeEventListener("resize", some); };
+  document.addEventListener("pointerdown", fora, true); document.addEventListener("keydown", tecla); addEventListener("scroll", some, true); addEventListener("resize", some);
+  document.body.append(d); pinta(); poe();
+}
+// ===== fim do volume do som =====
 const SOM = (() => {
   let ctx, saida, sons;
-  const cfg = () => Object.assign({ musica: true, efeitos: true, volMus: 70, volEf: 80 }, JSON.parse(localStorage.getItem("batalhaSomCfg") || "{}"));
+  const cfg = Object.assign({ musica: true, efeitos: true, volMus: 70, volEf: 80, geral: 100, mudo: false }, JSON.parse(localStorage.getItem("batalhaSomCfg") || "{}"));
+  if (!cfg.musica && !cfg.efeitos) { cfg.musica = cfg.efeitos = true; cfg.mudo = true; }
+  const calado = () => cfg.mudo || !cfg.geral;
   // o navegador só libera som depois de um toque: "acorda" roda no toque do botão de abrir
   function acorda() {
     if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ctx = new AC(); saida = ctx.createGain(); saida.connect(ctx.destination); sons = sonsDePacote(ctx, saida); }
     if (ctx.state === "suspended") ctx.resume();
-    const c = cfg(); saida.gain.value = c.efeitos ? Math.pow(c.volEf / 100, 2) : 0;
-    return c.efeitos;
+    saida.gain.value = calado() || !cfg.efeitos ? 0 : Math.pow(cfg.volEf / 100, 2) * Math.pow(cfg.geral / 100, 2);
+    return !calado() && cfg.efeitos;
   }
   return {
-    acorda, ligado: () => cfg().efeitos,
+    acorda, calado, cfg,
     tocar(nome, arg) { try { if (acorda()) sons[nome](arg); } catch (e) {} },
-    trocar() { const c = cfg(); c.efeitos = !c.efeitos; localStorage.setItem("batalhaSomCfg", JSON.stringify(c)); acorda(); },
+    mudar(k, v) { cfg[k] = v; localStorage.setItem("batalhaSomCfg", JSON.stringify(cfg)); acorda(); pintaSom(); },
+    provar() { SOM.tocar("vira", "raro"); },
   };
 })();
 const btnSom = document.createElement("button");
 btnSom.type = "button"; btnSom.className = "rv-som";
-const pintaSom = () => { btnSom.innerHTML = iconePx(SOM.ligado() ? "som" : "mudo"); btnSom.setAttribute("aria-label", SOM.ligado() ? "Desligar o som" : "Ligar o som"); };
-btnSom.onclick = () => { SOM.trocar(); pintaSom(); };
+const pintaSom = () => { btnSom.innerHTML = iconePx(SOM.calado() ? "mudo" : "som"); btnSom.setAttribute("aria-label", "Volume do som"); };
+btnSom.onclick = () => janelaSom(btnSom, SOM);
 $("#abertura").append(btnSom);
 
 async function abrirPacote(p) {
