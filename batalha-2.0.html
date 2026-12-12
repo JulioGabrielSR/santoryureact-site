@@ -2097,7 +2097,7 @@ const CARTAS_T2 = [
     desc: "Wanda Maximoff. A magia do caos dela consegue reescrever a própria realidade.",
     passiva: { nome: "Magia do Caos", txt: "Cada golpe e técnica baixa o ataque do inimigo em 5% (acumula)." },
     tecnica: { nome: "Rajada do Caos", txt: "100% de dano e o inimigo queima por 3 turnos.", cd: 2, fx: { dano: 1.0, queima: 3 } },
-    ultimate: { nome: "Hex de Westview", txt: "Expansão de Domínio: 130% de dano. A realidade fica distorcida por 3 turnos: os ataques dela não podem ser desviados e, no fim de cada turno, o feitiço acerta o rival (35% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .35, energia: 20, msg: "A realidade distorcida" } } } },
+    ultimate: { nome: "Hex de Westview", txt: "Distorção da Realidade: 130% de dano. O mundo vira uma ilusão dela por 3 turnos: os ataques dela não podem ser desviados e, no fim de cada turno, o feitiço acerta o rival (35% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .35, energia: 20, msg: "A realidade distorcida" } } } },
   // ---------- ÉPICOS ----------
   { id: "homem-de-ferro", nome: "Homem de Ferro", img: "marvel/homem-de-ferro.jpg?v=2", rar: "epico", atq: 80, def: 41, vida: 385, vel: 85, passivaDe: "mechamaru",   // balanço 11/12: era 82/42/395/86 e ult 200% (ganhava 71% das lutas; boa parte pelos 4 combos dele)
     desc: "Tony Stark. Gênio, bilionário e dono da armadura mais avançada do mundo.",
@@ -2123,7 +2123,7 @@ const CARTAS_T2 = [
     desc: "Stephen Strange, o Mago Supremo. Protege a Terra das ameaças místicas.",
     passiva: { nome: "Olho de Agamotto", txt: "Na 1ª vez que cair, volta o tempo e levanta com 20% da vida." },
     tecnica: { nome: "Escudo Mandala", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
-    ultimate: { nome: "Dimensão Espelhada", txt: "Expansão de Domínio: 130% de dano. O rival fica preso na Dimensão Espelhada por 3 turnos: os ataques do Estranho não podem ser desviados e, no fim de cada turno, o mundo se dobra sobre o rival (30% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .3, energia: 20, msg: "A Dimensão Espelhada" } } } },
+    ultimate: { nome: "Dimensão Espelhada", txt: "Distorção da Realidade: 130% de dano. O rival fica preso na Dimensão Espelhada por 3 turnos: os ataques do Estranho não podem ser desviados e, no fim de cada turno, o mundo se dobra sobre o rival (30% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .3, energia: 20, msg: "A Dimensão Espelhada" } } } },
   // ---------- RAROS ----------
   { id: "xavier", nome: "Professor Xavier", img: "marvel/xavier.jpg?v=2", rar: "epico", atq: 81, def: 40, vida: 400, vel: 80,   // entrou em 12/12
     desc: "Charles Xavier, o telepata mais poderoso do mundo e fundador dos X-Men.",
@@ -2357,18 +2357,18 @@ const MISSOES = [
   { id: "ult5",     txt: "Use 5 ultimates",                   meta: 5,    conta: R => R.cont.ult },
   { id: "derruba8", txt: "Derrube 8 cartas inimigas",         meta: 8,    conta: R => R.derrubadas },
   { id: "dano3000", txt: "Cause 3.000 de dano",               meta: 3000, conta: R => R.dano },
-  { id: "dominio2", txt: "Abra 2 Expansões de Domínio",       meta: 2,    conta: R => R.cont.dominio },
+  { id: "dominio2", txt: "Distorça a realidade 2 vezes",       meta: 2,    conta: R => R.cont.dominio },
   { id: "folga",    txt: "Vença com 3 ou mais cartas de pé",  meta: 1,    conta: R => R.ganhou && R.sobrou >= 3 ? 1 : 0 },
   { id: "rapido",   txt: "Vença uma luta em até 12 turnos",   meta: 1,    conta: R => R.ganhou && R.turnos <= 12 ? 1 : 0 },
 ];
 // conquistas, da mais fácil para a mais difícil (E = estado da pessoa, R = a luta que acabou)
 const CONQUISTAS = [
   { id: "v1",       nome: "Primeira Vitória",    dica: "Vença 1 luta",                                tem: E => E.vitorias >= 1 },
-  { id: "dominio",  nome: "Expansão de Domínio", dica: "Abra um domínio numa luta",                   tem: (E, R) => R && R.cont.dominio > 0 },
+  { id: "dominio",  nome: "Distorção da Realidade", dica: "Distorça a realidade numa luta",                   tem: (E, R) => R && R.cont.dominio > 0 },
   { id: "intacto",  nome: "Sem Arranhões",       dica: "Vença com as 5 cartas de pé",                 tem: (E, R) => R && R.ganhou && R.sobrou === 5 },
   { id: "virada",   nome: "Virada Épica",        dica: "Vença com só 1 carta de pé",                  tem: (E, R) => R && R.ganhou && R.sobrou === 1 },
   { id: "bf",       nome: "Black Flash",         dica: "Acerte um Black Flash",                       tem: (E, R) => R && R.cont.blackFlash > 0 },
-  { id: "choque",   nome: "Choque de Domínios",  dica: "Abra um domínio por cima do domínio do rival", tem: (E, R) => R && R.cont.choque > 0 },
+  { id: "choque",   nome: "Choque de Realidades",  dica: "Distorça a realidade por cima da distorção do rival", tem: (E, R) => R && R.cont.choque > 0 },
   { id: "v25",      nome: "Veterano",            dica: "Vença 25 lutas",                              tem: E => E.vitorias >= 25 },
   { id: "jackpot",  nome: "Jackpot!",            dica: "Tire o jackpot do Hakari",                    tem: (E, R) => R && R.cont.jackpot > 0 },
   { id: "seq5",     nome: "Invencível",          dica: "Vença 5 lutas seguidas",                      tem: E => E.melhorSeq >= 5 },
@@ -3038,7 +3038,7 @@ function htmlPerfil(P) {
       <div class="pf-stats">
         ${st("batalha", "LUTAS", lutas, "#7fd0ff")}${st("trofeu", "VITÓRIAS", P.v, "#4fd27a")}${st("defesa", "DERROTAS", P.d, "#ff7a84")}${st("raio", "MELHOR SEQUÊNCIA", P.melhorSeq || 0, "#FDAC2F")}
         ${S ? st("raio", "DANO TOTAL", milhar(S.dano), "#ff9a3a") + st("cartas", "CARTAS DERRUBADAS", milhar(S.derrubadas), "#c77dff")
-            + st("estrela", "ULTIMATES", milhar(S.ults), "#ffd93a") + st("combos", "DOMÍNIOS ABERTOS", milhar(S.dominios), "#b06aff")
+            + st("estrela", "ULTIMATES", milhar(S.ults), "#ffd93a") + st("combos", "REALIDADES DISTORCIDAS", milhar(S.dominios), "#b06aff")
             + st("raio", "MAIOR DANO NUMA LUTA", milhar(S.maiorDano), "#ff5a64") + st("missoes", "VITÓRIA MAIS RÁPIDA", S.rapida ? `${S.rapida}<small> turnos</small>` : "–", "#4fd2c0")
             + st("estrela", "BLACK FLASH", milhar(S.blackFlash), "#ff3a4a") + st("ryu", "RYUS", milhar(lerRecompLocal().fichas), "#FDAC2F") : ""}
       </div>
@@ -3195,7 +3195,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (f.esquiva) c.push({ t: "esquiva", bom: true });
     if (f.imortal) c.push({ t: `imortal (${f.imortal})`, bom: true });
     if (f.defendendo) c.push({ t: "defendendo", bom: true });
-    if (J.dominio && J.dominio.dono === f) c.push({ t: `domínio (${J.dominio.t})`, bom: true });
+    if (J.dominio && J.dominio.dono === f) c.push({ t: `realidade distorcida (${J.dominio.t})`, bom: true });
     if (f.domSimples) c.push({ t: `domínio simples (${f.domSimples})`, bom: true });
     if (f.contra) c.push({ t: `contra-ataque (${f.contra})`, bom: true });
     if (f.furaDef) c.push({ t: `despertar (${f.furaDef})`, bom: true });
@@ -3402,7 +3402,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (ult && fx.vacuo && !f.vacuo) { f.vacuo = 3; f.mods.push({ s: "atq", v: 1.2, t: 3 }); passo({ t: "hab", lado: f.lado, hab: "O Vácuo!", txt: `O <b>Vácuo</b> toma o corpo de ${nome(f)}: +20% de ataque e rouba vida por 2 turnos!` }); }
     // TOJI e MAKI: a arma anula o domínio do rival
     if (fx.quebraDominio && J.dominio && J.dominio.lado !== f.lado) {
-      passo({ t: "hab", lado: f.lado, hab: "Domínio quebrado!", txt: `${nome(f)} corta o domínio de ${nome(J.dominio.dono)}!` });
+      passo({ t: "hab", lado: f.lado, hab: "Realidade restaurada!", txt: `${nome(f)} desfaz a distorção de ${nome(J.dominio.dono)}!` });
       fechaDominio();
     }
     if (fx.dominio) abreDominio(f, hab, fx.dominio);
@@ -3559,15 +3559,15 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (J.dominio) {   // CHOQUE DE DOMÍNIOS: o domínio novo engole o antigo
       J.cont[f.lado].choque++;
       const velho = J.dominio.dono; J.dominio = null;
-      passo({ t: "hab", lado: f.lado, hab: "Choque de Domínios!", txt: `<b>Choque de Domínios!</b> O domínio de ${nome(f)} engole o de ${nome(velho)}!` });
+      passo({ t: "hab", lado: f.lado, hab: "Choque de Realidades!", txt: `<b>Choque de Realidades!</b> A distorção de ${nome(f)} engole a de ${nome(velho)}!` });
     }
     J.dominio = { dono: f, lado: f.lado, t: cfg.t, cfg };
-    passo({ t: "dominio", on: true, lado: f.lado, id: f.c.id, txt: `<b>Expansão de Domínio: ${hab.nome}!</b> Por ${cfg.t} turnos os ataques de ${nome(f)} não podem ser desviados.` });
+    passo({ t: "dominio", on: true, lado: f.lado, id: f.c.id, txt: `<b>Distorção da Realidade: ${hab.nome}!</b> Por ${cfg.t} turnos os ataques de ${nome(f)} não podem ser desviados.` });
   }
   function fechaDominio() {
     const D = J.dominio; if (!D) return;
     J.dominio = null;
-    passo({ t: "dominio", on: false, lado: D.lado, txt: `O domínio de ${nome(D.dono)} se desfaz.` });
+    passo({ t: "dominio", on: false, lado: D.lado, txt: `A distorção de ${nome(D.dono)} se desfaz.` });
   }
   // no fim de cada turno o domínio age sozinho (cada domínio tem a sua regra em cfg)
   function tiqueDominio() {
@@ -3581,7 +3581,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     }
     if (df && df.vivo && (cfg.dano || cfg.shiki)) {
       if (["toji", "maki"].includes(df.c.id) || df.domSimples) {   // sem energia amaldiçoada ou com Domínio Simples: o domínio não acerta
-        passo({ t: "info", txt: `O domínio não consegue acertar ${nome(df)}${df.domSimples ? " (Domínio Simples)" : " (Restrição Celestial)"}.` });
+        passo({ t: "info", txt: `A distorção não consegue acertar ${nome(df)}${df.domSimples ? " (Domínio Simples)" : " (Restrição Celestial)"}.` });
       } else if (cfg.shiki) {   // MEGUMI: um shikigami sai da sombra
         const k = Math.floor(rnd() * 3);
         const bate = (m, txt) => { const d = aplicaDano(f, df, m, { semProtecao: true, chave: "dom", nomeAtaque: "Domínio" }); passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: d, semBater: true, tipo: "dom", txt: `${txt}: <b>${d}</b>.` }); checaQueda(df); return d; };
@@ -6718,11 +6718,12 @@ MAPAS.tita = {
 
 function montaCenario() {
   const palco = $("#palco"), pr = palco.getBoundingClientRect(), la = $("#ladoA").getBoundingClientRect();
-  if (!pr.width || !la.height) return false;
+  if (!pr.width) return false;
   const PXT = 3, W = Math.round(pr.width / PXT), H = Math.round(pr.height / PXT);
   // chão pela variável --chao do palco (12/12): antes vinha da caixa do lutador, que mexe na animação de entrada
   // e fazia o cenário ser redesenhado 3 vezes no começo da partida (a tela "bugava")
   const vChao = parseFloat(getComputedStyle(palco).getPropertyValue("--chao"));
+  if (isNaN(vChao) && !la.height) return false;                // sem a variável, só dá para saber o chão com o lutador na arena
   const CHAO = Math.round((isNaN(vChao) ? la.bottom - pr.top : palco.clientTop + palco.clientHeight - vChao) / PXT);
   if (cenaPx.W === W && cenaPx.H === H && cenaPx.CHAO === CHAO && cenaPx.fundo && cenaPx.mapa === mapaAtual) return true;
   const cv = $("#cenaPx"); cv.width = W; cv.height = H;
@@ -8855,6 +8856,8 @@ async function comecar(p, replay = false) {
   $("#nomeB").textContent = p.nomeB;
   const bot = BOTS.find(b => b.nome === p.nomeB); poeAvatar($("#avB"), p.fotoB, bot ? bot.av : "");
   if (p.mapa && MAPAS[p.mapa]) { mapaAtual = p.mapa; cenaPx.fundo = null; } else { sortearMapa(); p.mapa = mapaAtual; }
+  $("#hudA").style.display = $("#hudB").style.display = "none";   // as caixas de vida só aparecem junto com as cartas
+  montaCenario(); quadroPx = 1;                                // desenha o mapa na hora (antes ficava vazio até os lutadores entrarem)
   logar(`Mapa: <b>${MAPAS[mapaAtual].nome}</b>`, "h");
   $("#pergunta").innerHTML = replay ? "<b>Replay</b>" : "Preparando...";
   $("#descricao").innerHTML = "";
