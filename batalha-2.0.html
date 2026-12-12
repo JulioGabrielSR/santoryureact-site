@@ -7324,12 +7324,12 @@ function cortes(b, cor, n = 3, tam = 20, dur = 20) {               // cortes de 
   }));
   fagulhas(b.x, b.y, [cor, "#fff"], 8, 1.4);
 }
-function feixe(a, b, cor, larg = 4, dur = 18) {                     // raio / laser
+function feixe(a, b, cor, larg = 4, dur = 18, saida = .8) {                     // raio / laser
   novoFx(dur, (g, k) => {
     const l = larg * Math.sin(k * Math.PI);
     g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y);
     g.strokeStyle = cor; g.lineWidth = Math.max(1, l); g.stroke(); g.strokeStyle = "#fff"; g.lineWidth = Math.max(1, l / 3); g.stroke();
-    bola(g, a.x, a.y, l * .8, cor); bola(g, b.x, b.y, l, cor);
+    bola(g, a.x, a.y, l * saida, cor); bola(g, b.x, b.y, l, cor);   // saida: tamanho da luz de onde sai o raio
   });
 }
 function explosao(b, cores, tam = 16, dur = 24) {
@@ -7840,6 +7840,8 @@ Object.assign(FX_PERSONAGEM, {
 });
 
 // RAROS DA MARVEL
+// ponto exato do visor do Ciclope na arena: acompanha o tamanho do boneco e a pose (no desenho o visor fica em 35.5, 18.2)
+const visorCiclope = (a, b) => { const u = (a.pe - a.topo) / BH, P = POSES[(PX[a.l] || {}).pose] || POSES.baixo; return { x: a.x + ladoDe(a, b) * (35.5 - BW / 2 + P.ox) * u, y: a.topo + (18.2 + P.oy) * u }; };
 const ANEL_SHANG = (g, x, y) => { anel(g, x, y, 4, "#ffb02a", 2); anel(g, x, y, 4, "#fff0b0", 1); };   // um dos Dez Anéis
 const choqueMiles = (b, dur) => novoFx(dur, (g, k, t) => { for (let i = 0; i < 5; i++) raio(g, b.x, b.y, i * 1.26 + Math.floor(k * 6), 15 + (i % 2) * 6, i % 2 ? "#ffe07a" : "#7ad8ff"); });   // choque em volta do alvo
 const DRONE = (g, x, y, k, d) => { pxr(g, x - 3, y - 1, 6, 3, "#8a909e"); pxr(g, x - 1, y - 2, 2, 1, "#a8aebc"); pxr(g, x + d, y, 1, 1, "#ff3a2a"); };
@@ -7950,13 +7952,13 @@ Object.assign(FX_PERSONAGEM, {
       depois(370, () => { flashTela("rgba(255,170,60,.6)", 12); explosao(b, ["#ffffff", "#ffd24a", "#ff7a1e"], 28); fagulhas(b.x, b.y, ["#ffd24a", "#ff7a1e", "#c8301e"], 24, 2); });
     } },
   ciclope: { cor: "#ff3a3a",
-    golpe(a, b) { feixe({ x: a.x + 5 * ladoDe(a, b), y: a.topo + 14 }, b, "#ff2a2a", 2, 9); estouro(b.x, b.y, ["#ffffff", "#ff2a2a", "#ffb0a0"], 11); },
-    tecnica(a, b) { novoFx(14, (g, k) => { const x = a.x + 6 * ladoDe(a, b), y = a.topo + 14; bola(g, x, y, 1 + k * 4, "#ff2a2a"); bola(g, x, y, k * 2, "#fff"); }); return 230; },
-    tecImpacto(a, b) { feixe({ x: a.x + 6 * ladoDe(a, b), y: a.topo + 14 }, b, "#ff2a2a", 5, 18); explosao(b, ["#ffffff", "#ff6a5a", "#ff2a2a"], 13); },
+    golpe(a, b) { feixe(visorCiclope(a, b), b, "#ff2a2a", 2, 9, .4); estouro(b.x, b.y, ["#ffffff", "#ff2a2a", "#ffb0a0"], 11); },
+    tecnica(a, b) { novoFx(14, (g, k) => { const { x, y } = visorCiclope(a, b); bola(g, x, y, 1 + k * 2, "#ff2a2a"); bola(g, x, y, k, "#fff"); }); return 230; },
+    tecImpacto(a, b) { feixe(visorCiclope(a, b), b, "#ff2a2a", 5, 18, .5); explosao(b, ["#ffffff", "#ff6a5a", "#ff2a2a"], 13); },
     ultInicio(a) { textoFx(a.x, a.topo - 8, "SEM O VISOR!", "#ff6a5a", 44); aura(a, "#ff2a2a", 38); return 420; },
     ult(a, b) {
-      const o = { x: a.x + 6 * ladoDe(a, b), y: a.topo + 14 };
-      flashTela("rgba(255,40,40,.45)", 12); feixe(o, b, "#ff2a2a", 16, 40); feixe(o, { x: b.x, y: b.y - 14 }, "#ff5a4a", 5, 34); feixe(o, { x: b.x, y: b.y + 14 }, "#ff5a4a", 5, 34);
+      const o = visorCiclope(a, b);
+      flashTela("rgba(255,40,40,.45)", 12); feixe(o, b, "#ff2a2a", 11, 40, .4); feixe(o, { x: b.x, y: b.y - 14 }, "#ff5a4a", 4, 34, .4); feixe(o, { x: b.x, y: b.y + 14 }, "#ff5a4a", 4, 34, .4);
       depois(280, () => { anima($("#palco"), "treme"); explosao(b, ["#ffffff", "#ff8a7a", "#ff2a2a"], 28); });
     } },
   "shang-chi": { cor: "#ffb02a",
