@@ -4778,7 +4778,7 @@ setInterval(() => { const b = document.getElementById("cbLogin"); if (b) b.class
 function aoEntrar() {
   if (document.querySelector(".aviso-novo")) { setTimeout(aoEntrar, 700); return; }
   if (podePegarLogin() && localStorage.getItem("cb2-login-visto") !== hojeBR()) { localStorage.setItem("cb2-login-visto", hojeBR()); abrirLogin(); }
-  const esperaLogin = () => { if (document.querySelector(".cb-fundo")) setTimeout(esperaLogin, 700); else abrirGuia("batalha"); };
+  let livre = 0; const esperaLogin = () => { livre = document.querySelector(".cb-fundo, .aviso-novo, #cbCarrega") ? 0 : livre + 1; if (livre < 3) setTimeout(esperaLogin, 600); else abrirGuia("batalha"); };
   setTimeout(esperaLogin, 400);
 }
 setTimeout(aoEntrar, 1500);   // dá tempo do aviso de Novidades aparecer primeiro

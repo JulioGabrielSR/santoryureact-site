@@ -2180,6 +2180,68 @@ body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-fai
 </style>
 </head>
 <body data-pagina="batalha">
+<!-- carregamento -->
+<!-- TELA DE CARREGAMENTO do CardsBattle (feita em teste-colecao/carregamento.html).
+     A barra anda com o que carrega de verdade: página, conta, cartas e fotos. -->
+<style>
+  .cb-carrega { position: fixed; inset: 0; z-index: 99999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; overflow: hidden; text-align: center;
+    background: radial-gradient(circle at 50% 42%, #1b3a86 0%, #0b1c48 45%, #050b1f 100%); color: #fff; font-family: "Rajdhani", "Segoe UI", sans-serif; transition: opacity .35s, visibility .35s; }
+  html:has(.cb-carrega:not(.sai)) { overflow: hidden; }
+  .cb-carrega.sai { opacity: 0; visibility: hidden; pointer-events: none; }
+  .cb-carrega * { box-sizing: border-box; margin: 0; }
+  .cb-carrega .cg-raios { position: absolute; left: 50%; top: 42%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; opacity: .07; background: repeating-conic-gradient(#fff 0 7deg, transparent 7deg 18deg); animation: cgGira 60s linear infinite; }
+  .cb-carrega > :not(.cg-raios) { position: relative; }
+  .cg-logo { width: min(420px, 78vw); height: auto; filter: drop-shadow(0 8px 24px rgba(0,0,0,.6)); animation: cgPulsa 2.4s ease-in-out infinite; }
+  .cg-luta { display: flex; align-items: flex-end; justify-content: center; gap: 46px; height: 132px; border-bottom: 3px solid rgba(253,172,47,.55); width: min(360px, 80vw); opacity: 0; transition: opacity .3s; }
+  .cg-luta.on { opacity: 1; }
+  .cg-luta canvas { height: 124px; width: auto; image-rendering: pixelated; animation: cgRespira 1.1s steps(2) infinite; transform-origin: 50% 100%; }
+  .cg-luta span:last-child { transform: scaleX(-1); } .cg-luta span { display: block; line-height: 0; }
+  .cg-luta span:last-child canvas { animation-delay: -.5s; }
+  .cg-barra { width: min(360px, 80vw); height: 22px; padding: 3px; border: 2px solid #FDAC2F; background: #050b1f; }
+  .cg-barra i { display: block; height: 100%; width: 100%; transform: scaleX(.08); transform-origin: 0 50%; transition: transform .45s ease-out; background: linear-gradient(180deg, #ffd88a, #FDAC2F 55%, #d98310); }
+  .cg-texto { font-size: 18px; font-weight: 700; letter-spacing: .5px; min-height: 24px; }
+  .cg-dica { font-size: 15px; font-weight: 600; color: #c6d3f2; max-width: 420px; min-height: 42px; line-height: 1.4; } .cg-dica b { color: #FDAC2F; }
+  .cg-pular { padding: 10px 22px; border: 2px solid #FDAC2F; background: none; color: #FDAC2F; font: 700 15px "Rajdhani", "Segoe UI", sans-serif; cursor: pointer; } .cg-pular[hidden] { display: none; }
+  @keyframes cgGira { to { transform: rotate(360deg); } }
+  @keyframes cgPulsa { 50% { transform: scale(1.03); } }
+  @keyframes cgRespira { 50% { transform: scaleY(.97); } }
+  @media (prefers-reduced-motion: reduce) { .cb-carrega * { animation: none !important; } }
+</style>
+<div class="cb-carrega" id="cbCarrega" role="status">
+  <div class="cg-raios"></div>
+  <img class="cg-logo" src="img/logo-cardsbattle.webp" alt="CardsBattle">
+  <div class="cg-luta" id="cgLuta"><span></span><span></span></div>
+  <div class="cg-barra"><i id="cgBarra"></i></div>
+  <div class="cg-texto" id="cgTexto">Preparando a arena...</div>
+  <div class="cg-dica" id="cgDica"></div>
+  <button class="cg-pular" id="cgPular" type="button" hidden>Entrar assim mesmo</button>
+</div>
+<script>
+window.CARREGA = (() => {
+  const DICAS = [   // uma delas aparece por vez, sorteada
+    "Cartas repetidas não são à toa: cada repetida <b>sobe o nível</b> da carta.",
+    "Cada vitória dá <b>4 Ryus</b>, sem limite por dia.",
+    "Com <b>Ryus</b> você abre pacotes na Coleção, sem limite por dia.",
+    "Entre todo dia: o <b>login do mês</b> dá Ryus.",
+    "Toque no nome de alguém no Ranking para ver o <b>histórico de lutas</b> da pessoa.",
+  ];
+  const $c = id => document.getElementById(id), tela = $c("cbCarrega"), comecou = performance.now();
+  $c("cgDica").innerHTML = DICAS[Math.floor(Math.random() * DICAS.length)];
+  let acabou = false, avisa; const fim = new Promise(ok => avisa = ok);
+  const passo = (quanto, texto) => { if (acabou) return; $c("cgBarra").style.transform = `scaleX(${quanto / 100})`; if (texto) $c("cgTexto").textContent = texto; };
+  // desenha os dois lutadores (as imagens vêm do próprio jogo)
+  const lutadores = (a, b) => { if (acabou) return; const s = $c("cgLuta").children; s[0].append(a); s[1].append(b); $c("cgLuta").classList.add("on"); };
+  function pronto() {
+    if (acabou) return; passo(100, "Pronto!"); acabou = true;
+    setTimeout(() => { tela.classList.add("sai"); avisa(); setTimeout(() => tela.remove(), 400); }, Math.max(250, 800 - (performance.now() - comecou)));   // nunca só "pisca" na tela
+  }
+  $c("cgPular").onclick = pronto;
+  setTimeout(() => { if (!acabou) { $c("cgTexto").textContent = "A internet está lenta, só mais um pouco..."; $c("cgPular").hidden = false; } }, 7000);
+  setTimeout(pronto, 15000);   // segurança: nunca prende ninguém aqui
+  return { passo, pronto, lutadores, fim };
+})();
+</script>
+<!-- /carregamento -->
 <header class="topo" id="topo"></header>
 <main id="conteudo">
 <div id="batalha">
@@ -3597,7 +3659,7 @@ setInterval(() => { const b = document.getElementById("cbLogin"); if (b) b.class
 
 function aoEntrar() {
   if (document.querySelector(".aviso-novo")) { setTimeout(aoEntrar, 700); return; }
-  const esperaLogin = () => { if (document.querySelector(".cb-fundo")) setTimeout(esperaLogin, 700); else abrirGuia("batalha"); };
+  let livre = 0; const esperaLogin = () => { livre = document.querySelector(".cb-fundo, .aviso-novo, #cbCarrega") ? 0 : livre + 1; if (livre < 3) setTimeout(esperaLogin, 600); else abrirGuia("batalha"); };
   setTimeout(esperaLogin, 400);
 }
 setTimeout(aoEntrar, 1500);
@@ -8139,6 +8201,7 @@ async function carregarAlbum() {
   const m = session.user.user_metadata || {};
   const nick = String(m.name || m.full_name || m.nickname || "").trim().replace(/^@/, "").toLowerCase();
   meuNick = nick; meuId = session.user.id;
+  CARGA.passo(60, "Buscando suas cartas...");
   // seu nome e foto: os do perfil da Coleção (apelido e a foto escolhida na vitrine; se não escolheu, a da Twitch)
   sb.from("perfis").select("nome, apelido, foto, avatar").eq("user_id", meuId).maybeSingle().then(({ data: pf }) => {
     meuPf.padrao = (pf && pf.nome) || m.nickname || m.name || nick;
@@ -8162,7 +8225,15 @@ async function carregarAlbum() {
 }
 
 sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && !Object.keys(MINHA).length) carregarAlbum(); });
-if (!location.hash.startsWith("#r=")) setTimeout(avisoNovidades, 700);
+const CARGA = window.CARREGA || { passo() {}, pronto() {}, lutadores() {}, fim: Promise.resolve() };
+if (!location.hash.startsWith("#r=")) CARGA.fim.then(avisoNovidades);
+try {   // dois personagens sorteados na tela de carregamento
+  const dupla = CARTAS.filter(c => BONECOS[c.id]).sort(() => Math.random() - .5).slice(0, 2).map(c => {
+    const P = BONECOS[c.id], img = sprite(P, P.parado || "baixo", 0), cv = document.createElement("canvas");
+    cv.width = img.width; cv.height = img.height; cv.getContext("2d").drawImage(img, 0, 0); return cv;
+  });
+  CARGA.lutadores(...dupla);
+} catch (e) { console.error(e); }
 
 const rep = location.hash.match(/^#r=([^|]+)\|([^|]+)\|(\d+)\|([a-z0-9]*)\|?(.*)$/);
 if (rep) {
@@ -8172,7 +8243,13 @@ if (rep) {
   const [nomeR, estiloR, mapaR] = (rep[5] || "Rival").split("|");
   comecar({ timeA: dec(rep[1]), timeB: dec(rep[2]), semente: +rep[3], acoes, nomeB: decodeURIComponent(nomeR || "Rival"), estiloB: estiloR || "normal", mapa: mapaR || "" }, true);
 }
-if (!rep) carregarAlbum();
+CARGA.passo(40, rep ? "Abrindo o replay..." : "Entrando na sua conta...");
+if (rep) CARGA.pronto();
+else carregarAlbum().then(() => {   // espera as fotos do deck (no máximo 2,5 segundos)
+  CARGA.passo(85, "Carregando as fotos...");
+  const fotos = [...document.querySelectorAll("#batalha .slot img")].map(i => { const f = new Image(); f.src = i.src; return f.decode().catch(() => {}); });
+  return Promise.race([Promise.all(fotos), new Promise(r => setTimeout(r, 2500))]);
+}).catch(e => console.error(e)).then(CARGA.pronto);
 SantoryuChat({ sb, foto: fotoRosto, entrar: entrarTwitch });
 })();
 </script>
