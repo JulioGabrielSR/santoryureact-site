@@ -10618,7 +10618,15 @@ async function mostrar(passos, minha) {
     if (p.t === "adapta") rodaMahoraga(p.lado);
     if (p.t === "jackpot") { logar(p.txt, "h"); await fxJackpot(p.lado, p.premio); continue; }   // máquina do Hakari
     if (p.t === "tecnica") { logar(p.txt); SOM.tocar("tecnica"); poseLado(p.lado, "tras", 700); auraPoder(p.lado, 22); const esp = fxTecnica(p.lado) || 600; balao(p.lado, "" + p.nomeHab, true); await espera(esp); continue; }
-    if (p.foto) { desenharLado("A", p.foto.A, p.t === "entra" && p.lado === "A"); desenharLado("B", p.foto.B, p.t === "entra" && p.lado === "B"); $("#turnoTxt").textContent = p.foto.turno; }
+    if (p.foto) {
+      for (const l of ["A", "B"]) {
+        const entra = p.t === "entra" && p.lado === l;
+        // lado vazio que ainda vai entrar: espera a entrada dele (antes aparecia e depois caía de novo na arena)
+        if (!entra && !$("#lado" + l + " .grande") && passos.slice(passos.indexOf(p) + 1).some(q => q.t === "entra" && q.lado === l)) continue;
+        desenharLado(l, p.foto[l], entra);
+      }
+      $("#turnoTxt").textContent = p.foto.turno;
+    }
     logar(p.txt);
     if (p.t === "ataque") {
       if (!p.semBater) { poseLado(p.lado, "soco", 450); anima($("#lado" + p.lado + " .grande"), "bate-" + p.lado); await espera(170); }
