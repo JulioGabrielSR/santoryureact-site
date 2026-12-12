@@ -195,9 +195,7 @@
   .virar.suspense[data-r] .verso { animation: tremeforte .09s linear infinite, aura 1s linear infinite; }
 </style>
 <style>
-/* =====================================================================
-   VISUAL 2.0 — por cima do estilo base (acima)
-   ===================================================================== */
+
   :root { --tema: #7b4dff; }   /* cor da temporada (Jujutsu Kaisen = roxo) */
 
   /* (o fundo agora é o do site) */
@@ -236,7 +234,7 @@
   .caixa h2 .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
     background: rgba(253,172,47,.12); border: 1px solid rgba(253,172,47,.35); }
 
-  /* ---------- Card 2.0 ---------- */
+  
   .carta { width: 170px; border-width: 3px; border-radius: 14px; background: #0b1d45; }
   /* Inclinação 3D: vai no card OU na moldura (lendário/especial), nunca nos dois */
   .carta, .moldura-lend, .moldura-esp { transition: transform .45s ease, box-shadow .3s; }
@@ -910,49 +908,437 @@
 .cc-pres-erro { color: #ff8a8a; font-weight: 700; margin-top: 12px; }
 .pacote.cc-presente { border-color: #FDAC2F; box-shadow: 0 0 40px rgba(253,172,47,.45); }
 </style>
+<style>
+  .cb-hud { margin: 0 0 18px; border: 1px solid rgba(253,172,47,.28); border-radius: 14px; overflow: hidden;
+    background: linear-gradient(180deg, #101a2e, #0a1222); box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05); }
+  .cb-barra { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-bottom: 1px solid rgba(253,172,47,.18); flex-wrap: wrap; }
+  .cb-logo { display: flex; flex-direction: column; line-height: 1; margin-right: auto; }
+  .cb-logo b { font-family: var(--titulo); font-size: 26px; font-style: italic; letter-spacing: 1px; color: #fff; text-shadow: 0 3px 0 #000, 0 0 14px rgba(253,172,47,.35); }
+  .cb-logo b span { color: #FDAC2F; }
+  .cb-logo img { display: block; width: 190px; height: auto; margin: -4px 0 -2px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.6)); }
+  .cb-logo small { display: flex; gap: 6px; margin-top: 5px; }
+  .cb-logo small i { font-style: normal; font-size: 10px; letter-spacing: 1.5px; padding: 2px 7px; border-radius: 4px; background: #FDAC2F; color: #081B40; font-weight: 700; }
+  .cb-logo small i + i { background: rgba(255,255,255,.1); color: #c9d1db; }
+  .cb-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cb-chip { display: flex; align-items: center; gap: 7px; padding: 5px 12px 5px 7px; border-radius: 8px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.09); }
+  .cb-chip svg { width: 20px; height: 20px; }
+  .ryu-ic { display: inline-flex; vertical-align: middle; } .ryu-ic svg { width: 1.25em; height: 1.25em; filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)); }
+  .cb-chip b { font-family: var(--titulo); font-size: 16px; color: #fff; letter-spacing: .5px; }
+  .cb-chip span { font-size: 10px; letter-spacing: 1px; color: #9aa6b8; text-transform: uppercase; }
+  .cb-botoes { display: flex; gap: 6px; }
+  .cb-ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); cursor: pointer; padding: 0; transition: transform .15s, background .15s; }
+  .cb-ic:hover { background: rgba(253,172,47,.15); transform: translateY(-2px); }
+  .cb-ic svg { width: 22px; height: 22px; }
+  .cb-ic.mudo { border-color: #ff4d5e; }
+  .cb-eu { display: flex; align-items: center; gap: 9px; }
+  .cb-eu .av { width: 38px; height: 38px; border-radius: 8px; border: 2px solid #FDAC2F; background: #1a2640 center/cover; display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 12px rgba(253,172,47,.35); }
+  .cb-eu .av svg { width: 26px; height: 26px; }
+  .cb-eu b { font-size: 14px; color: #fff; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+  .cb-eu small { font-size: 10px; letter-spacing: 1px; color: #FDAC2F; }
+  @media (max-width: 700px) {
+    .cb-barra { padding: 8px 10px; gap: 8px; } .cb-logo b { font-size: 20px; }
+    .cb-chip { justify-content: center; padding: 4px 6px; } .cb-chip span { display: none; } .cb-eu b, .cb-eu small { display: none; }
+  }
+  .rv-som { position: absolute; z-index: 6; top: 14px; left: 14px; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; background: rgba(10,18,34,.8); border: 2px solid #5b6c92; cursor: pointer; }
+  .rv-som svg { width: 26px; height: 26px; }
+  .rv-som:hover { border-color: #FDAC2F; }
+  /* VOLUME DO SOM: janelinha que abre ao lado do ícone de som (barrinha + botão de mudo com X) */
+  .cx-som { position: fixed; z-index: 100020; width: 290px; padding: 14px 16px; box-sizing: border-box; background: #0a1222; border: 2px solid #FDAC2F; color: #fff; text-align: left; box-shadow: 0 14px 34px rgba(0,0,0,.7); animation: cxSom .15s ease-out; }
+  @keyframes cxSom { from { opacity: 0; transform: translateY(-6px); } }
+  .cx-som .vs-tit { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font: 700 14px var(--titulo, inherit); letter-spacing: 1px; text-transform: uppercase; }
+  .cx-som .vs-tit b { color: #FDAC2F; font-size: 16px; }
+  .cx-som .vs-linha { display: flex; align-items: center; gap: 12px; }
+  .cx-som input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: linear-gradient(90deg, #FDAC2F var(--v, 50%), #26355c var(--v, 50%)) center / 100% 12px no-repeat; cursor: pointer; touch-action: none; }
+  .cx-som input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; background: #fff; border: 3px solid #0a1222; box-shadow: 0 0 0 2px #FDAC2F; border-radius: 0; }
+  .cx-som input[type=range]::-moz-range-thumb { width: 12px; height: 22px; background: #fff; border: 3px solid #0a1222; box-shadow: 0 0 0 2px #FDAC2F; border-radius: 0; }
+  .cx-som input[type=range]:focus-visible, .cx-som .vs-mudo:focus-visible { outline: 2px solid #7fd0ff; outline-offset: 2px; }
+  .cx-som .vs-mudo { flex: none; width: 46px; height: 46px; display: grid; place-items: center; padding: 0; background: #14213f; border: 2px solid #5b6c92; cursor: pointer; }
+  .cx-som .vs-mudo svg { width: 28px; height: 28px; } .cx-som .vs-mudo:hover { border-color: #FDAC2F; }
+  .cx-som.mudo .vs-mudo { background: #3a1220; border-color: #ff4d5e; } .cx-som.mudo input[type=range] { filter: grayscale(1); opacity: .55; }
+  .cx-som .vs-mais { margin-top: 12px; padding-top: 10px; border-top: 1px solid #2b3a60; display: grid; grid-template-columns: auto 1fr 44px; align-items: center; gap: 0 10px; font-size: 14px; }
+  .cx-som .vs-mais input[type=range] { height: 36px; background-size: 100% 8px; } .cx-som .vs-mais span { text-align: right; opacity: .8; }
+
+  /* ===== O PACOTE DESENHADO (painel e tela de abrir). Tudo em "em": para mudar o tamanho, mude só o font-size do .sache ===== */
+  .sache { --s1: #8d55f5; --s2: #4a22a8; --s3: #1b0d45; position: relative; width: 10em; height: 14.6em; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.5)); }
+  .sa-topo, .sa-base { position: absolute; left: 0; right: 0; height: 1.5em; z-index: 1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 .12em, rgba(0,0,0,.2) .12em .34em), linear-gradient(90deg, var(--s2), color-mix(in srgb, var(--s1) 70%, #fff) 40%, var(--s1) 65%, var(--s2)); }
+  .sa-topo { top: 0; clip-path: polygon(0% 30%, 3.125% 0%, 6.25% 30%, 9.375% 0%, 12.5% 30%, 15.62% 0%, 18.75% 30%, 21.88% 0%, 25% 30%, 28.12% 0%, 31.25% 30%, 34.38% 0%, 37.5% 30%, 40.62% 0%, 43.75% 30%, 46.88% 0%, 50% 30%, 53.12% 0%, 56.25% 30%, 59.38% 0%, 62.5% 30%, 65.62% 0%, 68.75% 30%, 71.88% 0%, 75% 30%, 78.12% 0%, 81.25% 30%, 84.38% 0%, 87.5% 30%, 90.62% 0%, 93.75% 30%, 96.88% 0%, 100% 30%, 100% 100%, 0 100%); } .sa-base { bottom: 0; clip-path: polygon(0 0, 100% 0, 100% 70%, 96.88% 100%, 93.75% 70%, 90.62% 100%, 87.5% 70%, 84.38% 100%, 81.25% 70%, 78.12% 100%, 75% 70%, 71.88% 100%, 68.75% 70%, 65.62% 100%, 62.5% 70%, 59.38% 100%, 56.25% 70%, 53.12% 100%, 50% 70%, 46.88% 100%, 43.75% 70%, 40.62% 100%, 37.5% 70%, 34.38% 100%, 31.25% 70%, 28.12% 100%, 25% 70%, 21.88% 100%, 18.75% 70%, 15.62% 100%, 12.5% 70%, 9.375% 100%, 6.25% 70%, 3.125% 100%, 0% 70%); }
+  .sa-corpo { position: absolute; left: 0; right: 0; top: 1.45em; bottom: 1.45em; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: .7em 0 .6em; text-align: center; color: #fff; font-family: var(--titulo); line-height: 1;
+    background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 12% 86%, rgba(0,0,0,.4)), linear-gradient(155deg, var(--s1), var(--s2) 48%, var(--s3)); border-top: .12em solid rgba(255,255,255,.5); border-bottom: .12em solid rgba(0,0,0,.4); }
+  .sa-corpo::before { content: ""; position: absolute; left: 50%; top: 48%; width: 24em; height: 24em; margin: -12em; background: repeating-conic-gradient(rgba(255,214,130,.28) 0 9deg, transparent 9deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 58%); mask: radial-gradient(circle, #000 12%, transparent 58%); }
+  .sa-corpo > * { position: relative; }
+  .sache .sa-logo img { display: block; position: static !important; width: 9.4em !important; height: auto !important; max-width: none; margin: .2em auto 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important; animation: none !important; filter: drop-shadow(0 .2em .25em rgba(0,0,0,.55)) !important; }
+  .sa-logo { font-size: 1em; letter-spacing: .02em; text-shadow: 0 .12em 0 #16093a; } .sa-logo i { display: block; font-style: normal; color: #ffd27a; }
+  .sa-moeda svg { display: block; width: 4.9em; height: 4.9em; filter: drop-shadow(0 .25em 0 rgba(0,0,0,.45)) drop-shadow(0 0 .8em rgba(253,172,47,.75)); }
+  .sa-faixa { align-self: stretch; padding: .34em 0 .3em; font-size: .86em; letter-spacing: .08em; color: #1a0d40; background: linear-gradient(90deg, #d98a1a, #ffe19a 50%, #d98a1a); }
+  .sa-brilho { position: absolute !important; inset: -10% -60%; background: linear-gradient(105deg, transparent 44%, rgba(255,255,255,.5) 50%, transparent 56%); transform: translateX(-60%); animation: saBrilho 4s ease-in-out infinite; }
+  @keyframes saBrilho { 0%, 55% { transform: translateX(-60%); } 90%, 100% { transform: translateX(60%); } }
+
+
+body.col2 { --ouro: #FDAC2F; --cor: #b9c0cc; padding-bottom: 0;
+  --corte: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  --corte-p: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); }
+body.col2 .colecao { padding-top: 14px; }
+body.col2 .r-comum { --cor: #b9c0cc; }
+body.col2 .r-raro { --cor: #4aa3ff; }
+body.col2 .r-epico { --cor: #b26bff; }
+body.col2 .r-lendario { --cor: #FDAC2F; }
+body.col2 .r-especial { --cor: #ff5fa2; }
+
+/* ---------- barra do topo ---------- */
+body.col2 .cb-jogar { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 16px 4px 10px; font-family: var(--titulo); font-size: 15px; font-weight: 700; letter-spacing: .5px; color: #fff; text-decoration: none;
+  background: linear-gradient(180deg, #e0303e, #a81c28); border: 2px solid #ffd27a; clip-path: var(--corte-p); }
+body.col2 .cb-jogar span { display: flex; }
+body.col2 .cb-jogar svg { width: 22px; height: 22px; }
+body.col2 .cb-jogar:hover { filter: brightness(1.12); }
+body.col2 .conta { margin: 0; gap: 8px; justify-content: flex-end; }
+body.col2 .conta .cb-chip.pontos { color: inherit; font-weight: 400; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.09); border-radius: 8px; padding: 5px 12px 5px 7px; }
+body.col2 .cb-logo small #contagem { background: rgba(255,255,255,.1); color: #c9d1db; }
+/* abas com ícone em pixel art, dentro da barra */
+body.col2 #abas { position: static; display: flex; flex-direction: row; justify-content: center; gap: 2px; width: auto; max-width: none; margin: 0; padding: 8px 10px 10px; background: rgba(0,0,0,.22); border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; }
+body.col2 #abas a { position: relative; flex: 0 1 96px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 4px 12px; border-radius: 10px; color: #aeb8c8; opacity: 1; background: none;
+  font-family: var(--titulo); font-size: 11.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
+body.col2 #abas a svg { width: 34px; height: 34px; stroke: none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
+body.col2 #abas a:hover { color: #fff; background: rgba(255,255,255,.05); }
+body.col2 #abas a:hover span { transform: translateY(-3px); }
+body.col2 #abas a.ativa { color: var(--ouro); background: radial-gradient(ellipse at 50% 35%, rgba(253,172,47,.22), transparent 70%); }
+body.col2 #abas a.ativa svg { filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(253,172,47,.7)); }
+body.col2 #abas a.ativa::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 7px; height: 7px; background: var(--ouro); transform: translateX(-50%) rotate(45deg); box-shadow: 0 0 8px var(--ouro); }
+
+/* ---------- painéis e botões ---------- */
+body.col2 .caixa { position: relative; margin-top: 0; padding: 22px; border-radius: 3px; background: linear-gradient(180deg, #0f1a30, #0a1222); border: 1px solid rgba(253,172,47,.22); box-shadow: none;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+/* traço dourado nos dois cantos cortados */
+body.col2 .caixa::before, body.col2 .caixa::after { content: ""; position: absolute; width: 16px; height: 16px; pointer-events: none; background: linear-gradient(45deg, transparent 45%, var(--ouro) 45% 55%, transparent 55%); }
+body.col2 .caixa::before { top: 0; right: 0; }
+body.col2 .caixa::after { bottom: 0; left: 0; }
+body.col2 .caixa + .caixa, body.col2 .duas { margin-top: 16px; }
+body.col2 .duas { gap: 16px; align-items: start; }
+body.col2 .duas .caixa { margin-top: 0; }
+body.col2 .caixa h2 { margin-bottom: 16px; gap: 10px; font-family: var(--titulo); font-size: 21px; letter-spacing: 1.2px; text-transform: uppercase; color: #fff; }
+body.col2 .caixa h2 .ic { width: 38px; height: 38px; border-radius: 8px; background: #1a2640; border: 1px solid rgba(253,172,47,.4); animation: none; }
+body.col2 .caixa h2 .ic svg { width: 24px; height: 24px; stroke: none; }
+body.col2 :is(.btn-ouro, .btn-fraco) { border-radius: 2px; clip-path: var(--corte-p); font-family: var(--titulo); letter-spacing: .5px; font-size: 16px; min-height: 46px; }
+body.col2 .btn-ouro { color: #fff; background: linear-gradient(180deg, #e0303e, #a81c28); border: 2px solid #ffd27a !important; }
+body.col2 .btn-ouro:hover:not(:disabled) { transform: none; box-shadow: none; filter: brightness(1.12); }
+body.col2 .btn-fraco { color: #fff; background: #16223f; border: 2px solid #5b6c92 !important; }
+body.col2 .btn-fraco:hover { background: #1e2d52; }
+body.col2 .btn-ouro:disabled { background: #2a3448; border-color: #4a5468 !important; color: #aeb8c8; opacity: 1; filter: none; }
+body.col2 input[type=text], body.col2 .nome-edit input { border-radius: 2px; background: #0a1222; border: 1px solid rgba(253,172,47,.35); color: #fff; min-height: 46px; }
+body.col2 #conteudo :is(button, a, input):focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+body.col2 .pill, body.col2 .r-lendario.pill, body.col2 .r-especial.pill { padding: 3px 12px; border-radius: 0; font-family: var(--titulo); font-size: 12px; letter-spacing: 1px; color: #0a1222; text-shadow: none; background: var(--cor); animation: none;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+body.col2 .cc-dica { font-size: 14px; opacity: 1; color: #aeb8c8; }
+body.col2 .cc-aviso { border-radius: 2px; }
+
+/* ---------- carta (a mesma da batalha: arte inteira, borda da raridade, nome embaixo) ---------- */
+body.col2 .carta[class] { width: 170px; border: 3px solid var(--cor); border-radius: 10px; background: #0b1d45; box-shadow: 0 6px 16px rgba(0,0,0,.45); animation: none; }
+body.col2 .carta[class]::before { content: ""; display: block; position: absolute; inset: 0; z-index: 2; opacity: 1; border-radius: 7px; mix-blend-mode: normal; animation: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.2), transparent 35%, transparent 70%, rgba(255,255,255,.08)); }
+body.col2 .carta.r-epico { box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 14px rgba(178,107,255,.4); }
+body.col2 .carta.r-lendario { box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 16px rgba(253,172,47,.45); }
+body.col2 .carta.r-especial:not(.falta) { animation: col2Rgb 3s linear infinite; box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 18px rgba(255,91,214,.55); }
+@keyframes col2Rgb { 0%, 100% { border-color: #ff5fa2; } 33% { border-color: #ffd84a; } 66% { border-color: #4affb4; } }
+body.col2 .carta .janela { inset: 0; border-radius: 0; }
+body.col2 .carta .janela img { transform: none; }
+body.col2 .carta.tilt .janela img { transform: scale(1.05) translate(var(--px, 0), var(--py, 0)); }
+body.col2 .carta .num { top: 6px; left: 6px; padding: 2px 7px; font-family: var(--titulo); font-size: 11px; color: #fff; background: rgba(6,12,28,.85); border: 0; border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%); }
+body.col2 .carta .qtd { top: 6px; right: 6px; bottom: auto; padding: 2px 8px; font-family: var(--titulo); font-size: 12px; color: #0a1222; background: var(--cor); border-radius: 0; clip-path: polygon(5px 0, 100% 0, 100% 100%, 0 100%, 0 5px); }
+body.col2 .carta[class] .info { left: 0; right: 0; bottom: 0; height: auto; padding: 34px 6px 8px; gap: 2px; border: 0; border-radius: 0; box-shadow: none; background: linear-gradient(transparent, rgba(4,10,30,.78) 42%, rgba(4,10,30,.97)); }
+body.col2 .carta[class] .estrelas { position: static; font-size: 10px; letter-spacing: 1.5px; color: var(--cor); text-shadow: none; animation: none; }
+body.col2 .carta .nome { max-width: 100%; font-size: 14px; line-height: 1.1; letter-spacing: .4px; white-space: normal; text-shadow: 0 1px 3px #000; color: #fff; }
+body.col2 .carta .rar { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--cor); }
+/* carta que falta: sombra do personagem + "?" */
+body.col2 .carta.falta { border-color: color-mix(in srgb, var(--cor) 45%, #0a1222); box-shadow: none; }
+body.col2 .carta.falta[class]::before { display: none; }
+body.col2 .carta.falta .janela img { filter: grayscale(1) brightness(.3) contrast(1.3) blur(3px); transform: scale(1.08); }
+body.col2 .carta.falta .estrelas, body.col2 .carta.falta .nome { opacity: .6; }
+body.col2 .carta.falta .brilho { font-family: var(--titulo); opacity: .65; padding-bottom: 14%; }
+body.col2 .carta.r-especial:not(.falta) .brilho { opacity: .3; }
+body.col2 .cc-grade { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+body.col2 .cc-grade .slot-card, body.col2 .cc-grade .carta[class] { width: 100%; }
+
+/* ---------- lojinha ---------- */
+body.col2 .loja { gap: 14px; margin: 0; }
+body.col2 .pacote { --pc: #b78bff; gap: 8px; padding: 16px 16px 18px; border-radius: 2px; border: 2px solid color-mix(in srgb, var(--pc) 60%, transparent); box-shadow: none; clip-path: var(--corte);
+  background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--pc) 42%, transparent), transparent 64%), linear-gradient(180deg, #131d3a, #0d1628 75%); }
+body.col2 .pacote:hover { transform: none; }
+body.col2 .pacote.gratis { --pc: #3ddc84; }
+body.col2 .pacote.simples { --pc: #4aa3ff; }
+body.col2 .pacote.cc-evento { --pc: #ff5fa2; }
+.pct-cena { position: relative; height: 224px; display: grid; place-items: center; }
+.pct-cena > img { position: absolute; left: 50%; top: 50%; width: 104px; height: 156px; margin: -76px 0 0 -52px; object-fit: cover; border-radius: 7px; border: 2px solid var(--cor); box-shadow: 0 4px 12px rgba(0,0,0,.55); transform-origin: 50% 130%; transition: transform .25s; }
+.pct-cena > img:nth-of-type(1) { transform: rotate(-17deg); }
+.pct-cena > img:nth-of-type(2) { transform: rotate(17deg); }
+.pacote:hover .pct-cena > img:nth-of-type(1) { transform: rotate(-23deg); }
+.pacote:hover .pct-cena > img:nth-of-type(2) { transform: rotate(23deg); }
+body.col2 .booster[class] { width: auto; height: auto; margin: 0; z-index: 1; filter: none; }
+body.col2 .pacote:hover .booster { transform: none; }
+.booster .sache { font-size: 13.4px; }
+.booster.grande .sache { font-size: min(25px, 5.6vw, 3.4vh); }
+/* cor de cada pacote (claro, médio, escuro) */
+.b-gratis .sache { --s1: #2fc47c; --s2: #12754a; --s3: #06301f; }
+.b-simples .sache { --s1: #4a8dff; --s2: #1c4bb0; --s3: #0a1c4a; }
+.b-evento .sache { --s1: #ff6fb0; --s2: #a82468; --s3: #3d0a28; }
+.sa-marca { width: 84%; display: grid; place-items: center; }
+.booster .sa-marca img { width: 100%; filter: drop-shadow(0 .15em 0 rgba(0,0,0,.5)); }
+body.col2 .sa-moeda svg { filter: drop-shadow(0 .25em 0 rgba(0,0,0,.45)) drop-shadow(0 0 .8em rgba(255,255,255,.45)); }
+/* rasgar: a tira de cima voa e o pacote desce */
+body.col2 .booster.rasgado .sa-topo { transform: translate(60%, -260%) rotate(48deg); opacity: 0; transition: transform .6s cubic-bezier(.2,.7,.4,1), opacity .25s .3s; }
+body.col2 .booster.rasgado { transform: translateY(45vh) rotate(4deg); opacity: 0; transition: transform .5s .25s cubic-bezier(.5,0,.8,.4), opacity .25s .4s; }
+body.col2 .pacote h3 { font-family: var(--titulo); font-size: 19px; letter-spacing: .5px; color: #fff; }
+body.col2 .pacote p { min-height: 0; font-size: 14px; opacity: 1; color: #c6cfdd; }
+body.col2 .pacote .espera { min-height: 20px; font-size: 13px; color: #aeb8c8; }
+body.col2 .pacote .espera.gratis-espera { color: #7dffb0; }
+body.col2 .pacote .tag { top: 12px; right: 12px; z-index: 2; border-radius: 0; font-family: var(--titulo); font-size: 11px; letter-spacing: .5px; padding: 3px 10px; background: #FDAC2F; color: #0a1222; }
+body.col2 .pacote .tag-evento { left: 12px; right: auto; }
+body.col2 .pacote .btn-ouro { min-height: 50px; margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pacote .btn-ouro .valor { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 7px; background: rgba(0,0,0,.35); color: #ffe19a; }
+.pacote .btn-ouro .valor svg { width: 20px; height: 20px; }
+body.col2 .chances { justify-content: center; gap: 6px 18px; margin-top: 18px; }
+.gema { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: #dfe5ef; }
+.gema i { width: 9px; height: 9px; transform: rotate(45deg); background: var(--cor); box-shadow: 0 0 7px var(--cor); }
+.gema b { color: var(--cor); }
+body.col2 .aba[data-aba="loja"] .cc-dica { text-align: center; }
+.so-teste { margin-top: 16px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border: 1px dashed rgba(255,255,255,.28); font-size: 14px; }
+.so-teste b { color: #fff; margin-right: auto; }
+body.col2 .so-teste button { min-height: 40px; padding: 6px 14px; font-size: 14px; }
+
+/* ---------- abrir pacote ---------- */
+body.col2 .abertura { z-index: 1000; padding: 24px 12px; background: radial-gradient(ellipse at 50% 42%, #1a2350, #080d20 55%, #03050d); backdrop-filter: none; }
+body.col2 .abertura .msg { font-family: var(--titulo); font-size: 20px; letter-spacing: .5px; color: #fff; }
+body.col2 .verso { border: 3px solid #c9a8ff; border-radius: 12px; display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(201,168,255,.4), transparent 55%), repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 8px, transparent 8px 16px), repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 8px, transparent 8px 16px), linear-gradient(160deg, #40208f, #160c38); }
+body.col2 .verso::before { content: ""; position: absolute; inset: 8px; border: 2px solid rgba(253,172,47,.7); border-radius: 6px; }
+body.col2 .verso svg { width: 48%; height: auto; filter: drop-shadow(0 4px 0 rgba(0,0,0,.45)); }
+body.col2 .frente .carta[class] { width: 240px; }
+body.col2 .mesa.varios .virar, body.col2 .mesa.varios .frente .carta[class] { width: 180px; }
+body.col2 .grito { font-family: var(--titulo); letter-spacing: 2px; }
+
+body.col2 .rv-som { border-radius: 0; padding: 0; }
+/* saldos (pontos e Ryus) e botão "Abrir outro" */
+.ab-saldos { position: absolute; z-index: 5; top: 14px; right: 14px; display: flex; gap: 8px; }
+.ab-saldos span { display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 4px 14px 4px 10px; background: rgba(10,18,34,.8); border: 2px solid #5b6c92; color: #fff; }
+.ab-saldos svg { width: 26px; height: 26px; }
+.ab-saldos b { font-family: var(--titulo); font-size: 18px; color: #ffd27a; }
+.ab-saldos small { font-size: 13px; color: #c6cfdd; }
+body.col2 #abertura .linha { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+#btnOutro { display: inline-flex; align-items: center; gap: 10px; }
+#btnOutro .valor { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 7px; background: rgba(0,0,0,.35); color: #ffe19a; }
+#btnOutro .valor svg { width: 20px; height: 20px; }
+@media (max-width: 600px) {
+  .ab-saldos small { display: none; }
+  .ab-saldos span { padding: 4px 10px 4px 8px; }
+  body.col2 .abertura { padding-top: 76px; }
+}
+
+/* ---------- álbum ---------- */
+body.col2 .temps { gap: 8px; margin: 0 0 16px; }
+body.col2 .temp-btn { border-radius: 2px; clip-path: var(--corte-p); padding: 8px 18px; font-family: var(--titulo); font-size: 14px; background: #0d1628; border: 1px solid rgba(255,255,255,.14); color: #dfe5ef; }
+body.col2 .temp-btn small { font-family: var(--corpo); font-size: 12px; }
+body.col2 .temp-btn.ativa { background: rgba(253,172,47,.2); border-color: var(--ouro); color: var(--ouro); }
+body.col2 .temp-btn.breve { opacity: .6; }
+body.col2 .por-rar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+body.col2 .por-rar .item { min-width: 0; padding: 10px 12px; border-radius: 2px; background: #0d1628; border: 1px solid rgba(255,255,255,.08); border-left: 3px solid var(--cor); }
+body.col2 .por-rar .item span { font-size: 12px; letter-spacing: .5px; }
+body.col2 .por-rar .item b { font-family: var(--titulo); color: #fff; }
+body.col2 :is(.mini-barra, .barra, .missao-barra) { border-radius: 0; background: rgba(255,255,255,.1); }
+body.col2 :is(.mini-barra, .barra, .missao-barra) i { border-radius: 0; }
+body.col2 .por-rar .item[class] .mini-barra i { background: var(--cor); }
+body.col2 .barra i, body.col2 .missao-barra i { background: linear-gradient(90deg, #c98a1e, #FDAC2F, #ffd27a); }
+
+/* ---------- perfil ---------- */
+body.col2 .perfil { margin: 0 0 14px; border-radius: 2px; background: radial-gradient(circle at 10% 40%, rgba(253,172,47,.16), transparent 50%), #0d1628; border: 2px solid rgba(253,172,47,.45); }
+body.col2 .perfil.completo { margin-top: 14px; }
+body.col2 .perfil .foto { border-radius: 10px; width: 92px; height: 92px; box-shadow: 0 0 14px rgba(253,172,47,.35); }
+body.col2 .perfil .dados h3 { font-family: var(--titulo); color: #fff; }
+body.col2 .cards-ganhos { opacity: 1; color: #aeb8c8; font-size: 13px; }
+body.col2 :is(.insig, .frase-op) { border-radius: 2px; background: #0d1628; }
+body.col2 .insig b { border-radius: 3px; }
+body.col2 .foto-op, body.col2 .foto-op img { border-radius: 6px; }
+body.col2 .foto-op small { font-size: 12px; }
+body.col2 .vitrine-titulo { font-family: var(--titulo); font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 1; color: var(--ouro); margin-top: 10px; }
+body.col2 .vitrine-perfil { gap: 14px; }
+body.col2 .slot-vazio { width: 170px; border-radius: 10px; opacity: 1; color: #aeb8c8; }
+
+/* ---------- missões ---------- */
+body.col2 .missoes-grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-family: var(--titulo); font-size: 17px; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+body.col2 .missoes-grupo small { margin: 0; opacity: 1; color: #aeb8c8; font-family: var(--corpo); letter-spacing: 0; text-transform: none; }
+body.col2 .missoes-grupo::after { content: ""; flex: 1; min-width: 30px; height: 1px; background: linear-gradient(90deg, rgba(253,172,47,.4), transparent); }
+body.col2 .missoes-grade { gap: 10px; }
+body.col2 .missao { border-radius: 2px; background: linear-gradient(90deg, #121d35, #0d1628); border: 1px solid rgba(255,255,255,.08); border-left: 3px solid #5b6c92; clip-path: var(--corte-p); }
+body.col2 .missao:hover { transform: none; }
+body.col2 .missao.feita { border-left-color: #3ddc84; background: linear-gradient(90deg, rgba(61,220,132,.16), #0d1628 60%); }
+body.col2 .missao-selo { width: 28px; height: 28px; margin: 5px; border-radius: 0; transform: rotate(45deg); background: #0a1222; border: 2px solid #5b6c92; color: #c9d1db; }
+body.col2 .missao-selo > span { display: grid; place-items: center; transform: rotate(-45deg); }
+body.col2 .missao-selo svg { width: 14px; height: 14px; }
+body.col2 .missao.feita .missao-selo { background: #3ddc84; border-color: #3ddc84; color: #06301f; box-shadow: none; }
+body.col2 .missao-info > small { opacity: 1; color: #aeb8c8; letter-spacing: 0; text-transform: none; font-size: 12px; font-weight: 600; }
+body.col2 .missao-info h3 { color: #fff; }
+body.col2 .missao-info p { opacity: 1; color: #c6cfdd; }
+
+/* ---------- ranking ---------- */
+body.col2 .degrau .foto-mini[class] { border-radius: 8px; }
+body.col2 .degrau .bloco { border-radius: 2px; font-family: var(--titulo); font-size: 14px; color: #fff; }
+body.col2 .degrau .nick { color: #fff; }
+body.col2 .lista li { border-radius: 2px; background: #0d1628; margin-bottom: 6px; }
+body.col2 .lista li[class] .pos, body.col2 .lista li .pos { border-radius: 0; background: none; color: var(--ouro); font-family: var(--titulo); font-size: 17px; }
+body.col2 .lista li:hover { transform: none; background: #16223f; }
+body.col2 .lista .cc-quem small { opacity: 1; color: #aeb8c8; }
+body.col2 .lista .mini { border-radius: 3px; }
+
+/* ---------- ajuda ---------- */
+body.col2 .como-item { border-radius: 2px; background: #0d1628; border: 1px solid rgba(253,172,47,.2); }
+body.col2 .como-item:hover { transform: none; box-shadow: none; }
+body.col2 .como-item h3 { font-family: var(--titulo); color: #fff; letter-spacing: .5px; }
+body.col2 .como-item :is(p, li) { opacity: 1; color: #c6cfdd; }
+
+/* ---------- janela da carta (com os números e golpes da batalha) ---------- */
+body.col2 .detalhe { z-index: 1000; overflow-y: auto; background: rgba(3,6,16,.92); backdrop-filter: none; }
+body.col2 .detalhe.cc-aberto { display: flex; }
+body.col2 .detalhe-caixa { margin: auto; max-width: 820px; flex-wrap: nowrap; align-items: flex-start; gap: 28px; border-radius: 3px; background: linear-gradient(180deg, #14203a, #0a1222); border: 2px solid var(--cor); box-shadow: 0 20px 60px rgba(0,0,0,.7); }
+body.col2 .detalhe-carta { flex: none; }
+body.col2 .detalhe-info { flex: 1; min-width: 0; max-width: none; }
+body.col2 .detalhe-info h3 { font-family: var(--titulo); letter-spacing: 0; text-transform: none; color: #fff; line-height: 1.1; }
+body.col2 .detalhe-x { border-radius: 2px; width: 44px; height: 44px; background: #16223f; }
+body.col2 .detalhe-dados { margin: 12px 0 8px; }
+body.col2 .detalhe-dados div { border-radius: 2px; background: #0a1222; }
+body.col2 .detalhe-dados small { opacity: 1; font-size: 12px; color: #aeb8c8; }
+body.col2 .detalhe-sub { opacity: 1; color: #aeb8c8; }
+.luta-desc { margin: 10px 0; font-size: 14px; line-height: 1.45; color: #dfe5ef; }
+.luta-num { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+.luta-num span { padding: 6px 2px; text-align: center; background: #0a1222; border: 1px solid rgba(255,255,255,.1); font-size: 12px; color: #aeb8c8; }
+.luta-num b { display: block; font-family: var(--titulo); font-size: 20px; color: var(--c); }
+.luta-hab { margin-top: 6px; padding: 8px 12px; background: #0d1628; border-left: 3px solid var(--c); font-size: 14px; line-height: 1.4; color: #c6cfdd; }
+.luta-hab em { font-style: normal; font-size: 12px; color: var(--c); }
+.luta-hab b { display: block; color: #fff; font-size: 15px; }
+
+/* ---------- tablet e celular ---------- */
+@media (max-width: 900px) {
+  body.col2 .loja { grid-template-columns: 1fr 1fr; }
+  body.col2 .loja .pacote.mega { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  body.col2 .detalhe { padding: 12px; }
+  body.col2 .detalhe-caixa { flex-direction: column; align-items: center; gap: 14px; padding: 22px 16px; }
+  body.col2 .detalhe-info { width: 100%; text-align: left; }
+  body.col2 .detalhe-carta { zoom: 1.05; }
+  body.col2 .por-rar { grid-template-columns: 1fr 1fr; }
+  body.col2 .por-rar .item:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  body.col2 .caixa { padding: 16px 14px; }
+  body.col2 .caixa h2 { font-size: 18px; }
+  /* 1ª linha: nome e temporada; 2ª linha: pontos, cartas, foto e Jogar */
+  body.col2 .cb-logo { width: 100%; }
+  body.col2 .conta { flex: 1; min-width: 0; gap: 6px; flex-wrap: nowrap; }
+  body.col2 .conta .cb-chip[class] { min-width: 0; padding: 4px 6px; gap: 4px; font-size: 13px; }
+  body.col2 .conta .cb-chip b { font-size: 14px; }
+  body.col2 .conta .cb-chip svg { width: 18px; height: 18px; }
+  body.col2 .cb-jogar { padding: 4px 10px 4px 7px; gap: 5px; font-size: 14px; }
+  body.col2 .cb-jogar svg { width: 18px; height: 18px; }
+  body.col2 .temps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  body.col2 .temp-btn { padding: 8px 4px; font-size: 12.5px; text-align: center; align-items: center; }
+  body.col2 .por-rar .item { padding: 10px 8px; }
+  body.col2 .por-rar .item span { letter-spacing: 0; font-size: 11px; }
+  body.col2 .conta .cb-chip { flex: 1; }
+  body.col2 #abas { padding: 6px 2px 8px; gap: 0; }
+  body.col2 #abas a { flex: 1 1 0; min-width: 0; padding: 6px 0 11px; font-size: 10.5px; letter-spacing: 0; }
+  body.col2 #abas a svg { width: 27px; height: 27px; }
+  /* grátis e simples lado a lado, o mega embaixo */
+  body.col2 .loja { gap: 10px; }
+  body.col2 .loja .pacote:not(.mega) { padding: 12px 10px 14px; }
+  body.col2 .loja .pacote:not(.mega) .pct-cena { height: 172px; }
+  body.col2 .loja .pacote:not(.mega) .sache { font-size: 10.4px; }
+  body.col2 .loja .pacote:not(.mega) .pct-cena > img { width: 78px; height: 117px; margin: -56px 0 0 -39px; }
+  body.col2 .loja .pacote:not(.mega) p { font-size: 13px; }
+  body.col2 .pacote h3 { font-size: 17px; }
+  body.col2 .pacote .btn-ouro { padding: 8px 4px; font-size: 15px; gap: 6px; }
+  body.col2 .cc-grade { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  body.col2 .vitrine-perfil { flex-wrap: nowrap; gap: 8px; }
+  body.col2 .vitrine-perfil > *, body.col2 .vitrine-perfil .carta[class] { width: 100%; min-width: 0; }
+  body.col2 .vitrine-perfil .carta .nome { font-size: 12px; }
+  body.col2 .vitrine-perfil .carta .rar { font-size: 10px; letter-spacing: 0; }
+  body.col2 .perfil { gap: 14px; padding: 16px 14px; }
+  body.col2 .perfil .foto { width: 72px; height: 72px; }
+  body.col2 .perfil-btns { width: 100%; }
+  body.col2 .perfil-btns button { flex: 1; }
+  /* 5 cartas: 3 em cima e 2 embaixo, para o botão "Abrir outro" caber na tela */
+  body.col2 .mesa.varios { gap: 8px !important; padding-inline: 6px; }
+  body.col2 .mesa.varios .virar, body.col2 .mesa.varios .frente .carta[class] { width: min(150px, calc((100vw - 44px) / 3)) !important; }
+  body.col2 .mesa.varios .carta .nome { font-size: 11.5px; letter-spacing: 0; }
+  body.col2 .mesa.varios .carta .rar { font-size: 10px; letter-spacing: .5px; }
+  body.col2 .mesa.varios .carta .num { font-size: 10px; top: 4px; left: 4px; }
+  body.col2 .abertura .msg { font-size: 18px; padding-inline: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.col2 *, body.col2 *::before, body.col2 *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
+}
+
+/* pagar com Ryus ou com pontos (Simples e Mega) */
+.pct-pagar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: 100%; margin-top: auto; }
+.pct-pagar i { font-style: normal; font-size: 13px; color: #aeb8c8; }
+body.col2 .pacote .pct-pagar .btn-ouro { flex-direction: column; gap: 2px; width: 100%; min-width: 0; min-height: 58px; margin: 0; padding: 6px 4px; }
+.pacote .pct-pagar .btn-ouro .valor { padding: 0; background: none; font-size: 18px; } .pct-pagar small { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; opacity: .85; }
+body.col2 #btnSomTopo { flex: none; width: 40px; height: 40px; }
+@media (max-width: 700px) {
+  body.col2 .cb-barra { display: grid; grid-template-columns: 1fr auto auto; } body.col2 .cb-barra .conta { grid-column: 1 / -1; grid-row: 2; }
+  body.col2 .pct-pagar { grid-template-columns: 1fr; gap: 4px; } .pct-pagar i { text-align: center; line-height: 1; } body.col2 .pacote .pct-pagar .btn-ouro { min-height: 46px; flex-direction: row; gap: 6px; }
+  body.col2 .pacote.mega .pct-pagar { grid-template-columns: 1fr auto 1fr; }
+}
+
+/* nível da carta na janela de detalhe */
+.luta-nivel { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; margin: 0 0 12px; } .luta-nivel b { font-family: var(--titulo); font-size: 17px; color: #FDAC2F; } .luta-nivel small { font-size: 12px; color: #aeb8c8; }
+.luta-nivel .b { height: 8px; background: rgba(255,255,255,.1); } .luta-nivel .b i { display: block; height: 100%; background: linear-gradient(90deg, #FDAC2F, #ffe88a); } .luta-nivel > small { grid-column: 1 / -1; }
+  .cb-sair { min-height: 32px; padding: 4px 10px; font: inherit; font-size: 12px; color: #c9d1db; background: none; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; cursor: pointer; } .cb-sair:hover { color: #FDAC2F; border-color: #FDAC2F; }
+  .cc-presente-caixa { border-radius: 0 !important; border: 2px solid #FDAC2F !important; background: linear-gradient(180deg, #101a30, #0a1120) !important; box-shadow: 0 0 0 4px #0a1120, 0 0 0 5px rgba(253,172,47,.5), 0 20px 60px rgba(0,0,0,.6) !important; }
+  .cc-pres-ico { border-radius: 0 !important; background: none !important; box-shadow: none !important; } .cc-pres-ico svg { color: #FDAC2F; }
+  .cc-presente-caixa h2 { text-transform: uppercase; text-shadow: none !important; font-size: clamp(22px, 4vw, 34px) !important; }
+  .cc-pres-btn { border-radius: 0 !important; }
+  /* celular: saldos numa linha, Jogar e Sair na linha do nome */
+  @media (max-width: 700px) {
+    .col2 .cb-barra { display: grid; grid-template-columns: 1fr auto auto; } .col2 .cb-barra .conta { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 6px; width: 100%; }
+    .col2 .conta .cb-chip { flex: 1 1 auto; min-width: 0; padding: 4px 8px; white-space: nowrap; } .col2 .conta .cb-chip svg { flex: none; } .col2 .cb-logo small { flex-wrap: wrap; } .col2 .cb-logo small i { white-space: nowrap; }
+  }
+</style>
 </head>
-<body data-pagina="colecao">
+<body data-pagina="colecao" class="col2">
 <header class="topo" id="topo"></header>
 <main id="conteudo">
 <div class="container colecao">
 
-  <div class="cc-hero">
-    <div class="hero-texto">
-      <span class="cc-selo" id="seloTemporada">TEMPORADA</span>
-      <h1>Coleção<br><em>Santoryu</em></h1>
-      <p>Entre com a Twitch, abra pacotes com seus pontos da live e complete o seu álbum.</p>
-      <div class="cc-contagem" id="contagem"></div>
+  <div class="cb-hud">
+    <div class="cb-barra">
+      <div class="cb-logo"><b>COLEÇÃO<span>SANTORYU</span></b><small><i id="seloTemporada">TEMPORADA</i><i id="contagem"></i></small></div>
       <div class="conta" id="conta"></div>
+      <a class="cb-jogar" href="batalha.html"><span data-px="batalha"></span>Jogar</a>
+      <button class="cb-ic" id="btnSomTopo" type="button" title="Volume do som"></button>
     </div>
-    <div class="vitrine" id="vitrine"></div>
+    <nav class="abas" id="abas">
+      <a href="#loja" data-aba="loja"><span data-px="loja"></span>Loja</a>
+      <a href="#perfil" data-aba="perfil"><span data-px="perfil"></span>Perfil</a>
+      <a href="#album" data-aba="album"><span data-px="colecao"></span>Álbum</a>
+      <a href="#missoes" data-aba="missoes"><span data-px="missoes"></span>Missões</a>
+      <a href="#colecionadores" data-aba="colecionadores"><span data-px="ranking"></span>Ranking</a>
+      <a href="#como" data-aba="como"><span data-px="guia"></span>Ajuda</a>
+    </nav>
   </div>
-
-  <!-- Menu de abas (PC: gruda embaixo da barra do site / celular: barra embaixo da tela) -->
-  <nav class="abas" id="abas">
-    <!-- ícones desenhados em linha (SVG) no lugar dos emojis -->
-    <a href="#loja" data-aba="loja"><span><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></span>Lojinha</a>
-    <a href="#perfil" data-aba="perfil"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Perfil</a>
-    <a href="#album" data-aba="album"><span><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></span>Álbum</a>
-    <a href="#missoes" data-aba="missoes"><span><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>Missões</a>
-    <a href="#colecionadores" data-aba="colecionadores"><span><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg></span><b class="so-pc">Colecionadores</b><b class="so-cel">Ranking</b></a>
-    <a href="#como" data-aba="como"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><circle cx="12" cy="17.2" r=".6"/></svg></span><b class="so-pc">Como funciona</b><b class="so-cel">Ajuda</b></a>
-  </nav>
+  <div id="vitrine" hidden></div>
 
   <!-- ABA: Lojinha -->
   <section class="aba" data-aba="loja">
     <div class="caixa">
-      <h2><span class="ic ic-svg" data-icone="carrinho"></span> Lojinha</h2>
+      <h2><span class="ic" data-px="loja"></span> Lojinha</h2>
       <div class="loja" id="loja"></div>
       <div class="chances" id="chances"></div>
       <div class="cc-aviso" id="aviso"></div>
-      <p class="cc-dica">Os pontos são os mesmos do StreamElements que você ganha assistindo à live.</p>
+      <p class="cc-dica">Pague com <b>Ryus</b>, que você ganha no CardsBattle, ou com <b>pontos</b>, que você ganha assistindo à live. As cartas daqui também entram no seu deck do CardsBattle.</p>
     </div>
   </section>
 
   <!-- ABA: Perfil (cartão, insígnias e vitrine — o seu, ou o de quem você clicou) -->
   <section class="aba" data-aba="perfil">
     <div class="caixa">
-      <h2><span class="ic ic-svg"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span> <span id="tituloPerfil">Meu perfil</span></h2>
+      <h2><span class="ic" data-px="perfil"></span> <span id="tituloPerfil">Meu perfil</span></h2>
       <div id="voltarMeuPerfil"></div>
       <div id="perfil"><p class="cc-vazio">Entre com a Twitch para ver o seu perfil.</p></div>
     </div>
@@ -961,7 +1347,7 @@
   <!-- ABA: Álbum (o seu, ou o de quem você clicou) -->
   <section class="aba" data-aba="album">
     <div class="caixa">
-      <h2><span class="ic ic-svg" data-icone="livro"></span> <span id="tituloAlbum">Meu álbum</span></h2>
+      <h2><span class="ic" data-px="colecao"></span> <span id="tituloAlbum">Meu álbum</span></h2>
       <div id="tempsAlbum" class="temps"></div>
       <div id="voltarMeu"></div>
       <div id="album"><p class="cc-vazio">Entre com a Twitch para ver o seu álbum.</p></div>
@@ -971,7 +1357,7 @@
   <!-- ABA: Missões (frases e títulos que dá para ganhar) -->
   <section class="aba" data-aba="missoes">
     <div class="caixa">
-      <h2><span class="ic ic-svg"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span> Missões</h2>
+      <h2><span class="ic" data-px="missoes"></span> Missões</h2>
       <p class="cc-dica" style="margin-top:6px">Cumpra as missões para liberar <b>frases</b> e <b>títulos</b>. Depois é só ir em <b>Perfil → Editar perfil</b> e escolher o que mostrar.</p>
       <div id="missoes"><p class="cc-vazio">Carregando...</p></div>
     </div>
@@ -980,7 +1366,7 @@
   <!-- ABA: Colecionadores -->
   <section class="aba" data-aba="colecionadores">
     <div class="caixa">
-      <h2><span class="ic ic-svg" data-icone="lupa"></span> Procurar colecionador</h2>
+      <h2><span class="ic" data-px="guia"></span> Procurar colecionador</h2>
       <div class="linha">
         <input type="text" id="busca" list="nomes" placeholder="Nome da Twitch...">
         <datalist id="nomes"></datalist>
@@ -989,12 +1375,12 @@
     </div>
     <div class="duas">
       <div class="caixa">
-        <h2><span class="ic ic-svg" data-icone="trofeu"></span> Maiores colecionadores</h2>
+        <h2><span class="ic" data-px="ranking"></span> Maiores colecionadores</h2>
         <div class="cc-podio" id="podio"></div>
         <ul class="lista" id="ranking"></ul>
       </div>
       <div class="caixa">
-        <h2><span class="ic ic-svg" data-icone="brilho"></span> Últimos pacotes</h2>
+        <h2><span class="ic" data-px="cartas"></span> Últimos pacotes</h2>
         <ul class="lista" id="ultimos"></ul>
       </div>
     </div>
@@ -1019,10 +1405,12 @@
 </div>
 
 <div class="abertura" id="abertura">
+  <div class="ab-saldos" id="abSaldos"></div>
   <div class="mesa" id="mesa"></div>
   <div class="msg" id="msgAbertura"></div>
   <div class="linha">
-    <button class="btn-ouro" id="btnVirarTodos" style="display:none">Virar todos</button>
+    <button class="btn-ouro" id="btnVirarTodos" style="display:none">Virar todas</button>
+    <button class="btn-ouro" id="btnOutro" style="display:none"></button>
     <button class="btn-fraco" id="btnFechar" style="display:none">Fechar</button>
   </div>
 </div>
@@ -1047,6 +1435,265 @@ const nomeLimpo = s => String(s || "").trim().replace(/^@/, "").toLowerCase();
 function avisar(texto) { const a = $("#aviso"); a.textContent = texto; a.style.display = texto ? "block" : "none"; }
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_CHAVE);
+// números e golpes do CardsBattle (copiados pelo gerador)
+const CARTAS_LUTA = [
+
+  { id: "gojo", nome: "Gojo", img: "anime/gojo.jpg?v=8", rar: "lendario", atq: 88, def: 40, vida: 365, vel: 95,
+    desc: "O feiticeiro mais forte da atualidade. Professor da Escola Jujutsu de Tóquio, quase impossível de tocar.",
+    passiva: { nome: "Infinito", txt: "15% de chance de não receber dano de golpes e técnicas." },
+    tecnica: { nome: "Roxo", txt: "Junta o Azul e o Vermelho: 120% de dano e 35% de chance de atordoar.", cd: 2, fx: { dano: 1.2, atordoa: .35 } },
+    ultimate: { nome: "Vazio Infinito", txt: "Expansão de Domínio: 120% de dano e o inimigo fica atordoado. O Vazio fica aberto por 3 turnos: os ataques do Gojo não podem ser desviados e, no fim de cada turno, a informação infinita acerta o rival (30% de dano) e tira 25 de energia dele.", fx: { dano: 1.2, atordoa: 1, dominio: { t: 3, dano: .3, energia: 25, msg: "A informação infinita" } } } },
+  { id: "sukuna", nome: "Sukuna", img: "anime/sukuna.jpg?v=8", rar: "lendario", atq: 92, def: 39, vida: 399, vel: 96,
+    desc: "O Rei das Maldições. Cruel e poderoso, corta tudo à sua volta.",
+    passiva: { nome: "Corte Invisível", txt: "Golpes e técnicas também cortam a próxima carta inimiga (10% do dano)." },
+    tecnica: { nome: "Desmantelar", txt: "110% de dano e o inimigo sangra por 3 turnos. O corte fura o Infinito do Gojo.", cd: 2, fx: { dano: 1.1, sangra: 3, furaInfinito: true } },
+    ultimate: { nome: "Santuário Malevolente", txt: "Expansão de Domínio: 140% de dano e 25% do dano em TODAS as cartas do banco inimigo. O Santuário fica aberto por 3 turnos: os ataques do Sukuna não podem ser desviados (nem pelo Infinito) e, no fim de cada turno, os cortes acertam o rival (40% de dano) e o banco dele (10% de dano).", fx: { dano: 1.4, banco: .25, dominio: { t: 3, dano: .4, banco: .25, msg: "Os cortes do Santuário" } } } },
+  { id: "yuta", nome: "Yuta", img: "anime/yuta.jpg?v=8", rar: "lendario", atq: 88, def: 37, vida: 372, vel: 85,
+    desc: "Feiticeiro de grau especial ligado à Rika. Copia técnicas e tem energia quase sem fim.",
+    passiva: { nome: "Rika", txt: "Na 1ª vez que cair, a Rika traz ele de volta com 20% da vida." },
+    tecnica: { nome: "Proteção da Rika", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
+    ultimate: { nome: "Amor Verdadeiro Mútuo", txt: "Expansão de Domínio: a Rika se liberta, 170% de dano. O campo de espadas fica aberto por 3 turnos: os ataques do Yuta não podem ser desviados e, no fim de cada turno, ele pega uma espada e COPIA a técnica de um aliado vivo do time (30% de dano + o efeito extra dela: queima, veneno, sangramento, atordoar, baixar ataque/defesa ou cura).", fx: { dano: 1.7, dominio: { t: 3, dano: .3, copia: true, msg: "A espada copiada" } } } },
+  { id: "hajime", nome: "Hajime", img: "anime/hajime.jpg?v=8", rar: "lendario", atq: 92, def: 36, vida: 380, vel: 96,
+    desc: "Hajime Kashimo, feiticeiro de 400 anos atrás que voltou no Jogo do Abate. Transforma a energia amaldiçoada em eletricidade e só quer lutar contra o mais forte.",
+    passiva: { nome: "Carga Elétrica", txt: "Os golpes e técnicas do Hajime são raios: não podem ser desviados (nem esquiva, nem voo)." },
+    tecnica: { nome: "Raio Amaldiçoado", txt: "120% de dano e 30% de chance de atordoar.", cd: 2, fx: { dano: 1.2, atordoa: .3 } },
+    ultimate: { nome: "Fera Mítica Âmbar", txt: "A técnica que só pode ser usada uma vez: o corpo vira raio puro. 260% de dano ignorando a defesa e o inimigo fica atordoado, mas o corpo do Hajime se desfaz e ele perde 35% da vida.", fx: { dano: 2.6, ignoraDef: true, atordoa: 1, custoVida: .35 } } },
+
+  { id: "toji", nome: "Toji", img: "anime/toji.jpg?v=8", rar: "epico", atq: 77, def: 30, vida: 387, vel: 98,
+    desc: "O Assassino de Feiticeiros. Nasceu sem energia amaldiçoada, mas com um corpo fora do normal.",
+    passiva: { nome: "Restrição Celestial", txt: "Ignora 35% da defesa, o escudo e as proteções do inimigo (fura o Infinito!)." },
+    tecnica: { nome: "Nuvem Invertida", txt: "120% de dano que não pode ser desviado.", cd: 2, fx: { dano: 1.2, garantido: true } },
+    ultimate: { nome: "Lança Invertida do Céu", txt: "200% de dano ignorando TODA a defesa, apaga os bônus e o escudo do inimigo, QUEBRA o domínio do rival e deixa ele sem passiva por 2 turnos. (Restrição Celestial: os domínios não acertam o Toji no fim do turno.)", fx: { dano: 2.0, ignoraDef: true, limpa: true, quebraDominio: true, semPassiva: 2 } } },
+  { id: "geto", nome: "Geto", img: "anime/geto.jpg?v=8", rar: "epico", atq: 82, def: 43, vida: 416, vel: 80,
+    desc: "Antigo melhor amigo do Gojo. Absorve maldições e as usa como armas.",
+    passiva: { nome: "Maldição Guardada", txt: "Ao entrar na luta, solta uma maldição que causa 50% de dano." },
+    tecnica: { nome: "Invocar Maldição", txt: "100% de dano e envenena por 3 turnos.", cd: 2, fx: { dano: 1.0, veneno: 3 } },
+    ultimate: { nome: "Uzumaki Máximo", txt: "Junta todas as maldições: 180% de dano + 10% para cada carta inimiga que já caiu. Atravessa escudo.", fx: { dano: 1.8, porCaido: .1, quebraEscudo: true } } },
+  { id: "todo", nome: "Todo", img: "anime/todo.jpg?v=8", rar: "epico", atq: 83, def: 44, vida: 394, vel: 82,
+    desc: "Grandalhão da Escola de Kyoto. Luta por diversão e considera o Yuji seu melhor amigo.",
+    passiva: { nome: "Melhor Amigo", txt: "+20% de ataque se o Yuji estiver no time." },
+    tecnica: { nome: "Boogie Woogie", txt: "Bate palmas e confunde: 60% de dano e 70% de chance de atordoar.", cd: 3, fx: { dano: .6, atordoa: .7 } },
+    ultimate: { nome: "Black Flash do Todo", txt: "210% de dano. Se o Yuji estiver vivo no time, o Yuji ganha 50 de energia (Brother!).", fx: { dano: 2.1, brother: 50 } } },
+  { id: "hakari", nome: "Hakari", img: "anime/hakari.jpg?v=8", rar: "epico", atq: 80, def: 43, vida: 428, vel: 78,
+    desc: "Apostador nato. Sua técnica é um jogo de sorte que pode deixá-lo quase imortal.",
+    passiva: { nome: "Sorte Grande", txt: "9% de chance por turno de curar a vida toda." },
+    tecnica: { nome: "Aposta", txt: "50% de chance: 180% de dano. 50% de chance: só 50%.", cd: 2, fx: { aposta: true } },
+    ultimate: { nome: "Aposta Mortal Ociosa", txt: "Expansão de Domínio: 100% de dano e abre o cassino por 3 turnos. No fim de CADA turno puxa a alavanca: 33% de JACKPOT (cura a vida toda e fica IMORTAL por 2 turnos). Se não sair, ganha +10% de ataque (acumula).", fx: { dano: 1.0, dominio: { t: 3, jackpot: .33, msg: "A máquina" } } } },
+
+  { id: "nanami", nome: "Nanami", img: "anime/nanami.jpg?v=8", rar: "raro", atq: 77, def: 44, vida: 390, vel: 75,
+    desc: "Ex-assalariado que voltou a ser feiticeiro. Metódico e odeia hora extra.",
+    passiva: { nome: "Ponto Fraco", txt: "+50% de dano quando o inimigo tem menos de 50% de vida." },
+    tecnica: { nome: "Proporção 7:3", txt: "130% de dano. Se o inimigo tiver menos de 40% de vida, o dano dobra.", cd: 2, fx: { dano: 1.3, critBaixa: .4 } },
+    ultimate: { nome: "Hora Extra: Colapso", txt: "+50% de ataque por 3 turnos e 160% de dano. O prédio desaba: 20% do dano em cada carta do banco inimigo.", fx: { dano: 1.6, buffAtq: [.5, 3], banco: .2 } } },
+  { id: "maki", nome: "Maki", img: "anime/maki.jpg?v=8", rar: "epico", atq: 80, def: 40, vida: 395, vel: 92,
+    desc: "Quase sem energia amaldiçoada, compensa com armas e um físico impressionante.",
+    passiva: { nome: "Força Física", txt: "+10% de ataque, mas -10% de vida (no Nv 5, sem perder vida)." },
+    tecnica: { nome: "Osso de Dragão", txt: "A arma guarda o impacto: 100% de dano + 50% do dano que a Maki levou neste turno e no anterior.", cd: 2, fx: { dano: 1.0, osso: .5 } },
+    ultimate: { nome: "Despertar Completo", txt: "180% de dano. Por 3 turnos: +40% de ataque, +30% de velocidade e os golpes ignoram 50% da defesa. Se houver um domínio inimigo aberto, ela o CORTA. (Restrição Celestial: os domínios não acertam a Maki no fim do turno.)", fx: { dano: 1.8, buffAtq: [.4, 3], buffVel: [.3, 3], furaDef: 3, quebraDominio: true } } },
+  { id: "ryu", nome: "Ryu", img: "anime/ryu.jpg?v=8", rar: "raro", atq: 80, def: 41, vida: 425, vel: 72,
+    desc: "Feiticeiro de 400 anos atrás que voltou no Jogo do Abate. Tem a maior saída de energia amaldiçoada que existe.",
+    passiva: { nome: "Energia Bruta", txt: "+12% de ataque, mas -10% de velocidade." },
+    tecnica: { nome: "Rajada Amaldiçoada", txt: "140% de dano.", cd: 2, fx: { dano: 1.4 } },
+    ultimate: { nome: "Explosão de Granito", txt: "Um canhão de energia: 220% de dano e -20% de defesa do inimigo por 3 turnos.", fx: { dano: 2.2, debuffDef: .2 } } },
+  { id: "mahito", nome: "Mahito", img: "anime/mahito.jpg?v=8", rar: "raro", atq: 75, def: 40, vida: 394, vel: 85,
+    desc: "Maldição que molda a alma das pessoas. Curioso, infantil e perigoso.",
+    passiva: { nome: "Toque da Alma", txt: "Cada golpe tira 10% da defesa do inimigo." },
+    tecnica: { nome: "Transfiguração", txt: "150% de dano e -30% de defesa do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.5, debuffDef: .3 } },
+    ultimate: { nome: "Autoencarnação da Perfeição", txt: "Expansão de Domínio: 150% de dano ignorando a defesa. Por 3 turnos, no fim de cada turno, toca a alma do rival: 35% de dano ignorando a defesa e tira 10% da vida MÁXIMA dele (não volta).", fx: { dano: 1.5, ignoraDef: true, dominio: { t: 3, dano: .35, ignoraDef: true, vidaMax: .1, msg: "O toque na alma" } } } },
+  { id: "choso", nome: "Choso", img: "anime/choso.jpg?v=8", rar: "raro", atq: 76, def: 42, vida: 400, vel: 72,
+    desc: "Um dos Pinturas da Morte. Controla o próprio sangue e protege os irmãos a qualquer custo.",
+    passiva: { nome: "Sangue Vivo", txt: "Recupera 15% do dano que causa." },
+    tecnica: { nome: "Sangue Perfurante", txt: "150% de dano que não pode ser desviado e recupera 30% do dano.", cd: 2, fx: { dano: 1.5, garantido: true, roubo: .3 } },
+    ultimate: { nome: "Supernova", txt: "4 explosões de sangue de 55%, sangramento e 15% do dano em cada carta do banco inimigo.", fx: { dano: .55, golpes: 4, sangra: 3, banco: .15 } } },
+  { id: "yuki", nome: "Yuki", img: "anime/yuki.jpg?v=8", rar: "raro", atq: 78, def: 41, vida: 410, vel: 70,
+    desc: "Feiticeira de grau especial que vive viajando. Dá massa a si mesma para golpes devastadores.",
+    passiva: { nome: "Massa", txt: "Quanto mais vida tiver, mais forte bate (até +35%)." },
+    tecnica: { nome: "Massa Estelar", txt: "130% de dano + bônus pela vida que tem.", cd: 2, fx: { dano: 1.3, massa: true } },
+    ultimate: { nome: "Buraco Negro", txt: "230% de dano e puxa o banco inimigo: 15% do dano em cada carta.", fx: { dano: 2.3, banco: .15 } } },
+  { id: "kenjaku", nome: "Kenjaku", img: "anime/kenjaku.jpg?v=8", rar: "raro", atq: 76, def: 46, vida: 420, vel: 76,
+    desc: "Feiticeiro milenar que troca de corpo. Planeja tudo há séculos.",
+    passiva: { nome: "Cérebro", txt: "Ao entrar, copia a passiva da carta inimiga da frente." },
+    tecnica: { nome: "Anti-Gravidade", txt: "110% de dano e o inimigo perde 20% de velocidade por 3 turnos.", cd: 2, fx: { dano: 1.1, debuffVel: .2 } },
+    ultimate: { nome: "Útero Profuso", txt: "Expansão de Domínio: 150% de dano. Por 3 turnos, no fim de cada turno, a gravidade esmaga o rival: 30% de dano e 25% de chance de atordoar.", fx: { dano: 1.5, dominio: { t: 3, dano: .3, atordoa: .25, msg: "A gravidade do Útero Profuso" } } } },
+  { id: "jogo", nome: "Jogo", img: "anime/jogo.jpg?v=8", rar: "raro", atq: 82, def: 32, vida: 447, vel: 80,
+    desc: "Maldição nascida do medo da terra e dos vulcões. Esquentado em todos os sentidos.",
+    passiva: { nome: "Calor", txt: "15% de chance de queimar o inimigo a cada golpe." },
+    tecnica: { nome: "Chamas", txt: "100% de dano e queima por 3 turnos.", cd: 2, fx: { dano: 1.0, queima: 3 } },
+    ultimate: { nome: "Caixão de Ferro", txt: "Expansão de Domínio: 170% de dano e queima. O vulcão fica aberto por 3 turnos: os ataques do Jogo não podem ser desviados e, no fim de cada turno, a lava acerta o rival (35% de dano) e mantém ele queimando.", fx: { dano: 1.7, queima: 3, dominio: { t: 3, dano: .35, queima: 2, msg: "A lava do Caixão de Ferro" } } } },
+  { id: "hanami", nome: "Hanami", img: "anime/hanami.jpg?v=8", rar: "raro", atq: 61, def: 55, vida: 420, vel: 65,
+    desc: "Maldição nascida do medo das florestas. Calma, resistente e protege a natureza.",
+    passiva: { nome: "Raízes", txt: "Cura 5% da vida no começo de cada turno." },
+    tecnica: { nome: "Flor", txt: "140% de dano e cura 20% da vida.", cd: 2, fx: { dano: 1.4, cura: .2 } },
+    ultimate: { nome: "Jardim Amaldiçoado", txt: "150% de dano, cura 25% e o inimigo perde 25% de ataque por 3 turnos.", fx: { dano: 1.5, cura: .25, debuffAtq: .25 } } },
+
+  { id: "megumi", nome: "Megumi", img: "anime/megumi.jpg?v=8", rar: "comum", atq: 70, def: 44, vida: 397, vel: 78,
+    desc: "Usa sombras para invocar shikigamis. Sério e muito inteligente.",
+    passiva: { nome: "Cachorro Divino", txt: "20% de chance de um cachorro morder junto (50% de dano)." },
+    tecnica: { nome: "Cães Divinos", txt: "2 mordidas de 70% de dano.", cd: 2, fx: { dano: .7, golpes: 2 } },
+    ultimate: { nome: "Jardim de Sombras Quimera", txt: "Domínio incompleto: 100% de dano e o domínio fica aberto por 2 turnos. No fim de cada turno sai um shikigami da sombra: Cães (2 mordidas de 25%), Nue (30% e 30% de chance de atordoar) ou Sapo (20%, prende o rival: -20% de velocidade e não pode se defender). ÚLTIMO RECURSO: com menos de 25% de vida, o Megumi invoca o MAHORAGA, que entra no lugar dele por 3 turnos com 350 de vida (e muito mais força). Se um ataque não derrubar o Mahoraga, ele se adapta: da próxima vez leva só 50% desse ataque, e depois só 25%. Quando o Mahoraga cai ou o tempo acaba, o Megumi cai junto.", fx: { dano: 1.0, mahoraga: true, dominio: { t: 2, shiki: true, msg: "O shikigami" } } } },
+  { id: "nobara", nome: "Nobara", img: "anime/nobara.jpg?v=8", rar: "comum", atq: 76, def: 37, vida: 461, vel: 76,
+    desc: "Feiticeira de martelo e pregos. Corajosa e cheia de atitude.",
+    passiva: { nome: "Ressonância", txt: "25% de chance de acertar também a próxima carta inimiga (40%)." },
+    tecnica: { nome: "Grampo", txt: "Os pregos cravados explodem: 2 golpes de 70%.", cd: 2, fx: { dano: .7, golpes: 2 } },
+    ultimate: { nome: "Ressonância", txt: "O boneco de palha com um pedaço do rival: 160% de dano, 60% na próxima carta e sangramento nas duas.", fx: { dano: 1.6, proximo: .6, sangra: 3 } } },
+  { id: "panda", nome: "Panda", img: "anime/panda.jpg?v=8", rar: "comum", atq: 62, def: 54, vida: 390, vel: 60,
+    desc: "Não é um panda: é um cadáver amaldiçoado com três núcleos. Fofo e forte.",
+    passiva: { nome: "Três Núcleos", txt: "Quando cai, volta 1 vez com 20% da vida." },
+    tecnica: { nome: "Troca de Núcleo", txt: "Cura 25% e ganha +30% de defesa por 2 turnos.", cd: 3, fx: { cura: .25, buffDef: [.3, 2], semDano: true } },
+    ultimate: { nome: "Batida do Gorila", txt: "O soco que atravessa a guarda: 180% de dano ignorando a defesa e o escudo.", fx: { dano: 1.8, ignoraDef: true, quebraEscudo: true } } },
+  { id: "inumaki", nome: "Inumaki", img: "anime/inumaki.jpg?v=8", rar: "comum", atq: 70, def: 37, vida: 406, vel: 84,
+    desc: "Usa a Fala Amaldiçoada: tudo que diz vira ordem. Por isso só fala nomes de ingredientes de onigiri.",
+    passiva: { nome: "Voz", txt: "12% de chance de atordoar a cada golpe." },
+    tecnica: { nome: "Não se mexa", txt: "80% de dano e 75% de chance de atordoar.", cd: 3, fx: { dano: .8, atordoa: .75 } },
+    ultimate: { nome: "Exploda", txt: "200% de dano e 50% de chance de atordoar, mas o Inumaki perde 10% da vida (a garganta machuca).", fx: { dano: 2.0, atordoa: .5, custoVida: .1 } } },
+  { id: "miwa", nome: "Miwa", img: "anime/miwa.jpg?v=8", rar: "comum", atq: 66, def: 48, vida: 392, vel: 86,
+    desc: "Espadachim da Escola de Kyoto. Esforçada e sempre gentil.",
+    passiva: { nome: "Domínio Simples", txt: "Ao entrar, desliga a passiva do inimigo por 2 turnos." },
+    tecnica: { nome: "Saque Rápido", txt: "140% de dano. Sempre age primeiro.", cd: 2, fx: { dano: 1.4, prioridade: true } },
+    ultimate: { nome: "Domínio Simples Total", txt: "120% de dano, bloqueia passiva e técnica do inimigo por 3 turnos e ganha escudo de 30%. Por 3 turnos o domínio do rival não acerta a Miwa e os ataques do dono do domínio voltam a poder ser desviados.", fx: { dano: 1.2, bloqueia: 3, escudo: .3, domSimples: 3 } } },
+  { id: "mai", nome: "Mai", img: "anime/mai.jpg?v=8", rar: "comum", atq: 71, def: 38, vida: 411, vel: 80,
+    desc: "Irmã gêmea da Maki. Usa armas de fogo e cria balas com energia amaldiçoada.",
+    passiva: { nome: "Tiro Extra", txt: "20% de chance de dar um tiro extra (50% de dano)." },
+    tecnica: { nome: "Tiro Certeiro", txt: "120% de dano que não pode ser desviado.", cd: 2, fx: { dano: 1.2, garantido: true } },
+    ultimate: { nome: "Bala Criada", txt: "230% de dano que não pode ser desviado e atravessa escudo, mas a Mai perde 15% da vida.", fx: { dano: 2.3, quebraEscudo: true, garantido: true, custoVida: .15 } } },
+  { id: "momo", nome: "Momo", img: "anime/momo.jpg?v=8", rar: "comum", atq: 65, def: 43, vida: 395, vel: 92,
+    desc: "Voa numa vassoura e luta pelo ar. Rápida e difícil de acertar.",
+    passiva: { nome: "Voo", txt: "17% de chance de desviar de golpes." },
+    tecnica: { nome: "Subir", txt: "Desvia com certeza do próximo ataque.", cd: 3, fx: { esquiva: true, semDano: true } },
+    ultimate: { nome: "Ventania", txt: "140% de dano e 40% de chance de atordoar.", fx: { dano: 1.4, atordoa: .4 } } },
+  { id: "kamo", nome: "Kamo", img: "anime/kamo.jpg?v=8", rar: "comum", atq: 72, def: 46, vida: 390, vel: 74,
+    desc: "Herdeiro do clã Kamo. Manipula o próprio sangue como flechas.",
+    passiva: { nome: "Flechas de Sangue", txt: "Cada golpe faz o inimigo sangrar por 2 turnos." },
+    tecnica: { nome: "Chuva de Flechas", txt: "140% de dano e sangramento.", cd: 2, fx: { dano: 1.4, sangra: 3 } },
+    ultimate: { nome: "Escamas Vermelhas Fluidas", txt: "+40% de ataque e +20% de velocidade por 3 turnos, depois uma Flecha Perfurante de 160% que não pode ser desviada.", fx: { dano: 1.6, buffAtq: [.4, 3], buffVel: [.2, 3], garantido: true } } },
+  { id: "mechamaru", nome: "Mechamaru", img: "anime/mechamaru.jpg?v=8", rar: "comum", atq: 61, def: 57, vida: 370, vel: 62,
+    desc: "Controla robôs à distância. Esconde mais segredos do que parece.",
+    passiva: { nome: "Blindagem", txt: "Entra na luta com um escudo de 25% da vida." },
+    tecnica: { nome: "Escudo", txt: "100% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: 1.0, escudo: .3 } },
+    ultimate: { nome: "Modo Absoluto", txt: "3 rajadas do Canhão Ultra de 80% e ganha escudo de 20%.", fx: { dano: .8, golpes: 3, escudo: .2 } } },
+  { id: "ijichi", nome: "Ijichi", img: "anime/ijichi.jpg?v=8", rar: "comum", atq: 50, def: 50, vida: 400, vel: 55,
+    desc: "Assistente e motorista dos feiticeiros. Não luta bem, mas sem ele ninguém chega a lugar nenhum.",
+    passiva: { nome: "Suporte", txt: "Todo o time ganha +10% de vida." },
+    tecnica: { nome: "Primeiros Socorros", txt: "Cura 20% de todas as cartas do time.", cd: 3, fx: { curaTime: .2, semDano: true } },
+    ultimate: { nome: "Cortina", txt: "Escudo de 30% para todas as cartas do time e cura 10% de todas.", fx: { escudoTime: .3, curaTime: .1, semDano: true } } },
+  { id: "yaga", nome: "Yaga", img: "anime/yaga.jpg?v=8", rar: "comum", atq: 62, def: 49, vida: 375, vel: 58,
+    desc: "Diretor da Escola de Tóquio. Faz bonecos amaldiçoados que ganham vida.",
+    passiva: { nome: "Diretor", txt: "Todo o time ganha +7% de ataque." },
+    tecnica: { nome: "Boneco", txt: "110% de dano e escudo de 20%.", cd: 2, fx: { dano: 1.1, escudo: .2 } },
+    ultimate: { nome: "Bonecos Gigantes", txt: "190% de dano.", fx: { dano: 1.9 } } },
+  { id: "kusakabe", nome: "Kusakabe", img: "anime/kusakabe.jpg?v=8", rar: "comum", atq: 70, def: 52, vida: 370, vel: 70,
+    desc: "Espadachim experiente. Sem técnica própria, mas com muita técnica de espada.",
+    passiva: { nome: "Novo Estilo", txt: "O 1º golpe que recebe de cada inimigo tira só metade." },
+    tecnica: { nome: "Batoujutsu", txt: "170% de dano.", cd: 2, fx: { dano: 1.7 } },
+    ultimate: { nome: "Novo Estilo Sombra: Domínio Simples", txt: "130% de dano. Por 3 turnos fica imune ao domínio do rival e CONTRA-ATACA todo golpe ou técnica que receber com um saque de 60% (Batoujutsu).", fx: { dano: 1.3, domSimples: 3, contra: 3 } } },
+  { id: "uraume", nome: "Uraume", img: "anime/uraume.jpg?v=8", rar: "comum", atq: 71, def: 42, vida: 413, vel: 77,
+    desc: "Servo fiel do Sukuna. Congela tudo com gelo amaldiçoado.",
+    passiva: { nome: "Frio", txt: "Cada golpe tira 5% do ataque do inimigo." },
+    tecnica: { nome: "Queda de Gelo", txt: "130% de dano e -20% de ataque do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.3, debuffAtq: .2 } },
+    ultimate: { nome: "Calmaria Congelada", txt: "150% de dano, 60% de chance de congelar (atordoar) e o banco inimigo perde 10% de velocidade.", fx: { dano: 1.5, atordoa: .6, bancoVel: .1 } } },
+  { id: "junpei", nome: "Junpei", img: "anime/junpei.jpg?v=8", rar: "comum", atq: 72, def: 42, vida: 420, vel: 68,
+    desc: "Estudante que ganhou o poder de invocar uma água-viva venenosa.",
+    passiva: { nome: "Veneno", txt: "Cada golpe envenena o inimigo por 2 turnos." },
+    tecnica: { nome: "Tentáculos", txt: "140% de dano e veneno por 4 turnos.", cd: 2, fx: { dano: 1.4, veneno: 4 } },
+    ultimate: { nome: "Moon Dregs: Veneno Mortal", txt: "200% de dano e veneno forte.", fx: { dano: 2.0, veneno: 5 } } },
+
+  { id: "yuji-natal", nome: "Yuji de Natal", img: "anime/yuji.jpg?v=8", rar: "especial", atq: 96, def: 37, vida: 375, vel: 96,
+    desc: "Edição especial de Natal! O Yuji pronto para distribuir presentes... e socos.",
+    passiva: { nome: "Presente", txt: "Ao entrar, sorteia +10% de ataque, defesa ou vida para o time." },
+    tecnica: { nome: "Saco de Presentes", txt: "Sorteia um bônus para o time e causa 100% de dano.", cd: 3, fx: { dano: 1.0, presente: true } },
+    ultimate: { nome: "Sequência de Black Flash", txt: "3 golpes de 70%. Cada um tem 35% de chance de virar BLACK FLASH (dano x2,5). Se sair pelo menos 1, entra na Zona: +25% de ataque por 3 turnos.", fx: { dano: .7, golpes: 3, blackFlash: .35 } } }
+];
+// o mesmo bônus por raridade da batalha
+CARTAS_LUTA.forEach(c => { const m = { comum: 1, raro: 1.04, epico: 1.08, lendario: 1.14, especial: 1.14 }[c.rar] || 1; c.atq = Math.round(c.atq * m); c.def = Math.round(c.def * m); c.vida = Math.round(c.vida * m); });
+const ICONES_PX = {
+  perfil: [{ a: "#5a3420", b: "#f0c8a0", c: "#4aa3ff", d: "#2a6ad0" }, [
+    "....aaaa....", "...aaaaaa...", "...abbbbaa..", "...bbbbbba..", "...bbbbbb...", "....bbbb....", ".....bb.....",
+    "..cccccccc..", ".cccddcccccc", ".cccddccccc.", ".cccccccccc.", ".cccccccccc."]],
+  batalha: [{ a: "#e8eef8", s: "#9aa6b8", b: "#FDAC2F", c: "#8a5a2a" }, [
+    "a..........a", "sa........as", ".sa......as.", "..sa....as..", "...sa..as...", "....saas....", "....asas....",
+    "...b.aa.b...", "..bbb..bbb..", ".cc......cc.", "cc........cc", "c..........c"]],
+  colecao: [{ a: "#b26bff", b: "#6a3aa8", c: "#FDAC2F", d: "#1e3a8a", e: "#ffd66b", f: "#4aa3ff" }, [
+    "....aaaaaaa.", "....abbbbba.", ".cccccccbba.", ".cddddddcba.", ".cddeeddcba.", ".cdeeeedcba.", ".cddeeddcba.",
+    ".cddddddcaa.", ".cdffffdc...", ".cddddddc...", ".cccccccc..."]],
+  defesa: [{ a: "#FDAC2F", b: "#1e5ad0", c: "#e8eef8", d: "#123c94" }, [
+    ".aaaaaaaaaa.", ".abbbbbbbba.", ".abbbccbbba.", ".abbbccbbba.", ".abccccccba.", ".abbbccbbda.", ".abbbccbdda.",
+    "..abbccdda..", "..abbbddda..", "...abbdda...", "....adda....", ".....aa....."]],
+  combos: [{ a: "#FDAC2F", b: "#ffe88a", c: "#ffffff" }, [
+    ".....aa.....", ".....aa.....", "....abba....", ".aaabbbbaaa.", "..aabccbaa..", "...abccba...", "...abccba...",
+    "..aabccbaa..", ".aaabbbbaaa.", "....abba....", ".....aa.....", ".....aa....."]],
+  missoes: [{ a: "#d83a4a", b: "#f4f0e8", d: "#FDAC2F" }, [
+    "...aaaaaa...", "..abbbbbba..", ".abaaaaaaba.", ".abab..baba.", ".aba.dd.aba.", ".aba.dd.aba.", ".abab..baba.",
+    ".abaaaaaaba.", "..abbbbbba..", "...aaaaaa..."]],
+  ranking: [{ a: "#c98a1e", b: "#FDAC2F", e: "#ffe88a", c: "#6b3a1e" }, [
+    ".aaaaaaaaaa.", "aabebbbbbbaa", "a.abebbbba.a", "a.abbbbbba.a", ".aabbbbbbaa.", "...abbbba...", "....abba....",
+    ".....aa.....", ".....aa.....", "....aaaa....", "...cccccc...", "...cccccc..."]],
+  loja: [{ r: "#e0222e", w: "#f4f0e8", m: "#8a5a2a", d: "#5a3420", v: "#7fd0ff", o: "#FDAC2F" }, [   // LOJA: barraca com toldo
+    "oooooooooooo", "rrwwrrwwrrww", "rrwwrrwwrrww", "rrwwrrwwrrww", ".r.w.r.w.r.w", ".mmmmmmmmmm.",
+    ".mvvvvmddddm", ".mvvvvmddddm", ".mvvvvmddodm", ".mmmmmmddddm", ".mmmmmmddddm", "dddddddddddd"]],
+  passe: [{ a: "#7a4ad0", b: "#c9a0ff", c: "#f4f0e8", e: "#FDAC2F" }, [
+    ".aaaaaaaaaa.", "abbbbbcbbbba", "abbebbbbbbba", ".beeebcbbbb.", ".bbebbbbbbb.", "abbbbbcbbbba", "abbbbbbbbbba", ".aaaaaaaaaa."]],
+  raio: [{ a: "#FDAC2F", b: "#ffe88a" }, [
+    "....aaa", "...aba.", "..aba..", ".abaaaa", "aaaaba.", "...aba.", "..aba..", "..aa...", ".a....."]],
+  estrela: [{ a: "#7fd0ff", b: "#ffffff" }, [
+    "....a....", "....a....", "...aba...", "aaaabaaaa", ".aabbbaa.", "..aabaa..", "..aa.aa..", ".aa...aa.", ".a.....a."]],
+  calendario: [{ a: "#d83a4a", b: "#f4f0e8", c: "#9aa6b8", d: "#FDAC2F", e: "#5a1420" }, [
+    ".e..e..e..e.", "aaaaaaaaaaaa", "aaaaaaaaaaaa", "bbbbbbbbbbbb", "bcbcbcbcbcbb", "bbbbbbbbbbbb", "bcbcbddcbcbb",
+    "bbbbbddbbbbb", "bcbcbcbcbcbb", "bbbbbbbbbbbb"]],
+  guia: [{ a: "#7fd0ff", b: "#e8f6ff", c: "#123c94" }, [
+    "...aaaaa...", "..abbbbba..", ".abbcccbba.", ".abcbbbcba.", ".abbbbcbba.", ".abbbcbbba.", ".abbbcbbba.",
+    "..abbbbba..", "...aaaaa...", ".....c.....", ".....c....."]],
+  cadeado: [{ a: "#6a7488", b: "#9aa6b8", c: "#2a3448" }, [
+    "..aaaa..", ".a....a.", ".a....a.", "bbbbbbbb", "bbbccbbb", "bbbccbbb", "bbbbcbbb", "bbbbbbbb"]],
+  medalha: [{ a: "#d83a4a", b: "#2a6ad0", c: "#a8701a", d: "#FDAC2F", e: "#ffe88a" }, [
+    "aa....bb", ".aa..bb.", "..abba..", "..cddc..", ".cdeddc.", ".cddddc.", ".cdddcc.", "..cccc.."]],
+  ryu: [{ a: "#a8701a", b: "#FDAC2F", e: "#ffe88a", c: "#7a4a10", d: "#c98a1e" }, [   // RYU: a moeda do jogo
+    "...aaaaa...", "..aeebbba..", ".aebcccbbba", ".aebcbbcbba", ".abbcbbcbba", ".abbcccbbda", ".abbcbcbbda",
+    ".abbcbbcbda", ".abbbbbbdda", "..abbbdda..", "...aaaaa..."]],
+  moeda: [{ a: "#c98a1e", b: "#FDAC2F", c: "#ffe88a" }, [
+    "...aaaaa...", "..abbbbba..", ".abbcccbba.", ".abcbbbbba.", ".abcbbbbba.", ".abbcccbba.", ".abbbbbcba.",
+    ".abbbbbcba.", ".abcccbbba.", "..abbbbba..", "...aaaaa..."]],
+  cartas: [{ a: "#FDAC2F", d: "#1e3a8a", e: "#ffd66b", b: "#6a3aa8" }, [
+    "...bbbbbb.", "..baaaaaab", "..badddda.", "..badedda.", "..badddda.", "..baaaaaa."]],
+  trofeu: [{ a: "#c98a1e", b: "#FDAC2F", c: "#6b3a1e" }, [
+    "aaaaaaaaa", "a.bbbbb.a", "a.bbbbb.a", ".abbbbba.", "...bbb...", "....b....", "...aaa...", "..ccccc.."]],
+  sino: [{ a: "#FDAC2F", b: "#ffe88a", c: "#c98a1e", d: "#d83a4a" }, [
+    ".....a.....", "....aaa....", "...abbaa...", "..abbaaaa..", "..abaaaaa..", "..abaaaaa..", ".abaaaaaaa.",
+    "aaaaaaaaaaa", "ccccccccccc", "....ddd....", ".....d....."]],
+  som: [{ a: "#e8eef8", b: "#9aa6b8", c: "#4aa3ff" }, [
+    "....a......", "...aa...c..", "..aaa.c..c.", "aaaaa..c.c.", "abbba..c.c.", "abbba..c.c.", "aaaaa..c.c.",
+    "..aaa.c..c.", "...aa...c..", "....a......"]],
+  // --- tela de luta ---
+  tecnica: [{ a: "#4aa3ff", b: "#a9e0ff", c: "#ffffff" }, [
+    ".....a....a.", ".....a...aba", "....aba...a.", "....aba.....", "..aabcbaa...", "aabbcccbbaa.", "..aabcbaa...", "....aba...a.",
+    "....aba..aba", ".a...a....a.", "aba..a......", ".a.........."]],
+  ultimate: [{ a: "#c0301a", b: "#ff7a1e", c: "#ffd24a", d: "#fff6c8" }, [
+    ".....a......", "....aa...a..", "....aba.aa..", "...abba.aba.", ".a.abbbabba.", ".aaabcbbbba.", ".abbbccbcba.", "abbccdccccba",
+    "abbcddddccba", "abbcddddcbba", ".abbcddcbba.", "..aabbbbaa.."]],
+  trocar: [{ a: "#ffd27a", b: "#ffffff", c: "#7fd0ff" }, [
+    ".......a....", ".......aa...", "aaaaaaaaba..", "abbbbbbbbba.", "aaaaaaaaba..", ".......aa...", "...cc..a....", "..cbcccccccc",
+    ".cbbbbbbbbbc", "..cbcccccccc", "...cc.......", "....c......."]],
+  veloz: [{ a: "#FDAC2F", b: "#ffe88a" }, [
+    "aa....aa....", "aba...aba...", "abba..abba..", "abbba.abbba.", "abbbbaabbbba", "abbba.abbba.", "abba..abba..", "aba...aba...", "aa....aa...."]],
+  bandeira: [{ a: "#c9a27a", b: "#f4f4f8", c: "#b8c0d0" }, [
+    "a.........", "abbb...bbb", "abbbbbbbbb", "abbbbbbbbc", "acbbbbbbcc", "a.ccc.ccc.", "a.........", "a.........", "a.........", "a........."]],
+  mudo: [{ a: "#8a94a8", b: "#5a6478", c: "#ff4d5e" }, [
+    "....a......", "...aa......", "..aaa.c...c", "aaaaa..c.c.", "abbba...c..", "abbba..c.c.", "aaaaa.c...c", "..aaa......", "...aa......", "....a......"]],
+  relogio: [{ a: "#4aa3ff", b: "#e8f2ff", c: "#14213f" }, [
+    "...aaaaa...", "..abbbbba..", ".abbbcbbba.", "abbbbcbbbba", "abbbbcbbbba", "abbbbccccba", "abbbbbbbbba", "abbbbbbbbba", ".abbbbbbba.", "..abbbbba..", "...aaaaa..."]],
+  coracao: [{ a: "#c01a34", b: "#ff5b6a", c: "#ffd0d4" }, [
+    ".aa....aa.", "abba..abba", "abcbaabbba", "abcbbbbbba", "abbbbbbbba", ".abbbbbba.", "..abbbba..", "...abba...", "....aa...."]],
+  proibido: [{ c: "#ff4d5e" }, ["..cccc..", ".cc..cc.", "ccc....c", "c.cc...c", "c..cc..c", "c...cc.c", ".c...cc.", "..cccc.."]],
+  lapis: [{ a: "#ff8a94", b: "#c9d4e2", c: "#FDAC2F", d: "#c98a1e", e: "#f0c8a0", f: "#081B40" }, [
+    "........aa..", ".......aaaa.", "......bbaaa.", ".....cbbba..", "....cccbb...", "...cccdd....", "..cccdd.....",
+    ".ecddd......", ".eedd.......", ".fee........", ".ff........."]],
+};
+function iconePx(nome) {
+  const [pal, linhas] = ICONES_PX[nome], H = linhas.length, W = Math.max(...linhas.map(l => l.length));
+  let r = "";
+  linhas.forEach((l, y) => [...l].forEach((ch, x) => { if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[ch]}"/>`; }));
+  return `<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+document.querySelectorAll("[data-px]").forEach(el => { el.innerHTML = iconePx(el.dataset.px); });
 
 /* ---------- Dados (vêm do banco) ---------- */
 let RARIDADES = {}, CARDS = [], porId = {}, PACOTES = [], TEMPORADA = null;
@@ -1079,6 +1726,7 @@ async function carregarBase() {
   ]);
   (r.data || []).forEach(x => RARIDADES[x.id] = x);
   TEMPORADA = t.data;
+  (p.data || []).forEach(x => { x.texto = String(x.texto || "").replace(/\bcard(s?)\b/g, "carta$1"); });
   // pacote de evento só aparece enquanto o evento está acontecendo
   const agoraMs = Date.now();
   PACOTES = (p.data || []).filter(x => !x.evento_inicio ||
@@ -1092,13 +1740,15 @@ async function carregarBase() {
     CARDS = TODOS_CARDS.filter(c => c.temporada === TEMPORADA.id);
     $("#seloTemporada").textContent = `TEMPORADA ${TEMPORADA.id} · ${TEMPORADA.nome.toUpperCase()}`;
     // contagem até o fim da temporada
-    if (TEMPORADA.fim) {
+    const faltaInicio = TEMPORADA.inicio ? Math.ceil((new Date(TEMPORADA.inicio + "T00:00:00-03:00") - Date.now()) / 86400000) : 0;
+    if (faltaInicio > 0) $("#contagem").textContent = `COMEÇA EM ${faltaInicio} ${faltaInicio === 1 ? "DIA" : "DIAS"}`;
+    else if (TEMPORADA.fim) {
       const dias = Math.ceil((new Date(TEMPORADA.fim + "T23:59:59-03:00") - Date.now()) / 86400000);
-      $("#contagem").innerHTML = dias > 0 ? `${icone("ampulheta")} A temporada acaba em <b>${dias} ${dias === 1 ? "dia" : "dias"}</b>` : `${icone("ampulheta")} Temporada encerrada`;
+      $("#contagem").innerHTML = dias > 0 ? `ACABA EM ${dias} ${dias === 1 ? "DIA" : "DIAS"}` : "ENCERRADA";
     }
   }
   porId = Object.fromEntries(TODOS_CARDS.map(c => [c.id, c]));
-  $("#chances").innerHTML = Object.entries(RARIDADES).map(([k, v]) => `<span class="pill r-${k}">${"★".repeat(ESTRELAS[k] || 1)} ${esc(v.nome)} ${Number(v.chance).toLocaleString("pt-BR")}%</span>`).join("");
+  $("#chances").innerHTML = Object.entries(RARIDADES).map(([k, v]) => `<span class="gema r-${k}"><i></i>${esc(v.nome)} <b>${Number(v.chance).toLocaleString("pt-BR")}%</b></span>`).join("");
   // vitrine: as lendárias da temporada
   const lends = CARDS.filter(c => c.raridade === "lendario").slice(0, 3);
   $("#vitrine").innerHTML = lends.map(c => `<div class="v-item">${cardHTML(c, 0, false)}</div>`).join("")
@@ -1119,6 +1769,7 @@ async function lerConta() {
   desenharConta();
   // cria/atualiza o perfil público (nome e foto da Twitch); a vitrine não é mexida aqui
   sb.from("perfis").upsert({ user_id: eu.id, nick: eu.nick, nome: eu.nome, foto: eu.foto }, { onConflict: "user_id" }).then(() => {});
+  lerMeu().catch(() => {});
   const evAtivo = PACOTES.find(x => x.evento_inicio);
   const [pts, g, hoje, ev, pres, meuPres] = await Promise.all([
     sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } }),
@@ -1194,38 +1845,47 @@ function escolherLendaria(f) {
   };
 }
 
+const MEU = { perfil: null, cartas: null, ryus: null };
+async function lerMeu() {
+  if (!eu || !TEMPORADA) return;
+  const [p, c, r] = await Promise.all([
+    sb.from("perfis").select("*").eq("user_id", eu.id).maybeSingle(),
+    sb.from("coleta").select("card_id").eq("user_id", eu.id).eq("temporada", TEMPORADA.id).limit(10000),
+    sb.rpc("minha_batalha")]);
+  if (p.data) MEU.perfil = p.data;
+  if (c.data) MEU.cartas = new Set(c.data.map(x => x.card_id)).size;
+  if (!r.error) MEU.ryus = (r.data && r.data.fichas) || 0;
+  desenharConta();
+}
 function desenharConta() {
   if (!eu) {
     $("#conta").innerHTML = `<button class="cc-btn-twitch" id="btnEntrar">${icone("twitch")} Entrar com a Twitch</button>`;
     $("#btnEntrar").onclick = entrar;
     return;
   }
+  const foto = fotoDoPerfil(MEU.perfil) || eu.foto;
+  const minhas = MEU.cartas == null ? "…" : MEU.cartas;
   $("#conta").innerHTML = `
-    <span class="cc-chip">${eu.foto ? `<img src="${esc(eu.foto)}" alt="">` : ""}<b>@${esc(eu.nome)}</b></span>
-    <span class="pontos">${icone("moeda")} <b class="n">${meusPontos == null ? "…" : meusPontos.toLocaleString("pt-BR")}</b> pontos</span>
-    <button class="btn-fraco" id="btnSair">Sair</button>`;
+    <span class="cb-chip pontos" title="Pontos do canal">${iconePx("estrela")}<b class="n">${meusPontos == null ? "…" : meusPontos.toLocaleString("pt-BR")}</b> <span>pontos</span></span>
+    <span class="cb-chip" title="Ryus: a moeda do CardsBattle">${iconePx("ryu")}<b>${MEU.ryus == null ? "…" : MEU.ryus >= 900000 ? "∞" : MEU.ryus.toLocaleString("pt-BR")}</b> <span>Ryus</span></span>
+    <span class="cb-chip" title="Cartas desta temporada que você tem">${iconePx("cartas")}<b>${minhas}/${CARDS.length}</b> <span>cartas</span></span>
+    <span class="cb-eu"><span class="av"${foto ? ` style="background-image:url('${esc(foto)}');background-position:50% 12%"` : ""}>${foto ? "" : iconePx("perfil")}</span><span><b>${esc(MEU.perfil?.apelido || eu.nome)}</b><small>COLECIONADOR</small></span></span>
+    <button class="cb-sair" id="btnSair" type="button">Sair</button>`;
   $("#btnSair").onclick = sair;
 }
 
 /* ---------- Cards ---------- */
 function cardHTML(c, qtd, falta) {
   const natal = c.tema === "natal" && !falta;
-  const card = `<div class="carta r-${c.raridade}${falta ? " falta" : ""}${c.tema ? " tm-" + esc(c.tema) : ""}" data-id="${esc(c.id)}" style="--n:${c.ordem || 0}">
+  return `<div class="carta r-${c.raridade}${falta ? " falta" : ""}${c.tema ? " tm-" + esc(c.tema) : ""}" data-id="${esc(c.id)}" style="--n:${c.ordem || 0}">
       <span class="janela"><img src="${esc(c.img)}" alt="" loading="lazy"></span>
-      <span class="moldura"></span>      <span class="num">#${String(c.ordem).padStart(2, "0")}</span>
-      <span class="estrelas">${"★".repeat(ESTRELAS[c.raridade] || 1)}</span>
-      ${qtd > 1 ? `<span class="qtd">x${qtd}</span>` : ""}
-      ${natal ? `<span class="cc-neve"></span><span class="guirlanda"></span>` : ""}
-      <div class="info">${natal ? `<span class="natal-tag">${icone("arvore")} EDIÇÃO DE NATAL</span>` : ""}<div class="nome">${falta ? "???" : esc(c.nome)}</div>
-      ${falta ? "" : `<span class="pill r-${c.raridade}">${esc(RARIDADES[c.raridade]?.nome)}</span>`}</div>
-      ${natal ? `<span class="monte"></span>` : ""}
+      <span class="num">#${String(c.ordem).padStart(2, "0")}</span>
+      ${qtd > 0 ? `<span class="qtd" title="${qtd} ${qtd > 1 ? "cópias" : "cópia"}">Nv ${nivelDe(qtd)}</span>` : ""}
+      ${natal ? `<span class="cc-neve"></span>` : ""}
+      <div class="info"><span class="estrelas">${"★".repeat(ESTRELAS[c.raridade] || 1)}</span><div class="nome">${falta ? "???" : esc(c.nome)}</div><span class="rar">${esc(RARIDADES[c.raridade]?.nome)}</span></div>
       <span class="listra"></span>
       <span class="brilho"></span>
     </div>`;
-  if (falta) return card;
-  if (c.raridade === "especial") return `<div class="moldura-esp">${card}</div>`;
-  if (c.raridade === "lendario") return `<div class="moldura-lend">${card}</div>`;
-  return card;
 }
 
 // Card inclina e brilha seguindo o mouse (não funciona no toque, nem na tela de abrir).
@@ -1281,7 +1941,7 @@ function fotoDoPerfil(p) {
 }
 let albumTemp = null, albumNick = null;   // temporada e pessoa que o álbum está mostrando
 
-// Botões das temporadas em cima do álbum: (Temporada 1) (Temporada 2) ... + a próxima "em breve"
+
 function desenharTemps() {
   const prox = Math.max(0, ...TEMPORADAS.map(t => t.id)) + 1;
   $("#tempsAlbum").innerHTML = TEMPORADAS.map(t =>
@@ -1307,7 +1967,7 @@ async function mostrarAlbum(nick) {
   ]);
   const todas = col.data || [];                                  // todas as temporadas (para as insígnias)
   const meus = todas.filter(r => r.temporada === albumTemp);     // só a temporada escolhida
-  if (!meus.length && !pf.data) { $("#album").innerHTML = $("#perfil").innerHTML = `<p class="cc-vazio">@${esc(nick)} ainda não tem cards nesta temporada.</p>`; return; }
+  if (!meus.length && !pf.data) { $("#album").innerHTML = $("#perfil").innerHTML = `<p class="cc-vazio">@${esc(nick)} ainda não tem cartas nesta temporada.</p>`; return; }
   const conta = {}; meus.forEach(r => conta[r.card_id] = (conta[r.card_id] || 0) + 1);
   albumAtual = { nick, conta, total: meus.length, perfil: pf.data, ehMeu: !!eu && eu.nick === nick,
                  cards: TODOS_CARDS.filter(c => c.temporada === albumTemp), insig: insignias(todas, qtd.count ?? todas.length),
@@ -1454,7 +2114,7 @@ function desenharAlbum() {
       <div class="dados">
         <h3><span id="nomePerfil">${esc(nome)}</span>${fraseObj ? ` <span class="frase-perfil">“${esc(fraseObj.frase)}”</span>` : ""}</h3>
         <span class="arroba-twitch">@${esc(nick)}</span>
-        <div><b>${tem}/${cards.length}</b> cards (${pct}%)<div class="barra"><i style="width:${pct}%"></i></div></div>
+        <div><b>${tem}/${cards.length}</b> cartas (${pct}%)<div class="barra"><i style="width:${pct}%"></i></div></div>
         <span class="cards-ganhos">${total.toLocaleString("pt-BR")} cartas ganhas nesta temporada</span>
       </div>
       <div class="perfil-btns">${botoes}</div>
@@ -1462,7 +2122,7 @@ function desenharAlbum() {
     ${fotosHTML}
     ${frasesHTML}
     ${titulosHTML}
-    <div class="vitrine-titulo">✦ VITRINE ✦</div>
+    <div class="vitrine-titulo">Vitrine</div>
     <div class="vitrine-perfil">${slots}</div>
     ${editando ? `<p class="dica-editar">Vitrine: clique em até 3 cartas que você tem. Clique de novo para tirar.</p>${grade(true)}` : ""}`;
   // ABA ÁLBUM: progresso por raridade + todas as cartas
@@ -1507,7 +2167,7 @@ async function salvarVitrine() {
   if (error) { alert("Não deu para salvar: " + error.message); b.disabled = false; b.innerHTML = icone("disquete") + " Salvar perfil"; return; }
   albumAtual.perfil = { ...(albumAtual.perfil || {}), nome: eu.nome, foto: eu.foto, destaques: escolha.slice(), titulos: escolhaTit.slice(), frase: escolhaFrase || null, avatar: escolhaAvatar || null, apelido: escolhaApelido.trim().slice(0, 24) || null };
   editando = false;
-  desenharAlbum();
+  desenharAlbum(); lerMeu().catch(() => {});
 }
 
 /* ---------- Ranking (pódio) e últimos ---------- */
@@ -1534,7 +2194,7 @@ async function atualizarListas() {
     </div>` : `<div></div>`).join("");
   $("#podio").style.display = lista.length ? "" : "none";
   $("#ranking").innerHTML = lista.slice(3).map((p, i) =>
-    `<li data-nick="${esc(p.nick)}"><span class="pos">${i + 4}</span><span class="cc-quem">@${esc(p.nick)}${p.unicos >= CARDS.length ? ` <span class="trofeu">${icone("trofeu")} Completo</span>` : ""}<small>${p.unicos}/${CARDS.length} cards · ${p.total} ganhos</small></span></li>`).join("")
+    `<li data-nick="${esc(p.nick)}"><span class="pos">${i + 4}</span><span class="cc-quem">@${esc(p.nick)}${p.unicos >= CARDS.length ? ` <span class="trofeu">${icone("trofeu")} Completo</span>` : ""}<small>${p.unicos}/${CARDS.length} cartas · ${p.total} ganhas</small></span></li>`).join("")
     || (lista.length ? "" : `<li class="cc-vazio">Ninguém abriu pacotes ainda. Seja o primeiro!</li>`);
   $("#ultimos").innerHTML = (ul.data || []).map(r => {
     const c = porId[r.card_id]; if (!c) return "";
@@ -1545,16 +2205,20 @@ async function atualizarListas() {
 }
 
 /* ---------- Lojinha ---------- */
-// frente do pacote: raios girando + leque de cartas viradas + logo (sem personagem)
+// o pacote desenhado (igual ao da batalha), com uma cor para cada tipo
+const ICONE_PACOTE = { gratis: "cartas", simples: "colecao", mega: "trofeu" };
 function boosterHTML(p, grande) {
-  return `<div class="booster b-${esc(p.estilo || p.id)}${grande ? " grande" : ""}">
-      <div class="tampa"></div>
-      <div class="corpo">
-        <span class="raios"></span><span class="leque"><i></i><i></i><i></i></span><span class="holo"></span>
-        <div class="faixa-cima"><img src="${LOGO}" alt=""></div>
-        <span class="luz"></span>
-      </div>
-    </div>`;
+  return `<div class="booster b-${esc(p.estilo || p.id)}${grande ? " grande" : ""}"><div class="sache" aria-hidden="true"><i class="sa-topo"></i><div class="sa-corpo">
+      <span class="sa-marca"><img src="${LOGO}" alt=""></span><span class="sa-moeda">${iconePx(ICONE_PACOTE[p.id] || "estrela")}</span><span class="sa-faixa">${p.cards} ${p.cards > 1 ? "CARTAS" : "CARTA"}</span><i class="sa-brilho"></i></div><i class="sa-base"></i></div></div>`;
+}
+// 2 cartas da temporada espiando atrás de cada pacote (mudam a cada visita)
+const leques = {};
+function lequeHTML(p) {
+  if (!leques[p.id]) {
+    const uma = r => { const l = CARDS.filter(c => c.raridade === r); return l[Math.floor(Math.random() * l.length)]; };
+    leques[p.id] = (p.id === "mega" ? ["lendario", "especial"] : p.id === "simples" ? ["epico", "raro"] : ["raro", "comum"]).map(uma).filter(Boolean);
+  }
+  return leques[p.id].map(c => `<img class="r-${c.raridade}" src="${esc(c.img)}" alt="">`).join("");
 }
 function falta(p) {
   if (!p.espera_horas || !eu || ilimitado) return 0;
@@ -1565,6 +2229,9 @@ function tempoTexto(ms) {
   return `${h}h ${String(m).padStart(2, "0")}min ${String(seg).padStart(2, "0")}s`;
 }
 let abrindo = false;
+// preço em Ryus: vem do banco (coluna preco_ryus)
+const precoRyus = p => p.preco_ryus ?? { simples: 2, mega: 6 }[p.id];
+const doisJeitos = p => p.preco > 0 && precoRyus(p) > 0;
 function desenharLoja() {
   // Megas de Presente que a pessoa ainda tem (aparecem primeiro na loja)
   const temPresente = eu && PRESENTE && meuPresente && meuPresente.megas > 0;
@@ -1578,26 +2245,28 @@ function desenharLoja() {
       </div>`;
   $("#loja").innerHTML = presenteHTML + PACOTES.map(p => {
     const f = falta(p);
-    const preco = p.preco === 0 ? "GRÁTIS" : p.preco == null ? "Em breve" : icone("moeda") + " " + p.preco.toLocaleString("pt-BR");
+    const preco = p.preco === 0 ? "GRÁTIS" : p.preco == null ? "Em breve" : `<span class="valor">${iconePx("estrela")}${p.preco.toLocaleString("pt-BR")}</span>`;
     const semPontos = p.preco > 0 && meusPontos != null && meusPontos < p.preco;
     const usados = usadosHoje[p.id] || 0;
     const noLimite = eu && !ilimitado && p.limite_dia && usados >= p.limite_dia;
     const ev = !!p.evento_inicio, jaPegou = ev && pegouEvento && !ilimitado;
     const travado = !eu || f || p.preco == null || semPontos || noLimite || jaPegou || abrindo;
-    const textoBtn = !eu ? "Entre para resgatar" : f ? "Aguarde" : p.preco == null ? "Em breve" : jaPegou ? "Você já pegou ✔" : noLimite ? "Limite de hoje atingido" : semPontos ? "Pontos insuficientes" : abrindo ? "Abrindo..." : "Resgatar";
+    const textoBtn = !eu ? "Entre para resgatar" : f ? "Aguarde" : p.preco == null ? "Em breve" : jaPegou ? "Você já pegou ✔" : noLimite ? "Volte amanhã" : semPontos ? "Faltam pontos" : abrindo ? "Abrindo..." : p.preco ? "Abrir " + preco : "Abrir grátis";
     const limiteTxt = ilimitado ? icone("infinito") + " Sem limite (teste)" : ev ? (p.evento_fim ? icone("relogio") + " Acaba às " + new Date(p.evento_fim).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "1 por pessoa")
       : eu && p.limite_dia ? `Hoje: ${usados}/${p.limite_dia}` : "";
     return `<div class="pacote ${esc(p.id)}${ev ? " cc-evento" : ""}">
         ${ev ? `<span class="tag tag-evento">${icone("festa")} EVENTO</span>` : ""}
         ${p.garante_raro ? `<span class="tag">RARO GARANTIDO</span>` : ""}
-        ${boosterHTML(p, false)}
+        <div class="pct-cena">${lequeHTML(p)}${boosterHTML(p, false)}</div>
         <h3>${esc(p.nome)}</h3><p>${esc(p.texto)}</p>
-        <div class="preco">${preco}</div>
         <div class="espera${f ? " gratis-espera" : ""}" data-espera="${esc(p.id)}">${f ? icone("ampulheta") + " Liberado em " + tempoTexto(f) : limiteTxt}</div>
-        <button class="btn-ouro" data-pacote="${esc(p.id)}" ${travado ? "disabled" : ""}>${textoBtn}</button>
+        ${doisJeitos(p) && eu && !f && !noLimite && !jaPegou && !abrindo ? `<div class="pct-pagar">
+          <button class="btn-ouro" data-pacote="${esc(p.id)}" data-moeda="ryus" title="${p.preco_ryus == null ? "Ainda não ligado" : meusRyus() < p.preco_ryus ? "Faltam Ryus" : "Pagar com Ryus"}" ${p.preco_ryus == null || meusRyus() < p.preco_ryus ? "disabled" : ""}><span class="valor">${iconePx("ryu")}${precoRyus(p)}</span><small>Ryus</small></button><i>ou</i>
+          <button class="btn-ouro" data-pacote="${esc(p.id)}" title="${semPontos ? "Faltam pontos" : "Pagar com pontos"}" ${semPontos ? "disabled" : ""}><span class="valor">${iconePx("estrela")}${p.preco.toLocaleString("pt-BR")}</span><small>Pontos</small></button></div>`
+        : `<button class="btn-ouro" data-pacote="${esc(p.id)}" ${travado ? "disabled" : ""}>${textoBtn}</button>`}
       </div>`;
   }).join("");
-  document.querySelectorAll("[data-pacote]").forEach(b => b.onclick = () => abrirPacote(PACOTES.find(p => p.id === b.dataset.pacote)));
+  document.querySelectorAll("[data-pacote]").forEach(b => b.onclick = () => abrirPacote(PACOTES.find(p => p.id === b.dataset.pacote), b.dataset.moeda));
   const bp = document.querySelector("[data-presente]"); if (bp) bp.onclick = () => abrirPacote(PRESENTE);
 }
 // A cada segundo, atualiza SÓ o texto do contador (redesenhar a lojinha inteira
@@ -1613,16 +2282,187 @@ setInterval(() => {
 
 /* ---------- Abrir pacote (o sorteio acontece no servidor) ---------- */
 let sorteados = [];
-async function abrirPacote(p) {
+function sonsDePacote(ctx, destinoFinal) {
+  // limitador: deixa tudo mais alto sem estourar quando vários sons tocam juntos
+  const saida = ctx.createDynamicsCompressor(); saida.threshold.value = -10; saida.ratio.value = 8; saida.attack.value = .002; saida.release.value = .15; saida.connect(destinoFinal);
+  const V = .9, agora = () => ctx.currentTime, hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  // eco curtinho: deixa os sinos com brilho
+  const eco = ctx.createDelay(1), volta = ctx.createGain(), ecoVol = ctx.createGain();
+  eco.delayTime.value = .16; volta.gain.value = .38; ecoVol.gain.value = .4;
+  eco.connect(volta); volta.connect(eco); eco.connect(ecoVol); ecoVol.connect(saida);
+  const chiado = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  { const d = chiado.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  // nota: frequência, começo, duração, tipo de onda, volume, para onde vai, frequência final
+  function nota(f, ini, dur, tipo, vol, destino, fim) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, ini); if (fim) o.frequency.exponentialRampToValueAtTime(fim, ini + dur);
+    g.gain.setValueAtTime(.0001, ini); g.gain.exponentialRampToValueAtTime(vol * V, ini + .012); g.gain.exponentialRampToValueAtTime(.0001, ini + dur);
+    o.connect(g); g.connect(destino || saida); o.start(ini); o.stop(ini + dur + .05);
+  }
+  // sopro: pedaço de chiado filtrado, indo de uma frequência a outra
+  function sopro(ini, dur, vol, f1, f2, tipo = "bandpass", q = 1, ataque = .01, destino) {
+    const b = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    b.buffer = chiado; b.loop = true; f.type = tipo; f.Q.value = q;
+    f.frequency.setValueAtTime(f1, ini); f.frequency.exponentialRampToValueAtTime(f2, ini + dur);
+    g.gain.setValueAtTime(.0001, ini); g.gain.exponentialRampToValueAtTime(vol * V, ini + Math.min(ataque, dur * .8)); g.gain.exponentialRampToValueAtTime(.0001, ini + dur);
+    b.connect(f); f.connect(g); g.connect(destino || saida); b.start(ini, Math.random() * .5); b.stop(ini + dur + .05);
+  }
+  const sino = (n, ini, dur, vol) => { for (const d of [saida, eco]) { nota(hz(n), ini, dur, "triangle", vol, d); } nota(hz(n) * 2.76, ini, dur * .35, "sine", vol * .3); };
+  const estrondo = (ini, vol) => { nota(130, ini, .9, "sine", vol, null, 32); sopro(ini, .7, vol * .6, 1200, 90, "lowpass", .7); };
+  let tensoes = [];
+  return {
+    // o pacote cai na mesa: vento, baque e o plástico amassando
+    chega() {
+      const t = agora(); sopro(t, .3, .4, 400, 1500, "bandpass", .8, .2);
+      nota(150, t + .28, .22, "sine", .75, null, 55);
+      for (let i = 0; i < 7; i++) sopro(t + .28 + Math.random() * .2, .03, .3, 3500 + Math.random() * 3000, 3000, "bandpass", 2, .004);
+    },
+    // rasgando: vários estalinhos rápidos que vão ficando mais agudos
+    rasga() {
+      const t = agora(); sopro(t, .42, .55, 1800, 6500, "bandpass", .7, .05);
+      for (let i = 0; i < 26; i++) { const k = i / 26; sopro(t + k * .4 + Math.random() * .012, .022, .45 + k * .35, 2200 + k * 4200, 2000 + k * 3500, "bandpass", 3, .003); }
+      sopro(t + .41, .16, .9, 5200, 900, "bandpass", .8, .006); nota(210, t + .41, .12, "triangle", .4, null, 90);
+    },
+    // a carta sobe de dentro do pacote
+    sobe() { const t = agora(); sopro(t, .6, .7, 500, 3200, "bandpass", 1.2, .4); [76, 81, 83, 88].forEach((n, i) => nota(hz(n), t + .1 + i * .09, .25, "sine", .3, eco)); },
+    // várias cartas saindo, uma de cada vez
+    distribui(qtd) { const t = agora(); for (let i = 0; i < qtd; i++) { sopro(t + i * .1, .13, .9, 1600 + i * 200, 4200, "bandpass", 1, .04); nota(300 + i * 40, t + i * .1 + .1, .06, "triangle", .45, null, 160); } },
+    // suspense antes de virar: coração acelerando + som subindo ("ms" = quanto dura)
+    tensao(ms) {
+      const t = agora(), dur = (ms || 1000) / 1000, g = ctx.createGain(); g.connect(saida); tensoes.push(g);
+      const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), v = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(82, t); o.frequency.exponentialRampToValueAtTime(330, t + dur);
+      f.type = "lowpass"; f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(3000, t + dur);
+      v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.3 * V, t + dur * .95); v.gain.linearRampToValueAtTime(0, t + dur + .03);
+      o.connect(f); f.connect(v); v.connect(g); o.start(t); o.stop(t + dur + .06);
+      sopro(t, dur, .3, 400, 6000, "bandpass", 1, dur * .75, g);
+      for (let x = 0, passo = .3; x < dur - .05; x += passo, passo = Math.max(.07, passo * .8)) nota(95, t + x, .12, "sine", .7, g, 45);
+    },
+    // pulou a animação: corta o suspense na hora
+    pula() { const t = agora(); tensoes.forEach(g => g.gain.setTargetAtTime(0, t, .02)); tensoes = []; },
+    // a carta vira: cada raridade tem o seu som, cada vez maior
+    vira(rar) {
+      const t = agora(), u = t + .16; sopro(t, .2, .5, 900, 3800, "bandpass", 1, .08);
+      if (rar === "raro") { sino(76, u, .5, .3); sino(83, u + .09, .7, .3); }
+      else if (rar === "epico") { nota(110, u, .4, "sine", .6, null, 50); [69, 73, 76, 81, 85].forEach((n, i) => sino(n, u + i * .075, .8, .28)); }
+      else if (rar === "lendario" || rar === "especial") {
+        const esp = rar === "especial"; estrondo(u, 1);
+        // acorde de metais + fanfarra
+        [50, 57, 62, 66, 69].forEach(n => nota(hz(n), u, 1.7, "sawtooth", .075));
+        [[74, 0], [74, .16], [78, .32], [81, .48], [86, .7]].forEach(([n, d]) => { sino(n, u + d, d > .6 ? 1.6 : .4, .3); nota(hz(n - 12), u + d, d > .6 ? 1.2 : .18, "square", .09); });
+        if (esp) { estrondo(u + .7, .8); [55, 62, 67, 71, 74].forEach(n => nota(hz(n), u + .7, 2, "sawtooth", .07)); sino(91, u + .95, 1.8, .25); }
+        for (let i = 0; i < (esp ? 26 : 14); i++) nota(hz([86, 90, 93, 98, 102][i % 5]), u + .5 + Math.random() * (esp ? 1.8 : 1.1), .16, "sine", .1, eco);   // brilhinhos
+      }
+      else { nota(hz(72), u, .16, "triangle", .35); nota(hz(79), u + .07, .22, "triangle", .3); }
+    },
+    // guardar a carta no álbum
+    guarda() { const t = agora(); sopro(t, .16, .4, 2600, 700, "bandpass", 1, .03); nota(hz(67), t + .1, .1, "triangle", .3); nota(hz(74), t + .17, .16, "triangle", .3); },
+  };
+}
+// ===== fim dos sons de pacote =====
+// ===== volume do som: janelinha com a barrinha e o botão de mudo =====
+// botao = ícone que abriu · som = { cfg, mudar(chave, valor), provar() } · completo = mostra também música e efeitos separados
+function janelaSom(botao, som, completo = false) {
+  const velha = document.querySelector(".cx-som"); if (velha) { const mesma = velha._botao === botao; velha._fechar(); if (mesma) return; }
+  const c = som.cfg, d = document.createElement("div"); d.className = "cx-som"; d._botao = botao;
+  const barra = (k, nome) => `<input type="range" min="0" max="100" step="5" data-k="${k}" aria-label="${nome}">`;
+  d.innerHTML = `<div class="vs-tit"><span>Volume do som</span><b></b></div><div class="vs-linha">${barra("geral", "Volume do som")}<button type="button" class="vs-mudo"></button></div>`
+    + (completo ? `<div class="vs-mais">Música ${barra("volMus", "Volume da música")}<span data-n="volMus"></span>Efeitos ${barra("volEf", "Volume dos efeitos")}<span data-n="volEf"></span></div>` : "");
+  const pinta = () => {
+    const mudo = c.mudo || !c.geral, m = d.querySelector(".vs-mudo");
+    d.classList.toggle("mudo", mudo); d.querySelector(".vs-tit b").textContent = mudo ? "Mudo" : c.geral + "%";
+    m.innerHTML = iconePx("mudo"); m.title = mudo ? "Ligar o som" : "Tirar o som"; m.setAttribute("aria-label", m.title); m.setAttribute("aria-pressed", mudo);
+    const liga = { volMus: "musica", volEf: "efeitos" };
+    d.querySelectorAll("[data-k]").forEach(i => { const k = i.dataset.k, v = liga[k] && !c[liga[k]] ? 0 : c[k]; i.value = v; i.style.setProperty("--v", v + "%"); });
+    d.querySelectorAll("[data-n]").forEach(n => { const k = n.dataset.n; n.textContent = (c[liga[k]] ? c[k] : 0) + "%"; });
+  };
+  d.querySelectorAll("[data-k]").forEach(i => {
+    i.oninput = () => {
+      const k = i.dataset.k, v = +i.value;
+      if (c.mudo) som.mudar("mudo", false);                                  // mexeu na barrinha: o som volta
+      if (k === "volMus") som.mudar("musica", true); if (k === "volEf") som.mudar("efeitos", true);
+      som.mudar(k, v); pinta();
+    };
+    i.onchange = () => { if (i.dataset.k !== "volMus") som.provar(); };       // ao soltar, toca um som para ouvir o volume
+  });
+  d.querySelector(".vs-mudo").onclick = () => {
+    const mudo = c.mudo || !c.geral;
+    if (mudo && !c.geral) som.mudar("geral", 50);
+    som.mudar("mudo", !mudo); pinta(); if (mudo) som.provar();
+  };
+  d.addEventListener("click", e => e.stopPropagation());
+  const fora = e => { if (!d.contains(e.target) && !botao.contains(e.target)) d._fechar(); }, tecla = e => { if (e.key === "Escape") d._fechar(); };
+  const some = () => { if (!botao.isConnected || !botao.offsetWidth) d._fechar(); else poe(); };
+  // fica encostada no botão, sem sair da tela
+  const poe = () => {
+    const b = botao.getBoundingClientRect(), L = d.offsetWidth, A = d.offsetHeight;
+    d.style.left = Math.max(8, Math.min(innerWidth - L - 8, b.left + b.width / 2 - L / 2)) + "px";
+    d.style.top = (b.bottom + 8 + A < innerHeight ? b.bottom + 8 : Math.max(8, b.top - A - 8)) + "px";
+  };
+  d._fechar = () => { d.remove(); document.removeEventListener("pointerdown", fora, true); document.removeEventListener("keydown", tecla); removeEventListener("scroll", some, true); removeEventListener("resize", some); };
+  document.addEventListener("pointerdown", fora, true); document.addEventListener("keydown", tecla); addEventListener("scroll", some, true); addEventListener("resize", some);
+  document.body.append(d); pinta(); poe();
+}
+// ===== fim do volume do som =====
+const SOM = (() => {
+  let ctx, saida, sons;
+  const cfg = Object.assign({ musica: true, efeitos: true, volMus: 70, volEf: 80, geral: 100, mudo: false }, JSON.parse(localStorage.getItem("batalhaSomCfg") || "{}"));
+  if (!cfg.musica && !cfg.efeitos) { cfg.musica = cfg.efeitos = true; cfg.mudo = true; }
+  const calado = () => cfg.mudo || !cfg.geral;
+  // o navegador só libera som depois de um toque: "acorda" roda no toque do botão de abrir
+  function acorda() {
+    if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ctx = new AC(); saida = ctx.createGain(); saida.connect(ctx.destination); sons = sonsDePacote(ctx, saida); }
+    if (ctx.state === "suspended") ctx.resume();
+    saida.gain.value = calado() || !cfg.efeitos ? 0 : Math.pow(cfg.volEf / 100, 2) * Math.pow(cfg.geral / 100, 2);
+    return !calado() && cfg.efeitos;
+  }
+  // a música começa no primeiro toque na página (regra do navegador) e pausa com a aba escondida
+  let musica, ganho, pausa;
+  function tocaMusica() {
+    const toca = !calado() && cfg.musica && cfg.volMus > 0 && !document.hidden;
+    if (!toca && !musica) return;
+    acorda(); if (!ctx) return;
+    if (!musica) {
+      musica = new Audio("musicas/lobby.mp3"); musica.loop = true; ganho = ctx.createGain(); ganho.gain.value = 0;
+      ctx.createMediaElementSource(musica).connect(ganho); ganho.connect(ctx.destination);
+    }
+    clearTimeout(pausa);
+    ganho.gain.cancelScheduledValues(ctx.currentTime);
+    ganho.gain.setTargetAtTime(toca ? .5 * Math.pow(cfg.volMus / 100, 2) * Math.pow(cfg.geral / 100, 2) : 0, ctx.currentTime, .3);
+    if (toca) { const p = musica.play(); if (p) p.catch(() => {}); }
+    else if (document.hidden) musica.pause(); else pausa = setTimeout(() => musica.pause(), 900);
+  }
+  document.addEventListener("visibilitychange", () => tocaMusica());
+  const comeca = () => { ["pointerup", "keydown"].forEach(e => document.removeEventListener(e, comeca)); tocaMusica(); };
+  ["pointerup", "keydown"].forEach(e => document.addEventListener(e, comeca));
+  return {
+    acorda, calado, cfg,
+    tocar(nome, arg) { try { if (acorda()) sons[nome](arg); } catch (e) {} },
+    mudar(k, v) { cfg[k] = v; localStorage.setItem("batalhaSomCfg", JSON.stringify(cfg)); acorda(); tocaMusica(); pintaSom(); },
+    provar() { SOM.tocar("vira", "raro"); },
+  };
+})();
+const btnSom = document.createElement("button");
+btnSom.type = "button"; btnSom.className = "rv-som";
+const btnSomTopo = $("#btnSomTopo");
+const pintaSom = () => { btnSom.innerHTML = btnSomTopo.innerHTML = iconePx(SOM.calado() ? "mudo" : "som"); btnSom.setAttribute("aria-label", "Volume do som"); };
+btnSom.onclick = () => janelaSom(btnSom, SOM, true);
+btnSomTopo.onclick = () => janelaSom(btnSomTopo, SOM, true); pintaSom();
+$("#abertura").append(btnSom);
+
+async function abrirPacote(p, moeda) {
   if (!eu || abrindo) return;
+  SOM.acorda(); pintaSom();
   abrindo = true; avisar(""); desenharLoja();
-  const { data, error } = await sb.functions.invoke("abrir-pacote", { body: { acao: "abrir", pacote: p.id } });
+  const { data, error } = await sb.functions.invoke("abrir-pacote", { body: { acao: "abrir", pacote: moeda === "ryus" ? "ryus:" + p.id : p.id } });
   abrindo = false;
   if (error) {
     const msg = await error.context?.json?.().catch(() => null);
     avisar(msg?.erro || "Não deu para abrir agora. Tente de novo.");
     desenharLoja(); return;
   }
+  ultimoPacote = p; ultimaMoeda = moeda;
+  if (moeda === "ryus") MEU.ryus = Math.max(0, (MEU.ryus || 0) - p.preco_ryus);
   if (p.espera_horas) ultimoGratis = Date.now();
   usadosHoje[p.id] = (usadosHoje[p.id] || 0) + 1;
   if (p.evento_inicio) pegouEvento = true;
@@ -1632,31 +2472,56 @@ async function abrirPacote(p) {
   sorteados = data.cards.map(id => porId[id]).filter(Boolean);
 
   // 1º: mostra o pacote fechado. Clique para rasgar.
+  desenharAbertura(); $("#btnOutro").style.display = "none";
   $("#mesa").className = "mesa";
   $("#mesa").innerHTML = boosterHTML(p, true);
-  $("#msgAbertura").textContent = "Clique no pacote para abrir!";
+  $("#msgAbertura").textContent = "Toque no pacote para rasgar";
   $("#btnVirarTodos").style.display = "none";
   $("#btnFechar").style.display = "none";
-  $("#abertura").classList.add("ativo");
+  $("#abertura").classList.add("ativo"); SOM.tocar("chega");
   const b = $("#mesa .booster");
   b.onclick = () => {
     b.onclick = null;
-    b.classList.add("rasgado");
+    b.classList.add("rasgado"); SOM.tocar("rasga");
     $("#msgAbertura").textContent = "";
     setTimeout(mostrarCards, 650);
   };
 }
 
 // 2º: os cards saem do pacote virados para baixo (o verso brilha na cor da raridade)
+// saldos no alto da tela
+const meusRyus = () => MEU.ryus || 0;
+// depois do grátis (que tem espera), o botão oferece o Pacote Simples
+let ultimoPacote = null, ultimaMoeda = null;
+function desenharAbertura() {
+  const num = n => Number(n || 0).toLocaleString("pt-BR");
+  $("#abSaldos").innerHTML = `<span title="Pontos do canal">${iconePx("estrela")}<b>${num(meusPontos)}</b><small>pontos</small></span><span title="Ryus do CardsBattle">${iconePx("ryu")}<b>${meusRyus() >= 900000 ? "∞" : num(meusRyus())}</b><small>Ryus</small></span>`;
+  const p = ultimoPacote && ultimoPacote.preco > 0 ? ultimoPacote : PACOTES.find(x => x.id === "simples");
+  const b = $("#btnOutro"); if (!p) return;
+  // "Abrir outro" usa a mesma moeda; se ela acabou, usa a outra
+  const daRyu = p.preco_ryus > 0 && meusRyus() >= p.preco_ryus, daPonto = meusPontos >= p.preco;
+  const moeda = (ultimaMoeda === "ryus" ? daRyu || !daPonto : !daPonto && daRyu) && p.preco_ryus > 0 ? "ryus" : undefined;
+  const acabou = !ilimitado && p.limite_dia && (usadosHoje[p.id] || 0) >= p.limite_dia, sem = !daRyu && !daPonto;
+  b.disabled = !!(abrindo || acabou || sem);
+  b.innerHTML = abrindo ? "Abrindo..." : acabou ? "Limite de hoje atingido" : sem ? "Faltam Ryus ou pontos"
+    : `${p === ultimoPacote ? "Abrir outro" : "Abrir " + esc(p.nome)} <span class="valor">${iconePx(moeda ? "ryu" : "estrela")}${num(moeda ? p.preco_ryus : p.preco)}</span>`;
+  b.onclick = async () => {
+    document.querySelectorAll(".efeito").forEach(e => e.remove());
+    const espera = abrirPacote(p, moeda); desenharAbertura();
+    await espera; desenharAbertura(); atualizarListas(); mostrarAlbum(eu.nick);
+  };
+}
+
 function mostrarCards() {
+  if (sorteados.length > 1) SOM.tocar("distribui", sorteados.length); else SOM.tocar("sobe");
   $("#mesa").className = "mesa" + (sorteados.length > 1 ? " varios" : "");
   $("#mesa").innerHTML = sorteados.map((c, i) => `
     <div class="virar entra" data-i="${i}" data-r="${c.raridade}" style="--i:${i};--giro:${(i - (sorteados.length - 1) / 2) * 12}deg">
-      <div class="verso"><img src="${LOGO}" alt=""></div>
+      <div class="verso">${iconePx("estrela")}</div>
       <div class="frente">${cardHTML(c, 0, false)}</div>
     </div>`).join("");
   document.querySelectorAll(".mesa .virar").forEach(v => v.onclick = () => virar(v));
-  $("#msgAbertura").textContent = sorteados.length > 1 ? "Clique nos cards para virar!" : "Clique no card para virar!";
+  $("#msgAbertura").textContent = sorteados.length > 1 ? "Toque nas cartas para virar" : "Toque na carta para virar";
   $("#btnVirarTodos").style.display = sorteados.length > 1 ? "" : "none";
 }
 
@@ -1664,13 +2529,13 @@ function virar(v) {
   if (v.classList.contains("cc-aberto") || v.classList.contains("suspense")) return;
   v.classList.remove("entra");
   const c = sorteados[v.dataset.i];
-  if (c.raridade !== "lendario" && c.raridade !== "especial") { v.classList.add("cc-aberto"); fimVirada(); return; }
+  if (c.raridade !== "lendario" && c.raridade !== "especial") { v.classList.add("cc-aberto"); SOM.tocar("vira", c.raridade); fimVirada(); return; }
   // LENDÁRIO / ESPECIAL: suspense, depois vira devagar com os efeitos
-  v.classList.add("suspense");
+  v.classList.add("suspense"); SOM.tocar("tensao", c.raridade === "especial" ? 1800 : 1300);
   $("#msgAbertura").textContent = "Tem algo especial vindo aí...";
   setTimeout(() => {
     v.classList.remove("suspense");
-    v.classList.add("cc-aberto", "lend-aberto");
+    v.classList.add("cc-aberto", "lend-aberto"); SOM.tocar("vira", c.raridade);
     setTimeout(() => efeitoLendario(v, c.raridade === "especial"), 600);
     setTimeout(fimVirada, 1400);
   }, c.raridade === "especial" ? 1800 : 1300);
@@ -1687,8 +2552,8 @@ function efeitoLendario(v, especial) {
   $("#abertura").appendChild(raios);
   const grito = document.createElement("div");
   grito.className = "grito efeito" + (especial ? " rgb" : "");
-  grito.textContent = especial ? "✦ ESPECIAL! ✦" : "✦ LENDÁRIO! ✦";
-  Object.assign(grito.style, { left: x + "px", top: Math.max(30, r.top - 20) + "px" });
+  grito.textContent = especial ? "ESPECIAL!" : "LENDÁRIO!";
+  Object.assign(grito.style, { left: Math.min(innerWidth - 120, Math.max(120, x)) + "px", top: Math.max(30, r.top - 20) + "px" });
   $("#abertura").appendChild(grito);
   const cores = especial
     ? ["#ff5b5b", "#FDAC2F", "#5bff9c", "#4aa3ff", "#c25bff", "#ff5bd6", "#fff"]   // faíscas RGB
@@ -1710,13 +2575,14 @@ function fimVirada() {
   if (document.querySelectorAll(".mesa .virar:not(.cc-aberto)").length) return;
   const melhor = sorteados.slice().sort((a, b) => ordemRar(b) - ordemRar(a))[0];
   $("#msgAbertura").innerHTML = `Você tirou ${sorteados.length > 1 ? "de melhor" : ""} <b style="color:#FDAC2F">${esc(melhor.nome)}</b>! <span class="pill r-${melhor.raridade}">${esc(RARIDADES[melhor.raridade]?.nome)}</span>`;
-  $("#btnFechar").style.display = ""; $("#btnVirarTodos").style.display = "none";
+  $("#btnFechar").style.display = ""; $("#btnVirarTodos").style.display = "none"; $("#btnOutro").style.display = "";
 }
 $("#btnVirarTodos").onclick = () => document.querySelectorAll(".mesa .virar:not(.cc-aberto)").forEach((v, i) => setTimeout(() => virar(v), i * 250));
 $("#btnFechar").onclick = () => {
+  SOM.tocar("guarda");
   document.querySelectorAll(".efeito").forEach(e => e.remove());
   $("#abertura").classList.remove("ativo");
-  atualizarListas(); mostrarAlbum(eu.nick);
+  atualizarListas(); mostrarAlbum(eu.nick); lerMeu().catch(() => {});
 };
 $("#btnBuscar").onclick = () => { const n = nomeLimpo($("#busca").value); if (n) irPara("perfil", n); };
 $("#busca").onkeydown = e => { if (e.key === "Enter") $("#btnBuscar").onclick(); };
@@ -1780,12 +2646,12 @@ async function desenharMissoes() {
   const feitas = frases.filter(f => f.tem).length + titulos.filter(t => t.tem).length;
   const cartao = (tem, topo, missao, premio, atual, meta) => `
     <div class="missao${tem ? " feita" : ""}">
-      <span class="missao-selo">${tem ? "✓" : icone("cadeado")}</span>
+      <span class="missao-selo"><span>${tem ? "✓" : icone("cadeado")}</span></span>
       <div class="missao-info">
         <small>${topo}</small>
         <h3>${missao}</h3>
         <p>${premio}</p>
-        ${eu && meta > 1 ? `<div class="missao-barra"><i style="width:${Math.round(atual / meta * 100)}%"></i></div><small class="missao-num">${atual.toLocaleString("pt-BR")}/${meta.toLocaleString("pt-BR")}</small>` : ""}
+        ${eu && !tem && meta > 1 ? `<div class="missao-barra"><i style="width:${Math.round(atual / meta * 100)}%"></i></div><small class="missao-num">${atual.toLocaleString("pt-BR")}/${meta.toLocaleString("pt-BR")}</small>` : ""}
       </div>
     </div>`;
   $("#missoes").innerHTML = `
@@ -1806,30 +2672,32 @@ function desenharComo() {
     return `<tr><td><span class="pill r-${k}">${"★".repeat(ESTRELAS[k] || 1)} ${esc(v.nome)}</span></td><td>${qtd} ${qtd === 1 ? "carta" : "cartas"}</td><td>${Number(v.chance).toLocaleString("pt-BR")}%</td></tr>`;
   }).join("");
   const pacotes = PACOTES.map(p => {
-    const preco = p.preco === 0 ? "grátis" : p.preco == null ? "em breve" : p.preco.toLocaleString("pt-BR") + " pontos";
+    const preco = p.preco === 0 ? "grátis" : p.preco == null ? "em breve" : (doisJeitos(p) ? precoRyus(p) + " Ryus ou " : "") + p.preco.toLocaleString("pt-BR") + " pontos";
     const extras = [
       `${p.cards} ${p.cards > 1 ? "cartas" : "carta"}`, preco,
       p.espera_horas ? `1 a cada ${p.espera_horas} horas` : "",
       p.limite_dia ? `até ${p.limite_dia} por dia` : "",
       p.garante_raro ? "1 Raro ou melhor garantido" : ""
     ].filter(Boolean).join(" · ");
-    return `<li><b>${esc(p.ico)} ${esc(p.nome)}:</b> ${esc(extras)}</li>`;
+    return `<li><b>${esc(p.nome)}:</b> ${esc(extras)}</li>`;
   }).join("");
   const fim = TEMPORADA?.fim ? new Date(TEMPORADA.fim + "T12:00:00").toLocaleDateString("pt-BR") : "";
   const esp = RARIDADES.especial ? Number(RARIDADES.especial.chance).toLocaleString("pt-BR") + "%" : "";
   $("#comoFunciona").innerHTML = `
-    <h2><span class="ic ic-svg">${icone("ajuda")}</span> Como funciona</h2>
+    <h2><span class="ic">${iconePx("guia")}</span> Como funciona</h2>
     <div class="como-grade">
       <div class="como-item"><h3>${icone("controle")} Pontos</h3>
-        <p>Assistindo à live na Twitch você ganha pontos do StreamElements. Entre aqui com a <b>mesma conta da Twitch</b> e use esses pontos para abrir pacotes.</p></div>
+        <p>Assistindo à live na Twitch você ganha pontos do StreamElements. Entre aqui com a <b>mesma conta da Twitch</b> e use esses pontos para abrir pacotes. Também dá para pagar com <b>Ryus</b>, que você ganha vencendo no CardsBattle.</p></div>
       <div class="como-item"><h3>${icone("caixa")} Pacotes</h3><ul>${pacotes}</ul>
         <p style="margin-top:8px">O dia vira à meia-noite (horário de Brasília).</p></div>
       <div class="como-item"><h3>${icone("brilho")} Raridades</h3>
         <table class="tabela-rar">${linhasRar}</table>
         <p style="margin-top:8px">A chance vale para cada carta do pacote, sorteada separadamente.</p></div>
       <div class="como-item"><h3>${icone("calendario")} Temporadas</h3>
-        <p>Cada temporada dura cerca de 2 meses e tem um anime diferente.${TEMPORADA ? ` Agora: <b>${esc(TEMPORADA.nome)}</b>${fim ? `, até <b>${fim}</b>` : ""}.` : ""}
+        <p>Cada temporada dura cerca de 2 meses e tem um tema diferente.${TEMPORADA ? ` Agora: <b>${esc(TEMPORADA.nome)}</b>${fim ? `, até <b>${fim}</b>` : ""}.` : ""}
         Quando ela acaba, as cartas saem dos pacotes, mas as suas continuam guardadas.</p></div>
+      <div class="como-item"><h3>${icone("brilho")} Níveis</h3>
+        <p>A 1ª cópia é o <b>nível 1</b>. Cada cópia repetida sobe 1 nível, até o <b>nível 10</b>. Cada nível deixa a carta <b>0,5% mais forte</b> no CardsBattle.</p></div>
       ${esp ? `<div class="como-item"><h3>${icone("arcoiris")} Carta Especial</h3>
         <p>Toda temporada tem <b>1 carta Especial</b>, ainda mais rara que as Lendárias (${esp} por carta). Ela tem moldura RGB e um visual único.</p></div>` : ""}
       <div class="como-item"><h3>${icone("imagem")} Perfil e vitrine</h3>
@@ -1840,6 +2708,18 @@ function desenharComo() {
 /* ---------- Janela de uma carta ----------
    Clicou numa carta (álbum, vitrine, topo)? Abre ela grande, girando,
    com a raridade, a chance e quantas pessoas têm. */
+const nivelDe = n => Math.min(10, n || 1);
+function lutaHTML(id, copias) {
+  const c = CARTAS_LUTA.find(x => x.id === id); if (!c) return "";
+  const num = (n, v, cor) => `<span style="--c:${cor}"><b>${v}</b>${n}</span>`;
+  const hab = (n, h, cor) => `<div class="luta-hab" style="--c:${cor}"><em>${n}</em><b>${esc(h.nome)}</b>${h.txt}</div>`;
+  // com a carta no álbum, os números já aparecem no nível dela (+0,5% por nível, igual à luta)
+  const nv = nivelDe(copias), m = 1 + .005 * (nv - 1), x = v => Math.round(v * m);
+  const nivel = !copias ? "" : `<div class="luta-nivel"><b>Nível ${nv} <small>de 10</small></b><span class="b"><i style="width:${nv * 10}%"></i></span><small>${nv < 10 ? "Cada cópia repetida sobe 1 nível." : "Nível máximo!"}</small></div>`;
+  return `<p class="luta-desc">${esc(c.desc)}</p>${nivel}
+    <div class="luta-num">${num("Ataque", x(c.atq), "#ff8a94")}${num("Defesa", x(c.def), "#7fd0ff")}${num("Vida", x(c.vida), "#7dffb0")}${num("Velocidade", c.vel, "#ffd27a")}</div>
+    ${hab("Passiva", c.passiva, "#4ad8ff")}${hab("Técnica", c.tecnica, "#3ddc84")}${hab("Ultimate", c.ultimate, "#FDAC2F")}`;
+}
 async function abrirCarta(id) {
   const c = porId[id]; if (!c) return;
   const temp = TEMPORADAS.find(t => t.id === c.temporada);
@@ -1857,7 +2737,8 @@ async function abrirCarta(id) {
       ${chance != null ? `<div><b>${chance.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</b><small>chance por carta</small></div>` : ""}
       ${minha ? `<div><b>x${minha}</b><small>você tem</small></div>` : ""}
     </div>
-    <p class="detalhe-frase" id="detalheFrase"></p>`;
+    <p class="detalhe-frase" id="detalheFrase"></p>${lutaHTML(id, minha)}`;
+  $(".detalhe-caixa").style.setProperty("--cor", { comum: "#b9c0cc", raro: "#4aa3ff", epico: "#b26bff", lendario: "#FDAC2F", especial: "#ff5fa2" }[c.raridade]);
   const caixa = $("#detalhe");
   caixa.classList.remove("cc-aberto"); void caixa.offsetWidth; caixa.classList.add("cc-aberto"); // reinicia o giro
   // quantas pessoas diferentes têm (sem as contas de teste escondidas)
