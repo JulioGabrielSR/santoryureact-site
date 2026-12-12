@@ -4947,7 +4947,23 @@ const MISTICA = { id: "mistica", nome: "MÍSTICA", parado: "baixo", olhos: "fino
   extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x + 3, y, 2, 2, "#ffd23a"); d.px(x + 3, y, "#ffffff", true); } } };
 Object.assign(BONECOS, { mistica: MISTICA });
 // PROFESSOR XAVIER: careca, terno cinza-escuro, camisa branca e gravata vermelha; brilho psíquico roxo na mão e na testa
-const XAVIER = { id: "xavier", nome: "XAVIER", parado: "baixo", olhos: "fino",
+// (12/12: sentado na cadeira de rodas — pernas dobradas, encosto e roda de trás nas costas, roda da frente por cima)
+const XAVIER = { id: "xavier", nome: "XAVIER", parado: "baixo", olhos: "fino", desce: 5,
+  costas(d) {
+    const m = "#5a606c", e = "#3a3e48";
+    d.linha(15, 33, 14, 46, 1, m); d.linha(15, 33, 11, 32, .9, m); d.ret(9.5, 31, 2.4, 2, "#1e1a18");   // encosto e pegador
+    d.ret(13, 33, 3, 12, "#2a2e38");                                                   // lona do encosto
+    for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2; d.px(16.5 + Math.cos(a) * 8.5, 49 + Math.sin(a) * 8.5, e); }   // roda do outro lado
+  },
+  pernas(d, pose) {
+    const c = this.calca, cs = tom(c, -25), sp = this.sapato, m = "#5a606c";
+    d.linha(15, 46.5, 33, 46.5, .9, m);                                                // assento
+    d.linha(20, 46, 29, 46.5, 2.7, cs); d.linha(29, 46.5, 30, 54, 2.4, cs);           // perna de trás
+    d.linha(19, 45, 30.5, 45.5, 2.9, c); d.linha(30.5, 45.5, 31.5, 54, 2.6, c);       // perna da frente (coxa reta, canela para baixo)
+    d.poli([[29.5, 53.5], [34, 53.5], [36, 55.5], [36, 57], [29.5, 57]], sp);          // sapato
+    d.linha(31, 47, 32, 57.5, .7, m); d.linha(29, 58, 37, 58, .8, m);                  // apoio dos pés
+    d.elip(33.5, 57.4, 1.2, 1.2, "#1e1a18");                                           // rodinha da frente
+  },
   pele: "#f0c9a8", olho: "#4a6aa0", cabeloCor: "#d8b090", roupa: "#3a3f4c", calca: "#2e323c", sapato: "#1e1a18", manga: "#3a3f4c", mao: "#f0c9a8",
   cabelo(d) {                                                                        // careca: só o brilho na cabeça e as rugas da testa
     d.linha(19, 11, 25, 9, .5, tom(this.pele, 25), true);
@@ -4962,6 +4978,10 @@ const XAVIER = { id: "xavier", nome: "XAVIER", parado: "baixo", olhos: "fino",
     d.px(28, 41, "#c8ccd4", true); d.px(28, 44, "#c8ccd4", true);                     // botões
   },
   extra(d, pose) {
+    const pn = "#1e1a18", ar = "#9aa2ae";                                              // roda grande do lado de cá
+    for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2; d.px(16.5 + Math.cos(a) * 8.5, 49 + Math.sin(a) * 8.5, pn); d.px(16.5 + Math.cos(a) * 7.4, 49 + Math.sin(a) * 7.4, ar); }
+    for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI + .4; d.linha(16.5 - Math.cos(a) * 7, 49 - Math.sin(a) * 7, 16.5 + Math.cos(a) * 7, 49 + Math.sin(a) * 7, .25, ar); }   // raios
+    d.elip(16.5, 49, 1.2, 1.2, "#c8ccd4");
     if (!PODER(pose)) return;
     const [x, y] = maoFrente(pose);
     d.elip(x + 3, y, 2.4, 2.4, "#c88aff"); d.px(x + 3, y, "#ffffff", true);           // energia psíquica na mão
@@ -5053,7 +5073,7 @@ function olhos(d, P, pose) {
 }
 
 function desenhaBoneco(d, P, pose, b) {
-  const Q = POSES[pose] || POSES.baixo, ox = Q.ox, oy = Q.oy + b, w = P.largo || 0;
+  const Q = POSES[pose] || POSES.baixo, ox = Q.ox, oy = Q.oy + b + (P.desce || 0), w = P.largo || 0;   // desce: corpo mais baixo (sentado)
   const pele = hex6(P.pele), peleS = misturar(pele, "#5a2a3a", .22);
   // 0) coisas nas costas e braço de trás
   d.grupo(0); d.desl(ox, oy);
@@ -5063,6 +5083,8 @@ function desenhaBoneco(d, P, pose, b) {
   braco(d, P, afasta(BRACO_TRAS[pose] || BRACO_TRAS.baixo, -o * .7), true);
   // 1) pernas (a de trás mais escura) e sapatos
   d.grupo(1); d.desl(0, 0);
+  if (P.pernas) { d.desl(ox, oy); P.pernas.call(P, d, pose); }               // pernas próprias (ex.: Xavier sentado)
+  else {
   const pes = Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]];
   pes.forEach(([hx, fx], i) => {
     const cal = i ? P.calca : misturar(P.calca, "#1a1030", .25), sap = i ? P.sapato : misturar(P.sapato, "#1a1030", .25);
@@ -5076,6 +5098,7 @@ function desenhaBoneco(d, P, pose, b) {
       d.ret(fx - 3, 62, 8, 1.5, sap); d.ret(fx - 1, 60, 1, 2, sap, true);
     } else d.poli([[fx - 3, 58.5], [fx + 2.5, 58.5], [fx + 4.5, 61], [fx + 4.5, 63], [fx - 3, 63]], sap);
   });
+  }
   // 2) tronco + pescoço + roupa
   d.desl(ox, oy);
   d.ret(22, 26, 5, 6, peleS);
