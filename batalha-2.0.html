@@ -2083,11 +2083,7 @@ const CARTAS_T2 = [
     tecnica: { nome: "Escudo Mandala", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
     ultimate: { nome: "Dimensão Espelhada", txt: "Expansão de Domínio: 130% de dano. O rival fica preso na Dimensão Espelhada por 3 turnos: os ataques do Estranho não podem ser desviados e, no fim de cada turno, o mundo se dobra sobre o rival (30% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .3, energia: 20, msg: "A Dimensão Espelhada" } } } },
   // ---------- RAROS ----------
-  { id: "hulk", nome: "Hulk", img: "marvel/hulk.jpg?v=2", rar: "raro", atq: 86, def: 40, vida: 470, vel: 68,
-    desc: "Bruce Banner transformado. Quanto mais raiva ele sente, mais forte o Hulk fica.",
-    passiva: { nome: "Raiva", txt: "Quanto menos vida ele tem, mais forte bate (até +40% de ataque)." },
-    tecnica: { nome: "Esmagar", txt: "Soca o chão: 130% de dano e 30% de chance de atordoar.", cd: 2, fx: { dano: 1.3, atordoa: .3 } },
-    ultimate: { nome: "Hulk Esmaga!", txt: "Pulo gigante: 200% de dano e 15% do dano em todo o banco inimigo.", fx: { dano: 2.0, banco: .15 } } },
+  // (Hulk tirado em 11/12/2026 a pedido do Julio; o boneco e os efeitos dele continuam guardados no código)
   { id: "viuva-negra", nome: "Viúva Negra", img: "marvel/viuva-negra.jpg?v=2", rar: "raro", atq: 79, def: 39, vida: 395, vel: 90, passivaDe: "mai",
     desc: "Natasha Romanoff. Espiã treinada desde criança, a mais perigosa sem superpoderes.",
     passiva: { nome: "Pistolas Gêmeas", txt: "20% de chance de dar um tiro extra (50% de dano) a cada golpe." },
@@ -2162,7 +2158,7 @@ const COMBOS_T2 = [
   { nome: "Irmãos de Asgard",     ids: ["thor", "loki"],                               min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Mestres da Magia",     ids: ["feiticeira-escarlate", "doutor-estranho"],    min: 2, txt: "+10% de defesa",     bonus: { def: .10 } },
   { nome: "Pai e Filho",          ids: ["homem-de-ferro", "homem-aranha"],             min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
-  { nome: "Vingadores Originais", ids: ["homem-de-ferro", "capitao-america", "thor", "hulk", "viuva-negra"], min: 3, txt: "+10% de ataque", bonus: { atq: .10 } },
+  { nome: "Vingadores Originais", ids: ["homem-de-ferro", "capitao-america", "thor", "viuva-negra"], min: 3, txt: "+10% de ataque", bonus: { atq: .10 } },
   { nome: "Guerra Civil",         ids: ["homem-de-ferro", "capitao-america"],         min: 2, txt: "+5% de velocidade",  bonus: { vel: .05 } },   // balanço 11/12: os combos do Homem de Ferro ficaram mais leves
 ];
 const COMBOS = TEMPORADA_ATUAL === 2 ? COMBOS_T2 : COMBOS_T1;
@@ -3144,7 +3140,6 @@ function criarJogo(timeA, timeB, semente, estiloB) {
       if (temP(df, "momo") && !o.garantido && !eletrico && chance(.17 * df.F)) { o.msg = "voo"; return 0; }
     }
     let atq = stat(at, "atq");
-    if (temP(at, "hulk")) atq *= 1 + .4 * at.F * (1 - at.hp / at.max);   // Hulk: quanto menos vida, mais forte
     if (temP(at, "yuki") || o.massa) atq *= 1 + .35 * at.F * (at.hp / at.max);
     const def = o.ignoraDef ? 0 : stat(df, "def") * (toji ? .65 : at.furaDef ? .5 : 1);   // Toji ignora 35% da defesa (balanço 09/12, era 50%); a Maki no Despertar ignora 50%
     let d = atq * 2.2 * mult * (100 / (100 + def)) * (0.9 + rnd() * 0.2) * caos();
