@@ -1133,7 +1133,7 @@
 #batalha .sk-info h4 { font-size: 21px; }
 #batalha .sk-lista { grid-template-columns: repeat(3, 1fr); }
 }
-#batalha .pf-faixa { display: block; margin: 4px 0 14px; font-size: 10px; letter-spacing: 2px; color: var(--mc); }
+#batalha .pf-faixa { display: block; margin: 4px 0 14px; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--mc); }
 #batalha .pf-xp { text-align: left; }
 #batalha .pf-xp small { display: flex; justify-content: space-between; font-size: 11px; color: #9aa6b8; margin-bottom: 4px; }
 #batalha .pf-xp small b { color: #fff; }
@@ -3900,7 +3900,7 @@ const GUIAS = {
          ["Como pagar", "Você escolhe: paga com Ryus, que ganha jogando, ou com pontos do canal, que ganha assistindo à live."]],
   passe: [["Passe de Batalha", "Lute e cumpra as missões do dia para ganhar XP. Cada nível libera um prêmio: Ryus, skins, molduras, títulos e efeitos."],
           ["Pegar e usar", "Toque num prêmio da trilha para ver de perto. Quando chegar no nível, aperte Pegar prêmio e depois Usar."]],
-  perfil: [["Seu cartão", "Aqui fica o seu cartão de jogador: nível (vitória dá 30 XP e derrota 10), faixa (bronze, prata, ouro e diamante), posição no ranking e pontos. Toque no lápis para trocar o nome, a foto e o título."],
+  perfil: [["Seu cartão", "Aqui fica o seu cartão de jogador: nível (vitória dá 30 XP e derrota 10), categoria (bronze, prata, ouro e diamante), posição no ranking e pontos. Toque no lápis para trocar o nome, a foto e o título."],
            ["Títulos", "Toque numa conquista que você já tem para usá-la como título. Os outros jogadores veem o seu perfil tocando no seu nome no Ranking."]],
 };
 const NOME_ABA = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe", loja: "Loja" };
@@ -3980,7 +3980,7 @@ function htmlPerfil(P) {
       <div class="pf-av ${P.eu ? "toca" : ""} ${U.moldura ? "mold-" + U.moldura : ""}" ${P.eu ? "data-editar" : ""}>${P.foto ? `<img src="${escP(P.foto)}" alt="">` : iconePx("perfil")}<span class="pf-nv">${nv.n}</span></div>
       <h3 class="${U.cor ? "cor-" + U.cor : ""}">${escP(P.nome)}</h3>
       ${tit ? `<span class="pf-tit ${P.titulo === "boss" ? "boss" : ""}">${tit.nome}</span>` : `<span class="pf-tit sem">Sem título</span>`}
-      <span class="pf-faixa">JOGADOR · FAIXA ${fxNome}</span>
+      <span class="pf-faixa">${fxNome}</span>
       <div class="pf-xp"><small><span>NÍVEL <b>${nv.n}</b></span><span>${nv.xp} / ${nv.prox} XP</span></small><div class="b"><i style="width:${Math.round(nv.xp / nv.prox * 100)}%"></i></div></div>
       <div class="pf-mini"><div><b>${P.pos ? P.pos + "º" : "–"}</b><small>RANKING</small></div><div><b>${P.pts}</b><small>PONTOS</small></div><div><b>${P.conquistas.filter(c => PORCONQ[c]).length}</b><small>CONQUISTAS</small></div></div>
     </div>`;
