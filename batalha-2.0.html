@@ -612,7 +612,7 @@
 #batalha .grande.px, #batalha .grande.pxcarta { aspect-ratio: auto; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: 0; }
 #batalha .grande.px { border: 0; background: none; box-shadow: none; overflow: visible; }
 #batalha .grande.pxcarta { border: 0; box-shadow: 0 0 18px color-mix(in srgb, var(--cor) 55%, transparent); }
-#batalha .grande.px.copia, #batalha .grande.pxcarta.copia { filter: hue-rotate(250deg) saturate(1.4); }
+#batalha .grande.px.copia, #batalha .grande.pxcarta.copia { filter: none; }
 #batalha .grande.px.parado, #batalha .grande.pxcarta.parado { filter: grayscale(.6) hue-rotate(180deg); }
 #batalha .palco.pixel { --chao: 122px; }
 #batalha .palco.pixel .canto, #batalha .palco.pixel #cantoA, #batalha .palco.pixel #cantoB { top: auto; bottom: var(--chao); transform: none; gap: 0; }
@@ -645,7 +645,7 @@
 #batalha .lutador.apara-B { animation: aparaB .3s ease-out; }
 @keyframes aparaA { 30% { transform: translateX(-10px); } }
 @keyframes aparaB { 30% { transform: translateX(10px); } }
-#batalha .lutador.poder { animation: poder .5s ease-out; }
+#batalha .lutador.poder { animation: poder .5s ease-out; background: none; border: 0; padding: 0; border-radius: 0; clip-path: none; }
 @keyframes poder { 30% { transform: scale(1.07) translateY(-4px); filter: brightness(1.6) drop-shadow(0 0 10px var(--cor, #fff)); } }
 #batalha .palco.congela .lutador, #batalha .palco.congela .grande { animation-play-state: paused !important; }
 #batalha .palco.zoom { animation: zoomPalco .45s ease-out; }
@@ -1054,6 +1054,16 @@
 #batalha #montar.estilo-jogo #ranking .rk-linha .foto, #batalha #montar.estilo-jogo #ranking .rk-linha .sem-foto { border-radius: 0; border: 1px solid rgba(255,255,255,.2); }
 #batalha #montar.estilo-jogo #ranking .nome-r { font-family: var(--titulo); letter-spacing: .3px; }
 #batalha #montar.estilo-jogo #ranking .rk-linha .pts { font-family: var(--titulo); color: #FDAC2F; }
+#batalha .mf-txt { margin: 0 0 12px; font-size: 14px; opacity: .85; }
+#batalha .mf-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+#batalha .mf-op { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; background: #0e1a33; border: 2px solid #2a3c66; color: #fff; cursor: pointer; font: inherit;
+    clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+#batalha .mf-op:hover { border-color: #FDAC2F; background: #16264a; }
+#batalha .mf-op .mini { width: 70px; }
+#batalha .mf-op b { font-size: 13px; text-align: center; }
+#batalha .mf-op span { font-size: 10px; opacity: .75; }
+#batalha .mf-op i { font-size: 10px; color: #FDAC2F; font-style: normal; text-align: center; }
+#batalha .mf-op.caiu { opacity: .6; }
 #batalha .acao .info { display: none; }
 #batalha .acao.lendo { outline: 2px solid var(--c); outline-offset: -2px; }
 #batalha #descricao.pisca { animation: piscaDesc .5s; }
@@ -2085,6 +2095,11 @@ const CARTAS_T2 = [
     tecnica: { nome: "Escudo Mandala", txt: "80% de dano e ganha um escudo de 30% da vida.", cd: 3, fx: { dano: .8, escudo: .3 } },
     ultimate: { nome: "Dimensão Espelhada", txt: "Expansão de Domínio: 130% de dano. O rival fica preso na Dimensão Espelhada por 3 turnos: os ataques do Estranho não podem ser desviados e, no fim de cada turno, o mundo se dobra sobre o rival (30% de dano) e tira 20 de energia dele.", fx: { dano: 1.3, dominio: { t: 3, dano: .3, energia: 20, msg: "A Dimensão Espelhada" } } } },
   // ---------- RAROS ----------
+  { id: "xavier", nome: "Professor Xavier", img: "marvel/xavier.jpg?v=2", rar: "epico", atq: 81, def: 40, vida: 400, vel: 80,   // entrou em 12/12
+    desc: "Charles Xavier, o telepata mais poderoso do mundo e fundador dos X-Men.",
+    passiva: { nome: "Telepatia", txt: "Ao entrar na luta, entra na mente do inimigo da frente: ele fica sem passiva por 2 turnos." },
+    tecnica: { nome: "Ataque Psíquico", txt: "Golpe mental: 120% de dano e 35% de chance de atordoar.", cd: 2, fx: { dano: 1.2, atordoa: .35 } },
+    ultimate: { nome: "Cérebro", txt: "Amplifica a mente com o Cérebro: 160% de dano, o inimigo fica sem passiva por 3 turnos e 50% de chance de atordoar.", fx: { dano: 1.6, semPassiva: 3, atordoa: .5 } } },
   // (Hulk tirado em 11/12/2026 a pedido do Julio; o boneco e os efeitos dele continuam guardados no código)
   { id: "viuva-negra", nome: "Viúva Negra", img: "marvel/viuva-negra.jpg?v=2", rar: "raro", atq: 79, def: 39, vida: 395, vel: 90, passivaDe: "mai",
     desc: "Natasha Romanoff. Espiã treinada desde criança, a mais perigosa sem superpoderes.",
@@ -2121,6 +2136,11 @@ const CARTAS_T2 = [
     passiva: { nome: "Vírus", txt: "Cada golpe e técnica envenena o inimigo por 2 turnos." },
     tecnica: { nome: "Exército de Drones", txt: "3 drones atacam: 3 golpes de 45% de dano.", cd: 2, fx: { dano: .45, golpes: 3 } },
     ultimate: { nome: "Extinção", txt: "160% de dano e 25% do dano em TODAS as cartas do banco inimigo.", fx: { dano: 1.6, banco: .25 } } },
+  { id: "mistica", nome: "Mística", img: "marvel/mistica.jpg?v=2", rar: "raro", atq: 77, def: 38, vida: 390, vel: 93,   // entrou no lugar do Hulk (12/12)
+    desc: "Raven Darkhölme. Mutante que muda de forma e vira qualquer pessoa, até o próprio inimigo.",
+    passiva: { nome: "Metamorfa", txt: "15% de chance de desviar de golpes e técnicas (muda de forma no último segundo)." },
+    tecnica: { nome: "Golpe Disfarçado", txt: "Chega disfarçada: 120% de dano e -20% de ataque do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.2, debuffAtq: .2 } },
+    ultimate: { nome: "Mil Faces", txt: "130% de dano e ESCOLHE qualquer carta do time inimigo para virar por 2 turnos (pega o ataque, a defesa, a velocidade e a passiva dela).", fx: { dano: 1.3, copia: true } } },
   // ---------- ESPECIAL ----------
   { id: "galactus", nome: "Galactus", img: "marvel/galactus.jpg?v=2", rar: "especial", atq: 92, def: 44, vida: 450, vel: 70,
     desc: "O Devorador de Mundos. Uma força da natureza cósmica que vaga pelo universo consumindo planetas inteiros.",
@@ -2153,6 +2173,7 @@ const COMBOS_T1 = [
   { nome: "Desastres",        ids: ["jogo", "hanami", "mahito"], min: 3, txt: "+12% de ataque",              bonus: { atq: .12 } }
 ];
 const COMBOS_T2 = [
+  { nome: "Mutantes", ids: ["wolverine", "mistica", "feiticeira-escarlate", "xavier"], min: 2, txt: "+5% de velocidade", bonus: { vel: .05 } },
   { nome: "Ameaças Cósmicas",     ids: ["galactus", "thanos", "ultron"],              min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Criador e Criação",    ids: ["homem-de-ferro", "ultron", "visao"],          min: 2, txt: "+5% de velocidade",  bonus: { vel: .05 } },
   { nome: "Deadpool & Wolverine", ids: ["deadpool", "wolverine"],                      min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
@@ -3116,6 +3137,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     const ini = ativo[outro(f.lado)];
     passo({ t: "entra", lado: f.lado, txt: `${f.lado === "A" ? "Você" : "O rival"} manda <b>${nome(f)}</b> (Nv ${f.nv})!` });
     if (temP(f, "kenjaku") && ini && ini.vivo && ini.passiva !== "kenjaku" && ini.c.passiva) { f.passiva = ini.passiva; passo({ t: "hab", lado: f.lado, hab: f.c.passiva.nome, txt: `${nome(f)} copia a passiva de ${nome(ini)}: <b>${ini.c.passiva.nome}</b>!` }); }
+    if (temP(f, "xavier") && ini && ini.vivo) { ini.semPassiva = Math.max(ini.semPassiva, 2); passo({ t: "hab", lado: f.lado, hab: "Telepatia", txt: `Xavier entra na mente de ${nome(ini)}: sem passiva por 2 turnos!` }); }
     if (temP(f, "miwa") && ini && ini.vivo) { ini.semPassiva = 2; passo({ t: "hab", lado: f.lado, hab: "Domínio Simples", txt: `Miwa desliga a passiva de ${nome(ini)} por 2 turnos!` }); }
     if (temP(f, "mechamaru") && primeira) { f.escudo = Math.round(f.max * .25 * f.F); passo({ t: "hab", lado: f.lado, hab: "Blindagem", txt: `${nome(f)} entra com um escudo de ${f.escudo}.` }); }
     if (temP(f, "yuji-natal") && primeira) presente(f, "Presente");
@@ -3140,6 +3162,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
       if (df.esquiva && !o.garantido && !eletrico) { df.esquiva = false; o.msg = "esquivou"; return 0; }
       if (temP(df, "gojo") && !o.furaInfinito && chance(.15 * df.F)) { o.msg = "infinito"; return 0; }   // o Desmantelar do Sukuna fura o Infinito
       if (temP(df, "momo") && !o.garantido && !eletrico && chance(.17 * df.F)) { o.msg = "voo"; return 0; }
+      if (temP(df, "mistica") && !o.garantido && !eletrico && chance(.15 * df.F)) { o.msg = "voo"; return 0; }   // Mística: Metamorfa
     }
     let atq = stat(at, "atq");
     if (temP(at, "yuki") || o.massa) atq *= 1 + .35 * at.F * (at.hp / at.max);
@@ -3270,12 +3293,15 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (fx.furaDef) { f.furaDef = fx.furaDef; passo({ t: "hab", lado: f.lado, hab: "Despertar!", txt: `${nome(f)} desperta: os golpes ignoram metade da defesa.` }); }
     if (fx.buffVel) f.mods.push({ s: "vel", v: 1 + fx.buffVel[0], t: fx.buffVel[1] });
     if (fx.semPassiva) { df.semPassiva = Math.max(df.semPassiva, fx.semPassiva); passo({ t: "info", txt: `${nome(df)} fica sem passiva por ${fx.semPassiva} turnos.` }); }
-    if (fx.copia && !f.copia) {   // ULT do Mahito: vira uma cópia do rival da arena
+    if (fx.copia && !f.copia) {   // vira uma cópia de uma carta do time inimigo (Mística escolhe qual; sem escolha = a de maior ataque)
+      const rivais = T[outro(f.lado)];
+      let m = acao.alvo != null && rivais[acao.alvo] ? rivais[acao.alvo] : null;
+      if (!m) m = rivais.slice().sort((a, b) => b.atq - a.atq)[0] || df;
       f.original = { c: f.c, atq: f.atq, def: f.def, vel: f.vel, passiva: f.passiva };
-      f.c = { ...df.c, nome: `Mahito (${df.c.nome})` };
-      f.atq = df.atq; f.def = df.def; f.vel = df.vel; f.passiva = df.passiva;
+      f.c = { ...m.c, nome: `${f.original.c.nome} (${m.c.nome})` };
+      f.atq = m.atq; f.def = m.def; f.vel = m.vel; f.passiva = m.passiva;
       f.cd = 0; f.copia = 3;   // 3 = o turno de agora + 2 turnos inteiros
-      passo({ t: "hab", lado: f.lado, hab: "Cópia!", txt: `Mahito molda a alma e vira uma cópia de <b>${df.c.nome}</b> por 2 turnos!` });
+      passo({ t: "hab", lado: f.lado, hab: "Mil Faces!", txt: `${f.original.c.nome} se transforma em <b>${m.c.nome}</b> por 2 turnos!` });
     }
     if (fx.presente) presente(f, "Saco de Presentes");
     if (fx.jackpot) {   // ULT do Hakari: máquina de cassino
@@ -3544,8 +3570,9 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   // o Mahito volta a ser ele mesmo
   function desfazCopia(f) {
     if (!f.original) return;
+    const quem = f.original.c.nome;
     Object.assign(f, f.original); f.original = null; f.copia = 0;
-    if (f.vivo) passo({ t: "hab", lado: f.lado, hab: "Mahito", txt: `A cópia acaba: <b>Mahito</b> volta ao normal.` });
+    if (f.vivo) passo({ t: "hab", lado: f.lado, hab: quem, txt: `A cópia acaba: <b>${quem}</b> volta ao normal.` });
   }
 
   // começo do turno: energia e curas automáticas
@@ -4899,6 +4926,48 @@ const GALACTUS = { id: "galactus", nome: "GALACTUS", S: 2, tamanho: 1.75, parado
     d.elip(x + 3.5 + 3.5, y, 3, 3, "#9ff6ff"); d.elip(x + 7, y, 1.4, 1.4, "#ffffff", true);   // Poder Cósmico na mão
   } };
 Object.assign(BONECOS, { galactus: GALACTUS });
+// MÍSTICA: pele azul com escamas, cabelo ruivo penteado para trás, olhos amarelos, cinto branco com caveira
+const MISTICA = { id: "mistica", nome: "MÍSTICA", parado: "baixo", olhos: "fino",
+  pele: "#3d62c8", olho: "#ffd23a", cabeloCor: "#c8321e", roupa: "#3d62c8", calca: "#3657b8", sapato: "#2c489c", manga: "#3d62c8", mao: "#3d62c8",
+  cabelo(d) {
+    const c = this.cabeloCor, e = tom(c, -35);
+    d.corte(12.5); d.elip(23, 16, 9.6, 9.4, c); d.corte(99);                           // cabelo liso penteado para trás (testa de fora)
+    d.poli([[14.5, 11], [21, 8], [22, 14], [20, 22], [21, 34], [16, 35], [12.5, 26], [13, 16]], c);   // volume atrás, descendo até o ombro
+    d.linha(16, 13, 16.5, 32, .4, e, true); d.linha(18.5, 10, 26, 7.6, .4, tom(c, 30), true); d.linha(19, 22, 19, 33, .4, e, true);
+    d.ret(28, 19.2, 3, 1.2, "#ffd23a", true); d.px(30, 19.2, "#fff6c0", true);          // olho amarelo brilhando
+    d.ret(29, 25, 2, 1, "#1e2c66", true);                                               // boca
+    [[25, 14], [31, 22], [23, 23]].forEach(([x, y]) => d.px(x, y, tom(this.pele, -25), true));   // escamas do rosto
+  },
+  veste(d) {
+    const p = this.pele, e = tom(p, -28), l = tom(p, 22);
+    for (let y = 31; y < 46; y += 2.5) for (let x = 15 + (y % 5 ? 1.2 : 0); x < 33; x += 2.6) d.px(x, y, (x + y) % 3 < 1.5 ? e : l, true);   // escamas
+    d.ret(15, 43.5, 18, 2, "#f0f0f4"); d.ret(15, 43.5, 18, .6, "#ffffff", true);            // cinto branco
+    d.elip(24, 44.5, 1.6, 1.6, "#f0f0f4"); d.px(23.4, 44.3, "#1e2c66", true); d.px(24.6, 44.3, "#1e2c66", true);   // fivela de caveira
+  },
+  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x + 3, y, 2, 2, "#ffd23a"); d.px(x + 3, y, "#ffffff", true); } } };
+Object.assign(BONECOS, { mistica: MISTICA });
+// PROFESSOR XAVIER: careca, terno cinza-escuro, camisa branca e gravata vermelha; brilho psíquico roxo na mão e na testa
+const XAVIER = { id: "xavier", nome: "XAVIER", parado: "baixo", olhos: "fino",
+  pele: "#f0c9a8", olho: "#4a6aa0", cabeloCor: "#d8b090", roupa: "#3a3f4c", calca: "#2e323c", sapato: "#1e1a18", manga: "#3a3f4c", mao: "#f0c9a8",
+  cabelo(d) {                                                                        // careca: só o brilho na cabeça e as rugas da testa
+    d.linha(19, 11, 25, 9, .5, tom(this.pele, 25), true);
+    d.ret(27, 14.5, 5, .5, tom(this.pele, -25), true);
+    d.ret(29, 25, 2.4, 1, "#a8604a", true);                                          // boca
+  },
+  veste(d) {
+    const r = this.roupa;
+    d.poli([[22, 30], [27, 30], [24.5, 38]], "#f2f2f4");                              // camisa branca (gola em V)
+    d.poli([[24, 31], [25, 31], [25.6, 36], [24.5, 38], [23.4, 36]], "#b8202a");      // gravata vermelha
+    d.linha(21.5, 30, 24, 39, .5, tom(r, -30), true); d.linha(27.5, 30, 25, 39, .5, tom(r, -30), true);   // lapelas
+    d.px(28, 41, "#c8ccd4", true); d.px(28, 44, "#c8ccd4", true);                     // botões
+  },
+  extra(d, pose) {
+    if (!PODER(pose)) return;
+    const [x, y] = maoFrente(pose);
+    d.elip(x + 3, y, 2.4, 2.4, "#c88aff"); d.px(x + 3, y, "#ffffff", true);           // energia psíquica na mão
+    d.ret(26, 13, 4, 1, "#c88aff", true); d.px(28, 12, "#ffffff", true);               // brilho na testa
+  } };
+Object.assign(BONECOS, { xavier: XAVIER });
 Object.assign(BONECOS, { hulk: HULK, "viuva-negra": VIUVA, "pantera-negra": PANTERA, "capita-marvel": CAPITA, wolverine: WOLVERINE, deadpool: DEADPOOL, visao: VISAO, ultron: ULTRON });
 // SKIN (teste): Gojo de praia: óculos escuros, camisa havaiana, bermuda e chinelo
 const GOJO_PRAIA = { ...GOJO_OCULOS, id: "gojo-praia", parado: "baixo",
@@ -6793,6 +6862,22 @@ Object.assign(FX_PERSONAGEM, {
       });
       depois(700, () => { explosao(b, ["#ffffff", "#9ff6ff", "#a070e0", "#4fa24a"], 30, 34); fagulhas(b.x, b.y, ["#9ff6ff", "#a070e0", "#ffffff"], 30, 3); textoFx(b.x, b.topo, "DEVORADO", "#9ff6ff", 44); });
     } },
+  xavier: { cor: "#c88aff",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#c88aff"], 10); },
+    tecnica(a, b) { aura(a, "#c88aff", 30); depois(200, () => { feixe({ x: a.x + 6, y: a.topo + 6 }, { x: b.x, y: b.topo + 6 }, "#c88aff", 4, 18); textoFx(b.x, b.topo - 4, "MENTE!", "#c88aff", 30); }); return 380; },
+    tecImpacto(a, b) { fagulhas(b.x, b.topo + 6, ["#c88aff", "#ffffff"], 12, 1.4); },
+    ult(a, b) {
+      flashTela("#6a2bd1", 20); aura(a, "#c88aff", 60);
+      depois(400, () => { feixe({ x: a.x + 6, y: a.topo + 6 }, { x: b.x, y: b.topo + 6 }, "#e0c0ff", 8, 26); explosao({ x: b.x, y: b.topo + 8 }, ["#c88aff", "#ffffff", "#6a2bd1"], 20); textoFx(b.x, b.topo, "CÉREBRO", "#c88aff", 40); });
+    } },
+  mistica: { cor: "#ffd23a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#3d62c8", "#ffd23a"], 12); },
+    tecnica(a, b) { copiasBoneco(a, "mistica", 36); fagulhas(a.x, a.y, ["#3d62c8", "#ffd23a", "#fff"], 12, 1.2); textoFx(a.x, a.topo - 4, "DISFARCE!", "#ffd23a", 30); return 420; },
+    tecImpacto(a, b) { fagulhas(b.x, b.y, ["#3d62c8", "#ffd23a"], 10, 1.6); },
+    ult(a, b) {
+      flashTela("#3d62c8", 18); copiasBoneco(a, "mistica", 50);
+      depois(350, () => { estouro(b.x, b.y, ["#ffd23a", "#3d62c8", "#ffffff"], 18); textoFx(b.x, b.topo, "MIL FACES", "#ffd23a", 40); });
+    } },
   ultron: { cor: "#ff3a2a",
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ff3a2a", "#9aa0ae"], 12); },
     tecnica(a, b) { [0, 1, 2].forEach(i => voa({ x: a.x - 10 + i * 10, y: a.topo - 6 }, { x: b.x, y: b.y - 6 + i * 6 }, { dur: 22, atraso: i * 5, arco: 10, desenho: DRONE, chegou: () => estouro(b.x, b.y - 6 + i * 6, ["#ff3a2a", "#ffb03a", "#fff"], 8) })); return 650; },
@@ -6851,12 +6936,12 @@ function desenharLado(l, est, animar) {
     caixa.className = "lutador px r-" + c.rar;
     // ARENA PIXEL: quem tem boneco (BONECOS) aparece pixelado; os outros aparecem com a carta pixelada
     const tipoPx = BONECOS[c.id] ? "px" : "pxcarta";
-    caixa.innerHTML = `<div class="pedestal"></div><div class="inclina"><canvas class="grande ${tipoPx} r-${c.rar} ${animar || a.copia ? "entra" : ""} ${a.copia ? "copia" : ""}" data-id="${chave}"></canvas>${a.copia ? `<span class="selo-copia">Mahito</span>` : ""}</div>`;
+    caixa.innerHTML = `<div class="pedestal"></div><div class="inclina"><canvas class="grande ${tipoPx} r-${c.rar} ${animar || a.copia ? "entra" : ""} ${a.copia ? "copia" : ""}" data-id="${chave}"></canvas>${a.copia ? `<span class="selo-copia">${PORID[a.id].nome}</span>` : ""}</div>`;
     PX[l] = { P: BONECOS[c.id] || null, c, pose: "parado", el: caixa.querySelector(".grande") };
     pintaLado(l);
     if (animar) chegaNaArena(l);
     hud.className = "hud r-" + c.rar;
-    hud.innerHTML = `<div class="linha1"><b>${a.copia ? "Mahito → " + c.nome : c.nome}</b><span class="nvh">Nv ${a.nv}</span></div>
+    hud.innerHTML = `<div class="linha1"><b>${a.copia ? PORID[a.id].nome + " → " + c.nome : c.nome}</b><span class="nvh">Nv ${a.nv}</span></div>
       <div class="barra"><i class="atraso"></i><i class="vida"></i><div class="escudo"></div><span></span></div>
       <div class="energia"><i></i></div><div class="chips"></div>`;
   }
@@ -7372,6 +7457,20 @@ function desenharTrocar(mostra) {
   $("#trocarLista").innerHTML = lista.map(({ x, i }, k) => `<div class="opc" data-troca="${i}"><kbd>${k + 1}</kbd>${miniHTML(x.id, x.nv)}<div class="hpmini"><i style="width:${x.hp / x.max * 100}%"></i></div>${Math.round(x.hp)}/${x.max}</div>`).join("") +
     (jogo.estado === "troca" ? "" : `<button class="btn fraco" data-a="cancelarTroca" style="align-self:center">Cancelar</button>`);
 }
+// MÍSTICA (Mil Faces): janela com as cartas do time inimigo; devolve o número da carta escolhida (ou null se fechar)
+function escolherForma() {
+  return new Promise(ok => {
+    const rivais = jogo.time("B");
+    const cartas = rivais.map((x, i) => `<button class="mf-op ${x.vivo ? "" : "caiu"}" data-i="${i}">${miniHTML(x.c.id, x.nv)}
+      <b>${x.c.nome}</b><span>ATQ ${Math.round(x.atq)} · DEF ${Math.round(x.def)} · VEL ${Math.round(x.vel)}</span><i>${x.c.passiva ? x.c.passiva.nome : ""}</i></button>`).join("");
+    let fim = false;
+    const jan = abrirJanela({ titulo: "Mil Faces", icone: "estrela", largura: 640,
+      html: `<p class="mf-txt">Escolha em quem a Mística vai se transformar por 2 turnos. Ela pega o ataque, a defesa, a velocidade e a passiva da carta.</p><div class="mf-grade">${cartas}</div>` });
+    jan.corpo.addEventListener("click", e => { const b = e.target.closest(".mf-op"); if (!b) return; fim = true; jan.fechar(); ok(+b.dataset.i); });
+    const obs = new MutationObserver(() => { if (!jan.el.isConnected) { obs.disconnect(); if (!fim) ok(null); } });
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+}
 $("#acoes").addEventListener("click", async e => {
   if (ocupado || modoReplay || !jogo || jogo.estado === "fim") return;
   const b = e.target.closest("[data-a]"), t = e.target.closest("[data-troca]");
@@ -7389,6 +7488,11 @@ $("#acoes").addEventListener("click", async e => {
   if (t) acao = jogo.estado === "troca" ? { tipo: "entrar", idx: +t.dataset.troca } : { tipo: "trocar", idx: +t.dataset.troca };   // carta caiu = entrar; no meio da luta = trocar
   else if (b && !b.hasAttribute("data-bloq")) acao = { tipo: b.dataset.a };
   if (!acao) return;
+  if (acao.tipo === "ultimate" && jogo.ativoA().c.ultimate.fx.copia) {   // Mística: escolhe em quem se transformar
+    const alvo = await escolherForma();
+    if (alvo == null) return;                                            // fechou a janela: não gasta a vez
+    acao.alvo = alvo;
+  }
   SOM.tocar("clique");
   ocupado = true; $("#acoes").style.opacity = .55; $("#acoes").classList.remove("trocando");
   $("#botoes").querySelectorAll(".acao").forEach(x => x.setAttribute("data-bloq", "")); $("#trocarLista").classList.remove("on");
