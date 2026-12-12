@@ -934,6 +934,52 @@
 #batalha .pe-fotos { max-height: 208px; }
 #batalha .pe-pe .cb-btn { flex: 1; }
 }
+#batalha .cbl-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 14px; }
+#batalha .cbl-topo h3 { margin: 0; font-family: var(--titulo); font-size: 24px; text-transform: uppercase; color: #fff; }
+#batalha .cbl-topo p { margin: 3px 0 0; font-size: 13px; color: #9aa6b8; }
+#batalha .cbl-topo p b { color: #FDAC2F; }
+#batalha .cbl-saldos { display: flex; gap: 10px; margin-left: auto; }
+#batalha .cbl-saldos > div { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: #0a1222; border: 1px solid rgba(253,172,47,.45); }
+#batalha .cbl-saldos svg { width: 24px; height: 24px; }
+#batalha .cbl-saldos b { display: block; font-family: var(--titulo); font-size: 18px; line-height: 1.1; color: #fff; }
+#batalha .cbl-saldos small { font-size: 11px; color: #9aa6b8; }
+#batalha .cbl-grade { display: grid; grid-template-columns: 1.35fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+#batalha .cbl-item { --lc: #4aa3ff; display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; font: inherit; text-align: left; color: #fff; background: #0d1628; border: 2px solid color-mix(in srgb, var(--lc) 65%, transparent); cursor: pointer; transition: transform .15s, border-color .15s; }
+#batalha .cbl-item:hover { transform: translateY(-3px); border-color: var(--lc); }
+#batalha .cbl-item.destaque { --lc: #FDAC2F; grid-row: span 2; }
+#batalha .cbl-foto { position: relative; flex: 1; min-height: 130px; background: #0a1020 center 22% / cover no-repeat; }
+#batalha .destaque .cbl-foto { min-height: 300px; }
+#batalha .cbl-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #0d1628); }
+#batalha .cbl-foto em { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 2px 9px; font-size: 11px; font-style: normal; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #081B40; background: var(--lc); }
+#batalha .cbl-txt { padding: 8px 12px 12px; }
+#batalha .cbl-txt > b { display: block; margin-bottom: 8px; font-family: var(--titulo); font-size: 17px; }
+#batalha .destaque .cbl-txt > b { font-size: 25px; }
+#batalha .cbl-preco { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; font-weight: 700; }
+#batalha .cbl-preco span { display: inline-flex; align-items: center; gap: 5px; }
+#batalha .cbl-preco svg { width: 18px; height: 18px; }
+#batalha .cbl-preco i { font-style: normal; font-weight: 400; color: #9aa6b8; }
+#batalha .cbl-preco .tem { color: #4fd27a; }
+#batalha .cbl-item.comprado .cbl-foto { filter: grayscale(.8) brightness(.55); }
+#batalha .cbl-item.comprado { --lc: #4fd27a; }
+#batalha .cbl-janela { text-align: center; }
+#batalha .cbl-janela .cbl-foto { height: 220px; margin-bottom: 14px; }
+#batalha .cbl-janela h4 { margin: 0 0 4px; font-family: var(--titulo); font-size: 25px; color: #fff; }
+#batalha .cbl-janela p { margin: 0 0 16px; font-size: 14px; color: #c9d1db; }
+#batalha .cbl-pagar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#batalha .cbl-pagar .cb-btn { width: 100%; padding: 11px 8px; }
+#batalha .cbl-pagar small { display: block; margin-top: 6px; font-size: 12px; color: #9aa6b8; }
+#batalha .cbl-pagar small.falta { color: #ff8a94; }
+@media (max-width: 640px) {
+#batalha .cbl-topo h3 { font-size: 20px; }
+#batalha .cbl-saldos { width: 100%; margin: 0; }
+#batalha .cbl-saldos > div { flex: 1; padding: 7px 10px; }
+#batalha .cbl-grade { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 10px; }
+#batalha .cbl-item.destaque { grid-row: auto; grid-column: 1 / -1; }
+#batalha .destaque .cbl-foto { min-height: 190px; }
+#batalha .cbl-foto { min-height: 120px; }
+#batalha .cbl-txt { padding: 6px 9px 10px; }
+#batalha .cbl-preco { font-size: 12px; }
+}
 #batalha .ps-topo { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
 #batalha .ps-nivel { flex: 0 0 auto; width: 78px; padding: 8px 0; text-align: center; background: #0a1222; border: 2px solid #FDAC2F; }
 #batalha .ps-nivel small { display: block; font-size: 10px; letter-spacing: 1.5px; color: #FDAC2F; }
@@ -1832,6 +1878,7 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
       <button data-aba="missoes"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Missões</button>
       <button data-aba="ranking"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Ranking</button>
       <button data-aba="passe"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>Passe de Batalha</button>
+      <button data-aba="loja">Loja</button>
     </div>
     </div><!-- /cb-hud -->
     <!-- sub-aba PERFIL: cartão do jogador, estatísticas e conquistas/títulos (montado pelo desenharPerfil) -->
@@ -1848,6 +1895,8 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
     </div>
     <!-- sub-aba PASSE DE BATALHA (montada pelo desenharPasse) -->
     <div class="aba-ranking" id="abaPasse" hidden><div class="painel-jogo" id="passeCaixa"></div></div>
+    <!-- sub-aba LOJA: 5 itens por dia (montada pelo desenharLoja) -->
+    <div class="aba-ranking" id="abaLoja" hidden><div class="painel-jogo" id="lojaCaixa"></div></div>
     <div class="aba-ranking" id="abaMissoes" hidden>
       <div class="painel-jogo"><div class="missoes" id="missoes"></div></div>
     </div>
@@ -2894,14 +2943,15 @@ async function trocarAba(aba) {
   $("#decksTopo").hidden = aba !== "batalha";
   // na sub-aba Ranking some o deck e a coleção
   const rank = aba === "ranking", miss = aba === "missoes", comb = aba === "combos", passe = aba === "passe";
-  const perf = aba === "perfil", cole = aba === "colecao";   // abas novas da 2.0
+  const perf = aba === "perfil", cole = aba === "colecao", loja = aba === "loja";   // abas novas da 2.0
   $("#abaRanking").hidden = !rank; $("#abaMissoes").hidden = !miss; $("#abaCombos").hidden = !comb; $("#abaPasse").hidden = !passe;
-  $("#abaPerfil").hidden = !perf; $("#abaColecao").hidden = !cole;
-  document.querySelectorAll("#montar > .painel-jogo, #montar > .layout").forEach(el => el.style.display = rank || miss || comb || passe || perf || cole ? "none" : "");
+  $("#abaPerfil").hidden = !perf; $("#abaColecao").hidden = !cole; $("#abaLoja").hidden = !loja;
+  document.querySelectorAll("#montar > .painel-jogo, #montar > .layout").forEach(el => el.style.display = rank || miss || comb || passe || perf || cole || loja ? "none" : "");
   avisoDeck("");
   if (perf) { desenharPerfil(); return; }
   if (cole) { desenharAlbum2(); return; }
   if (passe) { desenharPasse(); return; }
+  if (loja) { desenharLoja(); return; }
   if (rank) { desenharRanking(); return; }   // não mexe no deck
   if (comb) { desenharCombos(); return; }
   if (miss) { desenharMissoes(); return; }
@@ -3109,6 +3159,67 @@ function festaDoPasse() {
   }
   return false;
 }
+/* =========================================================
+   LOJA (12/12, versão bruta): 5 itens por dia, iguais para todo mundo, pagos com RYUS ou PONTOS DO CANAL (StreamElements).
+   OS ITENS SÃO SÓ ILUSTRATIVOS ("Skin 1", "Moldura 2"...), com a foto de uma carta qualquer. Comprar ainda não entrega nada.
+   LOJA_TIPOS: nome · quantos itens existem · preço em Ryus · preço em pontos (TUDO PROVISÓRIO, o Julio vai definir).
+   QUANDO A 2.0 FOR PARA VALER: o saldo de pontos e a compra têm que passar pelo Supabase (mesmo esquema do supabase/10-loja.ts).
+   ========================================================= */
+const LOJA_TIPOS = {
+  skin:     { nome: "Skin",                tem: 10, ryus: 60, pontos: 6000 },   // o destaque do dia é sempre uma skin
+  moldura:  { nome: "Moldura",             tem: 7,  ryus: 30, pontos: 3000 },
+  titulo:   { nome: "Título",              tem: 7,  ryus: 15, pontos: 1500 },
+  golpe:    { nome: "Efeito de golpe",     tem: 7,  ryus: 35, pontos: 3500 },
+  fundo:    { nome: "Fundo do perfil",     tem: 7,  ryus: 20, pontos: 2000 },
+  vitoria:  { nome: "Animação de vitória", tem: 7,  ryus: 40, pontos: 4000 },
+  cor:      { nome: "Cor do nome",         tem: 7,  ryus: 20, pontos: 2000 },
+};
+const LOJA_CHAVE = "cb2-loja", LOJA_PONTOS_TESTE = 10000;   // pontos de mentira, só para testar a compra
+const lerLoja = () => { try { return Object.assign({ comprados: [], pontos: LOJA_PONTOS_TESTE }, JSON.parse(localStorage.getItem(LOJA_CHAVE)) || {}); } catch (e) { return { comprados: [], pontos: LOJA_PONTOS_TESTE }; } };
+const salvarLoja = L => { try { localStorage.setItem(LOJA_CHAVE, JSON.stringify(L)); } catch (e) {} };
+let lojaDia = 0;   // só para teste: quantos dias à frente olhar
+// os 5 itens do dia: 1 skin + 4 tipos diferentes (a lista vai girando)
+function itensDaLoja() {
+  const d = Math.floor(Date.parse(hojeBR()) / 864e5) + lojaDia, outros = Object.keys(LOJA_TIPOS).slice(1);
+  const item = (tipo, k) => { const T = LOJA_TIPOS[tipo], n = k % T.tem + 1; return { id: tipo + n, tipo, n, ...T, titulo: `${T.nome} ${n}`, foto: fotoCarta(CARTAS[(n * 7 + Object.keys(LOJA_TIPOS).indexOf(tipo) * 3) % CARTAS.length]) }; };
+  return [item("skin", d), ...[0, 1, 2, 3].map(i => item(outros[(d + i) % outros.length], d))];
+}
+const pts = n => `${milhar(n)} pontos`;
+function desenharLoja() {
+  const L = lerLoja(), E = lerRecompLocal(), caixa = $("#lojaCaixa"), itens = itensDaLoja();
+  caixa.innerHTML = `<div class="cbl-topo"><div><h3>Loja do dia</h3><p>${lojaDia ? `Vendo a loja de daqui a ${lojaDia} dia${lojaDia > 1 ? "s" : ""} (teste)` : `Itens novos em <b>${faltaMeiaNoite()}</b>`}</p></div>
+      <div class="cbl-saldos"><div>${iconePx("ryu")}<span><b>${milhar(E.fichas)}</b><small>Ryus</small></span></div><div>${iconePx("estrela")}<span><b>${milhar(L.pontos)}</b><small>pontos do canal</small></span></div></div></div>
+    <div class="cbl-grade">${itens.map((x, i) => { const tem = L.comprados.includes(x.id);
+      return `<button type="button" class="cbl-item ${i ? "" : "destaque"} ${tem ? "comprado" : ""}" data-lj="${x.id}"><div class="cbl-foto" style="background-image:url('${x.foto}')"><em>${i ? LOJA_TIPOS[x.tipo].nome : "Destaque do dia"}</em></div>
+        <div class="cbl-txt"><b>${x.titulo}</b><div class="cbl-preco">${tem ? `<span class="tem">Comprado</span>` : `<span>${iconePx("ryu")}${x.ryus}</span><i>ou</i><span>${iconePx("estrela")}${pts(x.pontos)}</span>`}</div></div></button>`; }).join("")}</div>
+    <div class="ps-teste" style="margin-top:14px"><b>Só para teste:</b><button type="button" data-lt="ryus">+100 Ryus</button><button type="button" data-lt="dia">Ver o próximo dia</button><button type="button" data-lt="zerar">Zerar a loja</button><span>Itens, preços e pontos são de mentira.</span></div>`;
+  caixa.querySelectorAll("[data-lj]").forEach(b => b.onclick = () => abrirItemLoja(itens.find(x => x.id === b.dataset.lj)));
+  caixa.querySelectorAll("[data-lt]").forEach(b => b.onclick = () => {
+    if (b.dataset.lt === "ryus") { const R = lerRecompLocal(); R.fichas += 100; salvarRecompLocal(R); atualizarBarra(); }
+    else if (b.dataset.lt === "dia") lojaDia++;
+    else { lojaDia = 0; try { localStorage.removeItem(LOJA_CHAVE); } catch (e) {} }
+    desenharLoja();
+  });
+}
+// janela do item: escolher como pagar
+function abrirItemLoja(x) {
+  const J = abrirJanela({ titulo: "Comprar", icone: "loja", largura: 480, html: "" });
+  const mostra = () => {
+    const L = lerLoja(), E = lerRecompLocal(), tem = L.comprados.includes(x.id), fr = x.ryus - E.fichas, fp = x.pontos - L.pontos;
+    J.corpo.innerHTML = `<div class="cbl-janela"><div class="cbl-foto" style="background-image:url('${x.foto}')"></div><h4>${x.titulo}</h4>
+      ${tem ? `<p>Comprado! Este item já é seu.</p><button type="button" class="cb-btn" id="ljFechar">Fechar</button>`
+        : `<p>Como você quer pagar?</p><div class="cbl-pagar"><div><button type="button" class="cb-btn" data-pg="ryus" ${fr > 0 ? "disabled" : ""}>${ryus(x.ryus)}</button><small class="${fr > 0 ? "falta" : ""}">${fr > 0 ? `Faltam ${ryus(fr)}` : `Você tem ${milhar(E.fichas)}`}</small></div>
+          <div><button type="button" class="cb-btn" data-pg="pontos" ${fp > 0 ? "disabled" : ""}>${pts(x.pontos)}</button><small class="${fp > 0 ? "falta" : ""}">${fp > 0 ? `Faltam ${pts(fp)}` : `Você tem ${milhar(L.pontos)}`}</small></div></div>`}</div>`;
+    J.corpo.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => {
+      const L2 = lerLoja(), E2 = lerRecompLocal(); if (L2.comprados.includes(x.id)) return;
+      if (b.dataset.pg === "ryus") { if (E2.fichas < x.ryus) return; E2.fichas -= x.ryus; salvarRecompLocal(E2); }
+      else { if (L2.pontos < x.pontos) return; L2.pontos -= x.pontos; }
+      L2.comprados.push(x.id); salvarLoja(L2); SOM.tocar("vitoria"); atualizarBarra(); desenharLoja(); mostra();
+    });
+    const f = J.corpo.querySelector("#ljFechar"); if (f) f.onclick = J.fechar;
+  };
+  mostra();
+}
 // ABA COLEÇÃO: todas as cartas da temporada (arte normal). As que faltam ficam apagadas com cadeado.
 let filtroAlbum = "todas";
 const listaAlbum = () => { const o = { especial: 0, lendario: 1, epico: 2, raro: 3, comum: 4 };
@@ -3232,6 +3343,9 @@ const ICONES_PX = {
   ranking: [{ a: "#c98a1e", b: "#FDAC2F", e: "#ffe88a", c: "#6b3a1e" }, [
     ".aaaaaaaaaa.", "aabebbbbbbaa", "a.abebbbba.a", "a.abbbbbba.a", ".aabbbbbbaa.", "...abbbba...", "....abba....",
     ".....aa.....", ".....aa.....", "....aaaa....", "...cccccc...", "...cccccc..."]],
+  loja: [{ r: "#e0222e", w: "#f4f0e8", m: "#8a5a2a", d: "#5a3420", v: "#7fd0ff", o: "#FDAC2F" }, [   // LOJA: barraca com toldo
+    "oooooooooooo", "rrwwrrwwrrww", "rrwwrrwwrrww", "rrwwrrwwrrww", ".r.w.r.w.r.w", ".mmmmmmmmmm.",
+    ".mvvvvmddddm", ".mvvvvmddddm", ".mvvvvmddodm", ".mmmmmmddddm", ".mmmmmmddddm", "dddddddddddd"]],
   passe: [{ a: "#7a4ad0", b: "#c9a0ff", c: "#f4f0e8", e: "#FDAC2F" }, [
     ".aaaaaaaaaa.", "abbbbbcbbbba", "abbebbbbbbba", ".beeebcbbbb.", ".bbebbbbbbb.", "abbbbbcbbbba", "abbbbbbbbbba", ".aaaaaaaaaa."]],
   raio: [{ a: "#FDAC2F", b: "#ffe88a" }, [
@@ -3276,7 +3390,7 @@ function iconePx(nome) {
 }
 // troca os botões das abas para "ícone em cima + nome embaixo"
 function montarAbasPx() {
-  const NOMES = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe" };
+  const NOMES = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe", loja: "Loja" };
   const box = document.getElementById("abasBatalha"); if (!box) return;
   box.classList.add("abas-px");
   box.querySelectorAll("button[data-aba]").forEach(b => { const k = b.dataset.aba; if (ICONES_PX[k]) b.innerHTML = iconePx(k) + `<span>${NOMES[k] || k}</span>`; });
@@ -3371,12 +3485,14 @@ const GUIAS = {
   missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
             ["Pacote de Batalha", "Use os Ryus para abrir pacotes e ganhar cartas novas para o seu álbum."]],
   ranking: [["Ranking", "Vitória dá pontos e derrota tira. Os melhores da temporada aparecem aqui, e o Top 1 cria uma carta personalizada para a temporada seguinte!"]],
+  loja: [["Loja do dia", "Todo dia aparecem 5 itens novos. Eles trocam à meia-noite."],
+         ["Como pagar", "Você escolhe: paga com Ryus, que ganha jogando, ou com pontos do canal, que ganha assistindo à live."]],
   passe: [["Passe de Batalha", "Lute e cumpra as missões do dia para ganhar XP. Cada nível libera um prêmio: Ryus, skins, molduras, títulos e efeitos."],
           ["Pegar e usar", "Toque num prêmio da trilha para ver de perto. Quando chegar no nível, aperte Pegar prêmio e depois Usar."]],
   perfil: [["Seu cartão", "Aqui fica o seu cartão de jogador: nível (vitória dá 30 XP e derrota 10), faixa (bronze, prata, ouro e diamante), posição no ranking e pontos. Toque no lápis para trocar o nome, a foto e o título."],
            ["Títulos", "Toque numa conquista que você já tem para usá-la como título. Os outros jogadores veem o seu perfil tocando no seu nome no Ranking."]],
 };
-const NOME_ABA = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe" };
+const NOME_ABA = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe", loja: "Loja" };
 let abaAtual2 = "batalha";
 function abrirGuia(aba, forcar) {
   const passos = GUIAS[aba]; if (!passos) return;
