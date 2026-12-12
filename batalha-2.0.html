@@ -2296,15 +2296,15 @@ const BOTS = [
   { nome: "SemSorteNoGacha", av: "", estilo: "caotico", niveis: [1, 4], deck: null, peso: 3, frase: "Eu aperto qualquer botão e vejo no que dá." },
   { nome: "ReiDoPacoteGratis", av: "", estilo: "agressivo", niveis: [2, 5], deck: null, peso: 3, frase: "Nunca gastei um real e vou te amassar." },
   { nome: "ColecionadorX", av: "", estilo: "normal", niveis: [3, 6], deck: null, peso: 2, frase: "Tenho todas as cartas. Todas." },
-  { nome: "Panda_Fofinho", av: "", estilo: "defensivo", niveis: [2, 5], deck: ["panda", "maki", "inumaki", "yuta", "yaga"], peso: 2, frase: "Salmão! (tradução: boa sorte)" },
-  { nome: "Kyoto_Forever", av: "", estilo: "defensivo", niveis: [3, 6], deck: ["mechamaru", "mai", "miwa", "momo", "kamo"], peso: 2, frase: "Kyoto é melhor que Tóquio e eu vou provar." },
-  { nome: "MaldiçãoSuprema", av: "", estilo: "agressivo", niveis: [4, 7], deck: ["jogo", "hanami", "mahito", "kenjaku", "sukuna"], peso: 2, frase: "Humanos são só alvos." },
-  { nome: "Feiticeiro_Grau1", av: "", estilo: "esperto", niveis: [4, 7], deck: ["todo", "megumi", "nobara", "choso", "yuji-natal"], peso: 2, frase: "Black Flash é questão de treino." },
-  { nome: "MestreDasCartas", av: "", estilo: "esperto", niveis: [5, 8], deck: ["geto", "hakari", "nanami", "toji", "gojo"], peso: 1, frase: "Já calculei a sua derrota." },
-  { nome: "Papai_Noel_JJK", av: "", estilo: "esperto", niveis: [6, 10], deck: ["todo", "choso", "toji", "yuji-natal", "gojo"], peso: 1, frase: "Ho ho ho! Você foi um feiticeiro bonzinho este ano?" },
+  { nome: "BabyGroot_Fofinho", av: "", estilo: "defensivo", niveis: [2, 5], deck: ["baby-groot", "peter-quill", "gamora", "homem-formiga", "falcao"], peso: 2, frase: "Eu sou Groot! (tradução: boa sorte)" },
+  { nome: "Escola_do_Xavier", av: "", estilo: "defensivo", niveis: [3, 6], deck: ["xavier", "jean-grey", "ciclope", "wolverine", "mistica"], peso: 2, frase: "O Professor já leu a sua próxima jogada." },
+  { nome: "Thanos_Tinha_Razao", av: "", estilo: "agressivo", niveis: [4, 7], deck: ["thanos", "ultron", "loki", "deadpool", "mistica"], peso: 2, frase: "Metade das suas cartas vai sumir." },
+  { nome: "Agente_da_SHIELD", av: "", estilo: "esperto", niveis: [4, 7], deck: ["capitao-america", "viuva-negra", "gaviao-arqueiro", "falcao", "soldado-invernal"], peso: 2, frase: "A sua ficha já está na minha mesa." },
+  { nome: "MestreDasCartas", av: "", estilo: "esperto", niveis: [5, 8], deck: ["feiticeira-escarlate", "doutor-estranho", "homem-de-ferro", "visao", "pantera-negra"], peso: 1, frase: "Já vi todos os futuros. Você perde em quase todos." },
+  { nome: "Rei_do_Bloco", av: "", estilo: "esperto", niveis: [6, 10], deck: ["thor", "homem-aranha", "miles-morales", "capita-marvel", "deadpool"], peso: 1, frase: "Hoje o meu bloco vai passar por cima de você!" },
   // CHEFÃO: o próprio SantoryuReact. Aparece raramente (peso baixo), deck de lendários no Nv 10,
   // joga como o "esperto" e ainda ganha +BONUS_CHEFE em ataque, defesa e vida. Quase impossível.
-  { nome: "SantoryuReact", av: "", estilo: "chefe", chefe: true, niveis: [10, 10], deck: ["toji", "geto", "yuta", "sukuna", "gojo"], peso: .6,
+  { nome: "SantoryuReact", av: "", estilo: "chefe", chefe: true, niveis: [10, 10], deck: ["thanos", "feiticeira-escarlate", "loki", "ciclope", "wolverine"], peso: .6,
     frase: "Três espadas, zero piedade.", ameaca: "Boa sorte: você vai precisar!" },
 ];
 const BONUS_CHEFE = 1.25;
@@ -2367,12 +2367,12 @@ const CONQUISTAS = [
   { id: "dominio",  nome: "Distorção da Realidade", dica: "Distorça a realidade numa luta",                   tem: (E, R) => R && R.cont.dominio > 0 },
   { id: "intacto",  nome: "Sem Arranhões",       dica: "Vença com as 5 cartas de pé",                 tem: (E, R) => R && R.ganhou && R.sobrou === 5 },
   { id: "virada",   nome: "Virada Épica",        dica: "Vença com só 1 carta de pé",                  tem: (E, R) => R && R.ganhou && R.sobrou === 1 },
-  { id: "bf",       nome: "Black Flash",         dica: "Acerte um Black Flash",                       tem: (E, R) => R && R.cont.blackFlash > 0 },
+  { id: "bf",       nome: "Chuva de Ultimates",  dica: "Use 3 ultimates numa luta só",                tem: (E, R) => R && R.cont.ult >= 3 },   // (os ids bf, jackpot e mahoraga continuam: o Supabase só aceita esses)
   { id: "choque",   nome: "Choque de Realidades",  dica: "Distorça a realidade por cima da distorção do rival", tem: (E, R) => R && R.cont.choque > 0 },
   { id: "v25",      nome: "Veterano",            dica: "Vença 25 lutas",                              tem: E => E.vitorias >= 25 },
-  { id: "jackpot",  nome: "Jackpot!",            dica: "Tire o jackpot do Hakari",                    tem: (E, R) => R && R.cont.jackpot > 0 },
+  { id: "jackpot",  nome: "Velocista",           dica: "Vença uma luta em até 15 turnos",             tem: (E, R) => R && R.ganhou && R.turnos <= 15 },
   { id: "seq5",     nome: "Invencível",          dica: "Vença 5 lutas seguidas",                      tem: E => E.melhorSeq >= 5 },
-  { id: "mahoraga", nome: "General Divino",      dica: "Vença uma luta em que o seu Mahoraga entrou", tem: (E, R) => R && R.ganhou && R.cont.mahoraga > 0 },
+  { id: "mahoraga", nome: "Heróis do Povo",      dica: "Vença uma luta usando só cartas Comuns",      tem: (E, R) => R && R.ganhou && R.soComuns },
   { id: "v100",     nome: "Lenda da Arena",      dica: "Vença 100 lutas",                             tem: E => E.vitorias >= 100 },
   // SECRETA: aparece como "???" até a pessoa conseguir. É a mais difícil = vira o título no ranking
   { id: "boss",     nome: "Matador de Bosses",   dica: "Derrote o Boss Supremo SantoryuReact", secreta: true, tem: (E, R) => R && R.ganhou && R.chefe },
@@ -2433,7 +2433,7 @@ const RECOMP = {
 // resumo de uma luta que acabou (o que as missões e conquistas olham)
 function resumoLuta(ganhou) {
   const { T, turnos, cont } = jogo.estatisticas();
-  return { ganhou, modo: modoAtual, chefe: partida.estiloB === "chefe", turnos, cont: cont.A, sobrou: T.A.filter(f => f.vivo).length,
+  return { ganhou, modo: modoAtual, chefe: partida.estiloB === "chefe", turnos, cont: cont.A, soComuns: T.A.every(f => f.c.rar === "comum"), sobrou: T.A.filter(f => f.vivo).length,
            derrubadas: T.B.filter(f => !f.vivo).length, dano: T.A.reduce((s, f) => s + f.danoFeito, 0) };
 }
 // depois de cada luta: missões e conquistas. Devolve { fichas, missoes: [cumpridas], conquistas: [novas] }
@@ -2579,8 +2579,8 @@ function avisoNovidades() {
           <div class="av-ex av-ex-banco">${banco.map(([id, v], i) => `<div class="opc ${i === 1 ? "escolhida" : ""}">${miniHTML(id, 5)}<div class="hpmini"><i style="width:${v}%"></i></div></div>`).join("")}</div>
           <small>A barrinha verde é a vida de cada carta.</small></div>
         <div class="av-passo"><span class="av-num">3</span><h5>Quem entra <b>leva o ataque</b></h5>
-          <div class="av-ex av-ex-cena"><div class="av-sai"><canvas data-b="gojo"></canvas><em>volta pro banco</em></div><span class="av-seta">${SETA_AV}</span>
-            <div class="av-entra"><canvas data-b="panda"></canvas><span class="av-dano">-171</span><em>entra</em></div><div class="av-rival"><canvas data-b="sukuna"></canvas><em>rival</em></div></div>
+          <div class="av-ex av-ex-cena"><div class="av-sai"><canvas data-b="capitao-america"></canvas><em>volta pro banco</em></div><span class="av-seta">${SETA_AV}</span>
+            <div class="av-entra"><canvas data-b="homem-aranha"></canvas><span class="av-dano">-171</span><em>entra</em></div><div class="av-rival"><canvas data-b="thanos"></canvas><em>rival</em></div></div>
           <small>Trocar gasta o seu turno.</small></div>
       </div>
       <ul class="av-regras">${NOVIDADE.regras.map(r => `<li>${r}</li>`).join("")}</ul>
@@ -2987,7 +2987,7 @@ const STATS_CHAVE = "cb2-stats";
 const lerStats = () => { try { return Object.assign({ lutas: 0, dano: 0, derrubadas: 0, ults: 0, dominios: 0, blackFlash: 0, maiorDano: 0, rapida: 0 }, JSON.parse(localStorage.getItem(STATS_CHAVE)) || {}); } catch (e) { return { lutas: 0, dano: 0, derrubadas: 0, ults: 0, dominios: 0, blackFlash: 0, maiorDano: 0, rapida: 0 }; } };
 function guardarStats(R) {
   const S = lerStats();
-  S.lutas++; S.dano += R.dano; S.derrubadas += R.derrubadas; S.ults += R.cont.ult || 0; S.dominios += R.cont.dominio || 0; S.blackFlash += R.cont.blackFlash || 0;
+  S.lutas++; S.dano += R.dano; S.derrubadas += R.derrubadas; S.ults += R.cont.ult || 0; S.dominios += R.cont.dominio || 0; S.trocas = (S.trocas || 0) + (R.cont.trocas || 0);
   S.maiorDano = Math.max(S.maiorDano, R.dano);
   if (R.ganhou && (!S.rapida || R.turnos < S.rapida)) S.rapida = R.turnos;   // vitória mais rápida (em turnos)
   try { localStorage.setItem(STATS_CHAVE, JSON.stringify(S)); } catch (e) {}
@@ -3040,7 +3040,7 @@ function htmlPerfil(P) {
         ${S ? st("raio", "DANO TOTAL", milhar(S.dano), "#ff9a3a") + st("cartas", "CARTAS DERRUBADAS", milhar(S.derrubadas), "#c77dff")
             + st("estrela", "ULTIMATES", milhar(S.ults), "#ffd93a") + st("combos", "REALIDADES DISTORCIDAS", milhar(S.dominios), "#b06aff")
             + st("raio", "MAIOR DANO NUMA LUTA", milhar(S.maiorDano), "#ff5a64") + st("missoes", "VITÓRIA MAIS RÁPIDA", S.rapida ? `${S.rapida}<small> turnos</small>` : "–", "#4fd2c0")
-            + st("estrela", "BLACK FLASH", milhar(S.blackFlash), "#ff3a4a") + st("ryu", "RYUS", milhar(lerRecompLocal().fichas), "#FDAC2F") : ""}
+            + st("estrela", "TROCAS DE CARTA", milhar(S.trocas || 0), "#ff3a4a") + st("ryu", "RYUS", milhar(lerRecompLocal().fichas), "#FDAC2F") : ""}
       </div>
       <div class="pf-pizza"><div class="roda" style="--p:${pctV(P.v, P.d)}"><b>${pctV(P.v, P.d)}%</b></div>
         <p>Taxa de vitória: <b class="v">${P.v} vitórias</b> e <b class="d">${P.d} derrotas</b> em ${lutas} luta${lutas === 1 ? "" : "s"}.${P.eu && P.seq ? `<br>Sequência atual: <b>${P.seq}</b> vitória${P.seq === 1 ? "" : "s"} seguida${P.seq === 1 ? "" : "s"}.` : ""}</p></div>
@@ -3100,9 +3100,9 @@ function mostrarEu() {
   ["#ordemAvEu", "#avA"].forEach(s => { const el = $(s); if (el && EU.foto) poeAvatar(el, EU.foto); });
 }
 /* ---------- BOTS COM CARA DE GENTE: nome e foto sorteados a cada luta ---------- */
-const NICKS_BOT = ["kuroneko_br", "ShadowGojo", "Lu_Sukunette", "TioDaMaldicao", "Pedrinho_JJK", "ana.feiticeira", "Raposa77", "mestre_domain",
-  "Bia_Itadori", "KaiqueOFC", "tsuki_chan", "Dudu_Grau1", "MaldicaoSuprema", "Kyoto_Forever", "joaozin_tv", "Nina_Nobara", "Ryomen_BR", "DarkToji",
-  "lari_megumi", "Gui_Blackflash", "SenpaiDoReact", "theo.cursed", "Mah_Hakari", "Zeca_Panda", "yasmin_gege", "RafaDomínio", "Vitinho_JK", "neko_kenjaku"];
+const NICKS_BOT = ["kuroneko_br", "StarkFan_BR", "Lu_Romanoff", "TioDoMartelo", "Pedrinho_Aranha", "ana.feiticeira", "Raposa77", "mestre_estranho",
+  "Bia_Maximoff", "KaiqueOFC", "tsuki_chan", "Dudu_Wakanda", "TitaLouco77", "Asgard_Forever", "joaozin_tv", "Nina_Danvers", "Logan_BR", "DarkLoki",
+  "lari_shuri", "Gui_Repulsor", "FuriaDoReact", "theo.ultron", "Mah_Gamora", "Zeca_Groot", "yasmin_xmen", "RafaVibranium", "Vitinho_Hulk", "neko_miles"];
 function nickAleatorio(evitar) { const l = NICKS_BOT.filter(n => n !== evitar); return l[Math.floor(Math.random() * l.length)]; }
 function fotoAleatoria() { const c = CARTAS[Math.floor(Math.random() * CARTAS.length)]; return fotoCarta(c); }
 function sortearBot(evitar) {
