@@ -934,6 +934,58 @@
 #batalha .pe-fotos { max-height: 208px; }
 #batalha .pe-pe .cb-btn { flex: 1; }
 }
+#batalha .al-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+#batalha .al-topo .al-conta { margin-left: auto; display: flex; gap: 14px; font-size: 13px; color: #9aa6b8; }
+#batalha .al-conta b { color: #fff; }
+#batalha .al-topo button { min-height: 36px; padding: 5px 13px; font: inherit; font-size: 13px; font-weight: 700; color: #d8dee8; background: #0d1628; border: 1px solid rgba(255,255,255,.14); cursor: pointer; }
+#batalha .al-topo button.on { color: #FDAC2F; border-color: #FDAC2F; background: rgba(253,172,47,.14); }
+#batalha .al-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 12px; }
+#batalha .al-carta { position: relative; aspect-ratio: 2/3; padding: 0; overflow: hidden; font: inherit; text-align: center; color: #fff; background: #0b1426; border: 2px solid var(--cor); border-radius: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.45), 0 0 12px color-mix(in srgb, var(--cor) 35%, transparent); cursor: pointer; transition: transform .15s; }
+#batalha .al-carta:hover { transform: translateY(-4px); }
+#batalha .al-carta img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#batalha .al-carta .al-nm { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 6px 8px; background: linear-gradient(transparent, rgba(4,9,20,.95) 55%); font-size: 13px; font-weight: 700; line-height: 1.15; text-transform: uppercase; letter-spacing: .5px; }
+#batalha .al-carta .al-nm small { display: block; margin-top: 2px; font-size: 10px; letter-spacing: 1.5px; color: var(--cor); }
+#batalha .al-carta .al-nv { position: absolute; top: 6px; right: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; color: #081B40; background: var(--cor); border-radius: 3px; }
+#batalha .al-carta .al-sk { position: absolute; top: 6px; left: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; color: #FDAC2F; background: rgba(8,14,28,.9); border: 1px solid #FDAC2F; border-radius: 3px; }
+#batalha .al-carta.falta { border-color: #33405c; box-shadow: none; }
+#batalha .al-carta.falta img { filter: grayscale(1) brightness(.4); }
+#batalha .al-carta .al-cad { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); }
+#batalha .al-cad svg { width: 38px; height: 38px; }
+#batalha .sk-tela { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+#batalha .sk-palco { position: relative; min-height: 350px; overflow: hidden; border: 2px solid var(--cor); background: radial-gradient(ellipse 60% 45% at 50% 58%, color-mix(in srgb, var(--cor) 45%, transparent), transparent 75%), linear-gradient(180deg, #0c1530 0 76%, #1b2746 76% 77%, #111a33 77%); }
+#batalha .sk-palco::before { content: ""; position: absolute; left: 50%; bottom: 34px; width: 190px; height: 26px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,.45); box-shadow: 0 0 0 2px color-mix(in srgb, var(--cor) 55%, transparent); }
+#batalha .sk-palco canvas { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); image-rendering: pixelated; }
+#batalha .sk-seta { position: absolute; top: 50%; z-index: 2; width: 42px; height: 52px; margin-top: -26px; font-size: 22px; color: #FDAC2F; background: rgba(10,18,34,.85); border: 1px solid rgba(253,172,47,.5); cursor: pointer; }
+#batalha .sk-seta.e { left: 8px; }
+#batalha .sk-seta.d { right: 8px; }
+#batalha .sk-poses { display: flex; gap: 6px; margin-top: 8px; }
+#batalha .sk-poses button { flex: 1; min-height: 40px; font: inherit; font-size: 12px; font-weight: 700; color: #d8dee8; background: #0d1628; border: 1px solid rgba(255,255,255,.16); cursor: pointer; }
+#batalha .sk-poses button:hover { border-color: #FDAC2F; }
+#batalha .sk-info h4 { margin: 0; font-family: var(--titulo); font-size: 24px; line-height: 1.1; text-transform: uppercase; color: #fff; text-shadow: 0 3px 0 #000; }
+#batalha .sk-info .sk-tag { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; font-size: 12px; color: #9aa6b8; }
+#batalha .sk-tag b { padding: 2px 10px; color: #081B40; background: var(--cor); text-transform: uppercase; letter-spacing: 1px; }
+#batalha .sk-info p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: #c9d1db; }
+#batalha .sk-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; margin-bottom: 14px; }
+#batalha .sk-op { position: relative; padding: 8px 4px; font: inherit; color: #d8dee8; background: #0d1628; border: 2px solid rgba(255,255,255,.14); cursor: pointer; }
+#batalha .sk-op canvas { display: block; height: 84px; margin: 0 auto 6px; image-rendering: pixelated; }
+#batalha .sk-op span { display: block; font-size: 12px; font-weight: 700; line-height: 1.2; }
+#batalha .sk-op.sel { border-color: #FDAC2F; background: rgba(253,172,47,.1); }
+#batalha .sk-op.presa canvas { filter: grayscale(.7) brightness(.55); }
+#batalha .sk-op .sk-uso { font-style: normal; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); padding: 1px 8px; font-size: 10px; white-space: nowrap; color: #081B40; background: #4fd27a; }
+#batalha .sk-op .sk-cad { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); }
+#batalha .sk-cad svg { width: 28px; height: 28px; }
+#batalha .sk-info .cb-btn { width: 100%; }
+#batalha .sk-vazio { font-size: 12.5px !important; color: #9aa6b8 !important; }
+@media (max-width: 640px) {
+#batalha .al-grade { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#batalha .al-carta .al-nm { font-size: 11px; padding-bottom: 6px; }
+#batalha .al-carta .al-nm small { font-size: 9px; letter-spacing: 1px; }
+#batalha .al-topo .al-conta { width: 100%; margin: 2px 0 0; }
+#batalha .sk-tela { grid-template-columns: 1fr; gap: 14px; }
+#batalha .sk-palco { min-height: 270px; }
+#batalha .sk-info h4 { font-size: 21px; }
+#batalha .sk-lista { grid-template-columns: repeat(3, 1fr); }
+}
 #batalha .pf-faixa { display: block; margin: 4px 0 14px; font-size: 10px; letter-spacing: 2px; color: var(--mc); }
 #batalha .pf-xp { text-align: left; }
 #batalha .pf-xp small { display: flex; justify-content: space-between; font-size: 11px; color: #9aa6b8; margin-bottom: 4px; }
@@ -1719,15 +1771,8 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
     </div><!-- /cb-hud -->
     <!-- sub-aba PERFIL: cartão do jogador, estatísticas e conquistas/títulos (montado pelo desenharPerfil) -->
     <div class="aba-ranking" id="abaPerfil" hidden><div id="perfilCaixa"></div></div>
-    <!-- sub-aba COLEÇÃO: skins dos personagens (ainda "Em breve") -->
-    <div class="aba-ranking" id="abaColecao" hidden>
-      <div class="painel-jogo em-breve">
-        <span class="eb-ic" data-ic="cartas"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="12" height="16" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg></span>
-        <small>COLEÇÃO DE SKINS</small>
-        <h2>Em breve<span class="eb-pts"><i>.</i><i>.</i><i>.</i></span></h2>
-        <div class="eb-trilha"><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-    </div>
+    <!-- sub-aba COLEÇÃO: as cartas da temporada; tocando numa abre o personagem e as skins dele (montada pelo desenharAlbum2) -->
+    <div class="aba-ranking" id="abaColecao" hidden><div class="painel-jogo" id="colecaoCaixa"></div></div>
     <!-- sub-aba MISSÕES: fichas, Pacote de Batalha, missões do dia e conquistas -->
     <!-- sub-aba COMBOS: todos os combos e os personagens que cada um precisa -->
     <div class="aba-ranking" id="abaCombos" hidden>
@@ -2797,7 +2842,8 @@ async function trocarAba(aba) {
   document.querySelectorAll("#montar > .painel-jogo, #montar > .layout").forEach(el => el.style.display = rank || miss || comb || passe || perf || cole ? "none" : "");
   avisoDeck("");
   if (perf) { desenharPerfil(); return; }
-  if (passe || cole) return;   // só o aviso "Em breve"
+  if (cole) { desenharAlbum2(); return; }
+  if (passe) return;   // só o aviso "Em breve"
   if (rank) { desenharRanking(); return; }   // não mexe no deck
   if (comb) { desenharCombos(); return; }
   if (miss) { desenharMissoes(); return; }
@@ -2810,6 +2856,55 @@ async function trocarAba(aba) {
     if (editDef !== null) meuTime = timeBatalha.slice();
     editDef = null; cartaAberta = null; desenharTime();
   }
+}
+// ABA COLEÇÃO: todas as cartas da temporada (arte normal). As que faltam ficam apagadas com cadeado.
+let filtroAlbum = "todas";
+const listaAlbum = () => { const o = { especial: 0, lendario: 1, epico: 2, raro: 3, comum: 4 };
+  return CARTAS.filter(c => filtroAlbum === "todas" || (filtroAlbum === "skins" ? SKINS_T2[c.id] : c.rar === filtroAlbum)).sort((a, b) => o[a.rar] - o[b.rar]); };
+function desenharAlbum2() {
+  const F = [["todas", "Todas"], ["especial", "Especial"], ["lendario", "Lendário"], ["epico", "Épico"], ["raro", "Raro"], ["comum", "Comum"], ["skins", "Com skin"]];
+  const todas = Object.values(SKINS_T2).flat(), usando = lerSkins();
+  $("#colecaoCaixa").innerHTML = `<div class="al-topo">${F.map(([k, n]) => `<button type="button" data-fa="${k}" class="${filtroAlbum === k ? "on" : ""}">${n}</button>`).join("")}
+      <div class="al-conta"><span>Cartas <b>${CARTAS.filter(c => MINHA[c.id]).length}/${CARTAS.length}</b></span><span>Skins <b>${todas.filter(k => !k.presa).length}/${todas.length}</b></span></div></div>
+    <div class="al-grade">${listaAlbum().map(c => { const tem = MINHA[c.id], nSk = (SKINS_T2[c.id] || []).length;
+      return `<button type="button" class="al-carta r-${c.rar} ${tem ? "" : "falta"}" data-al="${c.id}"><img src="${fotoCarta(c)}" alt="" loading="lazy">
+        ${tem ? `<span class="al-nv">Nv ${nivelDe(tem)}</span>` : `<span class="al-cad">${iconePx("cadeado")}</span>`}${nSk ? `<span class="al-sk">${usando[c.id] ? "Com skin" : nSk + (nSk > 1 ? " skins" : " skin")}</span>` : ""}
+        <span class="al-nm">${c.nome}<small>${NOME_RAR[c.rar]}</small></span></button>`; }).join("")}</div>`;
+  $("#colecaoCaixa").querySelectorAll("[data-fa]").forEach(b => b.onclick = () => { filtroAlbum = b.dataset.fa; desenharAlbum2(); });
+  $("#colecaoCaixa").querySelectorAll("[data-al]").forEach(b => b.onclick = () => abrirPersonagem(b.dataset.al));
+}
+// desenha só o corpo do boneco (sem a margem dos golpes) num canvas pequeno
+function miniBoneco(cv, P) {
+  const im = sprite(P, P.parado || "baixo"), S = P.S || 1, y = Math.max(0, (im.mt || 0) - 6) * S, x = (im.mx || 0) * S, w = im.width - x * 2, h = im.height - y;
+  cv.width = w; cv.height = h; cv.getContext("2d").drawImage(im, x, y, w, h, 0, 0, w, h);
+}
+// TELA DO PERSONAGEM: boneco grande se mexendo, poses de teste e as skins
+function abrirPersonagem(idIni) {
+  let id = idIni, ver = "", pose = "", fimPose = 0, sopro = 0;
+  const J = abrirJanela({ titulo: "Personagem", icone: "colecao", largura: 860, html: "" });
+  const mostra = () => {
+    const c = PORID[id], tem = MINHA[id], L = skinsDe(id), emUso = lerSkins()[id] || "", K = L.find(x => x.id === ver) || L[0];
+    const botao = !tem ? ["Você ainda não tem esta carta", 1] : K.presa ? [K.presa, 1] : emUso === K.id ? ["Em uso", 1] : ["Usar esta skin", 0];
+    J.corpo.innerHTML = `<div class="sk-tela r-${c.rar}"><div><div class="sk-palco"><canvas id="skGrande"></canvas><button type="button" class="sk-seta e" data-ir="-1" aria-label="Personagem anterior">‹</button><button type="button" class="sk-seta d" data-ir="1" aria-label="Próximo personagem">›</button></div>
+        <div class="sk-poses"><button type="button" data-pose="soco">Golpe</button><button type="button" data-pose="ult">Ultimate</button><button type="button" data-pose="vitoria">Vitória</button></div></div>
+      <div class="sk-info"><h4>${c.nome}</h4><div class="sk-tag"><b>${NOME_RAR[c.rar]}</b>${tem ? `Nível ${nivelDe(tem)} de 10` : "Você não tem"}</div><p>${c.desc}</p>
+        <div class="pe-rot">Skins</div>
+        <div class="sk-lista">${L.map(k => `<button type="button" class="sk-op ${k.id === K.id ? "sel" : ""} ${k.presa ? "presa" : ""}" data-sk="${k.id}">${tem && emUso === k.id ? `<i class="sk-uso">EM USO</i>` : ""}<canvas></canvas>${k.presa ? `<i class="sk-cad">${iconePx("cadeado")}</i>` : ""}<span>${k.nome}</span></button>`).join("")}</div>
+        ${L.length < 2 ? `<p class="sk-vazio">Este personagem ainda não tem outras skins.</p>` : `<button type="button" class="cb-btn" id="skUsar" ${botao[1] ? "disabled" : ""}>${botao[0]}</button>`}</div></div>`;
+    J.corpo.querySelectorAll("[data-sk]").forEach(b => { miniBoneco(b.querySelector("canvas"), bonecoSkin(id, b.dataset.sk)); b.onclick = () => { ver = b.dataset.sk; mostra(); }; });
+    J.corpo.querySelectorAll("[data-pose]").forEach(b => b.onclick = () => { pose = b.dataset.pose; fimPose = Date.now() + 1100; pinta(); });
+    J.corpo.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => { const A = listaAlbum(), n = A.findIndex(x => x.id === id); id = A[(n + +b.dataset.ir + A.length) % A.length].id; ver = lerSkins()[id] || ""; pose = ""; mostra(); });
+    const u = J.corpo.querySelector("#skUsar"); if (u) u.onclick = () => { usarSkin(id, K.id); pose = "vitoria"; fimPose = Date.now() + 1100; mostra(); desenharAlbum2(); };
+    pinta();
+  };
+  const pinta = () => {
+    const cv = J.corpo.querySelector("#skGrande"), P = bonecoSkin(id, ver); if (!cv || !P) return;
+    if (pose && Date.now() > fimPose) pose = "";
+    const im = sprite(P, pose || P.parado || "baixo", pose ? 0 : sopro), S = P.S || 1, px = matchMedia("(max-width: 640px)").matches ? 3.5 : 4.5;
+    cv.width = im.width; cv.height = im.height; cv.style.width = im.width / S * px + "px"; cv.getContext("2d").drawImage(im, 0, 0);
+  };
+  ver = lerSkins()[id] || ""; mostra();
+  const t = setInterval(() => { if (!J.el.isConnected) return clearInterval(t); sopro ^= 1; pinta(); }, 450);
 }
 // ABA COMBOS: cada combo com o bônus e os personagens que ele precisa
 // (apagado = você ainda não tem a carta; "no deck" = já está no seu deck de batalha)
@@ -3018,7 +3113,7 @@ const GUIAS = {
   batalha: [["Monte seu deck", "Escolha 5 cartas da sua coleção. Regra: 1 Lendário + 1 Especial, ou 2 Lendários (sem Especial)."],
             ["A ficha da carta", "Toque numa carta para ver a ficha dela: Poder, Nível, atributos, habilidades e combos."],
             ["Hora da luta", "Com o deck pronto, escolha um rival. Na arena: toque no rival para atacar, segure para técnica (e mais tempo para a ultimate) e toque em você para defender."]],
-  colecao: [["Coleção", "Aqui vão ficar as skins: visuais diferentes para os seus personagens. Em breve!"]],
+  colecao: [["Coleção", "Aqui ficam todas as cartas da temporada. Toque numa carta para ver o personagem em pixel e escolher a skin que ele usa na luta."]],
   defesa: [["Seus decks", "Salve até 5 decks para trocar rápido. O deck de defesa é o que os outros jogadores enfrentam quando desafiam você."]],
   combos: [["Combos", "Algumas cartas juntas no mesmo deck ganham bônus. Veja quais combos você já pode montar e quais cartas faltam."]],
   missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
@@ -5927,6 +6022,26 @@ const GOJO_PRAIA = { ...GOJO_OCULOS, id: "gojo-praia", parado: "baixo",
     });
     d.ret(15, 46, 19, 1, "#1f86a3", true);                                                // barra
   } };
+/* ===== SKINS DA T2 (12/12): carta → lista de skins. Para criar outra: copie uma linha.
+   id = nome curto sem espaço · nome = o que aparece · troca = cores da roupa (veja trocaCores) · presa = texto do cadeado (sem "presa" = liberada)
+   TESTE: todas ficam liberadas, menos as que têm "presa". Como cada skin vai ser ganha, o Julio decide. */
+const SKINS_T2 = {
+  "homem-aranha":    [{ id: "negro", nome: "Uniforme Negro", troca: [{ de: "#c8202c", para: "#2b2e3b" }, { de: "#2446a8", para: "#171922", margem: 28 }] }],
+  "homem-de-ferro":  [{ id: "prata", nome: "Armadura de Prata", troca: [{ de: "#e0b040", para: "#d3dbe6", margem: 16 }] }],
+  "wolverine":       [{ id: "marrom", nome: "Traje Marrom", troca: [{ de: "#e8c020", para: "#c98438", margem: 14, sat: .5 }, { de: "#1e3a8a", para: "#5b3622", margem: 28 }] }],
+  "deadpool":        [{ id: "cinza", nome: "Traje Cinza", troca: [{ de: "#a81c26", para: "#8b94a2" }] }],
+  "capitao-america": [{ id: "furtivo", nome: "Traje Furtivo", presa: "Vem no Passe de Batalha", troca: [{ de: "#2a4a9a", para: "#2c3850", margem: 28 }, { de: "#c8202c", para: "#8a93a3", margem: 16, sat: .5 }] }],
+};
+const SKIN_CHAVE = "cb2-skins";   // a skin escolhida de cada carta (só neste navegador; no lançamento vai para o Supabase)
+const lerSkins = () => { try { return JSON.parse(localStorage.getItem(SKIN_CHAVE)) || {}; } catch (e) { return {}; } };
+const skinsDe = id => [{ id: "", nome: "Padrão" }, ...(SKINS_T2[id] || [])];
+function bonecoSkin(id, skin) {
+  const P = BONECOS[id], K = skin && skinsDe(id).find(x => x.id === skin);
+  return P && K ? (K.pronto ||= { ...P, skin, troca: K.troca }) : P;
+}
+// boneco que aparece na luta: do seu lado (A) vai com a skin que você escolheu
+const bonecoDaLuta = (id, l) => { const k = l === "A" && lerSkins()[id], K = k && skinsDe(id).find(x => x.id === k); return K && !K.presa ? bonecoSkin(id, k) : BONECOS[id]; };
+function usarSkin(id, skin) { const K = lerSkins(); if (skin) K[id] = skin; else delete K[id]; localStorage.setItem(SKIN_CHAVE, JSON.stringify(K)); }
 // SKINS (teste): abra a página com ?skin=gojo-oculos para lutar com o Gojo de óculos
 const SKINS = { "gojo-oculos": { carta: "gojo", boneco: GOJO_OCULOS }, "gojo-praia": { carta: "gojo", boneco: GOJO_PRAIA } };
 { const s = SKINS[new URLSearchParams(location.search).get("skin")]; if (s) BONECOS[s.carta] = s.boneco; }
@@ -6116,8 +6231,28 @@ function bordaPreta(g, W, H, S, cor = [10, 8, 18, 255]) {
   g.putImageData(im, 0, 0);
 }
 
+/* TROCA DE CORES (skins): cada regra = { de: "#cor da roupa original", para: "#cor nova", margem: graus }
+   Muda todos os tons parecidos com a cor "de" e mantém a sombra e o brilho de cada pixel. */
+function corHSV(r, g, b) {
+  const M = Math.max(r, g, b), m = Math.min(r, g, b), D = M - m;
+  let h = !D ? 0 : M === r ? ((g - b) / D) % 6 : M === g ? (b - r) / D + 2 : (r - g) / D + 4;
+  return [(h * 60 + 360) % 360, M ? D / M : 0, M];
+}
+const corRGB = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16));
+function trocaCores(g, w, h, regras) {
+  const im = g.getImageData(0, 0, w, h), p = im.data;
+  const R = regras.map(r => { const [hh, , v] = corHSV(...corRGB(r.de)); return { h: hh, v, para: corRGB(r.para), m: r.margem || 18, s: r.sat || .42 }; });
+  for (let i = 0; i < p.length; i += 4) {
+    if (!p[i + 3]) continue;
+    const [hh, sat, v] = corHSV(p[i], p[i + 1], p[i + 2]);
+    if (sat < .3) continue;
+    const r = R.find(x => sat >= x.s && Math.min(Math.abs(hh - x.h), 360 - Math.abs(hh - x.h)) <= x.m);
+    if (r) { const k = Math.max(.3, Math.min(1.7, v / r.v)); for (let j = 0; j < 3; j++) p[i + j] = Math.min(255, r.para[j] * k); }
+  }
+  g.putImageData(im, 0, 0);
+}
 function sprite(P, pose, b = 0, fora = false) {
-  const chave = P.id + pose + b + (P.S || 1) + (fora ? "f" : "");
+  const chave = P.id + (P.skin ? "@" + P.skin : "") + pose + b + (P.S || 1) + (fora ? "f" : "");
   if (cache[chave]) return cache[chave];
   const c = document.createElement("canvas"), g = c.getContext("2d");
   if (pose === "ko") {   // caído = boneco de "dano" deitado de costas
@@ -6132,6 +6267,7 @@ function sprite(P, pose, b = 0, fora = false) {
   c.width = d.W; c.height = d.H; c.mx = MARGEM_X; c.mt = MARGEM_T;
   desenhaBoneco(d, P, pose, b);
   pintar(d, g, P.cabeloCor);
+  if (P.troca) trocaCores(g, c.width, c.height, P.troca);                     // skin: troca as cores da roupa
   if (P.sombra) { viraSombra(g, c.width, c.height); bordaPreta(g, c.width, c.height, P.S || 1, [90, 50, 150, 150]); }   // sombra com contorno roxo fraco
   else bordaPreta(g, c.width, c.height, P.S || 1);
   return cache[chave] = c;
@@ -8094,7 +8230,7 @@ Object.assign(FX_PERSONAGEM, {
 
 // LOKI e DOUTOR ESTRANHO
 function copiasBoneco(a, id, dur = 40) {                               // cópias transparentes do boneco (ilusões)
-  const P = BONECOS[id]; if (!P) return;
+  const P = (PX[a.l] && PX[a.l].P && PX[a.l].P.id === id && PX[a.l].P) || BONECOS[id]; if (!P) return;
   const im = sprite(P, P.parado || "baixo");
   novoFx(dur, (g, k) => {
     g.globalAlpha = Math.sin(k * Math.PI) * .45;
@@ -8427,7 +8563,7 @@ function desenharLado(l, est, animar) {
     // ARENA PIXEL: quem tem boneco (BONECOS) aparece pixelado; os outros aparecem com a carta pixelada
     const tipoPx = BONECOS[c.id] ? "px" : "pxcarta";
     caixa.innerHTML = `<div class="pedestal"></div><div class="inclina"><canvas class="grande ${tipoPx} r-${c.rar} ${animar || a.copia ? "entra" : ""} ${a.copia ? "copia" : ""}" data-id="${chave}"></canvas>${a.copia ? `<span class="selo-copia">${PORID[a.id].nome}</span>` : ""}</div>`;
-    PX[l] = { P: BONECOS[c.id] || null, c, pose: "parado", el: caixa.querySelector(".grande") };
+    PX[l] = { P: bonecoDaLuta(c.id, l) || null, c, pose: "parado", el: caixa.querySelector(".grande") };
     pintaLado(l);
     if (animar) chegaNaArena(l);
     hud.className = "hud r-" + c.rar;
