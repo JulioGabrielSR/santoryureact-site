@@ -4505,8 +4505,8 @@ const BONECOS = { mahoraga: MAHORAGA, hajime: HAJIME, "yuji-natal": YUJI, gojo: 
 
 // ---------- MARVEL (Temporada 2) ----------
 // mão da frente na pose (mesma conta do braco()), para desenhar coisas na mão
-function maoFrente(pose) { const [, b, c] = BRACO_FRENTE[pose] || BRACO_FRENTE.baixo; return [c[0] + (c[0] - b[0]) * .25, c[1] + (c[1] - b[1]) * .25]; }
-const PODER = p => p === "carrega" || p === "soco" || p === "tras";      // poses em que o poder aparece na mão
+function maoFrente(pose) { const [, b, c] = bracoF(pose); return [c[0] + (c[0] - b[0]) * .25, c[1] + (c[1] - b[1]) * .25]; }
+const PODER = p => p === "carrega" || p === "soco" || p === "tras" || p === "ult";      // poses em que o poder aparece na mão
 
 // THANOS: gigante roxo, queixo marcado, armadura azul e dourada, Manopla com as 6 Joias
 const THANOS = { id: "thanos", nome: "THANOS", parado: "baixo", olhos: "bravo", largo: 3, tamanho: 1.15,
@@ -4558,6 +4558,10 @@ const THOR = { id: "thor", nome: "THOR", parado: "baixo", olhos: "bravo", largo:
       d.linha(x, y + 1, x, y + 6, .8, "#6a4a2a"); d.ret(x - 3.5, y + 6, 7, 5, "#9aa0aa"); d.ret(x - 3.5, y + 6, 7, 1, "#d4d8e0", true);
     }
     if (pose === "carrega") { d.linha(x + 1, y - 1, x + 5, y - 6, .4, "#bff6ff", true); d.linha(x + 2, y + 1, x + 6, y + 3, .4, "#bff6ff", true); }   // faíscas na mão
+    if (pose === "ult" || pose === "vitoria") {                                         // Mjölnir erguido para o céu
+      d.linha(x, y + 1, x, y - 4, .8, "#6a4a2a"); d.ret(x - 3.5, y - 9.5, 7, 5.5, "#9aa0aa"); d.ret(x - 3.5, y - 9.5, 7, 1, "#d4d8e0", true); d.ret(x - 1, y - 8, 2, 2.5, "#c8ccd4", true);
+      if (pose === "ult") { d.linha(x - 1, y - 10, x - 4, y - 15, .4, "#bff6ff"); d.linha(x + 1, y - 10, x + 4, y - 16, .4, "#bff6ff"); d.linha(x, y - 10, x + .5, y - 17, .4, "#ffffff"); }   // raios
+    }
   } };
 
 // FEITICEIRA ESCARLATE: cabelo ruivo longo, tiara, corpete vermelho, casaco comprido e magia do caos
@@ -4656,8 +4660,8 @@ const ARANHA = { id: "homem-aranha", nome: "PETER", parado: "baixo",
     if (PODER(pose)) { d.linha(x + 2, y, x + 8, y - 1, .4, "#f4f4f4"); d.linha(x + 4, y - 2, x + 7, y + 2, .4, "#f4f4f4"); d.px(x + 8, y - 1, "#ffffff", true); }   // teia saindo do pulso
   } };
 // ajudantes para detalhar braço e pernas (mesmas posições que o desenhaBoneco usa)
-const segBraco = pose => BRACO_FRENTE[pose] || BRACO_FRENTE.baixo;                          // [ombro, cotovelo, mão, tipo]
-const pernasPose = pose => { const Q = POSES[pose] || POSES.baixo;                          // [[quadril x, pé x], ...] (0 = de trás, 1 = da frente)
+const segBraco = pose => bracoF(pose);                          // [ombro, cotovelo, mão, tipo]
+const pernasPose = pose => { const Q = poseQ(pose);                          // [[quadril x, pé x], ...] (0 = de trás, 1 = da frente)
   return Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]]; };
 const ponto = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];         // ponto entre a e b (t de 0 a 1)
 // ===== TESTE "DOBRO DE DETALHE" (12/12): S: 2 = cada pixel vira 4, então dá para desenhar meio-pixel (coordenadas .5) =====
@@ -5114,6 +5118,16 @@ Object.assign(BONECOS, { xavier: XAVIER });
 Object.assign(BONECOS, { "homem-de-ferro": IRONMAN_HD, "homem-aranha": ARANHA_HD });
 [THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, GALACTUS]
   .forEach(P => { P.S = 2; P.hd = true; });
+// ULTIMATE com pose própria (12/12)
+THOR.poses = { ult: { oy: 0, frente: [[31, 33], [33, 25], [34, 17], "punho"], tras: [[21, 33], [18, 38], [21, 43], "punho"] },
+               vitoria: { frente: [[31, 33], [33, 25], [34, 17], "punho"] } };                         // martelo erguido para o céu
+ARANHA_HD.poses = { ult: { ox: 1, oy: 4, passo: 1, frente: [[31, 33], [37, 34], [42, 33], "aberta"], tras: [[22, 33], [23, 40], [26, 46], "aberta"] } };   // agachado, uma mão no chão, soltando teia
+ESTRANHO.poses = { ult: { frente: [[31, 33], [36, 31], [40, 29], "aberta"], tras: [[21, 33], [29, 32], [36, 30], "aberta"] } };   // as duas mãos no feitiço
+WANDA.poses = { ult: { oy: -1, frente: [[31, 33], [35, 27], [38, 21], "aberta"], tras: [[20, 33], [15, 28], [12, 22], "aberta"] } };   // braços abertos para cima (magia do caos)
+THANOS.poses = { ult: { frente: [[31, 33], [34, 26], [35, 18], "punho"] } };                         // ergue a Manopla para o estalo
+GALACTUS.poses = { ult: { frente: [[31, 33], [36, 26], [39, 19], "aberta"], tras: [[20, 33], [15, 26], [12, 19], "aberta"] } };   // braços erguidos (devorar)
+LOKI.poses = { ult: { frente: [[31, 33], [35, 27], [37, 21], "punho"] } };                            // cetro erguido
+CAPITA.poses = { ult: { oy: -2, frente: [[31, 33], [37, 31], [42, 28], "punho"], tras: [[21, 33], [27, 30], [33, 27], "punho"] } };   // voando para frente
 Object.assign(THANOS, { hdx: { bota: ["#c9982f", .72] } });
 Object.assign(THOR, { hdx: { pulso: ["#9aa0aa", .4], bota: ["#3d3f48", .62] } });
 Object.assign(CAPITAO, { hdx: { pulso: ["#c62a2a", .62], bota: ["#8a5a2a", .66] } });
@@ -5153,12 +5167,15 @@ const cache = {};
 const POSES = {
   baixo: { ox: 0, oy: 0 }, bolso: { ox: 0, oy: 0 }, tras: { ox: -1, oy: 1, passo: 1 },
   soco: { ox: 2, oy: 1, passo: 1 }, carrega: { ox: 1, oy: 0, passo: 1 }, dano: { ox: -3, oy: 1, dano: 1 },
+  // poses novas (12/12): defesa (braços cruzados na frente), vitoria (braço erguido) e ult (pose da ultimate)
+  defesa: { ox: -1, oy: 1, passo: 1 }, vitoria: { ox: 0, oy: 0 }, ult: { ox: 1, oy: 0, passo: 1 },
 };
 // braços: [ombro, cotovelo, mão] + tipo da mão
 const BRACO_FRENTE = {
   baixo: [[31, 33], [32, 39], [32.5, 44], "aberta"], bolso: [[31, 33], [33.5, 39], [30, 43], null],
   tras: [[31, 33], [28, 41], [25, 36], "punho"], soco: [[31, 33], [37, 34], [42, 34], "punho"],
   carrega: [[31, 33], [36, 36], [40, 35], "aberta"], dano: [[31, 33], [35, 28], [37, 24], "aberta"],
+  defesa: [[31, 33], [36.5, 37.5], [36.5, 28.5], "punho"], vitoria: [[31, 33], [34, 26], [35, 19], "punho"], ult: [[31, 33], [37, 30], [42, 27], "aberta"],
 };
 // braço de trás (11/12/2026): com o rosto de perfil ele fica escondido atrás do corpo,
 // só aparece quando faz sentido (guarda no soco, puxando para trás, levando dano)
@@ -5166,7 +5183,14 @@ const BRACO_TRAS = {
   baixo: [[22, 33], [22, 39], [24, 44], "aberta"], bolso: [[22, 33], [21, 39], [23, 43], null],
   tras: [[20, 33], [14, 36], [10, 35], "punho"], soco: [[22, 33], [27, 39], [32, 35], "punho"],
   carrega: [[18, 33], [27, 37], [36, 38], "aberta"], dano: [[20, 33], [16, 38], [14, 42], "aberta"],
+  defesa: [[22, 33], [29, 39], [33, 31], "punho"], vitoria: [[22, 33], [18, 38], [21, 42], "punho"], ult: [[21, 33], [28, 31], [36, 29], "aberta"],
 };
+// cada boneco pode ter a pose própria em P.poses[pose] = { ox, oy, passo, frente: [...], tras: [...] } (ex.: ultimate do Thor)
+let BONECO_ATUAL = null;                                    // boneco sendo desenhado agora (para maoFrente e os ajudantes)
+const poseDe = (pose, P = BONECO_ATUAL) => (P && P.poses && P.poses[pose]) || null;
+const poseQ = pose => { const e = poseDe(pose); return e ? { ox: 0, oy: 0, ...POSES[pose], ...e } : (POSES[pose] || POSES.baixo); };
+const bracoF = pose => (poseDe(pose) || {}).frente || BRACO_FRENTE[pose] || BRACO_FRENTE.baixo;
+const bracoT = pose => (poseDe(pose) || {}).tras || BRACO_TRAS[pose] || BRACO_TRAS.baixo;
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
@@ -5215,14 +5239,15 @@ function olhos(d, P, pose) {
 }
 
 function desenhaBoneco(d, P, pose, b) {
-  const Q = POSES[pose] || POSES.baixo, ox = Q.ox, oy = Q.oy + b + (P.desce || 0), w = P.largo || 0;   // desce: corpo mais baixo (sentado)
+  BONECO_ATUAL = P;
+  const Q = poseQ(pose), ox = Q.ox, oy = Q.oy + b + (P.desce || 0), w = P.largo || 0;   // desce: corpo mais baixo (sentado)
   const pele = hex6(P.pele), peleS = misturar(pele, "#5a2a3a", .22);
   // 0) coisas nas costas e braço de trás
   d.grupo(0); d.desl(ox, oy);
   if (P.costas) P.costas(d);
   const o = P.ombro || 0;                                // ombro: ombros mais largos (tronco em V) e braços mais para fora
   const afasta = (B, dx) => dx ? [...B.slice(0, 3).map(([x, y]) => [x + dx, y]), B[3]] : B;
-  braco(d, P, afasta(BRACO_TRAS[pose] || BRACO_TRAS.baixo, -o * .7), true);
+  braco(d, P, afasta(bracoT(pose), -o * .7), true);
   // 1) pernas (a de trás mais escura) e sapatos
   d.grupo(1); d.desl(0, 0);
   if (P.pernas) { d.desl(ox, oy); P.pernas.call(P, d, pose); }               // pernas próprias (ex.: Xavier sentado)
@@ -5269,7 +5294,7 @@ function desenhaBoneco(d, P, pose, b) {
   }
   // 4) braço da frente
   d.grupo(3);
-  braco(d, P, afasta(BRACO_FRENTE[pose] || BRACO_FRENTE.baixo, o * .7), false);
+  braco(d, P, afasta(bracoF(pose), o * .7), false);
   if (P.extra) P.extra.call(P, d, pose);
   if (P.hd && P.hdx) detalhesHD(d, P, pose, ox, oy);
 }
@@ -5338,7 +5363,7 @@ function pintaLado(l) {
   const st = PX[l], el = st.el; if (!el) return;
   const g = el.getContext("2d");
   if (st.P) {
-    const pose = st.pose === "parado" ? st.P.parado : st.pose;
+    const pose = st.pose === "parado" ? (st.defende ? "defesa" : st.P.parado) : st.pose;
     const img = sprite(st.P, pose, st.pose === "parado" ? respiraPx : 0);
     el.width = img.width; el.height = img.height; let tam = st.P.tamanho || 1;   // tamanho: bonecos gigantes (Mahoraga = 1,5x)
     const pal = el.closest(".palco");
@@ -7164,6 +7189,7 @@ function desenharLado(l, est, animar) {
   }
   const g = caixa.querySelector(".grande");
   g.classList.toggle("defende", !!a.defendendo); g.classList.toggle("parado", !!a.parado);
+  if (PX[l] && PX[l].P && PX[l].defende !== !!a.defendendo) { PX[l].defende = !!a.defendendo; pintaLado(l); }   // defendendo: pose de braços cruzados
   caixa.classList.toggle("ferido", pct < 25);                                          // pouca vida: brilho vermelho
   const tonto = caixa.querySelector(".tonto");                                         // atordoado: estrelinhas
   if (a.parado && !tonto) caixa.insertAdjacentHTML("beforeend", `<div class="tonto"><i></i><i></i><i></i></div>`);
@@ -7472,7 +7498,7 @@ async function mostrar(passos, minha) {
     if (p.t === "fim") { await espera(350); if (minha !== idPartida) return; await comemoracao(p.venc); if (minha === idPartida) telaFim(p.venc); return; }
     if (p.t === "escolhaTroca") { logar(p.txt, "h"); continue; }
     if (p.t === "cai") { SOM.tocar("cai"); poseLado(p.lado, "ko"); anima($("#lado" + p.lado + " .grande"), "cai"); logar(p.txt); await espera(750); desenharLado("A", p.foto.A); desenharLado("B", p.foto.B); continue; }
-    if (p.t === "ultimate") { logar(p.txt, "h"); SOM.tocar("ultCorte"); poseLado(p.lado, "carrega", 2400); auraPoder(p.lado, 40); await cortarCena(p.lado, p.nomeHab); const espU = fxUltInicio(p.lado); if (espU) await espera(espU); continue; }
+    if (p.t === "ultimate") { logar(p.txt, "h"); SOM.tocar("ultCorte"); poseLado(p.lado, "ult", 2400); auraPoder(p.lado, 40); await cortarCena(p.lado, p.nomeHab); const espU = fxUltInicio(p.lado); if (espU) await espera(espU); continue; }
     if (p.t === "dominio") { logar(p.txt, "h"); if (p.on) { abreCenaDominio(p.lado, p.id); anima($("#palco"), "treme"); SOM.tocar("ultAcerta"); } else fechaCenaDominio(); await espera(p.on ? 1100 : 700); continue; }
     if (p.t === "invoca") {   // MAHORAGA entrando na arena
       logar(p.txt, "h"); fxInvocaMahoraga(p.lado); anima($("#palco"), "treme"); SOM.tocar("ultAcerta");
@@ -7570,7 +7596,7 @@ async function comemoracao(venc) {
   anima(pal, "treme"); SOM.tocar("ultAcerta");
   const cx = $("#lado" + venc);
   if (cx && cx.querySelector(".grande")) {
-    if (PX[venc] && PX[venc].P) poseLado(venc, "carrega", 1700);
+    if (PX[venc] && PX[venc].P) poseLado(venc, "vitoria", 2600);
     depois(250, () => anima(cx, "comemora"));
     for (let i = 0; i < 5; i++) depois(200 + i * 260, () => { const c = posLado(venc);
       fagulhas(c.x + (Math.random() - .5) * 40, c.topo - 4, ["#ffd66b", "#ff5fa2", "#4ab0ff", "#7dff8a", "#ffffff"], 20, 2.4, .06); });
