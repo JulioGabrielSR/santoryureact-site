@@ -1279,6 +1279,22 @@ body.col2 .detalhe-sub { opacity: 1; color: #aeb8c8; }
 @media (prefers-reduced-motion: reduce) {
   body.col2 *, body.col2 *::before, body.col2 *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
 }
+
+/* pagar com Ryus ou com pontos (Simples e Mega) */
+.pct-pagar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; width: 100%; margin-top: auto; }
+.pct-pagar i { font-style: normal; font-size: 13px; color: #aeb8c8; }
+body.col2 .pacote .pct-pagar .btn-ouro { flex-direction: column; gap: 2px; width: 100%; min-width: 0; min-height: 58px; margin: 0; padding: 6px 4px; }
+.pacote .pct-pagar .btn-ouro .valor { padding: 0; background: none; font-size: 18px; } .pct-pagar small { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; opacity: .85; }
+body.col2 #btnSomTopo { flex: none; width: 40px; height: 40px; }
+@media (max-width: 700px) {
+  body.col2 .cb-barra { display: grid; grid-template-columns: 1fr auto auto; } body.col2 .cb-barra .conta { grid-column: 1 / -1; grid-row: 2; }
+  body.col2 .pct-pagar { grid-template-columns: 1fr; gap: 4px; } .pct-pagar i { text-align: center; line-height: 1; } body.col2 .pacote .pct-pagar .btn-ouro { min-height: 46px; flex-direction: row; gap: 6px; }
+  body.col2 .pacote.mega .pct-pagar { grid-template-columns: 1fr auto 1fr; }
+}
+
+/* nível da carta na janela de detalhe */
+.luta-nivel { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; margin: 0 0 12px; } .luta-nivel b { font-family: var(--titulo); font-size: 17px; color: #FDAC2F; } .luta-nivel small { font-size: 12px; color: #aeb8c8; }
+.luta-nivel .b { height: 8px; background: rgba(255,255,255,.1); } .luta-nivel .b i { display: block; height: 100%; background: linear-gradient(90deg, #FDAC2F, #ffe88a); } .luta-nivel > small { grid-column: 1 / -1; }
 </style>
 </head>
 <body data-pagina="colecao" class="col2">
@@ -1291,6 +1307,7 @@ body.col2 .detalhe-sub { opacity: 1; color: #aeb8c8; }
       <div class="cb-logo"><b>COLEÇÃO<span>SANTORYU</span></b><small><i id="seloTemporada">TEMPORADA</i><i id="contagem"></i></small></div>
       <div class="conta" id="conta"></div>
       <a class="cb-jogar" href="batalha-2.0.html"><span data-px="batalha"></span>Jogar</a>
+      <button class="cb-ic" id="btnSomTopo" type="button" title="Volume do som"></button>
     </div>
     <nav class="abas" id="abas">
       <a href="#loja" data-aba="loja"><span data-px="loja"></span>Loja</a>
@@ -1310,7 +1327,7 @@ body.col2 .detalhe-sub { opacity: 1; color: #aeb8c8; }
       <div class="loja" id="loja"></div>
       <div class="chances" id="chances"></div>
       <div class="cc-aviso" id="aviso"></div>
-      <p class="cc-dica">Os pontos são os mesmos que você ganha assistindo à live. As cartas daqui também entram no seu deck do CardsBattle.</p>
+      <p class="cc-dica">Pague com <b>Ryus</b>, que você ganha no CardsBattle, ou com <b>pontos</b>, que você ganha assistindo à live. As cartas daqui também entram no seu deck do CardsBattle.</p>
       <div class="so-teste"><b>Só para teste</b><button class="btn-fraco" id="tPontos">+1.000 pontos</button><button class="btn-fraco" id="tTudo">Completar álbum</button><button class="btn-fraco" id="tZera">Recomeçar</button></div>
     </div>
   </section>
@@ -1682,8 +1699,8 @@ const TEMPORADAS_TESTE = [
 ];
 const PACOTES_TESTE = [   // os mesmos preços e limites de hoje (12/12/2026)
   { id: "gratis", nome: "Pacote Grátis", ico: "", texto: "1 carta. Pode pegar 1 vez a cada 3 horas.", cards: 1, preco: 0, espera_horas: 3, garante_raro: false, ordem: 1, ativo: true, limite_dia: null },
-  { id: "simples", nome: "Pacote Simples", ico: "", texto: "1 carta, com as chances normais.", cards: 1, preco: 100, espera_horas: 0, garante_raro: false, ordem: 2, ativo: true, limite_dia: 5 },
-  { id: "mega", nome: "Pacote Mega", ico: "", texto: "5 cartas, com pelo menos 1 Raro ou melhor.", cards: 5, preco: 300, espera_horas: 0, garante_raro: true, ordem: 3, ativo: true, limite_dia: 5 },
+  { id: "simples", nome: "Pacote Simples", ico: "", texto: "1 carta, com as chances normais.", cards: 1, preco: 100, preco_ryus: 2, espera_horas: 0, garante_raro: false, ordem: 2, ativo: true, limite_dia: 5 },
+  { id: "mega", nome: "Pacote Mega", ico: "", texto: "5 cartas, com pelo menos 1 Raro ou melhor.", cards: 5, preco: 300, preco_ryus: 6, espera_horas: 0, garante_raro: true, ordem: 3, ativo: true, limite_dia: 5 },
 ];
 // as cartas da Temporada 2 são as mesmas da batalha: a Especial primeiro, depois na ordem da lista
 const CARDS_T2 = [...CARTAS_T2.filter(c => c.rar === "especial"), ...CARTAS_T2.filter(c => c.rar !== "especial")]
@@ -1757,11 +1774,11 @@ const sb = {
   functions: {
     async invoke(_, { body }) {
       if (body.acao !== "abrir") return { data: { pontos: TESTE.pontos, ilimitado: false }, error: null };
-      const p = PACOTES_TESTE.find(p => p.id === body.pacote);
-      if (!p || TESTE.pontos < p.preco) return { data: null, error: {} };
+      const comRyus = body.pacote.startsWith("ryus:"), p = PACOTES_TESTE.find(p => p.id === body.pacote.replace("ryus:", ""));
+      if (!p || (comRyus ? meusRyus() < p.preco_ryus : TESTE.pontos < p.preco)) return { data: null, error: {} };
       const cs = Array.from({ length: p.cards }, () => sortearTeste());
       if (p.garante_raro && cs.every(c => c.raridade === "comum")) cs[Math.floor(Math.random() * cs.length)] = sortearTeste(2);
-      TESTE.pontos -= p.preco; if (p.espera_horas) TESTE.gratis = Date.now();
+      if (comRyus) { const R = JSON.parse(localStorage.getItem("santoryu-batalha-recompensas")); R.fichas -= p.preco_ryus; localStorage.setItem("santoryu-batalha-recompensas", JSON.stringify(R)); } else TESTE.pontos -= p.preco; if (p.espera_horas) TESTE.gratis = Date.now();
       cs.forEach(c => TESTE.coleta.push({ id: Date.now() + Math.random(), user_id: "eu", nick: "voce", card_id: c.id, temporada: 2, pacote: p.id, quando: new Date().toISOString() }));
       salvarTeste();
       return { data: { cards: cs.map(c => c.id), pontos: TESTE.pontos }, error: null };
@@ -1938,7 +1955,7 @@ function cardHTML(c, qtd, falta) {
   return `<div class="carta r-${c.raridade}${falta ? " falta" : ""}${c.tema ? " tm-" + esc(c.tema) : ""}" data-id="${esc(c.id)}" style="--n:${c.ordem || 0}">
       <span class="janela"><img src="${esc(c.img)}" alt="" loading="lazy"></span>
       <span class="num">#${String(c.ordem).padStart(2, "0")}</span>
-      ${qtd > 1 ? `<span class="qtd">x${qtd}</span>` : ""}
+      ${qtd > 0 ? `<span class="qtd" title="${qtd} ${qtd > 1 ? "cópias" : "cópia"}">Nv ${nivelDe(qtd)}</span>` : ""}
       ${natal ? `<span class="cc-neve"></span>` : ""}
       <div class="info"><span class="estrelas">${"★".repeat(ESTRELAS[c.raridade] || 1)}</span><div class="nome">${falta ? "???" : esc(c.nome)}</div><span class="rar">${esc(RARIDADES[c.raridade]?.nome)}</span></div>
       <span class="listra"></span>
@@ -2297,6 +2314,9 @@ function tempoTexto(ms) {
   return `${h}h ${String(m).padStart(2, "0")}min ${String(seg).padStart(2, "0")}s`;
 }
 let abrindo = false;
+// preço em Ryus: vem do banco (coluna preco_ryus)
+const precoRyus = p => p.preco_ryus ?? { simples: 2, mega: 6 }[p.id];
+const doisJeitos = p => p.preco > 0 && precoRyus(p) > 0;
 function desenharLoja() {
   // Megas de Presente que a pessoa ainda tem (aparecem primeiro na loja)
   const temPresente = eu && PRESENTE && meuPresente && meuPresente.megas > 0;
@@ -2325,10 +2345,13 @@ function desenharLoja() {
         <div class="pct-cena">${lequeHTML(p)}${boosterHTML(p, false)}</div>
         <h3>${esc(p.nome)}</h3><p>${esc(p.texto)}</p>
         <div class="espera${f ? " gratis-espera" : ""}" data-espera="${esc(p.id)}">${f ? icone("ampulheta") + " Liberado em " + tempoTexto(f) : limiteTxt}</div>
-        <button class="btn-ouro" data-pacote="${esc(p.id)}" ${travado ? "disabled" : ""}>${textoBtn}</button>
+        ${doisJeitos(p) && eu && !f && !noLimite && !jaPegou && !abrindo ? `<div class="pct-pagar">
+          <button class="btn-ouro" data-pacote="${esc(p.id)}" data-moeda="ryus" title="${p.preco_ryus == null ? "Ainda não ligado" : meusRyus() < p.preco_ryus ? "Faltam Ryus" : "Pagar com Ryus"}" ${p.preco_ryus == null || meusRyus() < p.preco_ryus ? "disabled" : ""}><span class="valor">${iconePx("ryu")}${precoRyus(p)}</span><small>Ryus</small></button><i>ou</i>
+          <button class="btn-ouro" data-pacote="${esc(p.id)}" title="${semPontos ? "Faltam pontos" : "Pagar com pontos"}" ${semPontos ? "disabled" : ""}><span class="valor">${iconePx("estrela")}${p.preco.toLocaleString("pt-BR")}</span><small>Pontos</small></button></div>`
+        : `<button class="btn-ouro" data-pacote="${esc(p.id)}" ${travado ? "disabled" : ""}>${textoBtn}</button>`}
       </div>`;
   }).join("");
-  document.querySelectorAll("[data-pacote]").forEach(b => b.onclick = () => abrirPacote(PACOTES.find(p => p.id === b.dataset.pacote)));
+  document.querySelectorAll("[data-pacote]").forEach(b => b.onclick = () => abrirPacote(PACOTES.find(p => p.id === b.dataset.pacote), b.dataset.moeda));
   const bp = document.querySelector("[data-presente]"); if (bp) bp.onclick = () => abrirPacote(PRESENTE);
 }
 // A cada segundo, atualiza SÓ o texto do contador (redesenhar a lojinha inteira
@@ -2478,31 +2501,52 @@ const SOM = (() => {
     saida.gain.value = calado() || !cfg.efeitos ? 0 : Math.pow(cfg.volEf / 100, 2) * Math.pow(cfg.geral / 100, 2);
     return !calado() && cfg.efeitos;
   }
+  // a música começa no primeiro toque na página (regra do navegador) e pausa com a aba escondida
+  let musica, ganho, pausa;
+  function tocaMusica() {
+    const toca = !calado() && cfg.musica && cfg.volMus > 0 && !document.hidden;
+    if (!toca && !musica) return;
+    acorda(); if (!ctx) return;
+    if (!musica) {
+      musica = new Audio("musicas/lobby.mp3"); musica.loop = true; ganho = ctx.createGain(); ganho.gain.value = 0;
+      ctx.createMediaElementSource(musica).connect(ganho); ganho.connect(ctx.destination);
+    }
+    clearTimeout(pausa);
+    ganho.gain.cancelScheduledValues(ctx.currentTime);
+    ganho.gain.setTargetAtTime(toca ? .5 * Math.pow(cfg.volMus / 100, 2) * Math.pow(cfg.geral / 100, 2) : 0, ctx.currentTime, .3);
+    if (toca) { const p = musica.play(); if (p) p.catch(() => {}); }
+    else if (document.hidden) musica.pause(); else pausa = setTimeout(() => musica.pause(), 900);
+  }
+  document.addEventListener("visibilitychange", () => tocaMusica());
+  const comeca = () => { ["pointerup", "keydown"].forEach(e => document.removeEventListener(e, comeca)); tocaMusica(); };
+  ["pointerup", "keydown"].forEach(e => document.addEventListener(e, comeca));
   return {
     acorda, calado, cfg,
     tocar(nome, arg) { try { if (acorda()) sons[nome](arg); } catch (e) {} },
-    mudar(k, v) { cfg[k] = v; localStorage.setItem("batalhaSomCfg", JSON.stringify(cfg)); acorda(); pintaSom(); },
+    mudar(k, v) { cfg[k] = v; localStorage.setItem("batalhaSomCfg", JSON.stringify(cfg)); acorda(); tocaMusica(); pintaSom(); },
     provar() { SOM.tocar("vira", "raro"); },
   };
 })();
 const btnSom = document.createElement("button");
 btnSom.type = "button"; btnSom.className = "rv-som";
-const pintaSom = () => { btnSom.innerHTML = iconePx(SOM.calado() ? "mudo" : "som"); btnSom.setAttribute("aria-label", "Volume do som"); };
-btnSom.onclick = () => janelaSom(btnSom, SOM);
+const btnSomTopo = $("#btnSomTopo");
+const pintaSom = () => { btnSom.innerHTML = btnSomTopo.innerHTML = iconePx(SOM.calado() ? "mudo" : "som"); btnSom.setAttribute("aria-label", "Volume do som"); };
+btnSom.onclick = () => janelaSom(btnSom, SOM, true);
+btnSomTopo.onclick = () => janelaSom(btnSomTopo, SOM, true); pintaSom();
 $("#abertura").append(btnSom);
 
-async function abrirPacote(p) {
+async function abrirPacote(p, moeda) {
   if (!eu || abrindo) return;
   SOM.acorda(); pintaSom();
   abrindo = true; avisar(""); desenharLoja();
-  const { data, error } = await sb.functions.invoke("abrir-pacote", { body: { acao: "abrir", pacote: p.id } });
+  const { data, error } = await sb.functions.invoke("abrir-pacote", { body: { acao: "abrir", pacote: moeda === "ryus" ? "ryus:" + p.id : p.id } });
   abrindo = false;
   if (error) {
     const msg = await error.context?.json?.().catch(() => null);
     avisar(msg?.erro || "Não deu para abrir agora. Tente de novo.");
     desenharLoja(); return;
   }
-  ultimoPacote = p;
+  ultimoPacote = p; ultimaMoeda = moeda;
   if (p.espera_horas) ultimoGratis = Date.now();
   usadosHoje[p.id] = (usadosHoje[p.id] || 0) + 1;
   if (p.evento_inicio) pegouEvento = true;
@@ -2532,19 +2576,22 @@ async function abrirPacote(p) {
 // saldos no alto da tela (os Ryus são os mesmos do CardsBattle 2.0 neste aparelho)
 const meusRyus = () => { try { return JSON.parse(localStorage.getItem("santoryu-batalha-recompensas")).fichas || 0; } catch (e) { return 0; } };
 // depois do grátis (que tem espera), o botão oferece o Pacote Simples
-let ultimoPacote = null;
+let ultimoPacote = null, ultimaMoeda = null;
 function desenharAbertura() {
   const num = n => Number(n || 0).toLocaleString("pt-BR");
   $("#abSaldos").innerHTML = `<span title="Pontos do canal">${iconePx("estrela")}<b>${num(meusPontos)}</b><small>pontos</small></span><span title="Ryus do CardsBattle">${iconePx("ryu")}<b>${num(meusRyus())}</b><small>Ryus</small></span>`;
   const p = ultimoPacote && ultimoPacote.preco > 0 ? ultimoPacote : PACOTES.find(x => x.id === "simples");
   const b = $("#btnOutro"); if (!p) return;
-  const acabou = !ilimitado && p.limite_dia && (usadosHoje[p.id] || 0) >= p.limite_dia, sem = meusPontos < p.preco;
+  // "Abrir outro" usa a mesma moeda; se ela acabou, usa a outra
+  const daRyu = p.preco_ryus > 0 && meusRyus() >= p.preco_ryus, daPonto = meusPontos >= p.preco;
+  const moeda = (ultimaMoeda === "ryus" ? daRyu || !daPonto : !daPonto && daRyu) && p.preco_ryus > 0 ? "ryus" : undefined;
+  const acabou = !ilimitado && p.limite_dia && (usadosHoje[p.id] || 0) >= p.limite_dia, sem = !daRyu && !daPonto;
   b.disabled = !!(abrindo || acabou || sem);
-  b.innerHTML = abrindo ? "Abrindo..." : acabou ? "Limite de hoje atingido" : sem ? "Faltam pontos"
-    : `${p === ultimoPacote ? "Abrir outro" : "Abrir " + esc(p.nome)} <span class="valor">${iconePx("estrela")}${num(p.preco)}</span>`;
+  b.innerHTML = abrindo ? "Abrindo..." : acabou ? "Limite de hoje atingido" : sem ? "Faltam Ryus ou pontos"
+    : `${p === ultimoPacote ? "Abrir outro" : "Abrir " + esc(p.nome)} <span class="valor">${iconePx(moeda ? "ryu" : "estrela")}${num(moeda ? p.preco_ryus : p.preco)}</span>`;
   b.onclick = async () => {
     document.querySelectorAll(".efeito").forEach(e => e.remove());
-    const espera = abrirPacote(p); desenharAbertura();
+    const espera = abrirPacote(p, moeda); desenharAbertura();
     await espera; desenharAbertura(); atualizarListas(); mostrarAlbum(eu.nick);
   };
 }
@@ -2709,7 +2756,7 @@ function desenharComo() {
     return `<tr><td><span class="pill r-${k}">${"★".repeat(ESTRELAS[k] || 1)} ${esc(v.nome)}</span></td><td>${qtd} ${qtd === 1 ? "carta" : "cartas"}</td><td>${Number(v.chance).toLocaleString("pt-BR")}%</td></tr>`;
   }).join("");
   const pacotes = PACOTES.map(p => {
-    const preco = p.preco === 0 ? "grátis" : p.preco == null ? "em breve" : p.preco.toLocaleString("pt-BR") + " pontos";
+    const preco = p.preco === 0 ? "grátis" : p.preco == null ? "em breve" : (doisJeitos(p) ? precoRyus(p) + " Ryus ou " : "") + p.preco.toLocaleString("pt-BR") + " pontos";
     const extras = [
       `${p.cards} ${p.cards > 1 ? "cartas" : "carta"}`, preco,
       p.espera_horas ? `1 a cada ${p.espera_horas} horas` : "",
@@ -2724,7 +2771,7 @@ function desenharComo() {
     <h2><span class="ic">${iconePx("guia")}</span> Como funciona</h2>
     <div class="como-grade">
       <div class="como-item"><h3>${icone("controle")} Pontos</h3>
-        <p>Assistindo à live na Twitch você ganha pontos do StreamElements. Entre aqui com a <b>mesma conta da Twitch</b> e use esses pontos para abrir pacotes.</p></div>
+        <p>Assistindo à live na Twitch você ganha pontos do StreamElements. Entre aqui com a <b>mesma conta da Twitch</b> e use esses pontos para abrir pacotes. Também dá para pagar com <b>Ryus</b>, que você ganha vencendo no CardsBattle.</p></div>
       <div class="como-item"><h3>${icone("caixa")} Pacotes</h3><ul>${pacotes}</ul>
         <p style="margin-top:8px">O dia vira à meia-noite (horário de Brasília).</p></div>
       <div class="como-item"><h3>${icone("brilho")} Raridades</h3>
@@ -2733,6 +2780,8 @@ function desenharComo() {
       <div class="como-item"><h3>${icone("calendario")} Temporadas</h3>
         <p>Cada temporada dura cerca de 2 meses e tem um tema diferente.${TEMPORADA ? ` Agora: <b>${esc(TEMPORADA.nome)}</b>${fim ? `, até <b>${fim}</b>` : ""}.` : ""}
         Quando ela acaba, as cartas saem dos pacotes, mas as suas continuam guardadas.</p></div>
+      <div class="como-item"><h3>${icone("brilho")} Níveis</h3>
+        <p>A 1ª cópia é o <b>nível 1</b>. Cada cópia repetida sobe 1 nível, até o <b>nível 10</b>. Cada nível deixa a carta <b>0,5% mais forte</b> no CardsBattle.</p></div>
       ${esp ? `<div class="como-item"><h3>${icone("arcoiris")} Carta Especial</h3>
         <p>Toda temporada tem <b>1 carta Especial</b>, ainda mais rara que as Lendárias (${esp} por carta). Ela tem moldura RGB e um visual único.</p></div>` : ""}
       <div class="como-item"><h3>${icone("imagem")} Perfil e vitrine</h3>
@@ -2743,12 +2792,16 @@ function desenharComo() {
 /* ---------- Janela de uma carta ----------
    Clicou numa carta (álbum, vitrine, topo)? Abre ela grande, girando,
    com a raridade, a chance e quantas pessoas têm. */
-function lutaHTML(id) {
+const nivelDe = n => Math.min(10, n || 1);
+function lutaHTML(id, copias) {
   const c = CARTAS_T2.find(x => x.id === id); if (!c) return "";
   const num = (n, v, cor) => `<span style="--c:${cor}"><b>${v}</b>${n}</span>`;
   const hab = (n, h, cor) => `<div class="luta-hab" style="--c:${cor}"><em>${n}</em><b>${esc(h.nome)}</b>${h.txt}</div>`;
-  return `<p class="luta-desc">${esc(c.desc)}</p>
-    <div class="luta-num">${num("Ataque", c.atq, "#ff8a94")}${num("Defesa", c.def, "#7fd0ff")}${num("Vida", c.vida, "#7dffb0")}${num("Velocidade", c.vel, "#ffd27a")}</div>
+  // com a carta no álbum, os números já aparecem no nível dela (+0,5% por nível, igual à luta)
+  const nv = nivelDe(copias), m = 1 + .005 * (nv - 1), x = v => Math.round(v * m);
+  const nivel = !copias ? "" : `<div class="luta-nivel"><b>Nível ${nv} <small>de 10</small></b><span class="b"><i style="width:${nv * 10}%"></i></span><small>${nv < 10 ? "Cada cópia repetida sobe 1 nível." : "Nível máximo!"}</small></div>`;
+  return `<p class="luta-desc">${esc(c.desc)}</p>${nivel}
+    <div class="luta-num">${num("Ataque", x(c.atq), "#ff8a94")}${num("Defesa", x(c.def), "#7fd0ff")}${num("Vida", x(c.vida), "#7dffb0")}${num("Velocidade", c.vel, "#ffd27a")}</div>
     ${hab("Passiva", c.passiva, "#4ad8ff")}${hab("Técnica", c.tecnica, "#3ddc84")}${hab("Ultimate", c.ultimate, "#FDAC2F")}`;
 }
 async function abrirCarta(id) {
@@ -2768,7 +2821,7 @@ async function abrirCarta(id) {
       ${chance != null ? `<div><b>${chance.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</b><small>chance por carta</small></div>` : ""}
       ${minha ? `<div><b>x${minha}</b><small>você tem</small></div>` : ""}
     </div>
-    <p class="detalhe-frase" id="detalheFrase"></p>${lutaHTML(id)}`;
+    <p class="detalhe-frase" id="detalheFrase"></p>${lutaHTML(id, minha)}`;
   $(".detalhe-caixa").style.setProperty("--cor", { comum: "#b9c0cc", raro: "#4aa3ff", epico: "#b26bff", lendario: "#FDAC2F", especial: "#ff5fa2" }[c.raridade]);
   const caixa = $("#detalhe");
   caixa.classList.remove("cc-aberto"); void caixa.offsetWidth; caixa.classList.add("cc-aberto"); // reinicia o giro

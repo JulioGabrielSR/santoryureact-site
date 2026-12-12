@@ -963,6 +963,12 @@
 #batalha .pf-cq.nao b { color: #9aa6b8; }
 #batalha .pf-cq.usando { border: 2px solid #FDAC2F; box-shadow: 0 0 14px rgba(253,172,47,.45); }
 #batalha .pf-cq .uso { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 1px 8px; font-size: 9px; letter-spacing: 1px; white-space: nowrap; background: #FDAC2F; color: #081B40; }
+#batalha .nv-j { display: inline-block; margin-left: 7px; padding: 1px 6px; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1.4; color: #081B40; background: #d08a55; vertical-align: middle; white-space: nowrap; }
+#batalha .nv-j.prata { background: #cfd8e6; }
+#batalha .nv-j.ouro { background: #FDAC2F; }
+#batalha .nv-j.diamante { background: #7fe3ff; }
+#batalha .pd .nv-j { margin: 3px 0 0; }
+#batalha .nome-r .nv-j { align-self: flex-start; margin: 1px 0; }
 #batalha .pf-abas { display: flex; gap: 8px; margin: 0 0 18px; border-bottom: 1px solid rgba(253,172,47,.25); }
 #batalha .pf-abas button { display: flex; align-items: center; gap: 8px; padding: 9px 16px; font-family: var(--titulo); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: #9aa6b8; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; }
 #batalha .pf-abas button svg { width: 20px; height: 20px; }
@@ -1654,6 +1660,7 @@
 #batalha .fs-moeda { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; color: #6b4300; background: radial-gradient(circle at 35% 30%, #fff3c4, #FDAC2F 60%, #b86a00); box-shadow: 0 0 18px rgba(253,172,47,.45); }
 #batalha .fs-moeda svg { width: 24px; height: 24px; }
 #batalha .fs-dia { display: flex; flex-direction: column; gap: 6px; }
+#batalha #montar.estilo-jogo #missoes .fichas-saldo .fs-dia b.fs-mais { display: inline; font-size: inherit; color: #FDAC2F; text-shadow: none; }
 #batalha .pips { display: flex; gap: 5px; }
 #batalha .pips i { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.1); }
 #batalha .pips i.on { background: linear-gradient(90deg, var(--dourado), var(--dourado2)); box-shadow: 0 0 8px rgba(253,172,47,.5); }
@@ -2174,7 +2181,7 @@ body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-fai
           <button class="cb-ic" id="cbNovidades" title="Novidades" type="button"><span data-px="sino"></span></button>
           <button class="cb-ic" id="cbSom" title="Som" type="button"><span data-px="som"></span></button>
         </div>
-        <div class="cb-eu"><div class="av" id="cbAvatar"><span data-px="perfil"></span></div><div><b id="cbNome">Você</b><small>JOGADOR</small></div></div>
+        <div class="cb-eu"><div class="av" id="cbAvatar"><span data-px="perfil"></span></div><div><b id="cbNome">Você</b><small id="cbNivel">JOGADOR</small></div></div>
       </div>
     <div class="abas-batalha" id="abasBatalha">
       <button data-aba="perfil"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button>
@@ -2589,7 +2596,7 @@ const RANKING = {
 };
 const pctV = (v, d) => v + d ? Math.round(v * 100 / (v + d)) : 0;
 
-const FICHAS_VITORIA_DIA = 5, FICHAS_MISSAO = 2, PRECO_PACOTE = 1;
+const FICHAS_VITORIA = 4, FICHAS_MISSAO = 2, PRECO_PACOTE = 2;
 
 const MISSOES = [
   { id: "vencer3",  txt: "Vença 3 lutas",                     meta: 3,    conta: R => R.ganhou ? 1 : 0 },
@@ -2650,7 +2657,7 @@ const RECOMP = {
 
   async creditarVitoria(ganhou) {
     const E = lerRecompLocal();
-    if (ganhou) { E.vitorias++; E.seq++; E.melhorSeq = Math.max(E.melhorSeq, E.seq); if (E.vitoriasDia < FICHAS_VITORIA_DIA) E.fichas++; E.vitoriasDia++; }
+    if (ganhou) { E.vitorias++; E.seq++; E.melhorSeq = Math.max(E.melhorSeq, E.seq); E.fichas += FICHAS_VITORIA; E.vitoriasDia++; }
     else E.seq = 0;
     salvarRecompLocal(E);
   },
@@ -2722,8 +2729,6 @@ async function montarMissoes() {
     return `<li class="missao ${feita ? "feita" : ""}"><span class="m-ic">${feita ? ic("check", "✓") : i + 1}</span><div class="m-txt"><b>${m.txt}</b><span class="m-barra"><i style="width:${pct}%"></i></span></div>
       <span class="m-num">${feita ? "feita" : `${v.toLocaleString("pt-BR")}/${m.meta.toLocaleString("pt-BR")}`}</span><span class="m-premio">${ic("moeda", "")} +${FICHAS_MISSAO}</span></li>`;
   }).join("");
-  const vDia = Math.min(E.vitoriasDia, FICHAS_VITORIA_DIA);
-  const pips = Array.from({ length: FICHAS_VITORIA_DIA }, (_, k) => `<i class="${k < vDia ? "on" : ""}"></i>`).join("");
   const falta = Math.max(0, PRECO_PACOTE - E.fichas);
   const titulo = tituloAtual(E);
   const conq = CONQUISTAS.map(c => { const tem = E.conquistas.includes(c.id);
@@ -2734,7 +2739,7 @@ async function montarMissoes() {
     <div class="fichas-topo">
       <div class="fichas-saldo">
         <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SEUS RYUS</span><b>${E.fichas}</b></div></div>
-        <div class="fs-dia"><small>Vitórias que dão Ryu hoje: ${vDia}/${FICHAS_VITORIA_DIA}</small><span class="pips">${pips}</span></div></div>
+        <div class="fs-dia"><small>Cada vitória: <b class="fs-mais">+${ryus(FICHAS_VITORIA)}</b>, sem limite por dia</small></div></div>
       <div class="fichas-pacote"><button type="button" class="pct-cena" id="cenaPacote" aria-label="Abrir o Pacote de Batalha" ${falta ? "disabled" : ""}>${vitrinePacote()}${sacheHTML()}</button>
         <div class="pac-txt"><b>${ICO.cartas} Pacote de Batalha</b><small>1 carta da Temporada ${TEMPORADA_ATUAL} para o seu álbum</small>
         <div class="pct-rar">${["comum", "raro", "epico", "lendario", "especial"].map(r => `<span class="r-${r}"><i></i>${NOME_RAR[r]}</span>`).join("")}</div>
@@ -2829,7 +2834,8 @@ const NOVIDADE = {
   texto: "Suas cartas, Ryus, títulos e pontos do ranking continuam iguais.",
   regras: [
     "<b>Luta pelo toque:</b> toque no rival para atacar, segure para usar a técnica e toque em você para defender.",
-    "<b>Aba Perfil:</b> nível, estatísticas, conquistas e o histórico das partidas. Dá para trocar o nome e a foto.",
+    "<b>Aba Perfil:</b> seu nível de jogador, estatísticas, conquistas e o histórico das partidas. Dá para trocar o nome e a foto.",
+    "<b>Mais Ryus:</b> cada vitória dá 4 Ryus, sem limite. O Pacote de Batalha custa 2.",
     "<b>Login do mês:</b> entre todo dia e pegue Ryus no calendário do topo.",
     "<b>Volume do som:</b> toque no ícone de som para aumentar, diminuir ou mudar.",
     "<b>Guia:</b> cada aba explica como funciona na primeira vez que você entra.",
@@ -2883,11 +2889,13 @@ async function desenharRanking() {
   ultimoRanking = L;
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-  const linha = (x, pos) => `<div data-nome="${esc(x.nome)}" class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r"><span class="${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</span>${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
+  const selo = x => { const n = nivelJogador(xpDe(x.v, x.d)).n; return `<em class="nv-j ${faixaDe(n)[0]}" title="Nível ${n}">Nv ${n}</em>`; };
+
+  const linha = (x, pos) => `<div data-nome="${esc(x.nome)}" class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r"><span class="${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</span>${selo(x)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
 
   const podioItem = (x, pos) => `<div data-nome="${esc(x.nome)}" class="pd pd${pos} ${x.eu ? "eu" : ""}">${pos === 1 ? `<span class="pd-coroa">${ic("coroa", "")}</span>` : ""}
     <div class="pd-av">${x.foto ? `<img src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ic("pessoa", "")}</span>`}</div>
-    <b class="pd-nome ${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</b>${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}
+    <b class="pd-nome ${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</b>${selo(x)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}
     <span class="pd-pts">${x.pts}<small> pts</small></span><span class="pd-vd">${x.v}V · ${x.d}D</span><div class="pd-base">${pos}º</div></div>`;
   const podio = L.top.length >= 3 ? `<div class="podio">${[1, 0, 2].map(k => podioItem(L.top[k], k + 1)).join("")}</div>` : "";
   let html = L.top.map((x, i) => linha(x, i + 1)).slice(podio ? 3 : 0).join("");
@@ -3202,6 +3210,8 @@ function atualizarBarra() {
   $id("cbCartas").textContent = `${CARTAS.filter(c => MINHA[c.id]).length}/${CARTAS.length}`;
   $id("cbVitorias").textContent = E.vitorias;
   $id("cbNome").textContent = EU.nome || "Você";
+  let derrotas = E.derrotas; if (derrotas == null) try { derrotas = (JSON.parse(localStorage.getItem(RANK_CHAVE)) || {}).d || 0; } catch (e) { derrotas = 0; }
+  $id("cbNivel").textContent = RECOMP.logado() ? `NÍVEL ${nivelJogador(xpDe(E.vitorias, derrotas)).n}` : "JOGADOR";
   const av = $id("cbAvatar");
   if ((av.dataset.foto || "") !== EU.foto) { av.dataset.foto = EU.foto; av.innerHTML = EU.foto ? "" : iconePx("perfil"); av.style.backgroundImage = EU.foto ? `url("${EU.foto}")` : ""; }
 }
@@ -3281,7 +3291,7 @@ const GUIAS = {
             ["Hora da luta", "Com o deck pronto, escolha um rival. Na arena: toque no rival para atacar, segure para técnica (e mais tempo para a ultimate) e toque em você para defender."]],
   defesa: [["Seus decks", "Salve até 5 decks para trocar rápido. O deck de defesa é o que os outros jogadores enfrentam quando desafiam você."]],
   combos: [["Combos", "Algumas cartas juntas no mesmo deck ganham bônus. Veja quais combos você já pode montar e quais cartas faltam."]],
-  missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas (as 5 primeiras vitórias do dia), cumprindo as missões do dia e no Login do mês."],
+  missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
             ["Pacote de Batalha", "Use os Ryus para abrir pacotes e ganhar cartas novas para o seu álbum."]],
   ranking: [["Ranking", "Vitória dá pontos e derrota tira. Os melhores da temporada aparecem aqui, e o Top 1 cria uma carta personalizada para a temporada seguinte!"]],
   perfil: [["Seu cartão", "Aqui fica o seu cartão de jogador: nível (vitória dá 30 XP e derrota 10), categoria (bronze, prata, ouro e diamante), posição no ranking e pontos. Toque no lápis para trocar o nome, a foto e o título."],
@@ -7943,7 +7953,7 @@ RECOMP.estado = async () => {
     sb.from("batalha_conquistas").select("conquista").eq("user_id", meuId)]);
   if (r.error) throw r.error;
   const x = r.data || {};
-  return RECOMP.ultimo = { fichas: x.fichas || 0, vitorias: x.vitorias || 0, seq: x.seq || 0, melhorSeq: x.melhor_seq || 0,
+  return RECOMP.ultimo = { fichas: x.fichas || 0, vitorias: x.vitorias || 0, derrotas: x.derrotas || 0, seq: x.seq || 0, melhorSeq: x.melhor_seq || 0,
            vitoriasDia: x.dia === hojeBR() ? x.vitorias_dia || 0 : 0,
            feitas: (ms.data || []).map(m => m.missao), conquistas: (cq.data || []).map(c => c.conquista), titulo: x.titulo || null };
 };

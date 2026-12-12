@@ -1186,6 +1186,12 @@
 #batalha .pf-cq.nao b { color: #9aa6b8; }
 #batalha .pf-cq.usando { border: 2px solid #FDAC2F; box-shadow: 0 0 14px rgba(253,172,47,.45); }
 #batalha .pf-cq .uso { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 1px 8px; font-size: 9px; letter-spacing: 1px; white-space: nowrap; background: #FDAC2F; color: #081B40; }
+#batalha .nv-j { display: inline-block; margin-left: 7px; padding: 1px 6px; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1.4; color: #081B40; background: #d08a55; vertical-align: middle; white-space: nowrap; }
+#batalha .nv-j.prata { background: #cfd8e6; }
+#batalha .nv-j.ouro { background: #FDAC2F; }
+#batalha .nv-j.diamante { background: #7fe3ff; }
+#batalha .pd .nv-j { margin: 3px 0 0; }
+#batalha .nome-r .nv-j { align-self: flex-start; margin: 1px 0; }
 #batalha .pf-abas { display: flex; gap: 8px; margin: 0 0 18px; border-bottom: 1px solid rgba(253,172,47,.25); }
 #batalha .pf-abas button { display: flex; align-items: center; gap: 8px; padding: 9px 16px; font-family: var(--titulo); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: #9aa6b8; background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; cursor: pointer; }
 #batalha .pf-abas button svg { width: 20px; height: 20px; }
@@ -1877,6 +1883,7 @@
 #batalha .fs-moeda { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; color: #6b4300; background: radial-gradient(circle at 35% 30%, #fff3c4, #FDAC2F 60%, #b86a00); box-shadow: 0 0 18px rgba(253,172,47,.45); }
 #batalha .fs-moeda svg { width: 24px; height: 24px; }
 #batalha .fs-dia { display: flex; flex-direction: column; gap: 6px; }
+#batalha #montar.estilo-jogo #missoes .fichas-saldo .fs-dia b.fs-mais { display: inline; font-size: inherit; color: #FDAC2F; text-shadow: none; }
 #batalha .pips { display: flex; gap: 5px; }
 #batalha .pips i { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.1); }
 #batalha .pips i.on { background: linear-gradient(90deg, var(--dourado), var(--dourado2)); box-shadow: 0 0 8px rgba(253,172,47,.5); }
@@ -2385,7 +2392,7 @@ body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-fai
           <button class="cb-ic" id="cbNovidades" title="Novidades" type="button"><span data-px="sino"></span></button>
           <button class="cb-ic" id="cbSom" title="Som" type="button"><span data-px="som"></span></button>
         </div>
-        <div class="cb-eu"><div class="av" id="cbAvatar"><span data-px="perfil"></span></div><div><b id="cbNome">Você</b><small>JOGADOR</small></div></div>
+        <div class="cb-eu"><div class="av" id="cbAvatar"><span data-px="perfil"></span></div><div><b id="cbNome">Você</b><small id="cbNivel">JOGADOR</small></div></div>
       </div>
     <!-- abas (2.0): Perfil / Batalhas / Coleção (skins) / Decks (defesa) / Combos / Missões / Ranking / Passe -->
     <div class="abas-batalha" id="abasBatalha">
@@ -3080,14 +3087,14 @@ const pctV = (v, d) => v + d ? Math.round(v * 100 / (v + d)) : 0;   // % de vit�
 
 /* =========================================================
    RECOMPENSAS: FICHAS, MISSÕES DIÁRIAS e CONQUISTAS
-   - Fichas: +1 por vitória (só as 5 primeiras vitórias do dia) e +2 por missão cumprida.
+   - Ryus ("fichas" no código): +4 por vitória, sem limite, e +2 por missão cumprida.
    - Pacote de Batalha: 1 ficha = 1 carta para o álbum.
    - Missões: 3 por dia (as mesmas para todo mundo), sorteadas pela data.
    - Conquistas: a mais difícil que a pessoa tem vira o TÍTULO dela no ranking.
    Aqui no teste fica tudo neste aparelho. Na página do site o gerador troca
    as funções de RECOMP pelas do Supabase (supabase/19-batalha-recompensas.sql).
    ========================================================= */
-const FICHAS_VITORIA_DIA = 5, FICHAS_MISSAO = 2, PRECO_PACOTE = 1;   // fichas do Pacote de Batalha (igual ao preco_fichas no Supabase)
+const FICHAS_VITORIA = 4, FICHAS_MISSAO = 2, PRECO_PACOTE = 2;   // fichas do Pacote de Batalha (igual ao preco_fichas no Supabase)
 // cada missão: meta e quanto uma luta conta (R = resumo da luta, veja resumoLuta)
 const MISSOES = [
   { id: "vencer3",  txt: "Vença 3 lutas",                     meta: 3,    conta: R => R.ganhou ? 1 : 0 },
@@ -3149,7 +3156,7 @@ const RECOMP = {
   // no site quem faz isto é o registrar_batalha do Supabase
   async creditarVitoria(ganhou) {
     const E = lerRecompLocal();
-    if (ganhou) { E.vitorias++; E.seq++; E.melhorSeq = Math.max(E.melhorSeq, E.seq); if (E.vitoriasDia < FICHAS_VITORIA_DIA) E.fichas++; E.vitoriasDia++; }
+    if (ganhou) { E.vitorias++; E.seq++; E.melhorSeq = Math.max(E.melhorSeq, E.seq); E.fichas += FICHAS_VITORIA; E.vitoriasDia++; }
     else E.seq = 0;
     salvarRecompLocal(E);
   },
@@ -3217,8 +3224,6 @@ async function desenharMissoes() {
     return `<li class="missao ${feita ? "feita" : ""}"><span class="m-ic">${feita ? ic("check", "✓") : i + 1}</span><div class="m-txt"><b>${m.txt}</b><span class="m-barra"><i style="width:${pct}%"></i></span></div>
       <span class="m-num">${feita ? "feita" : `${v.toLocaleString("pt-BR")}/${m.meta.toLocaleString("pt-BR")}`}</span><span class="m-premio">${ic("moeda", "")} +${FICHAS_MISSAO}</span></li>`;
   }).join("");
-  const vDia = Math.min(E.vitoriasDia, FICHAS_VITORIA_DIA);
-  const pips = Array.from({ length: FICHAS_VITORIA_DIA }, (_, k) => `<i class="${k < vDia ? "on" : ""}"></i>`).join("");
   const falta = Math.max(0, PRECO_PACOTE - E.fichas);
   const titulo = tituloAtual(E);
   const conq = CONQUISTAS.map(c => { const tem = E.conquistas.includes(c.id);
@@ -3229,7 +3234,7 @@ async function desenharMissoes() {
     <div class="fichas-topo">
       <div class="fichas-saldo">
         <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SEUS RYUS</span><b>${E.fichas}</b></div></div>
-        <div class="fs-dia"><small>Vitórias que dão Ryu hoje: ${vDia}/${FICHAS_VITORIA_DIA}</small><span class="pips">${pips}</span></div></div>
+        <div class="fs-dia"><small>Cada vitória: <b class="fs-mais">+${ryus(FICHAS_VITORIA)}</b>, sem limite por dia</small></div></div>
       <div class="fichas-pacote"><button type="button" class="pct-cena" id="cenaPacote" aria-label="Abrir o Pacote de Batalha" ${falta ? "disabled" : ""}>${vitrinePacote()}${sacheHTML()}</button>
         <div class="pac-txt"><b>${ICO.cartas} Pacote de Batalha</b><small>1 carta da Temporada ${TEMPORADA_ATUAL} para o seu álbum</small>
         <div class="pct-rar">${["comum", "raro", "epico", "lendario", "especial"].map(r => `<span class="r-${r}"><i></i>${NOME_RAR[r]}</span>`).join("")}</div>
@@ -3387,12 +3392,14 @@ async function desenharRanking() {
   let L; try { L = await RANKING.lista(); } catch (e) { caixa.innerHTML = ""; return; }
   ultimoRanking = L;
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // nível do jogador (o mesmo do Perfil), na cor da faixa dele
+  const selo = x => { const n = nivelJogador(xpDe(x.v, x.d)).n; return `<em class="nv-j ${faixaDe(n)[0]}" title="Nível ${n}">Nv ${n}</em>`; };
   // TABELA EM PÉ: uma linha por jogador (posição, foto, nome + título, V, D, % e pontos)
-  const linha = (x, pos) => `<div data-nome="${esc(x.nome)}" class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r"><span class="${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</span>${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
+  const linha = (x, pos) => `<div data-nome="${esc(x.nome)}" class="rk-linha ${x.eu ? "eu" : ""} ${pos <= 3 ? "top" + pos : ""}"><span class="rk-pos">${pos}º</span>${x.foto ? `<img class="foto" src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ICO.pessoa}</span>`}<span class="nome-r"><span class="${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</span>${selo(x)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}</span><span class="rk-n">${x.v}</span><span class="rk-n">${x.d}</span><span class="rk-n rk-pct">${pctV(x.v, x.d)}%</span><span class="pts">${x.pts}</span></div>`;
   // PÓDIO: os 3 primeiros em destaque (2º, 1º, 3º), o resto vai para a tabela
   const podioItem = (x, pos) => `<div data-nome="${esc(x.nome)}" class="pd pd${pos} ${x.eu ? "eu" : ""}">${pos === 1 ? `<span class="pd-coroa">${ic("coroa", "")}</span>` : ""}
     <div class="pd-av">${x.foto ? `<img src="${esc(x.foto)}" alt="">` : `<span class="sem-foto">${ic("pessoa", "")}</span>`}</div>
-    <b class="pd-nome ${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</b>${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}
+    <b class="pd-nome ${x.eu && lerVisual().cor ? "cor-" + lerVisual().cor : ""}">${esc(x.nome)}</b>${selo(x)}${x.titulo && PORCONQ[x.titulo] ? `<small class="titulo-r ${x.titulo === "boss" ? "boss" : ""}">${PORCONQ[x.titulo].nome}</small>` : ""}
     <span class="pd-pts">${x.pts}<small> pts</small></span><span class="pd-vd">${x.v}V · ${x.d}D</span><div class="pd-base">${pos}º</div></div>`;
   const podio = L.top.length >= 3 ? `<div class="podio">${[1, 0, 2].map(k => podioItem(L.top[k], k + 1)).join("")}</div>` : "";
   let html = L.top.map((x, i) => linha(x, i + 1)).slice(podio ? 3 : 0).join("");
@@ -4412,6 +4419,8 @@ function atualizarBarra() {
   $id("cbCartas").textContent = `${CARTAS.filter(c => MINHA[c.id]).length}/${CARTAS.length}`;
   $id("cbVitorias").textContent = E.vitorias;
   $id("cbNome").textContent = EU.nome || "Você";
+  let derrotas = E.derrotas; if (derrotas == null) try { derrotas = (JSON.parse(localStorage.getItem(RANK_CHAVE)) || {}).d || 0; } catch (e) { derrotas = 0; }
+  $id("cbNivel").textContent = RECOMP.logado() ? `NÍVEL ${nivelJogador(xpDe(E.vitorias, derrotas)).n}` : "JOGADOR";
   const av = $id("cbAvatar");
   if ((av.dataset.foto || "") !== EU.foto) { av.dataset.foto = EU.foto; av.innerHTML = EU.foto ? "" : iconePx("perfil"); av.style.backgroundImage = EU.foto ? `url("${EU.foto}")` : ""; }
 }
@@ -4437,7 +4446,7 @@ function abrirJanela({ titulo, icone, html, largura = 760 }) {
 }
 
 // ===== LOGIN DIÁRIO: 30 dias de prêmios (em Ryus). Não precisa ser seguido: faltou um dia, continua de onde parou. =====
-// OS VALORES SÃO PROVISÓRIOS (o Julio vai definir os valores dos Ryus). Dias 7/14/21/28 = prêmio da semana, dia 30 = prêmio final.
+// Soma 85 Ryus em 30 dias (valor definido pelo Julio em 12/12/2026). Dias 7/14/21/28 = prêmio da semana, dia 30 = prêmio final.
 const LOGIN_PREMIOS = [1, 1, 2, 1, 2, 2, 5,   1, 2, 2, 1, 2, 3, 6,   2, 2, 1, 2, 3, 3, 7,   2, 2, 3, 2, 3, 3, 8,   3, 10];
 const LOGIN_CHAVE = "cb2-login-diario";   // guardado só neste navegador (versão de teste)
 const lerLogin = () => { try { return Object.assign({ pegos: 0, ultimo: "" }, JSON.parse(localStorage.getItem(LOGIN_CHAVE)) || {}); } catch (e) { return { pegos: 0, ultimo: "" }; } };
