@@ -10913,7 +10913,30 @@ const SOM = (() => {
     }
   }
 
+  // MÚSICA DO LOBBY (12/12): toca nas telas fora da luta e dá lugar à Shadow Duel quando a luta começa.
+  // O navegador só deixa tocar depois do primeiro toque/clique. Com a música desligada ou a aba escondida, fica pausada (economiza bateria).
+  const MUSICA_LOBBY = "lobby.mp3", VOL_LOBBY = .5;
+  let lobbyAudio = null, lobbyGanho = null, noLobby = false, lobbyPausa = 0;
+  function lobby(tocar = noLobby) {
+    noLobby = tocar;
+    const toca = tocar && CFG.musica && CFG.volMus > 0 && !document.hidden;
+    if (!toca && !lobbyAudio) return;
+    if (!iniciar()) return;
+    if (!lobbyAudio) {
+      lobbyAudio = new Audio(PASTA_MUSICAS + MUSICA_LOBBY); lobbyAudio.loop = true;
+      lobbyGanho = ctx.createGain(); lobbyGanho.gain.value = 0;
+      ctx.createMediaElementSource(lobbyAudio).connect(lobbyGanho); lobbyGanho.connect(musVol);
+    }
+    clearTimeout(lobbyPausa);
+    const t = ctx.currentTime; lobbyGanho.gain.cancelScheduledValues(t); lobbyGanho.gain.setTargetAtTime(toca ? VOL_LOBBY : 0, t, toca ? .5 : .2);   // entra e sai devagar
+    if (toca) { const p = lobbyAudio.play(); if (p) p.catch(() => {}); }
+    else if (document.hidden) lobbyAudio.pause();
+    else lobbyPausa = setTimeout(() => lobbyAudio.pause(), 900);
+  }
+  document.addEventListener("visibilitychange", () => lobby());
+
   function musica(tocar) {
+    if (tocar) lobby(false);
     if (!iniciar()) return;
     montarCanais();
     const agora = ctx.currentTime;
@@ -10971,9 +10994,13 @@ const SOM = (() => {
   function mudar(chave, valor) {
     CFG[chave] = valor; localStorage.setItem("batalhaSomCfg", JSON.stringify(CFG));
     if (iniciar()) aplicarVolumes();
+    lobby();
   }
-  return { musica, tocar, mudar, cfg: CFG };
+  return { musica, lobby, tocar, mudar, cfg: CFG };
 })();
+// primeiro toque na página: começa a música do lobby (se não estiver numa luta)
+const comecaLobby = () => { ["pointerup", "keydown"].forEach(e => document.removeEventListener(e, comecaLobby)); if ($("#arena").offsetParent === null) SOM.lobby(true); };
+["pointerup", "keydown"].forEach(e => document.addEventListener(e, comecaLobby));
 
 // botão / 
 // botão : abre um painel com o volume da música e dos efeitos
@@ -11425,6 +11452,7 @@ async function novaPartida() {
                    time: (bot.deck && bot.deck.every(id => PORID[id]) ? bot.deck : sortearTime(CARTAS.map(c => c.id))).map(id => ({ id, nivel: nMin + Math.floor(Math.random() * (nMax - nMin + 1)) })) };
   }
   idPartida++; ocupado = false; escolhida = null;
+  SOM.lobby(true);   // a tela da ordem ainda é lobby
   $("#fim").classList.remove("on"); $("#montar").style.display = "none"; $("#arena").style.display = "none"; $("#ordem").style.display = "block";
   window.scrollTo({ top: 0, behavior: "smooth" });
   desenharOrdem();
@@ -11476,7 +11504,7 @@ $("#btnComecar").onclick = () => {
 $("#btnOrdemVoltar").onclick = () => voltar();
 
 /* ---------- botões gerais ---------- */
-function voltar() { SOM.musica(false); idPartida++; ocupado = false; $("#fim").classList.remove("on"); $("#arena").style.display = "none"; $("#ordem").style.display = "none"; $("#montar").style.display = "block"; history.replaceState(null, "", location.pathname); }
+function voltar() { SOM.musica(false); SOM.lobby(true); idPartida++; ocupado = false; $("#fim").classList.remove("on"); $("#arena").style.display = "none"; $("#ordem").style.display = "none"; $("#montar").style.display = "block"; history.replaceState(null, "", location.pathname); }
 $("#btnBatalhar").onclick = () => novaPartida();
 $("#btnDeNovo").onclick = () => meuTime.length === 5 ? novaPartida() : voltar();
 $("#btnReplay").onclick = () => partida && comecar(partida, true);
