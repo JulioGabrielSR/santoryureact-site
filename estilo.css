@@ -1244,6 +1244,22 @@ html.tema-noite body::before {
   html.tema-natal h1 em { animation: brilhoNatal 5s ease-in-out infinite !important; }
 }
 
+/* ===================== CELULAR: ECONOMIA DE BATERIA =====================
+   A classe "celular" é colocada pelo app.js em aparelhos de toque. Os enfeites continuam lá,
+   mas sem as animações que obrigavam o celular a redesenhar a tela 60 a 120 vezes por segundo. */
+html.celular.tema-natal .luzes i::after { animation: none !important; }
+html.celular .luzes i:nth-child(odd)::after, html.celular .luzes.troca i:nth-child(even)::after { opacity: 1; }
+html.celular .luzes i:nth-child(even)::after, html.celular .luzes.troca i:nth-child(odd)::after { opacity: .3; box-shadow: none; }
+html.celular.tema-natal :is(.natal-faixa, .natal-estrela) { animation: none !important; }
+html.celular.tema-natal h1 em { animation: none !important; }
+html.celular.tema-natal .natal-boneco { animation: none !important; filter: none; }   /* o bonequinho continua acenando */
+html.celular .topo { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Coleção e CardsBattle: raios girando, texto com degradê e sombra pulsando são os que mais gastam: ficam parados */
+html.celular :is(.av-raios, .av-topo, .aviso-novo .acao) { animation: none !important; }
+html.celular :is(.pacote .booster, .pacote .booster *, .caixa h2 .ic) { animation: none !important; }
+html.celular #abas { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.celular .cc-hero::before, html.celular .cc-hero :is(h1, h1 em, .cc-selo) { animation-iteration-count: 1 !important; }
+
 /* ===================== ANTI-TREMOR NO HOVER =====================
    Vários itens sobem/andam alguns pixels quando o mouse passa em cima.
    Com o mouse bem na borda, o item saía de baixo do mouse, voltava, saía...

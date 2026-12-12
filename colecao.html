@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <!-- visual do site (topo, rodapé, cores, fontes). Os estilos da coleção vêm depois. -->
-<link rel="stylesheet" href="estilo.css?v=20261209a">
+<link rel="stylesheet" href="estilo.css?v=20261212a">
 <!--
   COLEÇÃO SANTORYU (login da Twitch + Supabase). Usa o topo, rodapé e cores do site (estilo.css + app.js).
   As classes que tinham o mesmo nome no site ganharam "cc-" na frente (ex.: .cc-hero) e o card virou ".carta".
@@ -1028,7 +1028,7 @@
 </div>
 
 <script src="dados.js?v=20261207a"></script>
-<script src="app.js?v=20261210b"></script>
+<script src="app.js?v=20261212a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {   // tudo da coleção fica aqui dentro (separado do app.js do site)
@@ -1961,7 +1961,13 @@ if (!semMovimento) {
     return { x: Math.random() * W, y: qualquerAltura ? Math.random() * H : H + 10, r: 1 + Math.random() * 2.2,
       v: .15 + Math.random() * .45, onda: Math.random() * 6.28, cor: Math.random() < .7 ? "150,110,255" : "253,190,90", a: .25 + Math.random() * .5 };
   }
-  function desenhar() {
+  let antes = 0;
+  const leve = window.SITE_LEVE || {};
+  function desenhar(t = 0) {
+    // celular: 30 desenhos por segundo, e descansa quando ninguém toca na tela
+    if (leve.cel && leve.parado) { setTimeout(() => requestAnimationFrame(desenhar), 500); return; }
+    if (t && t - antes < (leve.cel ? 31 : 15)) { requestAnimationFrame(desenhar); return; }
+    antes = t;
     ctx.clearRect(0, 0, W, H);
     for (const p of pts) {
       p.y -= p.v; p.onda += .01;

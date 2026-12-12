@@ -1246,6 +1246,38 @@ function ativarRevelar() {
   new MutationObserver(() => preparar(document)).observe($("#conteudo"), { childList: true, subtree: true });
 }
 
+/* ---------- Economia de bateria (só no celular) ----------
+   SITE_LEVE.cel     = é aparelho de toque
+   SITE_LEVE.parado  = ninguém toca na tela há 20 segundos: os enfeites descansam e voltam no próximo toque
+   A Coleção e o CardsBattle também olham estes valores. */
+window.SITE_LEVE = { cel: matchMedia("(hover: none) and (pointer: coarse)").matches, parado: false };
+function economizarBateria() {
+  if (!SITE_LEVE.cel) return;
+  document.documentElement.classList.add("celular");
+  const ESPERA = 20000;
+  let ultimo = Date.now(), pausadas = [];
+  const emLuta = () => { const p = document.querySelector("#palco"); return !!(p && p.offsetParent); };
+  const acorda = () => {
+    ultimo = Date.now();
+    if (!SITE_LEVE.parado) return;
+    SITE_LEVE.parado = false;
+    pausadas.forEach(a => { try { a.play(); } catch (e) {} }); pausadas = [];
+  };
+  ["touchstart", "pointerdown", "scroll", "keydown"].forEach(ev => addEventListener(ev, acorda, { passive: true, capture: true }));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) acorda(); });
+  setInterval(() => {
+    if (document.hidden) return;
+    if (emLuta()) { acorda(); return; }              // no meio da luta nada é pausado
+    if (Date.now() - ultimo < ESPERA) return;
+    SITE_LEVE.parado = true;
+    // pausa só as animações que ficam rodando para sempre (as de abrir janela, carta etc. continuam)
+    (document.getAnimations ? document.getAnimations() : []).forEach(a => {
+      if (a.playState === "running" && a.effect && a.effect.getTiming().iterations === Infinity) { a.pause(); pausadas.push(a); }
+    });
+  }, 5000);
+}
+economizarBateria();
+
 /* ---------- Tema de Natal ----------
    Liga sozinho entre CONFIG.natal.inicio e CONFIG.natal.fim (dia/mês).
    Coloca a classe "tema-natal" no <html> (o visual fica no estilo.css) e cria a neve. */
@@ -1277,7 +1309,7 @@ function natalNeve() {
     v: .4 + Math.random() * 1.1, fase: Math.random() * 6.28, giro: Math.random() * 6.28, estrela: Math.random() < .28 });
   function medir() {
     W = cv.width = innerWidth; H = cv.height = innerHeight;
-    flocos = Array.from({ length: Math.round(Math.min(140, W * H / 11000)) }, () => novo(false));
+    flocos = Array.from({ length: Math.round(Math.min(140, W * H / (SITE_LEVE.cel ? 16000 : 11000))) }, () => novo(false));
   }
   // o mouse "sopra" a neve de leve para o lado
   addEventListener("mousemove", e => { vento = (e.clientX / W - .5) * 1.2; });
@@ -1287,19 +1319,34 @@ function natalNeve() {
     for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.moveTo(0, 0); ctx.lineTo(0, f.r * 2.4); ctx.moveTo(0, f.r * 1.4); ctx.lineTo(f.r * .7, f.r * 1.9); }
     ctx.stroke(); ctx.restore();
   }
-  function quadro() {
+  // no celular: 30 desenhos por segundo (no PC, até 60). A velocidade da neve é a mesma nos dois.
+  // Com a tela sem toque, ou na luta do CardsBattle, os flocos terminam de cair e a neve para de gastar bateria.
+  const MINIMO = SITE_LEVE.cel ? 31 : 15;
+  let antes = 0;
+  const descansa = () => { const p = document.querySelector("#palco"); return SITE_LEVE.cel && (SITE_LEVE.parado || !!(p && p.offsetParent)); };
+  function quadro(t = 0) {
+    if (t && t - antes < MINIMO) { requestAnimationFrame(quadro); return; }
+    const k = antes ? Math.min(4, (t - antes) / 16.7) : 1; antes = t;   // quantos passos de 1/60 s andar
+    const dorme = descansa(); let caindo = 0;
     ctx.clearRect(0, 0, W, H);
     for (const f of flocos) {
-      f.fase += .015; f.giro += .01;
-      f.y += f.v; f.x += Math.sin(f.fase) * .6 + vento * f.v;
-      if (f.y > H + 10) Object.assign(f, novo(true));
+      f.fase += .015 * k; f.giro += .01 * k;
+      f.y += f.v * k; f.x += (Math.sin(f.fase) * .6 + vento * f.v) * k;
+      if (f.y > H + 10) { if (dorme) continue; Object.assign(f, novo(true), { y: -10 - Math.random() * 60 }); }
+      caindo++;
       if (f.x > W + 10) f.x = -10; else if (f.x < -10) f.x = W + 10;
       if (f.estrela) estrela(f);
       else { ctx.beginPath(); ctx.fillStyle = `rgba(255,250,240,${.45 + f.r / 8})`; ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill(); }
     }
+    if (dorme && !caindo) {   // acabou a neve: só confere 2 vezes por segundo se já pode voltar
+      const espia = setInterval(() => { if (descansa()) return; clearInterval(espia); antes = 0; flocos.forEach(f => Object.assign(f, novo(true), { y: -10 - Math.random() * H })); requestAnimationFrame(quadro); }, 500);
+      return;
+    }
     requestAnimationFrame(quadro);
   }
-  medir(); addEventListener("resize", medir); quadro();
+  medir(); quadro();
+  // no celular a barra do navegador some e volta ao rolar: só refaz a neve quando a largura muda
+  addEventListener("resize", () => { if (SITE_LEVE.cel && innerWidth === W) { H = cv.height = innerHeight; return; } medir(); });
 }
 
 // 2) LUZINHAS de pisca-pisca penduradas embaixo da barra do topo
@@ -1312,6 +1359,8 @@ function natalLuzes() {
   const montar = () => { fio.innerHTML = Array.from({ length: Math.ceil(innerWidth / 44) + 1 }, (_, i) => `<i style="--n:${i}"></i>`).join(""); };
   montar(); addEventListener("resize", montar);
   topo.appendChild(fio);
+  // no celular as luzes piscam "de verdade" (acende/apaga), bem mais leve que ficar mudando o brilho sem parar
+  if (SITE_LEVE.cel) setInterval(() => { if (!SITE_LEVE.parado && !document.hidden) fio.classList.toggle("troca"); }, 900);
 }
 
 // 3) FAIXA embaixo do topo: "Faltam X dias para o Natal" (depois do dia 25: Feliz Natal / Feliz Ano Novo)

@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="estilo.css?v=20261209a">
+<link rel="stylesheet" href="estilo.css?v=20261212a">
 <!--
   PÁGINA GERADA AUTOMATICAMENTE — não edite aqui!
   Mexa no 1-Site/teste-colecao/batalha-teste.html e rode o gerar-batalha-site.py.
@@ -1378,7 +1378,7 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
 </main>
 <footer class="rodape" id="rodape"></footer>
 <script src="dados.js?v=20261207a"></script>
-<script src="app.js?v=20261210b"></script>
+<script src="app.js?v=20261212a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {   // tudo da batalha fica aqui dentro (separado do app.js do site)
@@ -4250,10 +4250,13 @@ function montaCenario() {
   Object.assign(cenaPx, C, { fundo, frente, mapa: mapaAtual, estrelaCadente: null, treno: null });
   return true;
 }
-let quadroPx = 0;
+let quadroPx = 0, cenaAntes = 0;
 (function animaCenario(t) {
   requestAnimationFrame(animaCenario);
   if (!$("#palco").offsetParent) return;                       // arena fora da tela: não gasta nada
+  // celular: cenário a 30 desenhos por segundo (economiza bateria); com golpe na tela volta à velocidade cheia
+  if (window.SITE_LEVE && SITE_LEVE.cel && !EFEITOS.length && !FAGULHAS.length && !DOMINIO && t - cenaAntes < 31) return;
+  cenaAntes = t;
   if (quadroPx++ % 30 === 0 && !montaCenario()) return;        // confere o tamanho de vez em quando
   const C = cenaPx; if (!C.fundo) { montaCenario(); return; }
   const M = MAPAS[C.mapa], g = $("#cenaPx").getContext("2d"), s = t / 1000;
