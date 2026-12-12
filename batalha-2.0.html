@@ -4819,36 +4819,37 @@ const VISAO = { id: "visao", nome: "VISÃO", parado: "baixo", olhos: "fino",
   },
   veste(d) { d.poli([[22, 32], [28, 32], [25, 39]], "#e0b030"); d.ret(15, 43, 19, 2, "#e0b030"); } };
 // ULTRON: robô prateado, olhos e boca vermelhos brilhando, núcleo vermelho no peito
-// ULTRON (refeito 11/12): robô grandão de metal prateado, cabeça angulosa com crista, olhos e boca vermelhos brilhando,
-// ombreiras grandes e o núcleo vermelho no peito
-const ULTRON = { id: "ultron", nome: "ULTRON", S: 2, tamanho: 1.35, parado: "baixo", largo: 2, ombro: 4,
-  bracoGrosso: 3, pernaGrossa: 3.2, maoGrande: 1.2,
-  pele: "#a8b0bc", olho: "#ff2a2a", roupa: "#8a929f", calca: "#7a828f", sapato: "#4a4e5a", manga: "#9aa2ae", mao: "#b4bcc8",
+// ULTRON (refeito de novo 11/12): no mesmo molde do Homem de Ferro (mesmo corpo e tamanho), mas robô prateado:
+// cabeça de metal com crista, placa do rosto clara, olho e boca vermelhos brilhando, núcleo vermelho no peito
+const ULTRON = { id: "ultron", nome: "ULTRON", parado: "baixo", largo: 1,
+  pele: "#9aa2ae", olho: "#ff2a2a", roupa: "#9aa2ae", calca: "#8a929f", sapato: "#5a606c", manga: "#9aa2ae", mao: "#9aa2ae",
   cabeca(d) {
-    const v = "#a8b0bc", c = "#d0d6de", e = "#565e6c", r = "#ff2a2a", rc = "#ffb0a0";
-    d.poli([[18, 12], [21, 4], [25, 8]], e); d.linha(21, 5, 23.5, 8.5, .4, v, true);      // crista (barbatana) de trás
-    d.poli([[17, 19], [12, 13], [18, 15]], e);                                             // "orelha" pontuda
-    d.poli([[18, 11], [24, 7], [31, 7.5], [35, 12], [35.6, 20], [34, 26], [30, 29], [22, 29], [18, 24], [17, 16]], v);   // crânio
-    d.poli([[27, 13.5], [35, 13], [35.6, 20.5], [33.6, 27], [28, 27.5]], c);              // placa do rosto (mais clara)
-    d.linha(26.5, 13, 27.5, 27.5, .5, e, true); d.linha(19, 14, 26, 10, .4, e, true); d.linha(20, 22, 26.5, 21, .4, e, true);   // frisos
-    d.poli([[28, 17.6], [35, 15.8], [34.6, 18.4], [29, 19.4]], r); d.ret(32, 16.8, 1.8, .6, rc, true);   // olho vermelho inclinado (bravo)
-    d.poli([[28.5, 23], [35, 22.6], [34.4, 25.2], [29, 25.4]], "#2a1416");                  // boca
-    d.ret(29, 23.6, 5.4, 1, r, true); [30.5, 32, 33.5].forEach(x => d.ret(x, 23.2, .4, 2, "#2a1416", true));   // boca brilhando com "dentes"
-    d.linha(27, 28, 34, 26.5, .4, e, true);                                                // queixo
+    const v = "#9aa2ae", c = "#cdd3dc", e = "#555d6a", r = "#ff2a2a";
+    d.poli([[17, 12], [20, 4], [24, 9]], e); d.linha(20, 5.5, 22.6, 9, .4, v, true);       // crista de trás
+    d.elip(24, 17, 9, 9.5, v);
+    d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], v);
+    d.poli([[27, 13.5], [34, 15.5], [34.5, 21], [33.5, 25], [29.5, 28], [27, 26]], c);   // placa do rosto (prata clara)
+    d.poli([[29, 18.6], [34, 17.2], [33.8, 19.2], [29.4, 19.8]], r); d.px(33, 17.8, "#ffd0c0", true);   // olho vermelho bravo
+    d.ret(29, 23.4, 4.4, 1.4, "#2a1416", true); d.ret(29.4, 23.8, 3.6, .7, r, true);     // boca vermelha brilhando
+    [30.4, 31.6].forEach(x => d.ret(x, 23.4, .4, 1.4, "#2a1416", true));                // "dentes"
+    d.linha(27, 14, 27, 26, .4, e, true);                                                 // emenda
+    d.ret(20, 18, 2, 6, tom(v, -35), true); d.ret(18, 12, 6, 1, tom(v, 40), true);        // detalhes da lateral
   },
   veste(d) {
-    const v = "#9aa2ae", c = "#c8ced8", e = "#4a525e", r = "#ff2a2a";
-    d.poli([[8, 30], [17, 29], [18, 34], [15, 37], [9, 36.5], [7, 33]], tom(v, -15));      // ombreira de trás
-    d.poli([[31, 29], [41, 29.5], [42.5, 33.5], [40, 37], [34, 37], [31.5, 34]], v);       // ombreira da frente
-    d.linha(32, 30, 41, 30.4, .5, c, true); d.linha(34, 36.4, 40, 36.2, .5, e, true); d.ret(35, 31.6, 5, .6, r, true);   // friso vermelho
-    d.poli([[17, 31], [31, 31], [30, 38], [25, 39.5], [19, 38]], c);                       // peitoral (placa clara)
-    d.linha(24, 31, 24, 39, .5, e, true);
-    d.poli([[24, 33], [26.6, 35.4], [24, 37.8], [21.4, 35.4]], r); d.px(23.6, 35, "#ffe0d0", true);   // núcleo vermelho
-    [41, 43.5].forEach(y => { d.ret(19, y, 4.5, 1.6, tom(v, -18), true); d.ret(24.5, y, 4.5, 1.6, tom(v, -18), true); });   // abdômen em gomos
-    d.linha(17, 31, 18, 46, .5, r, true); d.linha(31.5, 32, 30.5, 46, .5, r, true);         // linhas vermelhas do corpo
-    d.ret(15, 45.4, 18, 1.6, e);                                                           // cintura
+    const c = "#cdd3dc", e = "#555d6a", r = "#ff2a2a";
+    d.poli([[14, 30], [22, 30], [21, 35], [13, 34]], tom(this.roupa, 25));               // ombreira
+    d.ret(15, 31.4, 5, .6, r, true);                                                      // friso vermelho
+    d.poli([[20, 32], [30, 32], [29.5, 38], [25, 39.5], [20.5, 38]], c);                 // peitoral claro
+    d.poli([[25, 33.4], [27, 35.4], [25, 37.4], [23, 35.4]], r); d.px(24.6, 35, "#ffe0d0", true);   // núcleo vermelho
+    [41, 43.5].forEach(y => { d.ret(20, y, 4.4, 1.6, tom(this.roupa, -20), true); d.ret(25.4, y, 4.4, 1.6, tom(this.roupa, -20), true); });   // abdômen em placas
+    d.linha(18, 32, 18.5, 46, .45, r, true); d.linha(31.5, 32, 31, 46, .45, r, true);     // linhas vermelhas do corpo
+    d.ret(16, 45.4, 17, 1.4, e);                                                          // cintura
   },
-  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x + 6, y, 2.6, 2.6, "#ff2a2a"); d.elip(x + 6, y, 1.2, 1.2, "#ffd0c0", true); } } };
+  extra(d, pose) {
+    const [x, y] = maoFrente(pose);
+    if (PODER(pose)) { d.elip(x + 3, y, 2.4, 2.4, "#ff2a2a"); d.px(x + 3, y, "#ffd0c0", true); d.linha(x + 5, y, x + 8, y, .5, "#ff8070"); }   // raio vermelho na mão
+    else d.px(x, y + 1, "#ff2a2a", true);                                                // palma acesa
+  } };
 // GALACTUS (Especial, refeito 11/12): o Devorador de Mundos. Capacete alto magenta com os CHIFRES enormes abertos
 // para os lados, rosto pequeno e sério, ombreiras gigantes, peitoral azul e cinto com os 3 discos.
 const GALACTUS = { id: "galactus", nome: "GALACTUS", S: 2, tamanho: 1.75, parado: "baixo", largo: 3, ombro: 5,
