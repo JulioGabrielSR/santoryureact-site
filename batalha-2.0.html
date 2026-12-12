@@ -5624,6 +5624,32 @@ const XAVIER = { id: "xavier", nome: "XAVIER", parado: "baixo", olhos: "fino", d
     d.ret(26, 13, 4, 1, "#c88aff", true); d.px(28, 12, "#ffffff", true);               // brilho na testa
   } };
 Object.assign(BONECOS, { xavier: XAVIER });
+// SKIN "Cadeira Turbo" (ideia do Julio): a roda grande vira pneu de carro esportivo, com roda de liga leve e pinça de freio vermelha
+const RODA_TURBO = { x: 16.5, y: 47.3, r: 9.4 };
+const XAVIER_TURBO = { S: 2,
+  costas(d) {
+    const { x, y, r } = RODA_TURBO;
+    XAVIER.costas.call(this, d);
+    d.elip(x - 3, y, r, r, "#0e0e12");                                                 // largura do pneu (pneu largo, aparece atrás)
+  },
+  extra(d, pose) {
+    const { x, y, r } = RODA_TURBO, roda = (raio, a) => [x + Math.cos(a) * raio, y + Math.sin(a) * raio];
+    d.elip(x, y, r, r, "#1b1b21");                                                     // pneu
+    for (let k = 0; k < 150; k++) { const a = k / 150 * Math.PI * 2, [px, py] = roda(r - 1.3, a); d.fino(px, py, (k % 75) < 22 ? "#f2f2f4" : "#34343e", true); }   // letras brancas na lateral
+    d.elip(x, y, 6.5, 6.5, "#d5dbe4", true);                                           // aro
+    d.elip(x, y, 5.7, 5.7, "#20242e", true);                                           // fundo escuro
+    d.elip(x, y, 4.4, 4.4, "#7d8594", true); d.elip(x, y, 3.7, 3.7, "#5b6270", true);  // disco de freio
+    d.poli([roda(3, -.75), roda(5.5, -.75), roda(5.7, -.2), roda(5.5, .3), roda(3, .3)], "#e0222e", true);   // pinça vermelha
+    for (let k = 0; k < 5; k++) {                                                      // 5 raios duplos
+      const a = -Math.PI / 2 + k / 5 * Math.PI * 2;
+      for (const v of [-.2, .2]) { const [x1, y1] = roda(1.2, a + v), [x2, y2] = roda(6, a + v); d.linha(x1, y1, x2, y2, .45, v < 0 ? "#f4f7fb" : "#aeb7c5", true); }
+    }
+    d.elip(x, y, 1.7, 1.7, "#eef2f8", true); d.elip(x, y, 1, 1, "#FDAC2F", true);       // miolo
+    if (!PODER(pose)) return;
+    const [mx, my] = maoFrente(pose);
+    d.elip(mx + 3, my, 2.4, 2.4, "#c88aff"); d.px(mx + 3, my, "#ffffff", true);        // energia psíquica na mão
+    d.ret(26, 13, 4, 1, "#c88aff", true); d.px(28, 12, "#ffffff", true);               // brilho na testa
+  } };
 
 // SENTINELA: cabelo loiro, traje dourado, capa, luvas e botas azuis, brilho no peito
 const SENTINELA = { id: "sentinela", nome: "SENTRY", parado: "baixo", olhos: "bravo", largo: 1,
@@ -6029,6 +6055,7 @@ const SKINS_T2 = {
   "homem-aranha":    [{ id: "negro", nome: "Uniforme Negro", troca: [{ de: "#c8202c", para: "#2b2e3b" }, { de: "#2446a8", para: "#171922", margem: 28 }] }],
   "homem-de-ferro":  [{ id: "prata", nome: "Armadura de Prata", troca: [{ de: "#e0b040", para: "#d3dbe6", margem: 16 }] }],
   "wolverine":       [{ id: "marrom", nome: "Traje Marrom", troca: [{ de: "#e8c020", para: "#c98438", margem: 14, sat: .5 }, { de: "#1e3a8a", para: "#5b3622", margem: 28 }] }],
+  "xavier":          [{ id: "turbo", nome: "Cadeira Turbo", muda: XAVIER_TURBO }],   // muda = partes do boneco desenhadas de novo
   "deadpool":        [{ id: "cinza", nome: "Traje Cinza", troca: [{ de: "#a81c26", para: "#8b94a2" }] }],
   "capitao-america": [{ id: "furtivo", nome: "Traje Furtivo", presa: "Vem no Passe de Batalha", troca: [{ de: "#2a4a9a", para: "#2c3850", margem: 28 }, { de: "#c8202c", para: "#8a93a3", margem: 16, sat: .5 }] }],
 };
@@ -6037,7 +6064,7 @@ const lerSkins = () => { try { return JSON.parse(localStorage.getItem(SKIN_CHAVE
 const skinsDe = id => [{ id: "", nome: "Padrão" }, ...(SKINS_T2[id] || [])];
 function bonecoSkin(id, skin) {
   const P = BONECOS[id], K = skin && skinsDe(id).find(x => x.id === skin);
-  return P && K ? (K.pronto ||= { ...P, skin, troca: K.troca }) : P;
+  return P && K ? (K.pronto ||= { ...P, ...(K.muda || {}), skin, troca: K.troca }) : P;
 }
 // boneco que aparece na luta: do seu lado (A) vai com a skin que você escolheu
 const bonecoDaLuta = (id, l) => { const k = l === "A" && lerSkins()[id], K = k && skinsDe(id).find(x => x.id === k); return K && !K.presa ? bonecoSkin(id, k) : BONECOS[id]; };
