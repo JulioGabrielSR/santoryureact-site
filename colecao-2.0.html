@@ -2579,7 +2579,7 @@ const meusRyus = () => { try { return JSON.parse(localStorage.getItem("santoryu-
 let ultimoPacote = null, ultimaMoeda = null;
 function desenharAbertura() {
   const num = n => Number(n || 0).toLocaleString("pt-BR");
-  $("#abSaldos").innerHTML = `<span title="Pontos do canal">${iconePx("estrela")}<b>${num(meusPontos)}</b><small>pontos</small></span><span title="Ryus do CardsBattle">${iconePx("ryu")}<b>${num(meusRyus())}</b><small>Ryus</small></span>`;
+  $("#abSaldos").innerHTML = `<span title="Pontos do canal">${iconePx("estrela")}<b>${num(meusPontos)}</b><small>pontos</small></span><span title="Ryus do CardsBattle">${iconePx("ryu")}<b>${meusRyus() >= 900000 ? "∞" : num(meusRyus())}</b><small>Ryus</small></span>`;
   const p = ultimoPacote && ultimoPacote.preco > 0 ? ultimoPacote : PACOTES.find(x => x.id === "simples");
   const b = $("#btnOutro"); if (!p) return;
   // "Abrir outro" usa a mesma moeda; se ela acabou, usa a outra

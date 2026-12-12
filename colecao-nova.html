@@ -1868,7 +1868,7 @@ function desenharConta() {
   const minhas = MEU.cartas == null ? "…" : MEU.cartas;
   $("#conta").innerHTML = `
     <span class="cb-chip pontos" title="Pontos do canal">${iconePx("estrela")}<b class="n">${meusPontos == null ? "…" : meusPontos.toLocaleString("pt-BR")}</b> <span>pontos</span></span>
-    <span class="cb-chip" title="Ryus: a moeda do CardsBattle">${iconePx("ryu")}<b>${MEU.ryus == null ? "…" : MEU.ryus.toLocaleString("pt-BR")}</b> <span>Ryus</span></span>
+    <span class="cb-chip" title="Ryus: a moeda do CardsBattle">${iconePx("ryu")}<b>${MEU.ryus == null ? "…" : MEU.ryus >= 900000 ? "∞" : MEU.ryus.toLocaleString("pt-BR")}</b> <span>Ryus</span></span>
     <span class="cb-chip" title="Cartas desta temporada que você tem">${iconePx("cartas")}<b>${minhas}/${CARDS.length}</b> <span>cartas</span></span>
     <span class="cb-eu"><span class="av"${foto ? ` style="background-image:url('${esc(foto)}');background-position:50% 12%"` : ""}>${foto ? "" : iconePx("perfil")}</span><span><b>${esc(MEU.perfil?.apelido || eu.nome)}</b><small>COLECIONADOR</small></span></span>
     <button class="cb-sair" id="btnSair" type="button">Sair</button>`;
@@ -2496,7 +2496,7 @@ const meusRyus = () => MEU.ryus || 0;
 let ultimoPacote = null, ultimaMoeda = null;
 function desenharAbertura() {
   const num = n => Number(n || 0).toLocaleString("pt-BR");
-  $("#abSaldos").innerHTML = `<span title="Pontos do canal">${iconePx("estrela")}<b>${num(meusPontos)}</b><small>pontos</small></span><span title="Ryus do CardsBattle">${iconePx("ryu")}<b>${num(meusRyus())}</b><small>Ryus</small></span>`;
+  $("#abSaldos").innerHTML = `<span title="Pontos do canal">${iconePx("estrela")}<b>${num(meusPontos)}</b><small>pontos</small></span><span title="Ryus do CardsBattle">${iconePx("ryu")}<b>${meusRyus() >= 900000 ? "∞" : num(meusRyus())}</b><small>Ryus</small></span>`;
   const p = ultimoPacote && ultimoPacote.preco > 0 ? ultimoPacote : PACOTES.find(x => x.id === "simples");
   const b = $("#btnOutro"); if (!p) return;
   // "Abrir outro" usa a mesma moeda; se ela acabou, usa a outra

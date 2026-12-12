@@ -1994,6 +1994,24 @@
 #batalha #fim.fim .botoes-fim .btn { font-size: 11px; }
 #batalha #fim.fim .botoes-fim #btnDeNovo { font-size: 18px; }
 }
+#batalha .aviso-novo .av-ryus { padding: 16px 18px; border: 2px solid #FDAC2F; border-radius: 14px; background: linear-gradient(180deg, rgba(253,172,47,.14), rgba(0,0,0,.28)); text-align: left; }
+#batalha .aviso-novo .ar-topo { display: flex; align-items: center; gap: 16px; }
+#batalha .aviso-novo .ar-topo svg { flex: none; width: 58px; height: 58px; filter: drop-shadow(0 0 10px rgba(253,172,47,.6)); }
+#batalha .aviso-novo .ar-topo b { font-family: var(--titulo); font-size: 22px; color: var(--dourado2); }
+#batalha .aviso-novo .ar-topo p { margin: 3px 0 0; font-size: 15px; line-height: 1.4; }
+#batalha .aviso-novo .ar-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; margin: 14px 0 10px; }
+#batalha .aviso-novo .ar-cols h6 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #7dffb0; }
+#batalha .aviso-novo .ar-cols .ar-usa h6 { color: #7fd0ff; }
+#batalha .aviso-novo .ar-cols p { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0; padding: 7px 0; font-size: 14px; border-top: 1px solid rgba(255,255,255,.12); }
+#batalha .aviso-novo .ar-cols p i { font-style: normal; opacity: .65; }
+#batalha .aviso-novo .ar-cols p b { color: #FDAC2F; font-size: 16px; white-space: nowrap; }
+#batalha .aviso-novo .av-ryus > small { font-size: 13px; opacity: .8; }
+@media (max-width: 700px) {
+#batalha .aviso-novo .ar-cols { grid-template-columns: 1fr; }
+#batalha .aviso-novo .av-ryus { padding: 14px; }
+#batalha .aviso-novo .ar-topo svg { width: 46px; height: 46px; }
+#batalha .aviso-novo .ar-topo b { font-size: 19px; }
+}
 #batalha .aviso-novo .av-passos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #batalha .aviso-novo .av-ex-cena .av-entra { align-self: stretch; }
 #batalha .aviso-novo .av-ex-cena .av-dano { top: 8px; }
@@ -2738,7 +2756,7 @@ async function montarMissoes() {
   caixa.innerHTML = `
     <div class="fichas-topo">
       <div class="fichas-saldo">
-        <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SEUS RYUS</span><b>${E.fichas}</b></div></div>
+        <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SEUS RYUS</span><b>${verRyus(E.fichas)}</b></div></div>
         <div class="fs-dia"><small>Cada vitória: <b class="fs-mais">+${ryus(FICHAS_VITORIA)}</b>, sem limite por dia</small></div></div>
       <div class="fichas-pacote"><button type="button" class="pct-cena" id="cenaPacote" aria-label="Abrir o Pacote de Batalha" ${falta ? "disabled" : ""}>${vitrinePacote()}${sacheHTML()}</button>
         <div class="pac-txt"><b>${ICO.cartas} Pacote de Batalha</b><small>1 carta da Temporada ${TEMPORADA_ATUAL} para o seu álbum</small>
@@ -2794,7 +2812,7 @@ function telaPacote() {
     const quantas = { comum: 10, raro: 18, epico: 28, lendario: 40, especial: 50 }[carta.rar] || 10;
     const faiscas = Array.from({ length: quantas }, () => { const a = Math.random() * 6.28, f = 150 + Math.random() * 260;
       return `<i class="rv-faisca" style="--x:${(Math.cos(a) * f).toFixed()}px;--y:${(Math.sin(a) * f).toFixed()}px;--t:${4 + Math.floor(Math.random() * 7)}px;--d:${(.7 + Math.random() * .8).toFixed(2)}s"></i>`; }).join("");
-    d.innerHTML = `<div class="rv-raios"></div><button type="button" class="rv-som"></button><div class="rv-saldo">${ic("moeda", "")}<span>${E.fichas}</span></div>
+    d.innerHTML = `<div class="rv-raios"></div><button type="button" class="rv-som"></button><div class="rv-saldo">${ic("moeda", "")}<span>${verRyus(E.fichas)}</span></div>
       <div class="rv-palco"><div class="rv-feixe"></div>
         <div class="rv-carta"><div class="rv-gira"><div class="rv-face rv-costas">${iconePx("ryu")}</div><div class="rv-face rv-frente"><img src="${fotoCarta(carta)}" alt=""></div></div></div>
         <div class="rv-sache">${sacheHTML()}</div>${faiscas}</div>
@@ -2828,15 +2846,13 @@ function telaPacote() {
 }
 
 const NOVIDADE = {
-  data: "20261212cara-nova",
+  data: "20261212ryus",
   chamada: "NOVIDADE",
   titulo: "O JOGO ESTÁ DE CARA NOVA!",
-  texto: "Suas cartas, Ryus, títulos e pontos do ranking continuam iguais.",
+  texto: "Suas cartas, títulos e pontos do ranking continuam iguais.",
   regras: [
     "<b>Luta pelo toque:</b> toque no rival para atacar, segure para usar a técnica e toque em você para defender.",
     "<b>Aba Perfil:</b> seu nível de jogador, estatísticas, conquistas e o histórico das partidas. Dá para trocar o nome e a foto.",
-    "<b>Mais Ryus:</b> cada vitória dá 4 Ryus, sem limite. O Pacote de Batalha custa 2.",
-    "<b>Login do mês:</b> entre todo dia e pegue Ryus no calendário do topo.",
     "<b>Volume do som:</b> toque no ícone de som para aumentar, diminuir ou mudar.",
     "<b>Guia:</b> cada aba explica como funciona na primeira vez que você entra.",
   ],
@@ -2856,6 +2872,20 @@ function avisoNovidades() {
     <div class="av-caixa">
       <div class="av-topo"><img class="av-logo" src="${LOGO_JOGO}" alt="CardsBattle"><small>${NOVIDADE.chamada}</small>${NOVIDADE.titulo}</div>
       <p class="av-sub">${NOVIDADE.texto}</p>
+      <div class="av-ryus">
+        <div class="ar-topo">${iconePx("ryu")}<div><b>As fichas agora são Ryus!</b><p>Ryu é a moeda do CardsBattle. Todas as suas fichas viraram Ryus, e você não perdeu nenhuma.</p></div></div>
+        <div class="ar-cols">
+          <div><h6>Como ganhar</h6>
+            <p><span>Cada vitória, sem limite</span><b>+${FICHAS_VITORIA}</b></p>
+            <p><span>Cada missão do dia</span><b>+${FICHAS_MISSAO}</b></p>
+            <p><span>Login do mês, 1 prêmio por dia</span><b>+${LOGIN_PREMIOS.reduce((a, b) => a + b, 0)}</b></p></div>
+          <div class="ar-usa"><h6>Onde usar</h6>
+            <p><span>Pacote de Batalha, 1 carta <i>(aba Missões)</i></span><b>${PRECO_PACOTE}</b></p>
+            <p><span>Pacote Simples, 1 carta <i>(página Coleção)</i></span><b>2</b></p>
+            <p><span>Pacote Mega, 5 cartas <i>(página Coleção)</i></span><b>6</b></p></div>
+        </div>
+        <small>Ryus não são os pontos do canal. Os pontos você continua ganhando na live, e eles também abrem pacotes na Coleção.</small>
+      </div>
       <div class="av-passos">
         <div class="av-passo"><h5><b>Personagens</b> refeitos</h5>
           <div class="av-ex av-ex-cena"><div><canvas data-b="gojo"></canvas></div><div><canvas data-b="yuji-natal"></canvas></div><div class="av-rival"><canvas data-b="sukuna"></canvas></div></div>
@@ -3201,11 +3231,12 @@ function montarAbasPx() {
   document.querySelectorAll("[data-px]").forEach(el => { el.outerHTML = iconePx(el.dataset.px); });
 }
 
+const verRyus = n => n >= 900000 ? "∞" : n;
 let PONTOS = null;
 function atualizarBarra() {
   const E = RECOMP.ultimo || { fichas: 0, vitorias: 0 }, $id = id => document.getElementById(id);
   if (!$id("cbHud")) return;
-  $id("cbFichas").textContent = milhar(E.fichas);
+  $id("cbFichas").textContent = E.fichas >= 900000 ? "∞" : milhar(E.fichas);
   $id("cbPontos").textContent = PONTOS == null ? "–" : milhar(PONTOS);
   $id("cbCartas").textContent = `${CARTAS.filter(c => MINHA[c.id]).length}/${CARTAS.length}`;
   $id("cbVitorias").textContent = E.vitorias;
@@ -3236,7 +3267,7 @@ function abrirJanela({ titulo, icone, html, largura = 760 }) {
   return { el: f, corpo: f.querySelector(".cb-jcorpo"), fechar };
 }
 
-let LOGIN_PREMIOS = [1, 1, 2, 1, 2, 2, 5,   1, 2, 2, 1, 2, 3, 6,   2, 2, 1, 2, 3, 3, 7,   2, 2, 3, 2, 3, 3, 8,   3, 10];
+let LOGIN_PREMIOS = [1, 1, 2, 1, 2, 2, 5,   1, 2, 2, 1, 2, 3, 6,   2, 2, 1, 2, 2, 3, 7,   2, 2, 2, 2, 3, 3, 8,   3, 10];
 
 const LOGIN = { ligado: false, pegos: 0, ultimo: "" };
 const lerLogin = () => LOGIN;
@@ -3246,7 +3277,9 @@ RECOMP.carregarLogin = async () => {
   await RECOMP.lerLogin(); atualizarBarra();
   const abre = () => {
     if (!podePegarLogin() || localStorage.getItem("cb1-login-visto") === hojeBR() || !$("#montar").offsetParent) return;
-    if (document.querySelector(".aviso-novo, .cb-fundo")) { setTimeout(abre, 700); return; }
+
+    const faltaAviso = !location.hash.startsWith("#r=") && !localStorage.getItem("santoryu-novidades-" + NOVIDADE.data);
+    if (faltaAviso || document.querySelector(".aviso-novo, .cb-fundo")) { setTimeout(abre, 700); return; }
     localStorage.setItem("cb1-login-visto", hojeBR()); abrirLogin();
   };
   setTimeout(abre, 600);
@@ -3291,7 +3324,7 @@ const GUIAS = {
             ["Hora da luta", "Com o deck pronto, escolha um rival. Na arena: toque no rival para atacar, segure para técnica (e mais tempo para a ultimate) e toque em você para defender."]],
   defesa: [["Seus decks", "Salve até 5 decks para trocar rápido. O deck de defesa é o que os outros jogadores enfrentam quando desafiam você."]],
   combos: [["Combos", "Algumas cartas juntas no mesmo deck ganham bônus. Veja quais combos você já pode montar e quais cartas faltam."]],
-  missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
+  missoes: [["Ryus", "Ryu é a moeda do jogo (as antigas fichas). Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
             ["Pacote de Batalha", "Use os Ryus para abrir pacotes e ganhar cartas novas para o seu álbum."]],
   ranking: [["Ranking", "Vitória dá pontos e derrota tira. Os melhores da temporada aparecem aqui, e o Top 1 cria uma carta personalizada para a temporada seguinte!"]],
   perfil: [["Seu cartão", "Aqui fica o seu cartão de jogador: nível (vitória dá 30 XP e derrota 10), categoria (bronze, prata, ouro e diamante), posição no ranking e pontos. Toque no lápis para trocar o nome, a foto e o título."],

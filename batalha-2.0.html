@@ -3233,7 +3233,7 @@ async function desenharMissoes() {
   caixa.innerHTML = `
     <div class="fichas-topo">
       <div class="fichas-saldo">
-        <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SEUS RYUS</span><b>${E.fichas}</b></div></div>
+        <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SEUS RYUS</span><b>${verRyus(E.fichas)}</b></div></div>
         <div class="fs-dia"><small>Cada vitória: <b class="fs-mais">+${ryus(FICHAS_VITORIA)}</b>, sem limite por dia</small></div></div>
       <div class="fichas-pacote"><button type="button" class="pct-cena" id="cenaPacote" aria-label="Abrir o Pacote de Batalha" ${falta ? "disabled" : ""}>${vitrinePacote()}${sacheHTML()}</button>
         <div class="pac-txt"><b>${ICO.cartas} Pacote de Batalha</b><small>1 carta da Temporada ${TEMPORADA_ATUAL} para o seu álbum</small>
@@ -3291,7 +3291,7 @@ function telaPacote() {
     const quantas = { comum: 10, raro: 18, epico: 28, lendario: 40, especial: 50 }[carta.rar] || 10;
     const faiscas = Array.from({ length: quantas }, () => { const a = Math.random() * 6.28, f = 150 + Math.random() * 260;
       return `<i class="rv-faisca" style="--x:${(Math.cos(a) * f).toFixed()}px;--y:${(Math.sin(a) * f).toFixed()}px;--t:${4 + Math.floor(Math.random() * 7)}px;--d:${(.7 + Math.random() * .8).toFixed(2)}s"></i>`; }).join("");
-    d.innerHTML = `<div class="rv-raios"></div><button type="button" class="rv-som"></button><div class="rv-saldo">${ic("moeda", "")}<span>${E.fichas}</span></div>
+    d.innerHTML = `<div class="rv-raios"></div><button type="button" class="rv-som"></button><div class="rv-saldo">${ic("moeda", "")}<span>${verRyus(E.fichas)}</span></div>
       <div class="rv-palco"><div class="rv-feixe"></div>
         <div class="rv-carta"><div class="rv-gira"><div class="rv-face rv-costas">${iconePx("ryu")}</div><div class="rv-face rv-frente"><img src="${fotoCarta(carta)}" alt=""></div></div></div>
         <div class="rv-sache">${sacheHTML()}</div>${faiscas}</div>
@@ -4412,10 +4412,11 @@ function montarAbasPx() {
   document.querySelectorAll("[data-px]").forEach(el => { el.outerHTML = iconePx(el.dataset.px); });
 }
 // números da barra do topo (fichas, cartas da temporada, vitórias) e o seu nome/foto
+const verRyus = n => n >= 900000 ? "∞" : n;   // conta com Ryus infinitos (a do Julio)
 function atualizarBarra() {
   const E = lerRecompLocal(), $id = id => document.getElementById(id);
   if (!$id("cbHud")) return;
-  $id("cbFichas").textContent = E.fichas;
+  $id("cbFichas").textContent = verRyus(E.fichas);
   $id("cbCartas").textContent = `${CARTAS.filter(c => MINHA[c.id]).length}/${CARTAS.length}`;
   $id("cbVitorias").textContent = E.vitorias;
   $id("cbNome").textContent = EU.nome || "Você";
@@ -4447,7 +4448,7 @@ function abrirJanela({ titulo, icone, html, largura = 760 }) {
 
 // ===== LOGIN DIÁRIO: 30 dias de prêmios (em Ryus). Não precisa ser seguido: faltou um dia, continua de onde parou. =====
 // Soma 85 Ryus em 30 dias (valor definido pelo Julio em 12/12/2026). Dias 7/14/21/28 = prêmio da semana, dia 30 = prêmio final.
-const LOGIN_PREMIOS = [1, 1, 2, 1, 2, 2, 5,   1, 2, 2, 1, 2, 3, 6,   2, 2, 1, 2, 3, 3, 7,   2, 2, 3, 2, 3, 3, 8,   3, 10];
+const LOGIN_PREMIOS = [1, 1, 2, 1, 2, 2, 5,   1, 2, 2, 1, 2, 3, 6,   2, 2, 1, 2, 2, 3, 7,   2, 2, 2, 2, 3, 3, 8,   3, 10];
 const LOGIN_CHAVE = "cb2-login-diario";   // guardado só neste navegador (versão de teste)
 const lerLogin = () => { try { return Object.assign({ pegos: 0, ultimo: "" }, JSON.parse(localStorage.getItem(LOGIN_CHAVE)) || {}); } catch (e) { return { pegos: 0, ultimo: "" }; } };
 const podePegarLogin = () => lerLogin().ultimo !== hojeBR();
