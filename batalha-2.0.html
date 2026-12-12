@@ -1895,7 +1895,7 @@ body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .i
     </div>
     <!-- sub-aba PASSE DE BATALHA (montada pelo desenharPasse) -->
     <div class="aba-ranking" id="abaPasse" hidden><div class="painel-jogo" id="passeCaixa"></div></div>
-    <!-- sub-aba LOJA: 5 itens por dia (montada pelo desenharLoja) -->
+    <!-- sub-aba LOJA: 5 itens a cada 3 dias (montada pelo desenharLoja) -->
     <div class="aba-ranking" id="abaLoja" hidden><div class="painel-jogo" id="lojaCaixa"></div></div>
     <div class="aba-ranking" id="abaMissoes" hidden>
       <div class="painel-jogo"><div class="missoes" id="missoes"></div></div>
@@ -3160,13 +3160,13 @@ function festaDoPasse() {
   return false;
 }
 /* =========================================================
-   LOJA (12/12, versão bruta): 5 itens por dia, iguais para todo mundo, pagos com RYUS ou PONTOS DO CANAL (StreamElements).
+   LOJA (12/12, versão bruta): 5 itens sorteados que ficam LOJA_DIAS dias, iguais para todo mundo, pagos com RYUS ou PONTOS DO CANAL (StreamElements).
    OS ITENS SÃO SÓ ILUSTRATIVOS ("Skin 1", "Moldura 2"...), com a foto de uma carta qualquer. Comprar ainda não entrega nada.
    LOJA_TIPOS: nome · quantos itens existem · preço em Ryus · preço em pontos (TUDO PROVISÓRIO, o Julio vai definir).
    QUANDO A 2.0 FOR PARA VALER: o saldo de pontos e a compra têm que passar pelo Supabase (mesmo esquema do supabase/10-loja.ts).
    ========================================================= */
 const LOJA_TIPOS = {
-  skin:     { nome: "Skin",                tem: 10, ryus: 60, pontos: 6000 },   // o destaque do dia é sempre uma skin
+  skin:     { nome: "Skin",                tem: 10, ryus: 60, pontos: 6000 },   // o destaque é sempre uma skin
   moldura:  { nome: "Moldura",             tem: 7,  ryus: 30, pontos: 3000 },
   titulo:   { nome: "Título",              tem: 7,  ryus: 15, pontos: 1500 },
   golpe:    { nome: "Efeito de golpe",     tem: 7,  ryus: 35, pontos: 3500 },
@@ -3177,27 +3177,40 @@ const LOJA_TIPOS = {
 const LOJA_CHAVE = "cb2-loja", LOJA_PONTOS_TESTE = 10000;   // pontos de mentira, só para testar a compra
 const lerLoja = () => { try { return Object.assign({ comprados: [], pontos: LOJA_PONTOS_TESTE }, JSON.parse(localStorage.getItem(LOJA_CHAVE)) || {}); } catch (e) { return { comprados: [], pontos: LOJA_PONTOS_TESTE }; } };
 const salvarLoja = L => { try { localStorage.setItem(LOJA_CHAVE, JSON.stringify(L)); } catch (e) {} };
-let lojaDia = 0;   // só para teste: quantos dias à frente olhar
-// os 5 itens do dia: 1 skin + 4 tipos diferentes (a lista vai girando)
+const LOJA_DIAS = 3;    // de quantos em quantos dias os itens trocam (contando do começo da temporada)
+let lojaFrente = 0;     // só para teste: quantas trocas à frente olhar
+const lojaHoje = () => Math.floor((Date.parse(hojeBR()) - Date.parse(PASSE_DATAS.comeca)) / 864e5);   // dias desde o começo da temporada
+// sorteio: embaralha todos os itens e vai entregando 1 skin + 4 itens por troca.
+// Ninguém repete até a lista acabar; aí embaralha de novo. A semente é a data, então todo mundo vê a mesma loja.
 function itensDaLoja() {
-  const d = Math.floor(Date.parse(hojeBR()) / 864e5) + lojaDia, outros = Object.keys(LOJA_TIPOS).slice(1);
-  const item = (tipo, k) => { const T = LOJA_TIPOS[tipo], n = k % T.tem + 1; return { id: tipo + n, tipo, n, ...T, titulo: `${T.nome} ${n}`, foto: fotoCarta(CARTAS[(n * 7 + Object.keys(LOJA_TIPOS).indexOf(tipo) * 3) % CARTAS.length]) }; };
-  return [item("skin", d), ...[0, 1, 2, 3].map(i => item(outros[(d + i) % outros.length], d))];
+  const troca = Math.floor(lojaHoje() / LOJA_DIAS) + lojaFrente, tipos = Object.keys(LOJA_TIPOS);
+  const todos = tipos.flatMap(tipo => Array.from({ length: LOJA_TIPOS[tipo].tem }, (_, k) => ({ id: tipo + (k + 1), tipo, ...LOJA_TIPOS[tipo], titulo: `${LOJA_TIPOS[tipo].nome} ${k + 1}` })));
+  todos.forEach((x, k) => x.foto = fotoCarta(CARTAS[k * 7 % CARTAS.length]));
+  const skins = todos.filter(x => x.tipo === "skin"), outros = todos.filter(x => x.tipo !== "skin");
+  const volta = Math.min(skins.length, Math.floor(outros.length / 4)), n = Math.floor(troca / volta), v = troca - n * volta;
+  const r = gerador((n + 1000) * 7919), mistura = l => l.map(x => ({ x, k: r() })).sort((a, b) => a.k - b.k).map(o => o.x);
+  const S = mistura(skins), O = mistura(outros);
+  return [S[v], ...O.slice(v * 4, v * 4 + 4)];
+}
+// quanto falta para a próxima troca: "2 dias e 5h 10min"
+function faltaLoja() {
+  const d = LOJA_DIAS - 1 - ((lojaHoje() % LOJA_DIAS) + LOJA_DIAS) % LOJA_DIAS;
+  return (d ? `${d} dia${d > 1 ? "s" : ""} e ` : "") + faltaMeiaNoite();
 }
 const pts = n => `${milhar(n)} pontos`;
 function desenharLoja() {
   const L = lerLoja(), E = lerRecompLocal(), caixa = $("#lojaCaixa"), itens = itensDaLoja();
-  caixa.innerHTML = `<div class="cbl-topo"><div><h3>Loja do dia</h3><p>${lojaDia ? `Vendo a loja de daqui a ${lojaDia} dia${lojaDia > 1 ? "s" : ""} (teste)` : `Itens novos em <b>${faltaMeiaNoite()}</b>`}</p></div>
+  caixa.innerHTML = `<div class="cbl-topo"><div><h3>Loja</h3><p>${lojaFrente ? `Vendo a loja de daqui a ${lojaFrente} troca${lojaFrente > 1 ? "s" : ""} (teste)` : `Itens novos em <b>${faltaLoja()}</b>`}</p></div>
       <div class="cbl-saldos"><div>${iconePx("ryu")}<span><b>${milhar(E.fichas)}</b><small>Ryus</small></span></div><div>${iconePx("estrela")}<span><b>${milhar(L.pontos)}</b><small>pontos do canal</small></span></div></div></div>
     <div class="cbl-grade">${itens.map((x, i) => { const tem = L.comprados.includes(x.id);
-      return `<button type="button" class="cbl-item ${i ? "" : "destaque"} ${tem ? "comprado" : ""}" data-lj="${x.id}"><div class="cbl-foto" style="background-image:url('${x.foto}')"><em>${i ? LOJA_TIPOS[x.tipo].nome : "Destaque do dia"}</em></div>
+      return `<button type="button" class="cbl-item ${i ? "" : "destaque"} ${tem ? "comprado" : ""}" data-lj="${x.id}"><div class="cbl-foto" style="background-image:url('${x.foto}')"><em>${i ? LOJA_TIPOS[x.tipo].nome : "Destaque"}</em></div>
         <div class="cbl-txt"><b>${x.titulo}</b><div class="cbl-preco">${tem ? `<span class="tem">Comprado</span>` : `<span>${iconePx("ryu")}${x.ryus}</span><i>ou</i><span>${iconePx("estrela")}${pts(x.pontos)}</span>`}</div></div></button>`; }).join("")}</div>
-    <div class="ps-teste" style="margin-top:14px"><b>Só para teste:</b><button type="button" data-lt="ryus">+100 Ryus</button><button type="button" data-lt="dia">Ver o próximo dia</button><button type="button" data-lt="zerar">Zerar a loja</button><span>Itens, preços e pontos são de mentira.</span></div>`;
+    <div class="ps-teste" style="margin-top:14px"><b>Só para teste:</b><button type="button" data-lt="ryus">+100 Ryus</button><button type="button" data-lt="troca">Ver a próxima troca</button><button type="button" data-lt="zerar">Zerar a loja</button><span>Itens, preços e pontos são de mentira.</span></div>`;
   caixa.querySelectorAll("[data-lj]").forEach(b => b.onclick = () => abrirItemLoja(itens.find(x => x.id === b.dataset.lj)));
   caixa.querySelectorAll("[data-lt]").forEach(b => b.onclick = () => {
     if (b.dataset.lt === "ryus") { const R = lerRecompLocal(); R.fichas += 100; salvarRecompLocal(R); atualizarBarra(); }
-    else if (b.dataset.lt === "dia") lojaDia++;
-    else { lojaDia = 0; try { localStorage.removeItem(LOJA_CHAVE); } catch (e) {} }
+    else if (b.dataset.lt === "troca") lojaFrente++;
+    else { lojaFrente = 0; try { localStorage.removeItem(LOJA_CHAVE); } catch (e) {} }
     desenharLoja();
   });
 }
@@ -3485,7 +3498,7 @@ const GUIAS = {
   missoes: [["Ryus", "Ryu é a moeda do jogo. Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
             ["Pacote de Batalha", "Use os Ryus para abrir pacotes e ganhar cartas novas para o seu álbum."]],
   ranking: [["Ranking", "Vitória dá pontos e derrota tira. Os melhores da temporada aparecem aqui, e o Top 1 cria uma carta personalizada para a temporada seguinte!"]],
-  loja: [["Loja do dia", "Todo dia aparecem 5 itens novos. Eles trocam à meia-noite."],
+  loja: [["Itens da Loja", "A cada 3 dias são sorteados 5 itens novos. Eles trocam à meia-noite."],
          ["Como pagar", "Você escolhe: paga com Ryus, que ganha jogando, ou com pontos do canal, que ganha assistindo à live."]],
   passe: [["Passe de Batalha", "Lute e cumpra as missões do dia para ganhar XP. Cada nível libera um prêmio: Ryus, skins, molduras, títulos e efeitos."],
           ["Pegar e usar", "Toque num prêmio da trilha para ver de perto. Quando chegar no nível, aperte Pegar prêmio e depois Usar."]],
