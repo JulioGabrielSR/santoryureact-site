@@ -7723,7 +7723,7 @@ function poe60(P) {
     P.quadros[acao] = { ms, nomes, estica: A.estica, volta: 0 };
   }
 }
-[...CARTAS.map(c => c.id), "vacuo", "galactus", "hulk", "groot"].forEach(id => { if (BONECOS[id]) { preparaQuadros(id); poe60(BONECOS[id]); } });   // os 4 últimos não são cartas (transformação, chefe e reservas)
+[...CARTAS.map(c => c.id), "vacuo"].forEach(id => { if (BONECOS[id]) { preparaQuadros(id); poe60(BONECOS[id]); } });   // O Vácuo não é carta: é a transformação do Sentinela
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
