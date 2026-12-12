@@ -1421,9 +1421,9 @@ body.col2 #btnSomTopo { flex: none; width: 40px; height: 40px; }
 </div>
 
 <script src="dados.js?v=20261207a"></script>
-<script src="app.js?v=20261212a"></script>
+<script src="app.js?v=20261212c"></script>
 <script src="chat.js?v=20261212b"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js?v=2.120.0"></script>
 <script>
 (() => {   // tudo da coleção fica aqui dentro (separado do app.js do site)
 "use strict";
@@ -1746,7 +1746,7 @@ async function carregarBase() {
   const agoraMs = Date.now();
   PACOTES = (p.data || []).filter(x => !x.evento_inicio ||
     (new Date(x.evento_inicio).getTime() <= agoraMs && (!x.evento_fim || new Date(x.evento_fim).getTime() > agoraMs)));
-  TODOS_CARDS = tc.data || [];
+  TODOS_CARDS = (tc.data || []).map(c => ({ ...c, img: String(c.img || "").replace("personagens/yuji.png", "personagens/yuji.webp") }));
   // só aparecem no álbum as temporadas que já começaram (as futuras ficam escondidas)
   const hoje = new Date().toISOString().slice(0, 10);
   TEMPORADAS = (ts.data || []).filter(x => x.ativa || (x.inicio && x.inicio <= hoje));
@@ -1786,8 +1786,8 @@ async function lerConta() {
   sb.from("perfis").upsert({ user_id: eu.id, nick: eu.nick, nome: eu.nome, foto: eu.foto }, { onConflict: "user_id" }).then(() => {});
   lerMeu().catch(() => {});
   const evAtivo = PACOTES.find(x => x.evento_inicio);
-  const [pts, g, hoje, ev, pres, meuPres] = await Promise.all([
-    sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } }),
+  const buscaPontos = sb.functions.invoke("abrir-pacote", { body: { acao: "pontos" } });
+  const [g, hoje, ev, pres, meuPres] = await Promise.all([
     sb.from("gratis").select("ultimo").eq("user_id", eu.id).maybeSingle(),
     sb.from("coleta").select("pacote, quando").eq("user_id", eu.id).in("pacote", PACOTES.map(p => p.id)).gte("quando", inicioDoDia().toISOString()),
     evAtivo ? sb.from("coleta").select("id", { count: "exact", head: true }).eq("user_id", eu.id).eq("pacote", evAtivo.id).gte("quando", evAtivo.evento_inicio) : { count: 0 },
@@ -1800,9 +1800,12 @@ async function lerConta() {
   usadosHoje = {};
   (hoje.data || []).forEach(r => usadosHoje[r.pacote] = (usadosHoje[r.pacote] || 0) + 1);
   PACOTES.forEach(p => { if (usadosHoje[p.id]) usadosHoje[p.id] = Math.round(usadosHoje[p.id] / p.cards); });
-  if (pts.error) { const msg = await pts.error.context?.json?.().catch(() => null); avisar(msg?.erro || ""); }
-  meusPontos = pts.data?.pontos ?? null;
-  ilimitado = !!pts.data?.ilimitado;
+  buscaPontos.then(async pts => {
+    if (pts.error) { const msg = await pts.error.context?.json?.().catch(() => null); avisar(msg?.erro || ""); }
+    meusPontos = pts.data?.pontos ?? null;
+    ilimitado = !!pts.data?.ilimitado;
+    desenharConta(); if (!abrindo) desenharLoja();
+  }).catch(() => {});
   ultimoGratis = g.data ? new Date(g.data.ultimo).getTime() : 0;
   desenharConta(); desenharLoja();
   // presente ligado e a pessoa ainda não resgatou (e a tabela existe: sem erro) → pop-up gigante

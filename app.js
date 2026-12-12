@@ -436,7 +436,7 @@ function carregarSupabase() {
   if (window.supabase) return Promise.resolve();   // a página da Coleção já carrega
   return new Promise((ok, erro) => {
     const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    s.src = "supabase.js?v=2.120.0";
     s.onload = ok; s.onerror = erro;
     document.head.appendChild(s);
   });
