@@ -263,8 +263,10 @@
     border-radius: 12px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.55), 0 0 40px color-mix(in srgb, var(--cor, #000) 18%, transparent); }
 #batalha .painel .vazio { padding: 60px 24px; text-align: center; opacity: .6; font-size: 15px; line-height: 1.5; }
 #batalha .painel .vazio .grande-ic { font-size: 44px; display: block; margin-bottom: 10px; opacity: .8; }
-#batalha .painel .arte { position: relative; height: 270px; overflow: hidden; }
-#batalha .painel .arte img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; animation: zoomArte 8s ease-in-out infinite alternate; }
+#batalha .painel .arte { position: relative; height: 270px; overflow: hidden; container-type: size; }
+#batalha .painel .arte img { width: 100%; height: 100%; object-fit: cover;
+    object-position: 50% clamp(min(0px, 100cqh - 150cqw), 36cqh - var(--rosto, .3) * 150cqw, 0px);   
+    animation: zoomArte 8s ease-in-out infinite alternate; }
 @keyframes zoomArte { to { transform: scale(1.08); } }
 #batalha .painel .arte::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--cor) 45%, transparent), transparent 60%); }
 #batalha .painel .arte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(6,12,34,1)); }
@@ -1857,6 +1859,16 @@ const ICO = {"espadas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=
 // imagens: no PC (pasta teste-colecao) ficam em ../site/personagens; no site, em personagens/
 const IMG = location.pathname.includes("/teste-colecao/") ? "../site/personagens/" : "personagens/";
 // foto da carta: a imagem dela; se não tiver (Marvel), um retrato feito com o boneco de pixel
+// ALTURA DO ROSTO em cada foto (0 = topo, 1 = embaixo): usada para alinhar a foto no painel e no corte da ultimate.
+// Foto nova: é só acrescentar aqui. Sem número, usa .3
+const ROSTOS = {
+  "baby-groot": .5, "capita-marvel": .4, "capitao-america": .3, deadpool: .38, "doutor-estranho": .36, falcao: .29, "feiticeira-escarlate": .36,
+  gamora: .34, "gaviao-arqueiro": .13, groot: .45, "homem-aranha": .33, "homem-de-ferro": .14, "homem-formiga": .12, loki: .21,
+  "maquina-de-combate": .36, mistica: .27, "pantera-negra": .35, "peter-quill": .07, sentinela: .24, "soldado-invernal": .2, thanos: .14,
+  thor: .32, ultron: .12, visao: .33, "viuva-negra": .15, wolverine: .3, xavier: .22,
+};
+const rostoDe = c => ROSTOS[c.id] ?? .3;
+const rostoUlt = c => Math.round(Math.max(0, Math.min(1, (rostoDe(c) - .4 * .533) / .467)) * 100);   // o corte da ultimate mostra 53% da altura da foto
 const FOTOS_BONECO = {};
 function fotoCarta(c) {
   if (c.img) return IMG + c.img;
@@ -3847,7 +3859,7 @@ function abrirPainel(id, abrirNoCelular = true) {
   const combosDela = COMBOS.filter(cb => cb.ids.includes(id));
   $("#painel").className = "painel r-" + c.rar;
   $("#painel").innerHTML = `
-    <div class="arte"><img src="${fotoCarta(c)}" alt=""><button class="fechar" data-fechar>✕</button>
+    <div class="arte"><img src="${fotoCarta(c)}" alt="" style="--rosto:${rostoDe(c)}"><button class="fechar" data-fechar>✕</button>
       <div class="titulo"><span class="tag-rar">${NOME_RAR[c.rar]}</span> <span class="tag-rar" style="background:#fff">Nv ${nv}</span><h3>${c.nome}</h3></div></div>
     <div class="corpo">
       <div class="ficha-num"><div class="fn poder"><span>${iconePx("raio")}PODER</span><b>${poderCarta(id)}</b></div>
@@ -7990,7 +8002,7 @@ async function cortarCena(l, nomeHab) {
   const c = PORID[g.dataset.id.split(">")[0]];   // (se for cópia, mostra o Mahito mesmo)
   const d = document.createElement("div");
   d.className = "ult r-" + c.rar;
-  d.innerHTML = `<div class="ult-faixa"><img src="${fotoCarta(c)}" alt=""><div class="txt"><small>${c.nome.toUpperCase()} · ULTIMATE</small><strong>${nomeHab}</strong></div></div>`;
+  d.innerHTML = `<div class="ult-faixa"><img src="${fotoCarta(c)}" alt="" style="object-position:center ${rostoUlt(c)}%"><div class="txt"><small>${c.nome.toUpperCase()} · ULTIMATE</small><strong>${nomeHab}</strong></div></div>`;
   $("#palco").append(d);
   await espera(1650);
   d.remove();
