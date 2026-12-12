@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="estilo.css?v=20261212a">
-<link rel="stylesheet" href="chat.css?v=20261212a">
+<link rel="stylesheet" href="chat.css?v=20261212b">
 <!--
   PÁGINA GERADA AUTOMATICAMENTE — não edite aqui!
   Mexa no 1-Site/teste-colecao e rode o gerar-batalha-site.py (e o publicar-oficial.py).
@@ -2352,7 +2352,7 @@ body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-fai
 <footer class="rodape" id="rodape"></footer>
 <script src="dados.js?v=20261207a"></script>
 <script src="app.js?v=20261212a"></script>
-<script src="chat.js?v=20261212a"></script>
+<script src="chat.js?v=20261212b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {   // tudo da batalha fica aqui dentro (separado do app.js do site)
@@ -2848,12 +2848,14 @@ function telaPacote() {
 }
 
 const NOVIDADE = {
-  data: "20261212ryus",
+  data: "20261212chat",
   chamada: "NOVIDADE",
   titulo: "O JOGO ESTÁ DE CARA NOVA!",
   texto: "Suas cartas, títulos e pontos do ranking continuam iguais.",
   regras: [
     "<b>Luta pelo toque:</b> toque no rival para atacar, segure para usar a técnica e toque em você para defender.",
+    "<b>Chat do site:</b> converse com os outros jogadores pelo botão do canto. A conversa é a mesma na Coleção, e embaixo da logo você vê quantos estão online.",
+    "<b>Histórico de todos:</b> toque em alguém no Ranking para ver o perfil e as partidas da pessoa.",
     "<b>Aba Perfil:</b> seu nível de jogador, estatísticas, conquistas e o histórico das partidas. Dá para trocar o nome e a foto.",
     "<b>Volume do som:</b> toque no ícone de som para aumentar, diminuir ou mudar.",
     "<b>Guia:</b> cada aba explica como funciona na primeira vez que você entra.",

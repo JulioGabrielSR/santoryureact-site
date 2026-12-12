@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <!-- visual do site (topo, rodapé, cores, fontes). Os estilos da coleção vêm depois. -->
 <link rel="stylesheet" href="estilo.css?v=20261212a">
+<link rel="stylesheet" href="chat.css?v=20261212b">
 <!--
   COLEÇÃO SANTORYU (login da Twitch + Supabase). Usa o topo, rodapé e cores do site (estilo.css + app.js).
   As classes que tinham o mesmo nome no site ganharam "cc-" na frente (ex.: .cc-hero) e o card virou ".carta".
@@ -1419,6 +1420,7 @@ body.col2 #btnSomTopo { flex: none; width: 40px; height: 40px; }
 
 <script src="dados.js?v=20261207a"></script>
 <script src="app.js?v=20261212a"></script>
+<script src="chat.js?v=20261212b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {   // tudo da coleção fica aqui dentro (separado do app.js do site)
@@ -2770,6 +2772,7 @@ document.addEventListener("click", e => {
   await lerConta();
   atualizarListas();
   abrirAbaDoLink();
+  SantoryuChat({ sb, foto: id => (TODOS_CARDS.find(c => c.id === id) || {}).img || "", entrar });
   sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !eu) lerConta().then(abrirAbaDoLink); });
 })();
 

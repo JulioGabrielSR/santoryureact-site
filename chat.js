@@ -111,7 +111,7 @@ function SantoryuChat({ sb, foto, entrar }) {
     const campo = form.querySelector("input"); if (campo) { campo.disabled = !!data.silenciado; campo.placeholder = data.silenciado ? "Você está silenciado" : "Escreva uma mensagem"; }
   }
   let parou = false;
-  function agenda() { clearTimeout(relogio); if (!parou && !document.hidden) relogio = setTimeout(buscar, aberto ? ABERTO : FECHADO); }
+  function agenda() { clearTimeout(relogio); if (!parou && !document.hidden) relogio = setTimeout(buscar, aberto || !ligado ? ABERTO : FECHADO); }
 
   function abrir(s) {
     aberto = s; caixa.hidden = !s; raiz.classList.toggle("aberto", s); fechaMenu(); raiz.querySelector(".ch-sil")?.remove();
