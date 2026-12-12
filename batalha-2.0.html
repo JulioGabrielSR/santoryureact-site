@@ -2152,6 +2152,22 @@ const CARTAS_T2 = [
     passiva: { nome: "Metamorfa", txt: "15% de chance de desviar de golpes e técnicas (muda de forma no último segundo)." },
     tecnica: { nome: "Golpe Disfarçado", txt: "Chega disfarçada: 120% de dano e -20% de ataque do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.2, debuffAtq: .2 } },
     ultimate: { nome: "Mil Faces", txt: "130% de dano e ESCOLHE qualquer carta do time inimigo para virar por 2 turnos (pega o ataque, a defesa, a velocidade e a passiva dela).", fx: { dano: 1.3, copia: true } } },
+  // ---------- COMUM (12/12) ----------
+  { id: "gaviao-arqueiro", nome: "Gavião Arqueiro", img: "marvel/gaviao-arqueiro.jpg?v=1", rar: "comum", atq: 77, def: 37, vida: 395, vel: 90,
+    desc: "Clint Barton, o arqueiro dos Vingadores. Não tem superpoderes, mas nunca erra o alvo.",
+    passiva: { nome: "Olho de Gavião", txt: "Golpes e técnicas têm 20% de chance de crítico (+50% de dano)." },
+    tecnica: { nome: "Flecha Explosiva", txt: "120% de dano e o inimigo queima por 2 turnos.", cd: 2, fx: { dano: 1.2, queima: 2 } },
+    ultimate: { nome: "Chuva de Flechas", txt: "Dispara 4 flechas de 45% de dano.", fx: { dano: .45, golpes: 4 } } },
+  { id: "groot", nome: "Groot", img: "marvel/groot.jpg?v=1", rar: "comum", atq: 68, def: 52, vida: 470, vel: 62,
+    desc: "A árvore falante dos Guardiões da Galáxia. Só sabe dizer \"Eu sou Groot\", mas protege os amigos com a própria madeira.",
+    passiva: { nome: "Eu Sou Groot", txt: "No fim de cada turno em que está na arena, recupera 8% da vida." },
+    tecnica: { nome: "Raízes", txt: "Raízes saem do chão: 100% de dano e o rival fica 30% mais lento por 3 turnos.", cd: 2, fx: { dano: 1, debuffVel: .3 } },
+    ultimate: { nome: "Nós Somos Groot", txt: "Os galhos protegem todos: 110% de dano, cura 15% da vida do time e ganha um escudo de 15%.", fx: { dano: 1.1, curaTime: .15, escudo: .15 } } },
+  { id: "peter-quill", nome: "Senhor das Estrelas", img: "marvel/peter-quill.jpg?v=1", rar: "comum", atq: 78, def: 36, vida: 385, vel: 92,
+    desc: "Peter Quill, o líder dos Guardiões da Galáxia. Viaja pelo espaço com seus blasters e a sua fita Awesome Mix.",
+    passiva: { nome: "Awesome Mix", txt: "Na primeira vez que entra na arena, chega dançando com 35% da ultimate carregada." },
+    tecnica: { nome: "Blasters Elementais", txt: "2 tiros de 65% de dano.", cd: 2, fx: { dano: .65, golpes: 2 } },
+    ultimate: { nome: "Dança-Off", txt: "Desafia o rival para uma dança e ataca enquanto ele está confuso: 150% de dano e 60% de chance de atordoar.", fx: { dano: 1.5, atordoa: .6 } } },
   // ---------- ESPECIAL ----------
   // (Galactus tirado em 12/12/2026: entrou o Sentinela no lugar)
   { id: "sentinela", nome: "Sentinela", img: "marvel/sentinela.jpg?v=1", rar: "especial", atq: 92, def: 41, vida: 430, vel: 84,
@@ -2187,6 +2203,7 @@ const COMBOS_T1 = [
 ];
 const COMBOS_T2 = [
   { nome: "Mutantes", ids: ["wolverine", "mistica", "feiticeira-escarlate", "xavier"], min: 2, txt: "+5% de velocidade", bonus: { vel: .05 } },
+  { nome: "Guardiões da Galáxia", ids: ["peter-quill", "groot"],                     min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
   { nome: "Lado Sombrio",         ids: ["sentinela", "thanos", "ultron"],             min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Criador e Criação",    ids: ["homem-de-ferro", "ultron", "visao"],          min: 2, txt: "+5% de velocidade",  bonus: { vel: .05 } },
   { nome: "Deadpool & Wolverine", ids: ["deadpool", "wolverine"],                      min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
@@ -2194,7 +2211,7 @@ const COMBOS_T2 = [
   { nome: "Irmãos de Asgard",     ids: ["thor", "loki"],                               min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Mestres da Magia",     ids: ["feiticeira-escarlate", "doutor-estranho"],    min: 2, txt: "+10% de defesa",     bonus: { def: .10 } },
   { nome: "Pai e Filho",          ids: ["homem-de-ferro", "homem-aranha"],             min: 2, txt: "+10% de vida",       bonus: { vida: .10 } },
-  { nome: "Vingadores Originais", ids: ["homem-de-ferro", "capitao-america", "thor", "viuva-negra"], min: 3, txt: "+10% de ataque", bonus: { atq: .10 } },
+  { nome: "Vingadores Originais", ids: ["homem-de-ferro", "capitao-america", "thor", "viuva-negra", "gaviao-arqueiro"], min: 3, txt: "+10% de ataque", bonus: { atq: .10 } },
   { nome: "Guerra Civil",         ids: ["homem-de-ferro", "capitao-america"],         min: 2, txt: "+5% de velocidade",  bonus: { vel: .05 } },   // balanço 11/12: os combos do Homem de Ferro ficaram mais leves
 ];
 const COMBOS = TEMPORADA_ATUAL === 2 ? COMBOS_T2 : COMBOS_T1;
@@ -3152,6 +3169,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (temP(f, "kenjaku") && ini && ini.vivo && ini.passiva !== "kenjaku" && ini.c.passiva) { f.passiva = ini.passiva; passo({ t: "hab", lado: f.lado, hab: f.c.passiva.nome, txt: `${nome(f)} copia a passiva de ${nome(ini)}: <b>${ini.c.passiva.nome}</b>!` }); }
     if (temP(f, "xavier") && ini && ini.vivo) { ini.semPassiva = Math.max(ini.semPassiva, 2); passo({ t: "hab", lado: f.lado, hab: "Telepatia", txt: `Xavier entra na mente de ${nome(ini)}: sem passiva por 2 turnos!` }); }
     if (temP(f, "miwa") && ini && ini.vivo) { ini.semPassiva = 2; passo({ t: "hab", lado: f.lado, hab: "Domínio Simples", txt: `Miwa desliga a passiva de ${nome(ini)} por 2 turnos!` }); }
+    if (temP(f, "peter-quill") && primeira) { ganhaEnergia(f, 35); passo({ t: "hab", lado: f.lado, hab: "Awesome Mix", txt: `${nome(f)} entra dançando ao som da Awesome Mix: +35% de ultimate!` }); }
     if (temP(f, "sentinela") && primeira) { f.escudo += Math.round(f.max * .15 * f.F); passo({ t: "hab", lado: f.lado, hab: "Um Milhão de Sóis", txt: `${nome(f)} chega brilhando com um escudo de ${f.escudo}!` }); }
     if (temP(f, "mechamaru") && primeira) { f.escudo = Math.round(f.max * .25 * f.F); passo({ t: "hab", lado: f.lado, hab: "Blindagem", txt: `${nome(f)} entra com um escudo de ${f.escudo}.` }); }
     if (temP(f, "yuji-natal") && primeira) presente(f, "Presente");
@@ -3183,6 +3201,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     const def = o.ignoraDef ? 0 : stat(df, "def") * (toji ? .65 : at.furaDef ? .5 : 1);   // Toji ignora 35% da defesa (balanço 09/12, era 50%); a Maki no Despertar ignora 50%
     let d = atq * 2.2 * mult * (100 / (100 + def)) * (0.9 + rnd() * 0.2) * caos();
     if (temP(at, "nanami") && df.hp < df.max * .5) { d *= 1 + .5 * at.F; o.crit = true; }
+    if (temP(at, "gaviao-arqueiro") && !o.crit && chance(.2 * at.F)) { d *= 1.5; o.crit = true; }   // Gavião Arqueiro: Olho de Gavião
     if (o.critBaixa && df.hp < df.max * o.critBaixa) { d *= 2; o.crit = true; }
     if (df.defendendo) d *= .5;
     // MAHORAGA: cada ataque tem uma "chave" (quem ataca + qual ataque). Já adaptado 1 vez = 50%, 2 vezes = 25%
@@ -3539,6 +3558,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
         const perda = Math.max(0, Math.min(f.hp - 1, Math.round(f.max * .1))); f.hp -= perda;
         passo({ t: "hab", lado: f.lado, hab: "O Vácuo some", txt: `${nome(f)} expulsa o Vácuo, mas perde ${perda} de vida.` });
       }
+      if (temP(f, "groot") && f.vivo && ativo[f.lado] === f && f.hp < f.max) curar(f, f.max * .08 * f.F, `Eu sou Groot! ${nome(f)} se regenera.`);   // Groot: Eu Sou Groot
       if (f.imortal) f.imortal--;
       if (f.domSimples) f.domSimples--;
       if (f.contra) f.contra--;
@@ -5166,10 +5186,73 @@ const VACUO = { id: "vacuo", nome: "VOID", parado: "baixo", olhos: "bravo", larg
   },
 };
 Object.assign(BONECOS, { sentinela: SENTINELA, vacuo: VACUO });
+
+// GAVIÃO ARQUEIRO: cabelo curto loiro escuro, traje preto e roxo, aljava nas costas e arco na mão
+const GAVIAO = { id: "gaviao-arqueiro", nome: "CLINT", parado: "baixo", olhos: "bravo",
+  pele: "#eec3a0", olho: "#4a6a9a", cabeloCor: "#9a7a4a", roupa: "#26222e", calca: "#1e1b26", sapato: "#2a2430", manga: "#5a2a7a", mao: "#2a2430",
+  costas(d) {                                                                            // aljava com flechas
+    d.poli([[13, 30], [17, 28], [21, 44], [17, 46]], "#4a2e1e"); d.linha(14, 31, 18, 45, .4, "#6a4a32", true);
+    [[13.5, 27], [15.5, 26], [17.5, 25.5]].forEach(([x, y]) => { d.linha(x + 1, y + 4, x, y, .4, "#c9c0b0"); d.px(x, y - .5, "#8a3ac0"); });
+  },
+  cabelo(d) {
+    cabeloBase(d, this.cabeloCor, { nuca: 22, corte: 14, costeleta: true, pontas: [[32, 12], [29, 11]] });
+    d.ret(29, 25, 2, 1, "#a8684a", true);
+  },
+  veste(d) {
+    d.poli([[19, 31], [24, 37], [21, 45], [16, 40]], "#5a2a7a");                          // faixa roxa no peito
+    d.linha(31, 31, 26, 40, .5, "#3a3444", true);                                        // alça da aljava
+    d.ret(14, 44, 20, 2.5, "#3a2a20"); d.ret(23.5, 44, 3, 2, "#8a3ac0", true);            // cinto
+  },
+  extra(d, pose) {                                                                       // arco na mão da frente
+    const [x, y] = maoFrente(pose);
+    for (let k = -8; k <= 8; k++) d.px(x + 2.5 - Math.abs(k) * Math.abs(k) / 26, y + k * .9, Math.abs(k) < 2 ? "#3a2a20" : "#5a2a7a");
+    d.linha(x + 2.5 - 64 / 26, y - 7.2, x + 2.5 - 64 / 26, y + 7.2, .3, "#d8d0c0");     // corda
+    if (pose === "soco" || pose === "carrega") d.linha(x - 1, y, x + 7, y, .35, "#c9c0b0");   // flecha
+  },
+};
+// GROOT: árvore falante, corpo de casca marrom, galhos e folhinhas na cabeça
+const GROOT = { id: "groot", nome: "GROOT", parado: "baixo", olhos: "normal", tamanho: 1.12, largo: 1, bracoGrosso: 1, pernaGrossa: 1,
+  pele: "#8a5a32", olho: "#3a2410", cabeloCor: "#6a4426", roupa: "#7a4e2c", calca: "#6a4426", sapato: "#4e3018", manga: "#7a4e2c", mao: "#7a4e2c",
+  costas(d) { d.linha(15, 31, 10, 25, .7, "#6a4426"); d.linha(10, 25, 8, 21, .4, "#6a4426"); d.elip(8, 20, 1.6, 1.2, "#5aa83a"); },   // galho no ombro
+  cabelo(d) {
+    const c = "#6a4426";
+    d.corte(14); d.elip(24, 16, 10.5, 9.5, c); d.corte(99);                              // topo da cabeça de madeira
+    d.poli([[13.5, 13], [21, 9], [20, 20], [15, 24], [13.3, 19]], c);
+    [[17, 6], [22, 4], [27, 6], [31, 8]].forEach(([x, y], i) => { d.linha(x, y + 4, x + (i % 2 ? 1 : -1), y, .5, "#5a3a20"); d.elip(x + (i % 2 ? 1.5 : -1.5), y, 1.6, 1.1, i % 2 ? "#6ac04a" : "#4a9a32"); });   // galhinhos e folhas
+    d.linha(19, 14, 21, 22, .4, "#5a3a20", true); d.linha(30, 18, 33, 19, .4, "#6a4426", true);   // veios da madeira no rosto
+    d.ret(28, 25.5, 3, .8, "#3a2410", true);
+  },
+  veste(d) {
+    [[18, 31, 20, 44], [24, 30, 23, 45], [29, 32, 30, 43]].forEach(([a, b, c, e]) => d.linha(a, b, c, e, .5, "#5a3a20", true));   // veios da casca
+    d.elip(21, 37, 1.6, 1.1, "#5aa83a", true);                                            // folhinha no peito
+  },
+};
+// SENHOR DAS ESTRELAS: casaco de couro vermelho, cabelo castanho, fone laranja e blaster
+const QUILL = { id: "peter-quill", nome: "QUILL", parado: "baixo", olhos: "normal", mangaLarga: 1,
+  pele: "#eec3a0", olho: "#4a8a5a", cabeloCor: "#7a4a2a", roupa: "#8a2a20", calca: "#2e2a30", sapato: "#5a3a22", manga: "#8a2a20", mao: "#5a3a22",
+  costas(d) { d.poli([[14, 30], [24, 30], [23, 52], [13, 51]], "#7a2018"); },             // aba de trás do casaco comprido
+  cabelo(d) {
+    cabeloBase(d, this.cabeloCor, { nuca: 23, corte: 14, costeleta: true, pontas: [[32, 12], [30, 10], [27, 10]] });
+    d.linha(17, 9, 19, 23, .6, "#8a8f98"); d.elip(19.5, 21, 2, 2.4, "#ff8a2a"); d.elip(19.5, 21, 1, 1.2, "#ffb060", true);   // fone de ouvido laranja
+    d.ret(28.5, 25, 3, 1, "#a8684a", true);
+  },
+  veste(d) {
+    d.poli([[22, 30], [28, 30], [26, 40], [24, 40]], "#3a3a44");                          // camiseta por baixo
+    d.linha(22, 30, 20, 46, .5, "#5a1a14", true); d.linha(28, 30, 30, 46, .5, "#5a1a14", true);   // abertura do casaco
+    d.ret(14, 44, 20, 2, "#3a2418"); d.ret(23.5, 44, 3, 1.8, "#c9a040", true);
+    d.ret(12, 43, 3, 7, "#7a2018"); d.ret(33, 43, 3, 7, "#7a2018");                       // casaco descendo
+  },
+  extra(d, pose) {                                                                       // blaster
+    const [x, y] = maoFrente(pose);
+    d.ret(x - 1, y - 1.5, 5, 2.5, "#6a6e78"); d.ret(x - 1, y - 1.5, 5, .8, "#a8aeb8", true); d.ret(x + 3.5, y - 1, 1.5, 1.5, "#3a3e48");
+    if (PODER(pose)) d.elip(x + 6, y - .3, 1.4, 1.4, "#ffb03a");
+  },
+};
+Object.assign(BONECOS, { "gaviao-arqueiro": GAVIAO, groot: GROOT, "peter-quill": QUILL });
 // ESTILO DETALHADO (aprovado em 12/12): dobro de pixels (S: 2) + volume (brilho e sombra) em todos da Temporada 2.
 // O Homem de Ferro e o Homem-Aranha têm versões feitas à mão (IRONMAN_HD / ARANHA_HD).
 Object.assign(BONECOS, { "homem-de-ferro": IRONMAN_HD, "homem-aranha": ARANHA_HD });
-[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, SENTINELA, VACUO]
+[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, SENTINELA, VACUO, GAVIAO, GROOT, QUILL]
   .forEach(P => { P.S = 2; P.hd = true; });
 // ULTIMATE com pose própria (12/12)
 THOR.poses = { ult: { oy: 0, frente: [[31, 33], [33, 25], [34, 17], "punho"], tras: [[21, 33], [18, 38], [21, 43], "punho"] },
@@ -7478,6 +7561,36 @@ Object.assign(FX_PERSONAGEM, {
           g.strokeStyle = "#9ff6ff"; g.lineWidth = 2; g.beginPath(); g.arc(b.x, y, r + 3, 0, Math.PI * 2); g.stroke(); }
       });
       depois(700, () => { explosao(b, ["#ffffff", "#9ff6ff", "#a070e0", "#4fa24a"], 30, 34); fagulhas(b.x, b.y, ["#9ff6ff", "#a070e0", "#ffffff"], 30, 3); textoFx(b.x, b.topo, "DEVORADO", "#9ff6ff", 44); });
+    } },
+  "gaviao-arqueiro": { cor: "#b45aff",
+    golpe(a, b) { voa(a, b, { dur: 8, desenho: (g, x, y, k, d) => { pxr(g, x - 4 * d, y, 7, 1, "#c9c0b0"); pxr(g, x + 3 * d, y, 1, 1, "#b45aff"); } }); depois(130, () => estouro(b.x, b.y, ["#ffffff", "#b45aff"], 10)); },
+    tecnica(a, b) { voa(a, b, { dur: 12, arco: 4, rastro: "#ff9a3a", desenho: (g, x, y, k, d) => { pxr(g, x - 4 * d, y, 7, 1, "#c9c0b0"); pxr(g, x + 3 * d, y - 1, 2, 3, "#ff5a2a"); } }); return 380; },
+    tecImpacto(a, b) { explosao(b, ["#ffffff", "#ffb03a", "#ff5a2a"], 16); textoFx(b.x, b.topo, "BUM!", "#ffb03a", 30); },
+    ult(a, b) {
+      textoFx(a.x, a.topo - 6, "CHUVA DE FLECHAS", "#d8b0ff", 40);
+      for (let i = 0; i < 12; i++) depois(i * 45, () => voa({ x: b.x - 30 + Math.random() * 20, y: -10 }, { x: b.x + (Math.random() - .5) * 18, y: b.y + (Math.random() - .5) * 14 }, { dur: 10, desenho: (g, x, y) => { pxr(g, x, y - 5, 1, 6, "#c9c0b0"); pxr(g, x, y, 1, 1, "#b45aff"); }, chegou: () => estouro(b.x, b.y, ["#ffffff", "#b45aff"], 5) }));
+    } },
+  groot: { cor: "#6ac04a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#8a5a32", "#6ac04a"], 12); },
+    tecnica(a, b) { textoFx(a.x, a.topo - 4, "EU SOU GROOT", "#8ae06a", 30); return 300; },
+    tecImpacto(a, b) {                                                                    // raízes saem do chão e enrolam o rival
+      novoFx(30, (g, k) => { for (let i = -2; i <= 2; i++) { const h = Math.min(1, k * 2) * 22; g.fillStyle = i % 2 ? "#6a4426" : "#8a5a32"; g.fillRect(Math.round(b.x + i * 4), Math.round(b.pe - h), 2, Math.round(h)); } });
+      fagulhas(b.x, b.pe - 4, ["#6ac04a", "#8a5a32"], 10, 1.4);
+    },
+    ult(a, b) {
+      textoFx(a.x, a.topo - 6, "NÓS SOMOS GROOT", "#8ae06a", 44);
+      bolha(a, "#6ac04a", 44); curaFx(a);
+      novoFx(40, (g, k) => { g.fillStyle = "#5aa83a"; for (let i = 0; i < 18; i++) { const an = i * 2.4 + k * 3; g.fillRect(Math.round(a.x + Math.cos(an) * (10 + k * 30)), Math.round(a.y + Math.sin(an) * (8 + k * 20)), 2, 1); } });   // folhas girando
+      depois(350, () => explosao(b, ["#ffffff", "#8a5a32", "#6ac04a"], 18));
+    } },
+  "peter-quill": { cor: "#ffb03a",
+    golpe(a, b) { voa(a, b, { dur: 7, desenho: (g, x, y) => pxr(g, x, y, 3, 1, "#ffb03a") }); depois(110, () => estouro(b.x, b.y, ["#ffffff", "#ffb03a"], 10)); },
+    tecnica(a, b) { [0, 1].forEach(i => voa({ x: a.x + 8, y: a.y - 2 + i * 3 }, { x: b.x, y: b.y - 3 + i * 6 }, { atraso: i * 4, dur: 8, rastro: i ? "#6ab0ff" : "#ff7a2a", desenho: (g, x, y) => pxr(g, x, y, 3, 2, i ? "#6ab0ff" : "#ff7a2a") })); return 340; },
+    tecImpacto(a, b) { estouro(b.x, b.y, ["#ffffff", "#ff7a2a", "#6ab0ff"], 14); },
+    ult(a, b) {
+      textoFx(a.x, a.topo - 6, "DANÇA-OFF!", "#ffb03a", 44);
+      for (let i = 0; i < 6; i++) depois(i * 90, () => textoFx(a.x + (i % 2 ? 10 : -10), a.topo - 4 - i * 4, "", CORES_CARNAVAL[i % CORES_CARNAVAL.length], 22));   // notas musicais
+      depois(600, () => { explosao(b, ["#ffffff", "#ffb03a", "#ff7a2a", "#6ab0ff"], 22); estrelinhas(b); });
     } },
   sentinela: { cor: "#ffe08a",
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ffe08a", "#ffb03a"], 14); },
