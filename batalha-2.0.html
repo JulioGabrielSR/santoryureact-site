@@ -2153,11 +2153,12 @@ const CARTAS_T2 = [
     tecnica: { nome: "Golpe Disfarçado", txt: "Chega disfarçada: 120% de dano e -20% de ataque do inimigo por 3 turnos.", cd: 2, fx: { dano: 1.2, debuffAtq: .2 } },
     ultimate: { nome: "Mil Faces", txt: "130% de dano e ESCOLHE qualquer carta do time inimigo para virar por 2 turnos (pega o ataque, a defesa, a velocidade e a passiva dela).", fx: { dano: 1.3, copia: true } } },
   // ---------- ESPECIAL ----------
-  { id: "galactus", nome: "Galactus", img: "marvel/galactus.jpg?v=2", rar: "especial", atq: 92, def: 44, vida: 450, vel: 70,
-    desc: "O Devorador de Mundos. Uma força da natureza cósmica que vaga pelo universo consumindo planetas inteiros.",
-    passiva: { nome: "Devorador de Mundos", txt: "Cada carta inimiga que cai enquanto ele está na arena alimenta o Galactus: recupera 15% da vida e ganha +10% de ataque (até o fim da luta)." },
-    tecnica: { nome: "Poder Cósmico", txt: "Um raio do Poder Cósmico: 120% de dano e absorve 30% do dano como vida.", cd: 2, fx: { dano: 1.2, roubo: .3 } },
-    ultimate: { nome: "Devorar o Planeta", txt: "180% de dano e 25% do dano em TODAS as cartas do banco inimigo.", fx: { dano: 1.8, banco: .25 } } },
+  // (Galactus tirado em 12/12/2026: entrou o Sentinela no lugar)
+  { id: "sentinela", nome: "Sentinela", img: "marvel/sentinela.jpg?v=1", rar: "especial", atq: 92, def: 41, vida: 430, vel: 84,
+    desc: "O herói mais poderoso do mundo, com o poder de um milhão de sóis explodindo. Mas dentro dele vive o Vácuo, o seu lado sombrio.",
+    passiva: { nome: "Um Milhão de Sóis", txt: "Na primeira vez que entra na arena, chega brilhando com um escudo de 15% da vida." },
+    tecnica: { nome: "Explosão Solar", txt: "Uma rajada de luz dourada: 130% de dano e cega o rival (-20% de ataque).", cd: 2, fx: { dano: 1.3, debuffAtq: .2 } },
+    ultimate: { nome: "O Vácuo", txt: "O Vácuo toma o corpo do Sentinela: 180% de dano e, por 2 turnos, +20% de ataque e cada golpe rouba 15% como vida. Quando o Vácuo vai embora, o Sentinela perde 10% da vida.", fx: { dano: 1.8, vacuo: true } } },
 ];
 // só lutam as cartas da temporada atual
 const CARTAS = TEMPORADA_ATUAL === 2 ? CARTAS_T2 : CARTAS_T1;
@@ -2168,6 +2169,7 @@ CARTAS.forEach(c => { const m = BONUS_RARIDADE[c.rar] || 1; c.atq = Math.round(c
 const PORID = Object.fromEntries(CARTAS.map(c => [c.id, c]));
 // MAHORAGA: não é carta da coleção. Aparece quando o Megumi invoca na ultimate (com menos de 25% de vida).
 // atq/def/vida aqui são só referência: na luta ele usa os números do Megumi (veja invocaMahoraga).
+if (PORID.sentinela) PORID.vacuo = { ...PORID.sentinela, id: "vacuo", nome: "O Vácuo" };   // Sentinela tomado pelo Vácuo (ultimate)
 PORID.mahoraga = { id: "mahoraga", nome: "Mahoraga", img: "anime/megumi.jpg?v=8", rar: "lendario", atq: 0, def: 0, vida: 0, vel: 0,
   passiva: { nome: "Adaptação", txt: "Se um ataque não derrubar o Mahoraga, ele se adapta: da próxima vez que o mesmo ataque vier, leva só 50% do dano; depois disso, só 25%." },
   tecnica: { nome: "Espada do Extermínio", txt: "160% de dano. A lâmina não pode ser desviada.", cd: 1, fx: { dano: 1.6, garantido: true } },
@@ -2185,7 +2187,7 @@ const COMBOS_T1 = [
 ];
 const COMBOS_T2 = [
   { nome: "Mutantes", ids: ["wolverine", "mistica", "feiticeira-escarlate", "xavier"], min: 2, txt: "+5% de velocidade", bonus: { vel: .05 } },
-  { nome: "Ameaças Cósmicas",     ids: ["galactus", "thanos", "ultron"],              min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
+  { nome: "Lado Sombrio",         ids: ["sentinela", "thanos", "ultron"],             min: 2, txt: "+10% de ataque",     bonus: { atq: .10 } },
   { nome: "Criador e Criação",    ids: ["homem-de-ferro", "ultron", "visao"],          min: 2, txt: "+5% de velocidade",  bonus: { vel: .05 } },
   { nome: "Deadpool & Wolverine", ids: ["deadpool", "wolverine"],                      min: 2, txt: "+15% de vida",       bonus: { vida: .15 } },
   { nome: "Elas no Comando",      ids: ["viuva-negra", "capita-marvel", "feiticeira-escarlate"], min: 2, txt: "+10% de defesa", bonus: { def: .10 } },
@@ -3122,7 +3124,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
       return {
         fila: T[l].map(x => ({ id: x.id, nv: x.nv, vivo: x.vivo, pct: Math.max(0, x.hp / x.max), ativa: x === f })),
         a: f ? { id: f.id, nv: f.nv, hp: Math.max(0, Math.round(f.hp)), max: f.max, escudo: Math.round(f.escudo), energia: f.energia,
-                 defendendo: f.defendendo, parado: f.parado, chips: chips(f), vivo: f.vivo, copia: f.copia ? f.c.id : null, forma: f.mahoraga ? "mahoraga" : null } : null
+                 defendendo: f.defendendo, parado: f.parado, chips: chips(f), vivo: f.vivo, copia: f.copia ? f.c.id : null, forma: f.mahoraga ? "mahoraga" : f.vacuo ? "vacuo" : null } : null
       };
     };
     return { A: lado("A"), B: lado("B"), turno: J.turno };
@@ -3150,6 +3152,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (temP(f, "kenjaku") && ini && ini.vivo && ini.passiva !== "kenjaku" && ini.c.passiva) { f.passiva = ini.passiva; passo({ t: "hab", lado: f.lado, hab: f.c.passiva.nome, txt: `${nome(f)} copia a passiva de ${nome(ini)}: <b>${ini.c.passiva.nome}</b>!` }); }
     if (temP(f, "xavier") && ini && ini.vivo) { ini.semPassiva = Math.max(ini.semPassiva, 2); passo({ t: "hab", lado: f.lado, hab: "Telepatia", txt: `Xavier entra na mente de ${nome(ini)}: sem passiva por 2 turnos!` }); }
     if (temP(f, "miwa") && ini && ini.vivo) { ini.semPassiva = 2; passo({ t: "hab", lado: f.lado, hab: "Domínio Simples", txt: `Miwa desliga a passiva de ${nome(ini)} por 2 turnos!` }); }
+    if (temP(f, "sentinela") && primeira) { f.escudo += Math.round(f.max * .15 * f.F); passo({ t: "hab", lado: f.lado, hab: "Um Milhão de Sóis", txt: `${nome(f)} chega brilhando com um escudo de ${f.escudo}!` }); }
     if (temP(f, "mechamaru") && primeira) { f.escudo = Math.round(f.max * .25 * f.F); passo({ t: "hab", lado: f.lado, hab: "Blindagem", txt: `${nome(f)} entra com um escudo de ${f.escudo}.` }); }
     if (temP(f, "yuji-natal") && primeira) presente(f, "Presente");
     if (temP(f, "geto") && primeira && ini && ini.vivo) {
@@ -3200,6 +3203,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
   // efeitos de passiva quando a carta acerta
   function aoAcertar(at, df, d) {
     if (d <= 0) return;
+    if (at.vacuo) curar(at, d * .15, `O Vácuo suga a vida de ${nome(df)}.`);
     if (temP(df, "pantera-negra") && df.vivo) ganhaEnergia(df, 15);         // Pantera Negra: o traje guarda a energia do golpe
     if (temP(at, "choso") || at.roubaCombo) curar(at, d * .15 * (temP(at, "choso") ? at.F : 1), `${nome(at)} recupera vida com o sangue.`);
     if (temP(at, "mahito")) df.mods.push({ s: "def", v: .90, t: 99 });
@@ -3245,13 +3249,6 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (f.imortal) { f.hp = 1; passo({ t: "hab", lado: f.lado, hab: "Imortal!", txt: `${nome(f)} não cai: está IMORTAL!` }); return false; }
     f.hp = 0; f.vivo = false;
     passo({ t: "cai", lado: f.lado, txt: `<b>${nome(f)}</b> caiu!` });
-    // Galactus (2.0): Devorador de Mundos — cada carta inimiga que cai o alimenta
-    const gal = ativo[f.lado === "A" ? "B" : "A"];
-    if (gal && gal.vivo && temP(gal, "galactus")) {
-      gal.mods.push({ s: "atq", v: 1.1, t: 99 });   // t >= 50 = até o fim da luta
-      passo({ t: "hab", lado: gal.lado, hab: "Devorador de Mundos", txt: `${nome(gal)} devora a energia de ${nome(f)}: +10% de ataque!` });
-      curar(gal, gal.max * .15, `${nome(gal)} se alimenta e recupera vida.`);
-    }
     if (J.dominio && J.dominio.dono === f) fechaDominio();
     return true;
   }
@@ -3293,6 +3290,8 @@ function criarJogo(timeA, timeB, semente, estiloB) {
 
     // MEGUMI: último recurso, invoca o Mahoraga (ele entra no lugar do Megumi por 3 turnos)
     if (ult && fx.mahoraga && f.hp < f.max * .25 && !f.mahoraga && !f.copia) { invocaMahoraga(f); return; }
+    // SENTINELA: o Vácuo toma o corpo dele (o turno de agora + 2 turnos)
+    if (ult && fx.vacuo && !f.vacuo) { f.vacuo = 3; f.mods.push({ s: "atq", v: 1.2, t: 3 }); passo({ t: "hab", lado: f.lado, hab: "O Vácuo!", txt: `O <b>Vácuo</b> toma o corpo de ${nome(f)}: +20% de ataque e rouba vida por 2 turnos!` }); }
     // TOJI e MAKI: a arma anula o domínio do rival
     if (fx.quebraDominio && J.dominio && J.dominio.lado !== f.lado) {
       passo({ t: "hab", lado: f.lado, hab: "Domínio quebrado!", txt: `${nome(f)} corta o domínio de ${nome(J.dominio.dono)}!` });
@@ -3359,6 +3358,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
       if (extra > 0) { df.hp -= extra; df.danoLevado += extra; f.danoFeito += extra; passo({ t: "ataque", lado: f.lado, alvo: df.lado, dano: extra, semBater: true, tipo: "tec", hab: "Impacto guardado", habLado: f.lado, txt: `O Osso de Dragão solta o impacto guardado: <b>${extra}</b>.` }); checaQueda(df); }
     }
     if (fx.roubo && total) curar(f, total * fx.roubo, `${nome(f)} absorve vida.`);
+    if (fx.vacuo && total) curar(f, total * .15, `O Vácuo suga a vida de ${nome(df)}.`);
     if (df.vivo && total) {
       if (fx.atordoa && chance(fx.atordoa)) { df.parado = 1; passo({ t: "hab", lado: f.lado, hab: "Atordoado!", txt: `${nome(df)} fica atordoado!` }); }
       if (fx.queima) df.queima = Math.max(df.queima, fx.queima);
@@ -3535,6 +3535,10 @@ function criarJogo(timeA, timeB, semente, estiloB) {
         fimMahoraga(f); f.hp = 0; f.vivo = false;
         passo({ t: "cai", lado: f.lado, txt: `<b>${nome(f)}</b> paga o preço do ritual e cai.` });
       }
+      if (f.vacuo && --f.vacuo === 0 && f.vivo) {   // o Vácuo vai embora e cobra o preço
+        const perda = Math.max(0, Math.min(f.hp - 1, Math.round(f.max * .1))); f.hp -= perda;
+        passo({ t: "hab", lado: f.lado, hab: "O Vácuo some", txt: `${nome(f)} expulsa o Vácuo, mas perde ${perda} de vida.` });
+      }
       if (f.imortal) f.imortal--;
       if (f.domSimples) f.domSimples--;
       if (f.contra) f.contra--;
@@ -3620,7 +3624,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     const f = ativo[l];
     if (!T[l].some(x => x.vivo && x !== f)) return "Não tem outra carta de pé.";
     if (f.preso) return `${nome(f)} está preso e não pode sair.`;
-    if (f.mahoraga || f.original) return `${nome(f)} não pode sair agora.`;
+    if (f.mahoraga || f.original || f.vacuo) return `${nome(f)} não pode sair agora.`;
     if (f.entrouTroca && J.turno <= f.entrouTroca + 1) return `${nome(f)} acabou de entrar: fica pelo menos 1 turno.`;
     return "";
   }
@@ -5125,10 +5129,51 @@ const XAVIER = { id: "xavier", nome: "XAVIER", parado: "baixo", olhos: "fino", d
     d.ret(26, 13, 4, 1, "#c88aff", true); d.px(28, 12, "#ffffff", true);               // brilho na testa
   } };
 Object.assign(BONECOS, { xavier: XAVIER });
+
+// SENTINELA: cabelo loiro, traje dourado, capa, luvas e botas azuis, brilho no peito
+const SENTINELA = { id: "sentinela", nome: "SENTRY", parado: "baixo", olhos: "bravo", largo: 1,
+  pele: "#f2c9a8", olho: "#3f86e0", cabeloCor: "#f0cf5a", roupa: "#e8b830", calca: "#d9a226", sapato: "#2a4ab0", manga: "#e8b830", mao: "#2a4ab0",
+  costas(d) {                                                                            // capa azul
+    d.poli([[14, 29], [25, 29], [24, 58], [16, 60], [5, 57]], "#2a4ab0");
+    d.linha(12, 34, 7, 55, .5, "#1a2e7a", true); d.linha(18, 34, 15, 58, .5, "#1a2e7a", true);
+  },
+  cabelo(d) {
+    cabeloBase(d, this.cabeloCor, { nuca: 24, corte: 15, costeleta: false, pontas: [[32, 13], [29, 13]] });
+    d.linha(22, 9.5, 27, 8.5, .4, "#fff0a0", true);                                      // brilho no cabelo
+    d.ret(29, 25, 2, 1, "#b0705a", true);
+  },
+  veste(d) {
+    d.poli([[20, 30], [30, 30], [29, 32], [21, 32]], "#2a4ab0");                          // gola
+    d.linha(17, 31, 21, 44, .5, "#b88418", true); d.linha(31, 31, 27, 44, .5, "#b88418", true);   // linhas do traje
+    d.elip(25, 36.5, 2.4, 2.4, "#fff4b0"); d.elip(25, 36.5, 1.2, 1.2, "#ffffff", true);   // brilho no peito
+    d.ret(14, 44, 20, 2.5, "#2a4ab0"); d.ret(23.5, 44, 3, 2, "#ffe88a", true);            // cinto
+  },
+  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x, y, 2.5, 2.5, "#fff4b0"); d.px(x, y, "#ffffff", true); } },   // mão brilhando
+};
+// O VÁCUO: o mesmo corpo tomado pela sombra (preto, olhos vermelhos, capa rasgada e tentáculos)
+const VACUO = { id: "vacuo", nome: "VOID", parado: "baixo", olhos: "bravo", largo: 1,
+  pele: "#1a1624", olho: "#ff3a3a", cabeloCor: "#0c0a12", roupa: "#16121f", calca: "#110e19", sapato: "#0a0810", manga: "#16121f", mao: "#0a0810",
+  costas(d) {
+    d.poli([[14, 29], [25, 29], [24, 52], [21, 58], [18, 53], [14, 61], [11, 54], [5, 58]], "#0c0a14");   // capa rasgada
+    d.linha(13, 30, 4, 20, 1, "#1e1636"); d.linha(4, 20, 2, 11, .6, "#1e1636"); d.linha(2, 11, 4, 7, .4, "#1e1636");   // tentáculos de sombra
+    d.linha(13, 39, 2, 43, 1, "#1e1636"); d.linha(2, 43, 0, 50, .6, "#1e1636");
+    d.linha(14, 34, 6, 26, .5, "#3a2a6a", true);
+  },
+  cabelo(d) {
+    cabeloBase(d, this.cabeloCor, { nuca: 25, corte: 15, costeleta: false, pontas: [[32, 12], [29, 12], [26, 12]] });
+    d.ret(28, 25, 4, 1, "#5a0c12", true);                                                // boca sombria
+  },
+  veste(d) {
+    d.linha(18, 31, 22, 40, .4, "#4a2a8a", true); d.linha(31, 32, 27, 42, .4, "#4a2a8a", true); d.linha(22, 40, 20, 46, .4, "#4a2a8a", true);   // veias roxas
+    d.elip(25, 36.5, 2.4, 2.4, "#05040a"); d.elip(25, 36.5, 1, 1, "#ff3a3a", true);       // o sol virou um buraco negro
+  },
+  extra(d, pose) { const [x, y] = maoFrente(pose); d.linha(x, y, x + 3, y + 4, .5, "#2a1f4a"); d.linha(x, y, x - 2, y + 5, .4, "#2a1f4a"); },   // sombra escorrendo da mão
+};
+Object.assign(BONECOS, { sentinela: SENTINELA, vacuo: VACUO });
 // ESTILO DETALHADO (aprovado em 12/12): dobro de pixels (S: 2) + volume (brilho e sombra) em todos da Temporada 2.
 // O Homem de Ferro e o Homem-Aranha têm versões feitas à mão (IRONMAN_HD / ARANHA_HD).
 Object.assign(BONECOS, { "homem-de-ferro": IRONMAN_HD, "homem-aranha": ARANHA_HD });
-[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, GALACTUS]
+[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, SENTINELA, VACUO]
   .forEach(P => { P.S = 2; P.hd = true; });
 // ULTIMATE com pose própria (12/12)
 THOR.poses = { ult: { oy: 0, frente: [[31, 33], [33, 25], [34, 17], "punho"], tras: [[21, 33], [18, 38], [21, 43], "punho"] },
@@ -7430,6 +7475,29 @@ Object.assign(FX_PERSONAGEM, {
           g.strokeStyle = "#9ff6ff"; g.lineWidth = 2; g.beginPath(); g.arc(b.x, y, r + 3, 0, Math.PI * 2); g.stroke(); }
       });
       depois(700, () => { explosao(b, ["#ffffff", "#9ff6ff", "#a070e0", "#4fa24a"], 30, 34); fagulhas(b.x, b.y, ["#9ff6ff", "#a070e0", "#ffffff"], 30, 3); textoFx(b.x, b.topo, "DEVORADO", "#9ff6ff", 44); });
+    } },
+  sentinela: { cor: "#ffe08a",
+    golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#ffe08a", "#ffb03a"], 14); },
+    tecnica(a, b) { aura(a, "#ffe08a", 26); depois(220, () => feixe({ x: a.x + 8, y: a.y - 4 }, b, "#fff4b0", 6, 20)); return 300; },
+    tecImpacto(a, b) { flashTela("rgba(255,240,180,.6)", 10); explosao(b, ["#ffffff", "#ffe08a", "#ffb03a"], 16); textoFx(b.x, b.topo, "CEGO!", "#fff4b0", 30); },
+    ultInicio(a) {                                                                      // o brilho dourado é engolido pela sombra
+      aura(a, "#ffe08a", 30); textoFx(a.x, a.topo - 8, "NÃO...", "#fff4b0", 34);
+      depois(450, () => { flashTela("rgba(10,5,20,.85)", 18); aura(a, "#2a1f4a", 50); textoFx(a.x, a.topo - 8, "O VÁCUO", "#ff3a3a", 50); });
+      return 900;
+    },
+    ult(a, b) { FX_PERSONAGEM.vacuo.ult(a, b); } },
+  vacuo: { cor: "#ff3a3a",
+    golpe(a, b) { estouro(b.x, b.y, ["#05040a", "#2a1f4a", "#ff3a3a"], 14); },
+    tecnica(a, b) { aura(a, "#2a1f4a", 26); depois(220, () => feixe({ x: a.x + 8, y: a.y - 4 }, b, "#2a1f4a", 6, 20)); return 300; },
+    tecImpacto(a, b) { explosao(b, ["#05040a", "#2a1f4a", "#ff3a3a"], 16); },
+    ult(a, b) {
+      novoFx(60, (g, k, W, H) => { g.fillStyle = `rgba(5,3,12,${.6 * Math.sin(k * Math.PI)})`; g.fillRect(0, 0, W, H); });   // a arena escurece
+      for (let i = 0; i < 5; i++) depois(i * 90, () => {                                // tentáculos de sombra agarram o rival
+        const ox = (i - 2) * 6;
+        novoFx(26, (g, k) => { g.strokeStyle = i % 2 ? "#1e1636" : "#3a2a6a"; g.lineWidth = 3; g.beginPath(); g.moveTo(a.x, a.y);
+          g.quadraticCurveTo((a.x + b.x) / 2 + ox, a.y - 30 + i * 8, a.x + (b.x + ox / 2 - a.x) * Math.min(1, k * 2), a.y + (b.y - a.y) * Math.min(1, k * 2)); g.stroke(); });
+      });
+      depois(550, () => { explosao(b, ["#05040a", "#2a1f4a", "#ff3a3a", "#ffffff"], 26, 30); textoFx(b.x, b.topo, "ENGOLIDO", "#ff3a3a", 44); });
     } },
   xavier: { cor: "#c88aff",
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#c88aff"], 10); },
