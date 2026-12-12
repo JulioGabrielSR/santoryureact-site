@@ -1101,6 +1101,16 @@
 #batalha .sk-tela { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
 #batalha .sk-palco { position: relative; min-height: 350px; overflow: hidden; border: 2px solid var(--cor); background: radial-gradient(ellipse 60% 45% at 50% 58%, color-mix(in srgb, var(--cor) 45%, transparent), transparent 75%), linear-gradient(180deg, #0c1530 0 76%, #1b2746 76% 77%, #111a33 77%); }
 #batalha .sk-palco::before { content: ""; position: absolute; left: 50%; bottom: 34px; width: 190px; height: 26px; transform: translateX(-50%); border-radius: 50%; background: rgba(0,0,0,.45); box-shadow: 0 0 0 2px color-mix(in srgb, var(--cor) 55%, transparent); }
+#batalha .qd-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: center; --cor: #4aa3ff; }
+#batalha .qd-dupla h4 { margin: 0 0 6px; }
+#batalha .qd-dupla p { margin: 6px 0 0; }
+#batalha .qd-acoes { flex-wrap: wrap; }
+#batalha .qd-acoes button { flex: 1 0 22%; }
+#batalha .qd-acoes button.on { border-color: #FDAC2F; color: #FDAC2F; }
+#batalha .qd-fita { display: flex; gap: 6px; margin-top: 10px; }
+#batalha .qd-fita div { flex: 1; max-width: 120px; text-align: center; border: 1px solid rgba(255,255,255,.16); background: #0d1628; padding: 4px; }
+#batalha .qd-fita div.on { border-color: #FDAC2F; }
+#batalha .qd-fita canvas { display: block; width: 100%; image-rendering: pixelated; }
 #batalha .sk-palco canvas { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); image-rendering: pixelated; }
 #batalha .sk-seta { position: absolute; top: 50%; z-index: 2; width: 42px; height: 52px; margin-top: -26px; font-size: 22px; color: #FDAC2F; background: rgba(10,18,34,.85); border: 1px solid rgba(253,172,47,.5); cursor: pointer; }
 #batalha .sk-seta.e { left: 8px; }
@@ -3885,7 +3895,7 @@ function miniBoneco(cv, P, pose) {
 }
 // TELA DO PERSONAGEM: boneco grande se mexendo, poses de teste e as skins
 function abrirPersonagem(idIni) {
-  let id = idIni, ver = "", pose = "", fimPose = 0, sopro = 0;
+  let id = idIni, ver = "", pose = "", fimPose = 0, sopro = 0, iniPose = Date.now(), ultQ = "";
   const J = abrirJanela({ titulo: "Personagem", icone: "colecao", largura: 860, html: "" });
   const mostra = () => {
     const c = PORID[id], tem = MINHA[id], L = skinsDe(id), emUso = lerSkins()[id] || "", K = L.find(x => x.id === ver) || L[0];
@@ -3897,20 +3907,59 @@ function abrirPersonagem(idIni) {
         <div class="sk-lista">${L.map(k => `<button type="button" class="sk-op ${k.id === K.id ? "sel" : ""} ${skinTrancada(id, k) ? "presa" : ""}" data-sk="${k.id}">${tem && emUso === k.id ? `<i class="sk-uso">EM USO</i>` : ""}<canvas></canvas>${skinTrancada(id, k) ? `<i class="sk-cad">${iconePx("cadeado")}</i>` : ""}<span>${k.nome}</span></button>`).join("")}</div>
         ${L.length < 2 ? `<p class="sk-vazio">Este personagem ainda não tem outras skins.</p>` : `<button type="button" class="cb-btn" id="skUsar" ${botao[1] ? "disabled" : ""}>${botao[0]}</button>`}</div></div>`;
     J.corpo.querySelectorAll("[data-sk]").forEach(b => { miniBoneco(b.querySelector("canvas"), bonecoSkin(id, b.dataset.sk)); b.onclick = () => { ver = b.dataset.sk; mostra(); }; });
-    J.corpo.querySelectorAll("[data-pose]").forEach(b => b.onclick = () => { pose = b.dataset.pose; fimPose = Date.now() + 1100; pinta(); });
+    J.corpo.querySelectorAll("[data-pose]").forEach(b => b.onclick = () => { pose = b.dataset.pose; iniPose = Date.now(); fimPose = iniPose + (pose === "soco" && bonecoSkin(id, ver).quadros ? 450 : 1100); pinta(); });
     J.corpo.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => { const A = listaAlbum(), n = A.findIndex(x => x.id === id); id = A[(n + +b.dataset.ir + A.length) % A.length].id; ver = lerSkins()[id] || ""; pose = ""; mostra(); });
-    const u = J.corpo.querySelector("#skUsar"); if (u) u.onclick = () => { usarSkin(id, K.id); pose = "vitoria"; fimPose = Date.now() + 1100; mostra(); desenharAlbum2(); };
+    const u = J.corpo.querySelector("#skUsar"); if (u) u.onclick = () => { usarSkin(id, K.id); pose = "vitoria"; iniPose = Date.now(); fimPose = Date.now() + 1100; mostra(); desenharAlbum2(); };
     pinta();
   };
   const pinta = () => {
     const cv = J.corpo.querySelector("#skGrande"), P = bonecoSkin(id, ver); if (!cv || !P) return;
     if (pose && Date.now() > fimPose) pose = "";
-    const im = sprite(P, pose || P.parado || "baixo", pose ? 0 : sopro), S = P.S || 1, px = matchMedia("(max-width: 640px)").matches ? 3.5 : 4.5;
+    const im = P.quadros ? sprite(P, quadroDe(P, pose || "parado", Date.now() - iniPose, fimPose - iniPose)) : sprite(P, pose || P.parado || "baixo", pose ? 0 : sopro), S = P.S || 1, px = matchMedia("(max-width: 640px)").matches ? 3.5 : 4.5;
     cv.width = im.width; cv.height = im.height; cv.style.width = im.width / S * px + "px"; cv.getContext("2d").drawImage(im, 0, 0);
   };
   ver = lerSkins()[id] || ""; mostra();
   const t = setInterval(() => { if (!J.el.isConnected) return clearInterval(t); sopro ^= 1; pinta(); }, 450);
+  const t2 = setInterval(() => { if (!J.el.isConnected) return clearInterval(t2); const P = bonecoSkin(id, ver); if (P && P.quadros) pinta(); }, 40);   // quem tem mais quadros
 }
+// ANTES E DEPOIS DOS QUADROS (teste): abra a página com ?quadros=1
+function abrirQuadros(id = "homem-aranha") {
+  const P = BONECOS[id], ACOES = [["parado", "Parado", 1840], ["soco", "Ataque", 450], ["tras", "Técnica", 700], ["ult", "Ultimate", 1800], ["dano", "Dano", 420], ["defesa", "Defesa", 1800], ["vitoria", "Vitória", 1800]];
+  if (!P || !P.quadros) return;
+  let acao = "parado", t0 = performance.now(), lento = false, ultimo = "";
+  const J = abrirJanela({ titulo: "Antes e depois", icone: "colecao", largura: 760, html: `
+    <div class="qd-dupla"><div><h4>Antes</h4><div class="sk-palco"><canvas id="qdA"></canvas></div><p id="qdTA"></p></div>
+      <div><h4>Depois</h4><div class="sk-palco"><canvas id="qdB"></canvas></div><p id="qdTB"></p></div></div>
+    <div class="sk-poses qd-acoes">${ACOES.map(([k, n]) => `<button type="button" data-q="${k}">${n}</button>`).join("")}</div>
+    <div class="sk-poses"><button type="button" id="qdLento">Câmera lenta: não</button></div>
+    <div class="qd-fita" id="qdFita"></div>` });
+  const $j = s => J.corpo.querySelector(s);
+  const poe = (cv, pose, b) => { const im = sprite(P, pose, b), px = matchMedia("(max-width: 640px)").matches ? 2.6 : 4;
+    cv.width = im.width; cv.height = im.height; cv.style.width = im.width / (P.S || 1) * px + "px"; cv.getContext("2d").drawImage(im, 0, 0); };
+  const escolhe = k => {
+    acao = k; t0 = performance.now(); ultimo = "";
+    J.corpo.querySelectorAll("[data-q]").forEach(b => b.classList.toggle("on", b.dataset.q === k));
+    $j("#qdFita").innerHTML = P.quadros[k].ms.map((m, i) => `<div data-f="${k}#${i + 1}"><canvas></canvas><b>${i + 1}</b></div>`).join("");
+    J.corpo.querySelectorAll("[data-f]").forEach(d => miniBoneco(d.querySelector("canvas"), P, d.dataset.f));
+  };
+  J.corpo.querySelectorAll("[data-q]").forEach(b => b.onclick = () => escolhe(b.dataset.q));
+  $j("#qdLento").onclick = e => { lento = !lento; e.target.textContent = "Câmera lenta: " + (lento ? "sim" : "não"); t0 = performance.now(); };
+  escolhe("parado");
+  const roda = setInterval(() => {
+    if (!J.el.isConnected) return clearInterval(roda);
+    const ms = ACOES.find(a => a[0] === acao)[2], fim = acao === "parado" ? ms : ms + 500;       // depois da ação fica meio segundo parado e repete
+    const t = ((performance.now() - t0) / (lento ? 4 : 1)) % fim, agindo = t < ms;
+    const b = Math.floor(t / 450) % 2;
+    const antes = acao === "parado" || !agindo ? [P.parado, b] : [acao, 0];
+    const depoisQ = agindo ? quadroDe(P, acao, t, ms) : quadroDe(P, "parado", t - ms);
+    const chave = antes + depoisQ; if (chave === ultimo) return; ultimo = chave;
+    poe($j("#qdA"), antes[0], antes[1]); poe($j("#qdB"), depoisQ, 0);
+    const n = P.quadros[acao].ms.length, nA = acao === "parado" ? 2 : 1;
+    $j("#qdTA").textContent = nA + (nA > 1 ? " quadros" : " quadro"); $j("#qdTB").textContent = n + " quadros";
+    J.corpo.querySelectorAll("[data-f]").forEach(d => d.classList.toggle("on", d.dataset.f === depoisQ));
+  }, 25);
+}
+if (new URLSearchParams(location.search).has("quadros")) setTimeout(abrirQuadros, 900);
 // ABA COMBOS: cada combo com o bônus e os personagens que ele precisa
 // (apagado = você ainda não tem a carta; "no deck" = já está no seu deck de batalha)
 function desenharCombos() {
@@ -6053,7 +6102,7 @@ const BONECOS = { mahoraga: MAHORAGA, hajime: HAJIME, "yuji-natal": YUJI, gojo: 
 // ---------- MARVEL (Temporada 2) ----------
 // mão da frente na pose (mesma conta do braco()), para desenhar coisas na mão
 function maoFrente(pose) { const [, b, c] = bracoF(pose); return [c[0] + (c[0] - b[0]) * .25, c[1] + (c[1] - b[1]) * .25]; }
-const PODER = p => p === "carrega" || p === "soco" || p === "tras" || p === "ult";      // poses em que o poder aparece na mão
+const PODER = q => { const p = q.split("#")[0]; return p === "carrega" || p === "soco" || p === "tras" || p === "ult"; };      // poses em que o poder aparece na mão
 
 // THANOS: gigante roxo, queixo marcado, armadura azul e dourada, Manopla com as 6 Joias
 const THANOS = { id: "thanos", nome: "THANOS", parado: "baixo", olhos: "bravo", largo: 3, tamanho: 1.15,
@@ -6211,7 +6260,7 @@ const ARANHA = { id: "homem-aranha", nome: "PETER", parado: "baixo",
 // ajudantes para detalhar braço e pernas (mesmas posições que o desenhaBoneco usa)
 const segBraco = pose => bracoF(pose);                          // [ombro, cotovelo, mão, tipo]
 const pernasPose = pose => { const Q = poseQ(pose);                          // [[quadril x, pé x], ...] (0 = de trás, 1 = da frente)
-  return Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]]; };
+  return Q.pes || (Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]]); };
 const ponto = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];         // ponto entre a e b (t de 0 a 1)
 // ===== TESTE "DOBRO DE DETALHE" (12/12): S: 2 = cada pixel vira 4, então dá para desenhar meio-pixel (coordenadas .5) =====
 // HOMEM DE FERRO HD: capacete com placa dourada sombreada, fenda dos olhos brilhando, emendas, peito com reator em anéis
@@ -6321,6 +6370,13 @@ const ARANHA_HD = { id: "homem-aranha", nome: "PETER", S: 2, parado: "baixo",
     });
     d.desl(...volta);
     const [x, y] = maoFrente(pose);
+    if (pose.includes("#")) {
+      if (!/^(tras#[34]|ult#[34])$/.test(pose)) return;
+      const fio = ([, p, m], n) => { const L = Math.hypot(m[0] - p[0], m[1] - p[1]) || 1, u = (m[0] - p[0]) / L, v = (m[1] - p[1]) / L, X = k => m[0] + u * k, Y = k => m[1] + v * k;
+        d.linha(X(3.5), Y(3.5), X(n), Y(n), .3, "#f4f4f4"); [5, 8].forEach(k => { if (k < n) d.linha(X(k) - v * 2, Y(k) + u * 2, X(k) + v * 2, Y(k) - u * 2, .25, "#e0e4ea"); }); };
+      fio(segBraco(pose), 12); if (pose.startsWith("ult")) fio(bracoT(pose), 12);
+      return;
+    }
     if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.linha(x + 4, y + 2, x + 8, y - 2.5, .25, "#e0e4ea"); d.fino(x + 9, y - 1, "#ffffff", true); }
   } };
 Object.assign(BONECOS, { "homem-aranha": ARANHA, thanos: THANOS, thor: THOR, "feiticeira-escarlate": WANDA, "homem-de-ferro": IRONMAN, "capitao-america": CAPITAO });
@@ -7484,6 +7540,70 @@ const poseDe = (pose, P = BONECO_ATUAL) => (P && P.poses && P.poses[pose]) || nu
 const poseQ = pose => { const e = poseDe(pose); return e ? { ox: 0, oy: 0, ...POSES[pose], ...e } : (POSES[pose] || POSES.baixo); };
 const bracoF = pose => (poseDe(pose) || {}).frente || BRACO_FRENTE[pose] || BRACO_FRENTE.baixo;
 const bracoT = pose => (poseDe(pose) || {}).tras || BRACO_TRAS[pose] || BRACO_TRAS.baixo;
+/* =========================================================
+   MAIS QUADROS POR AÇÃO (teste de 12/12, só no Homem-Aranha)
+   P.quadros[ação] = { ms: [tempo de cada quadro], volta: n }
+     volta: depois do último quadro repete a partir do quadro n (1 = primeiro). Sem "volta" = para no último.
+     estica: true = o tempo dos quadros se ajusta à duração da ação na luta
+   O desenho de cada quadro fica em P.poses["ação#número"], igual às poses normais, mais:
+     pes: [[quadril x, pé x] de trás, [quadril x, pé x] da frente]
+   ========================================================= */
+Object.assign(ARANHA_HD, {
+  quadros: {
+    parado:  { ms: [230, 230, 230, 230], volta: 1 },
+    soco:    { ms: [70, 70, 150, 90, 70], estica: true },
+    tras:    { ms: [90, 80, 200, 330] },
+    ult:     { ms: [170, 140, 240, 240], volta: 3 },
+    dano:    { ms: [80, 210, 130], estica: true },
+    defesa:  { ms: [90, 420, 420], volta: 2 },
+    vitoria: { ms: [150, 280, 280], volta: 2 },
+  },
+  poses: {
+    // parado: o corpo sobe e desce e os braços balançam um pouquinho atrasados
+    "parado#1": { oy: 0,   frente: [[31, 33], [32, 39], [32.5, 44], "aberta"],     tras: [[22, 33], [22, 39], [24, 44], "aberta"] },
+    "parado#2": { oy: .5,  frente: [[31, 33], [32.5, 39], [33.5, 43.5], "aberta"], tras: [[22, 33], [21.5, 39], [23.5, 44], "aberta"] },
+    "parado#3": { oy: 1.5, frente: [[31, 33], [33, 38.5], [34, 43], "aberta"],     tras: [[22, 33], [21, 38.5], [23, 43.5], "aberta"] },
+    "parado#4": { oy: 1,   frente: [[31, 33], [32.5, 39], [33, 43.5], "aberta"],   tras: [[22, 33], [21.5, 39], [23.5, 43.5], "aberta"] },
+    // ataque: puxa o braço, avança, acerta esticado, recolhe, volta para a guarda
+    "soco#1": { ox: -2.5, oy: 2.5, pes: [[20, 16], [26.5, 31]],   frente: [[30, 33], [24, 37], [28.5, 35], "punho"],     tras: [[22, 33], [28, 37.5], [34, 34], "punho"] },
+    "soco#2": { ox: 1.5,  oy: 2,   pes: [[21, 14.5], [28, 33.5]], frente: [[31, 33], [31.5, 38.5], [37, 35.5], "punho"], tras: [[22, 33], [26, 38.5], [31, 36], "punho"] },
+    "soco#3": { ox: 4,    oy: 1.5, pes: [[23, 13], [30, 36.5]],   frente: [[32, 33], [38, 33], [44, 32.5], "punho"],     tras: [[20, 33], [14.5, 36.5], [17, 41], "punho"] },
+    "soco#4": { ox: 3,    oy: 1,   pes: [[22.5, 14], [29.5, 35]], frente: [[31.5, 33], [36, 36.5], [40.5, 33], "punho"], tras: [[21, 33], [18, 38], [22, 41.5], "punho"] },
+    "soco#5": { ox: 1,    oy: .5,  pes: [[21.5, 17], [28, 31.5]], frente: [[31, 33], [34, 38.5], [37.5, 34.5], "punho"], tras: [[22, 33], [23, 39], [28, 40], "punho"] },
+    // técnica: agacha puxando o braço, levanta a mão, lança a teia, segura o tranco
+    "tras#1": { ox: -2,  oy: 3.5, pes: [[20, 14], [27, 33]],     frente: [[30, 33], [24.5, 37.5], [24, 43], "punho"],   tras: [[21, 33], [15.5, 37], [16, 43], "punho"] },
+    "tras#2": { ox: 0,   oy: 2,   pes: [[20.5, 14], [27.5, 33]], frente: [[31, 33], [33, 38.5], [36.5, 34], "aberta"],  tras: [[21, 33], [17, 38], [20, 42], "punho"] },
+    "tras#3": { ox: 3,   oy: 1,   pes: [[22, 13], [29, 35.5]],   frente: [[31.5, 33], [37.5, 32], [43.5, 30.5], "aberta"], tras: [[20, 33], [14.5, 36], [11, 40.5], "aberta"] },
+    "tras#4": { ox: 1.5, oy: 1.5, pes: [[21.5, 13], [28.5, 35]], frente: [[31, 33], [36.5, 33.5], [42, 31], "aberta"],  tras: [[20, 33], [15, 37], [13, 42], "aberta"] },
+    // ultimate: agacha bem, estica o braço, puxa as teias do alto (os 2 últimos se repetem)
+    "ult#1": { ox: 0,   oy: 5,  pes: [[20, 12], [28, 35]],     frente: [[31, 33], [35, 37.5], [38.5, 42], "aberta"],  tras: [[21, 33], [15.5, 36.5], [13, 42], "aberta"] },
+    "ult#2": { ox: 1,   oy: .5, pes: [[21, 15], [27.5, 32.5]], frente: [[31, 32.5], [35, 27], [36, 20.5], "punho"],   tras: [[22, 33], [17, 37], [18, 42.5], "punho"] },
+    "ult#3": { ox: 1,   oy: -1, pes: [[21, 16], [27.5, 32]],   frente: [[31, 32], [36.5, 27.5], [39.5, 21], "aberta"], tras: [[21, 32], [15, 28.5], [11.5, 22.5], "aberta"] },
+    "ult#4": { ox: 1.5, oy: .5, pes: [[21, 15.5], [27.5, 32.5]], frente: [[31, 32], [37, 29], [41.5, 23.5], "punho"], tras: [[21, 32], [15, 30], [10, 25.5], "punho"] },
+    // dano: sente a pancada, é jogado para trás, se recupera
+    "dano#1": { ox: -2.5, oy: 1,   pes: [[20.5, 18], [27, 30.5]], frente: [[31, 33], [35, 28.5], [37, 24], "aberta"],   tras: [[20, 33], [16, 38], [14, 42], "aberta"] },
+    "dano#2": { ox: -5,   oy: 2.5, pes: [[18.5, 15], [25, 30]],   frente: [[31, 33], [36.5, 29.5], [41, 25.5], "aberta"], tras: [[20, 33], [14.5, 35.5], [9, 33.5], "aberta"] },
+    "dano#3": { ox: -2,   oy: 2.5, pes: [[20.5, 16], [27, 31]],   frente: [[31, 33], [34, 38.5], [35, 43], "punho"],    tras: [[21, 33], [17, 38], [20, 42.5], "punho"] },
+    // defesa: sobe os braços, fecha a guarda e respira dentro dela
+    "defesa#1": { ox: 0,  oy: .5,  pes: [[21, 17], [27.5, 31.5]], frente: [[31, 33], [36, 38.5], [38.5, 34], "punho"],  tras: [[22, 33], [27, 39], [32, 37], "punho"] },
+    "defesa#2": { ox: -1, oy: 1.5, pes: [[21, 15], [27.5, 32.5]], frente: [[31, 33], [36.5, 37.5], [36.5, 28.5], "punho"], tras: [[22, 33], [29, 39], [33, 31], "punho"] },
+    "defesa#3": { ox: -1.5, oy: 2.5, pes: [[21, 15], [27.5, 32.5]], frente: [[31, 33], [36, 37.5], [36.5, 28], "punho"], tras: [[22, 33], [28.5, 39], [33, 30.5], "punho"] },
+    // vitória: pega impulso, ergue o punho e comemora (os 2 últimos se repetem)
+    "vitoria#1": { ox: 0, oy: 3,  pes: [[20.5, 18], [27.5, 30.5]], frente: [[31, 33], [34.5, 38], [38, 34], "punho"], tras: [[22, 33], [17.5, 37.5], [21, 42], "punho"] },
+    "vitoria#2": { ox: 0, oy: -.5, pes: [[21, 20], [27.5, 28.5]],  frente: [[31, 33], [34, 26.5], [34.5, 19.5], "punho"], tras: [[22, 33], [17.5, 37.5], [21, 42], "punho"] },
+    "vitoria#3": { ox: 0, oy: 1.5, pes: [[21, 20], [27.5, 28.5]],  frente: [[31, 33], [36, 28.5], [35, 23], "punho"], tras: [[22, 33], [17, 37.5], [20.5, 41.5], "punho"] },
+  },
+});
+const acaoDe = pose => pose.split("#")[0];                    // "soco#3" → "soco"
+// qual quadro mostrar depois de t milissegundos da ação (ms = duração da ação na luta)
+function quadroDe(P, acao, t, ms) {
+  const Q = P.quadros && P.quadros[acao]; if (!Q) return null;
+  const n = Q.ms.length, soma = L => L.reduce((a, b) => a + b, 0), total = soma(Q.ms);
+  if (Q.estica && ms) t = t * total / ms;
+  if (Q.volta && t >= total) { const ini = Q.volta - 1, antes = soma(Q.ms.slice(0, ini)); t = antes + (t - antes) % (total - antes); }
+  let i = 0; while (i < n - 1 && t >= Q.ms[i]) t -= Q.ms[i++];
+  return acao + "#" + (i + 1);
+}
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
@@ -7537,7 +7657,7 @@ function desenhaBoneco(d, P, pose, b) {
   const pele = hex6(P.pele), peleS = misturar(pele, "#5a2a3a", .22);
   // 0) coisas nas costas e braço de trás
   d.grupo(0); d.desl(ox, oy);
-  if (P.costas) P.costas(d, pose);
+  if (P.costas) P.costas(d, acaoDe(pose));
   const o = P.ombro || 0;                                // ombro: ombros mais largos (tronco em V) e braços mais para fora
   const afasta = (B, dx) => dx ? [...B.slice(0, 3).map(([x, y]) => [x + dx, y]), B[3]] : B;
   braco(d, P, afasta(bracoT(pose), -o * .7), true);
@@ -7545,7 +7665,7 @@ function desenhaBoneco(d, P, pose, b) {
   d.grupo(1); d.desl(0, 0);
   if (P.pernas) { d.desl(ox, oy); P.pernas.call(P, d, pose); }               // pernas próprias (ex.: Xavier sentado)
   else {
-  const pes = Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]];
+  const pes = Q.pes ? Q.pes : Q.passo ? [[21, 15], [27.5, 32.5]] : Q.dano ? [[21, 18], [27.5, 30.5]] : [[21, 20], [27.5, 28.5]];
   pes.forEach(([hx, fx], i) => {
     const cal = i ? P.calca : misturar(P.calca, "#1a1030", .25), sap = i ? P.sapato : misturar(P.sapato, "#1a1030", .25);
     if (P.shorts) {   // bermuda: perna de fora e só a parte de cima com pano
@@ -7581,8 +7701,8 @@ function desenhaBoneco(d, P, pose, b) {
     d.elip(19.5, 21, 2, 2.6, misturar(pele, "#5a2a3a", .12));                            // orelha
     d.px(19, 21, peleS, true);
     d.px(34, 22, peleS, true);                                                            // nariz
-    olhos(d, P, pose);
-    if (P.rosto) P.rosto.call(P, d, pose);
+    olhos(d, P, acaoDe(pose));
+    if (P.rosto) P.rosto.call(P, d, acaoDe(pose));
     if (P.cabelo) P.cabelo.call(P, d);
   }
   // 4) braço da frente
@@ -7685,8 +7805,9 @@ function pintaLado(l) {
   const st = PX[l], el = st.el; if (!el) return;
   const g = el.getContext("2d");
   if (st.P) {
-    const pose = st.pose === "parado" ? (st.defende ? "defesa" : st.P.parado) : st.pose;
-    const img = sprite(st.P, pose, st.pose === "parado" ? respiraPx : 0, st.fora);
+    const pose = quadroLado(st) || (st.pose === "parado" ? (st.defende ? "defesa" : st.P.parado) : st.pose);
+    const img = sprite(st.P, pose, st.pose === "parado" && !st.P.quadros ? respiraPx : 0, st.fora);
+    st.quadro = pose;
     el.width = img.width; el.height = img.height; let tam = (st.P.tamanho || 1) * (st.gigante || 1);   // tamanho: bonecos gigantes (Mahoraga = 1,5x)
     const pal = el.closest(".palco");
     if (tam > 1 && pal) {          // não deixa passar do topo da arena (no celular fica um pouco menor que 2x)
@@ -7709,6 +7830,19 @@ function pintaLado(l) {
     im.src = fotoCarta(st.c);
   }
 }
+// QUADROS: quem tem P.quadros troca de desenho sozinho conforme o tempo da ação
+function quadroLado(st) {
+  if (!st.P || !st.P.quadros) return null;
+  const acao = st.pose === "parado" && st.defende ? "defesa" : st.pose;
+  if (st.qAcao !== acao || st.qNova) { st.qAcao = acao; st.qNova = false; st.q0 = performance.now(); }
+  return quadroDe(st.P, acao, performance.now() - st.q0, st.pose === "parado" ? 0 : st.qMs);
+}
+setInterval(() => { for (const l of ["A", "B"]) {
+  const st = PX[l]; if (!st.P || !st.P.quadros || !st.el || !st.el.isConnected) continue;
+  if (!st.fila) st.fila = Object.entries(st.P.quadros).flatMap(([a, q]) => q.ms.map((m, i) => a + "#" + (i + 1)));
+  if (st.fila.length) sprite(st.P, st.fila.shift(), 0, st.fora);             // desenha os quadros aos poucos no começo, para não travar no meio da luta
+  if (quadroLado(st) !== st.quadro) pintaLado(l);
+} }, 33);
 // muda a pose por um tempo (ms) e depois volta a ficar parado
 // ARMA ARREMESSADA (12/12): enquanto o escudo do Capitão ou o martelo do Thor está voando, o boneco fica sem ele
 function armaFora(l) {
@@ -7729,11 +7863,11 @@ function cresce(l, ate) {
 function poseLado(l, pose, ms) {
   const st = PX[l]; if (!st || !st.P) return;
   clearTimeout(st.timer);
-  st.pose = pose; pintaLado(l);
+  st.pose = pose; st.qMs = ms; st.qNova = true; pintaLado(l);
   if (ms) st.timer = setTimeout(() => { if (PX[l] === st) { st.pose = "parado"; pintaLado(l); } }, ms);
 }
 // respiração dos bonecos parados
-setInterval(() => { respiraPx ^= 1; for (const l of ["A", "B"]) if (PX[l].P && PX[l].pose === "parado") pintaLado(l); }, 450);
+setInterval(() => { respiraPx ^= 1; for (const l of ["A", "B"]) if (PX[l].P && !PX[l].P.quadros && PX[l].pose === "parado") pintaLado(l); }, 450);
 
 // CENÁRIOS (MAPAS): um mapa de Natal é sorteado a cada batalha.
 // Cada mapa tem: nome, montar() (desenha as camadas paradas: fundo e frente)
@@ -9623,7 +9757,7 @@ Object.assign(FX_PERSONAGEM, {
       novoFx(8, (g, k) => { g.fillStyle = "rgba(255,255,255,.8)"; for (let i = 0; i < 4; i++) g.fillRect(Math.round(a.x + (b.x - a.x) * k - 12), Math.round(b.y - 8 + i * 5), 9, 1); });
       estouro(b.x, b.y, ["#ffffff", "#ff3a4a", "#2446a8"]);
     },
-    tecnica(a, b) { textoFx(a.x, a.topo - 4, "THWIP!", "#f4f4f4", 30); linhaTeia(a, b, 12); return 260; },
+    tecnica(a, b) { textoFx(a.x, a.topo - 4, "THWIP!", "#f4f4f4", 30); depois(170, () => linhaTeia(a, b, 12)); return 430; },
     tecImpacto(a, b) { teiaRede(b); },
     ult(a, b) {
       linhaTeia({ x: a.x, y: -10 }, a, 10);                                                      // pega impulso na teia
