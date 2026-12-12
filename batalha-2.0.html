@@ -610,6 +610,7 @@
 #batalha .fim.perdeu .pontos { background: rgba(255,255,255,.12); color: var(--creme); animation: none; }
 @keyframes pulsoP { 50% { transform: scale(1.06); } }
 #batalha .fim .botoes-fim { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+#batalha .fim .botoes-fim .btn { justify-content: center; text-align: center; }
 #batalha .confete { position: fixed; top: -20px; width: 10px; height: 14px; z-index: 101; pointer-events: none; animation: cair linear forwards; }
 @keyframes cair { to { transform: translateY(110vh) rotate(720deg); } }
 #batalha .cena-px { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -5146,7 +5147,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (fx.esquiva) { f.esquiva = true; passo({ t: "info", txt: `${nome(f)} ${fx.msgEsquiva || "sobe na vassoura"}: vai desviar do próximo ataque.` }); }
     if (fx.bloqueia) { df.semPassiva = fx.bloqueia; df.semTecnica = fx.bloqueia; passo({ t: "hab", lado: f.lado, hab: "Bloqueado!", txt: `${nome(df)} fica sem passiva e sem técnica por ${fx.bloqueia} turnos!` }); }
     if (fx.debuffAtq && fx.semDano) { df.mods.push({ s: "atq", v: 1 - fx.debuffAtq, t: 3 }); passo({ t: "info", txt: `${nome(df)} perde ${Math.round(fx.debuffAtq * 100)}% de ataque.` }); }
-    if (fx.atordoa && fx.semDano) { if (chance(fx.atordoa)) { df.parado = 1; passo({ t: "hab", lado: f.lado, hab: "Atordoado!", txt: `${nome(df)} não consegue se mexer!` }); } else passo({ t: "info", txt: `${nome(df)} resiste!` }); }
+    if (fx.atordoa && fx.semDano) { if (chance(fx.atordoa)) { df.parado = 1; passo({ t: "hab", lado: df.lado, hab: "Atordoado!", txt: `${nome(df)} não consegue se mexer!` }); } else passo({ t: "info", txt: `${nome(df)} resiste!` }); }
     if (fx.semDano) return;
 
     let mult = fx.dano || 1;
@@ -5175,7 +5176,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (fx.roubo && total) curar(f, total * fx.roubo, `${nome(f)} absorve vida.`);
     if (fx.vacuo && total) curar(f, total * .15, `O Vácuo suga a vida de ${nome(df)}.`);
     if (df.vivo && total) {
-      if (fx.atordoa && chance(fx.atordoa)) { df.parado = 1; passo({ t: "hab", lado: f.lado, hab: "Atordoado!", txt: `${nome(df)} fica atordoado!` }); }
+      if (fx.atordoa && chance(fx.atordoa)) { df.parado = 1; passo({ t: "hab", lado: df.lado, hab: "Atordoado!", txt: `${nome(df)} fica atordoado!` }); }
       if (fx.queima) df.queima = Math.max(df.queima, fx.queima);
       if (fx.sangra) df.sangra = Math.max(df.sangra, fx.sangra);
       if (fx.veneno) df.veneno = Math.max(df.veneno, fx.veneno);
