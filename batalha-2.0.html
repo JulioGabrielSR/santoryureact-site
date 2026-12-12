@@ -1250,7 +1250,41 @@
 #batalha #montar.estilo-jogo #missoes .fs-moeda svg { filter: drop-shadow(0 0 10px rgba(253,172,47,.6)); }
 #batalha #montar.estilo-jogo #missoes .pips i { border-radius: 0; transform: skewX(-15deg); }
 #batalha #montar.estilo-jogo #missoes .fichas-pacote { background: radial-gradient(circle at 12% 50%, rgba(155,107,255,.28), transparent 60%), #0d1628; border: 2px solid rgba(155,107,255,.55); }
-#batalha #montar.estilo-jogo #missoes .pac-arte { border-radius: 3px; border: 2px solid #c9a8ff; box-shadow: 0 0 0 2px #0a1222, 0 0 16px rgba(155,107,255,.55); animation: ldPula 2s ease-in-out infinite; }
+#batalha #montar.estilo-jogo #missoes .fichas-topo { grid-template-columns: minmax(200px, 1fr) 2fr; }
+#batalha #montar.estilo-jogo #missoes .fichas-pacote { position: relative; gap: 26px; padding: 18px 24px 18px 18px; background: radial-gradient(ellipse at 22% 45%, rgba(155,107,255,.5), transparent 58%), linear-gradient(100deg, #1c1245, #0d1628 70%); }
+#batalha .pct-cena { position: relative; flex: none; width: 236px; height: 190px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+#batalha .pct-cena:disabled { cursor: default; }
+#batalha .pct-cena .sache { font-size: 11.6px; transition: transform .2s; animation: pctFlutua 3s ease-in-out infinite; }
+@keyframes pctFlutua { 50% { transform: translateY(-5px); } }
+#batalha .pct-cena img { position: absolute; left: 50%; top: 50%; width: 88px; height: 132px; margin: -64px 0 0 -44px; object-fit: cover; border-radius: 6px; border: 2px solid var(--cor); box-shadow: 0 4px 12px rgba(0,0,0,.55); transform-origin: 50% 130%; transition: transform .25s; }
+#batalha .pct-cena img:nth-of-type(1) { transform: rotate(-25deg); }
+#batalha .pct-cena img:nth-of-type(2) { transform: rotate(25deg); }
+#batalha .pct-cena img:nth-of-type(3) { transform: rotate(13deg) translateY(-8px); }
+#batalha .pct-cena img:nth-of-type(4) { transform: rotate(-13deg) translateY(-8px); }
+#batalha .pct-cena:not(:disabled):hover img:nth-of-type(1) { transform: rotate(-30deg); }
+#batalha .pct-cena:not(:disabled):hover img:nth-of-type(2) { transform: rotate(30deg); }
+#batalha #montar.estilo-jogo #missoes .fichas-pacote .pac-txt { flex: 1; gap: 8px; }
+#batalha #montar.estilo-jogo #missoes .fichas-pacote .pac-txt > small { font-size: 14px; opacity: 1; color: #c6cfdd; }
+#batalha .pct-rar { display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 13px; color: #dfe5ef; }
+#batalha .pct-rar span { display: inline-flex; align-items: center; gap: 6px; }
+#batalha .pct-rar i { width: 9px; height: 9px; transform: rotate(45deg); background: var(--cor); box-shadow: 0 0 7px var(--cor); }
+#batalha #montar.estilo-jogo #missoes #btnPacoteBatalha { align-self: stretch; max-width: 320px; min-height: 52px; margin-top: 4px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; }
+#batalha #btnPacoteBatalha .preco { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 7px; background: rgba(0,0,0,.35); color: #ffe19a; }
+#batalha #missoes .pacote-saiu:empty { display: none; }
+@media (max-width: 760px) {
+#batalha #montar.estilo-jogo #missoes .fichas-topo { grid-template-columns: 1fr; }
+#batalha #montar.estilo-jogo #missoes .fichas-saldo { flex-direction: row; align-items: center; gap: 16px; padding: 12px 16px; }
+#batalha #montar.estilo-jogo #missoes .fichas-saldo b { font-size: 34px; }
+#batalha #montar.estilo-jogo #missoes .fs-dia { flex: 1; max-width: 190px; margin-left: auto; }
+}
+@media (max-width: 600px) {
+#batalha #montar.estilo-jogo #missoes .fichas-pacote { align-items: center; gap: 12px; padding: 18px 16px; text-align: center; background: radial-gradient(ellipse at 50% 28%, rgba(155,107,255,.55), transparent 62%), linear-gradient(180deg, #1c1245, #0d1628 75%); }
+#batalha #montar.estilo-jogo #missoes .fichas-pacote .pac-txt { align-self: stretch; align-items: center; }
+#batalha .pct-rar { justify-content: center; }
+#batalha .pct-cena { width: 100%; height: 214px; }
+#batalha .pct-cena .sache { font-size: 13px; }
+#batalha .pct-cena img { width: 100px; height: 150px; margin: -74px 0 0 -50px; }
+}
 #batalha #montar.estilo-jogo #missoes .pac-txt > b { font-family: var(--titulo); letter-spacing: 1px; text-transform: uppercase; font-size: 16px; }
 #batalha #montar.estilo-jogo #missoes .missao { position: relative; border-radius: 2px; background: linear-gradient(90deg, #121d35, #0d1628); border: 1px solid rgba(255,255,255,.08); border-left: 3px solid #FDAC2F; clip-path: var(--corte-p); padding: 12px 16px 12px 14px; }
 #batalha #montar.estilo-jogo #missoes .missao .m-ic { position: relative; z-index: 0; width: 30px; height: 30px; border-radius: 0; background: none; color: #FDAC2F; font-family: var(--titulo); }
@@ -1574,38 +1608,105 @@
 #batalha .aviso-novo .av-info { text-align: left; }
 #batalha .aviso-novo .av-rar { display: table; margin: 4px auto 10px; }
 }
-#batalha .revela { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(20,30,80,.92), rgba(2,4,14,.97)); cursor: pointer; animation: revelaEntra .3s ease; --rc: #FDAC2F; }
-#batalha .revela.r-comum { --rc: #9fb3c8; }
+#batalha .revela { position: fixed; inset: 0; z-index: 120; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 64px 16px 24px; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+    background: radial-gradient(ellipse at 50% 42%, #1a2350, #080d20 55%, #03050d); cursor: pointer; animation: revelaEntra .3s ease; --rc: #b78bff; --L: min(230px, 56vw, 34vh); }
+#batalha .revela.r-comum { --rc: #b9c0cc; }
 #batalha .revela.r-raro { --rc: #4aa3ff; }
 #batalha .revela.r-epico { --rc: #b26bff; }
 #batalha .revela.r-lendario { --rc: #FDAC2F; }
 #batalha .revela.r-especial { --rc: #ff5fa2; }
+#batalha .revela.pronta { cursor: default; }
 @keyframes revelaEntra { from { opacity: 0; } }
-#batalha .revela .raios-r { position: absolute; width: 160vmax; height: 160vmax; opacity: 0; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc) 35%, transparent) 0 8deg, transparent 8deg 20deg); animation: raiosGira 14s linear infinite; transition: opacity .5s; }
-#batalha .revela.aberto .raios-r { opacity: .9; }
-#batalha .revela.r-especial .raios-r { background: repeating-conic-gradient(#ff2a3d55 0 6deg, transparent 6deg 12deg, #FDAC2F55 12deg 18deg, transparent 18deg 24deg, #3ddc8455 24deg 30deg, transparent 30deg 36deg, #4aa3ff55 36deg 42deg, transparent 42deg 48deg, #b26bff55 48deg 54deg, transparent 54deg 60deg); }
+#batalha .rv-raios { position: absolute; left: 50%; top: 42%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; opacity: 0; pointer-events: none; transition: opacity .6s;
+    background: repeating-conic-gradient(color-mix(in srgb, var(--rc) 32%, transparent) 0 7deg, transparent 7deg 18deg); -webkit-mask: radial-gradient(circle, #000, transparent 62%); mask: radial-gradient(circle, #000, transparent 62%); animation: raiosGira 24s linear infinite; }
+#batalha .revela.vira .rv-raios { opacity: .55; }
+#batalha .revela.vira.r-raro .rv-raios { opacity: .75; }
+#batalha .revela.vira.r-epico .rv-raios, #batalha .revela.vira.r-lendario .rv-raios, #batalha .revela.vira.r-especial .rv-raios { opacity: 1; }
+#batalha .revela.r-especial .rv-raios { background: repeating-conic-gradient(#ff2a3d66 0 6deg, transparent 6deg 12deg, #FDAC2F66 12deg 18deg, transparent 18deg 24deg, #3ddc8466 24deg 30deg, transparent 30deg 36deg, #4aa3ff66 36deg 42deg, transparent 42deg 48deg, #b26bff66 48deg 54deg, transparent 54deg 60deg); }
 @keyframes raiosGira { to { transform: rotate(360deg); } }
-#batalha .revela .pac { position: relative; width: 190px; height: 270px; border-radius: 14px; display: grid; place-items: center; text-align: center; font-family: var(--titulo); font-style: italic; color: #081B40; font-size: 22px; line-height: 1.05; letter-spacing: 1px;
-    background: linear-gradient(160deg, #fff3c4, #FDAC2F 45%, #c97a00); border: 3px solid #fff3c4; box-shadow: 0 0 40px rgba(253,172,47,.6); animation: pacTreme 1.3s ease-in forwards; }
-#batalha .revela .pac::before { content: ""; position: absolute; inset: 10px; border: 2px dashed rgba(8,27,64,.35); border-radius: 8px; }
-@keyframes pacTreme { 0% { transform: scale(.6) rotate(0); } 15% { transform: scale(1) rotate(0); }
-    30% { transform: rotate(-4deg); } 38% { transform: rotate(4deg); } 46% { transform: rotate(-6deg); } 54% { transform: rotate(6deg); } 62% { transform: rotate(-8deg) scale(1.04); } 70% { transform: rotate(8deg) scale(1.06); }
-    78% { transform: rotate(-10deg) scale(1.08); } 86% { transform: rotate(10deg) scale(1.1); box-shadow: 0 0 90px #fff; } 100% { transform: scale(1.25); box-shadow: 0 0 140px #fff; opacity: 0; } }
-#batalha .revela .clarao { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
-#batalha .revela.aberto .clarao { animation: clarao .7s ease-out; }
-@keyframes clarao { 0% { opacity: .95; } 100% { opacity: 0; } }
-#batalha .revela .carta-r { position: relative; display: none; flex-direction: column; align-items: center; gap: 14px; }
-#batalha .revela.aberto .carta-r { display: flex; }
-#batalha .revela .carta-r .frente { width: min(230px, 60vw); aspect-ratio: 2/3; border-radius: 14px; overflow: hidden; border: 3px solid var(--rc); box-shadow: 0 0 30px var(--rc), 0 0 80px color-mix(in srgb, var(--rc) 50%, transparent);
-    animation: cartaGira .9s cubic-bezier(.2,1.3,.4,1) both; }
-#batalha .revela.r-especial .carta-r .frente { border-color: #fff; animation: cartaGira .9s cubic-bezier(.2,1.3,.4,1) both, arcoBorda 2s linear infinite; }
-@keyframes arcoBorda { 0% { box-shadow: 0 0 40px #ff2a3d; } 25% { box-shadow: 0 0 40px #FDAC2F; } 50% { box-shadow: 0 0 40px #3ddc84; } 75% { box-shadow: 0 0 40px #4aa3ff; } 100% { box-shadow: 0 0 40px #ff2a3d; } }
-#batalha .revela .carta-r .frente img { width: 100%; height: 100%; object-fit: cover; display: block; }
-@keyframes cartaGira { 0% { transform: perspective(800px) rotateY(540deg) scale(.3); opacity: 0; } 60% { opacity: 1; } 100% { transform: perspective(800px) rotateY(0) scale(1); } }
-#batalha .revela .carta-r .rar { font-size: 12px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; color: var(--rc); text-shadow: 0 0 10px var(--rc); animation: sobeTxt .5s .5s both; }
-#batalha .revela .carta-r .nome { font-family: var(--titulo); font-style: italic; font-size: clamp(28px, 6vw, 44px); color: #fff; text-shadow: 0 0 18px var(--rc), 0 3px 0 rgba(0,0,0,.5); animation: sobeTxt .5s .65s both; }
-#batalha .revela .carta-r small { opacity: .7; font-size: 13px; animation: sobeTxt .5s 1s both; }
-@keyframes sobeTxt { from { opacity: 0; transform: translateY(14px); } }
+#batalha .rv-saldo { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; font-family: var(--titulo); font-size: 20px; color: #ffd27a; background: #0a1222; border: 2px solid rgba(253,172,47,.55); clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+#batalha .rv-palco { position: relative; width: var(--L); aspect-ratio: 2/3; flex: none; }
+#batalha .rv-palco::after { content: ""; position: absolute; left: 5%; right: 5%; bottom: -9%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.6), transparent); }
+#batalha .rv-sache { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: transform .65s cubic-bezier(.5,0,.8,.4), opacity .4s .25s; }
+#batalha .rv-sache .sache { font-size: calc(var(--L) / 9.2); }
+#batalha .rv-sache .sache { animation: rvCai .5s cubic-bezier(.2,1.3,.4,1) both, rvFlutua 2.6s .5s ease-in-out infinite; }
+@keyframes rvCai { from { transform: translateY(-70vh) rotate(-14deg); } }
+@keyframes rvFlutua { 50% { transform: translateY(-8px) rotate(1.5deg); } }
+#batalha .revela.rasga .rv-sache .sache { animation: rvTreme .12s linear 4; }
+@keyframes rvTreme { 25% { transform: translateX(-4px) rotate(-1deg); } 75% { transform: translateX(4px) rotate(1deg); } }
+#batalha .revela.rasga .sa-topo { transform: translate(60%, -260%) rotate(48deg); opacity: 0; transition: transform .6s cubic-bezier(.2,.7,.4,1), opacity .25s .35s; }
+#batalha .revela.sobe .rv-sache { transform: translate(-50%, 45vh) rotate(4deg); opacity: 0; }
+#batalha .rv-feixe { position: absolute; z-index: 1; left: 50%; bottom: 88%; width: 150%; height: 60vh; transform: translateX(-50%) scaleY(0); transform-origin: bottom; opacity: 0; pointer-events: none;
+    background: linear-gradient(0deg, var(--rc), transparent 85%); clip-path: polygon(0 0, 100% 0, 80% 100%, 20% 100%); transition: transform .35s ease-out, opacity .2s; }
+#batalha .revela.rasga .rv-feixe { transform: translateX(-50%) scaleY(1); opacity: .75; }
+#batalha .revela.sobe .rv-feixe { opacity: 0; transition-duration: .5s; }
+#batalha .rv-carta { position: absolute; inset: 0; visibility: hidden; transform: translateY(4%) scale(.84); perspective: 900px; transition: transform .7s cubic-bezier(.2,1.1,.4,1); }
+#batalha .revela.rasga .rv-carta { visibility: visible; }
+#batalha .revela.sobe .rv-carta { z-index: 3; animation: rvSobe .75s cubic-bezier(.3,.8,.4,1) both; transform: none; }
+@keyframes rvSobe { 0% { transform: translateY(4%) scale(.84); z-index: 1; } 49% { z-index: 1; } 50% { transform: translateY(-34%) scale(.9); z-index: 3; } 100% { transform: none; z-index: 3; } }
+#batalha .rv-gira { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); transition: transform .65s cubic-bezier(.3,.1,.3,1.25); }
+#batalha .revela.tensao .rv-gira { animation: rvTensao .11s linear infinite; }
+@keyframes rvTensao { 0%, 100% { transform: rotateY(180deg) translateX(-3px) rotate(-.8deg); } 50% { transform: rotateY(180deg) translateX(3px) rotate(.8deg); } }
+#batalha .revela.vira .rv-gira { transform: rotateY(0); }
+#batalha .rv-face { position: absolute; inset: 0; overflow: hidden; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+#batalha .rv-frente { border: 3px solid var(--rc); box-shadow: 0 0 26px var(--rc), 0 0 80px color-mix(in srgb, var(--rc) 45%, transparent); background: #0b1d45; }
+#batalha .rv-frente img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#batalha .rv-frente::after { content: ""; position: absolute; inset: -10%; background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.55) 50%, transparent 58%); transform: translateX(-110%); }
+#batalha .revela.pronta .rv-frente::after { transform: translateX(110%); transition: transform .9s ease-out; }
+#batalha .revela.r-especial .rv-frente { border-color: #fff; animation: arcoBorda 2s linear infinite; }
+@keyframes arcoBorda { 0%, 100% { box-shadow: 0 0 40px #ff2a3d; } 25% { box-shadow: 0 0 40px #FDAC2F; } 50% { box-shadow: 0 0 40px #3ddc84; } 75% { box-shadow: 0 0 40px #4aa3ff; } }
+#batalha .rv-costas { transform: rotateY(180deg); display: grid; place-items: center; border: 3px solid #c9a8ff; transition: box-shadow .3s;
+    background: radial-gradient(circle, rgba(201,168,255,.4), transparent 55%), repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 8px, transparent 8px 16px), repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 8px, transparent 8px 16px), linear-gradient(160deg, #40208f, #160c38); }
+#batalha .rv-costas::before { content: ""; position: absolute; inset: 8px; border: 2px solid rgba(253,172,47,.7); border-radius: 6px; }
+#batalha .rv-costas svg { width: 46%; height: auto; filter: drop-shadow(0 4px 0 rgba(0,0,0,.45)); }
+#batalha .revela.tensao .rv-costas { box-shadow: 0 0 60px var(--rc), 0 0 140px var(--rc); }
+#batalha .rv-clarao { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, #fff, var(--rc) 45%, transparent 80%); opacity: 0; pointer-events: none; }
+#batalha .revela.vira .rv-clarao { animation: clarao .7s .12s ease-out both; }
+#batalha .revela.vira.r-comum .rv-clarao { animation-name: claraoFraco; }
+@keyframes clarao { 0% { opacity: 0; } 18% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes claraoFraco { 0%, 100% { opacity: 0; } 18% { opacity: .35; } }
+#batalha .rv-faisca { position: absolute; left: 50%; top: 50%; width: var(--t); height: var(--t); margin: calc(var(--t) / -2); background: var(--rc); opacity: 0; pointer-events: none; }
+#batalha .revela.vira .rv-faisca { animation: rvFaisca var(--d) .15s cubic-bezier(.1,.7,.4,1) both; }
+@keyframes rvFaisca { 0% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(180deg) scale(.3); } }
+#batalha .rv-info { position: relative; width: 100%; max-width: 420px; min-height: 172px; text-align: center; }
+#batalha .rv-dica { position: absolute; left: 0; right: 0; top: 14px; font-family: var(--titulo); font-size: 18px; letter-spacing: 1.5px; text-transform: uppercase; color: #fff; opacity: 0; }
+#batalha .revela.chegou:not(.rasga) .rv-dica { animation: rvPisca 1.3s ease-in-out infinite; }
+@keyframes rvPisca { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+#batalha .rv-fim { visibility: hidden; opacity: 0; transform: translateY(12px); transition: opacity .3s, transform .3s; }
+#batalha .revela.pronta .rv-fim { visibility: visible; opacity: 1; transform: none; }
+#batalha .rv-rar { display: inline-block; padding: 3px 14px; font-family: var(--titulo); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #0a1222; background: var(--rc); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+#batalha .rv-nome { margin: 6px 0 2px; font-family: var(--titulo); font-size: clamp(26px, 7vw, 38px); line-height: 1.1; color: #fff; text-shadow: 0 3px 0 rgba(0,0,0,.6); }
+#batalha .rv-estado { font-size: 15px; color: #c6cfdd; }
+#batalha .rv-estado b { color: #7dffb0; }
+#batalha .rv-botoes { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+#batalha .rv-botoes button { flex: 1; max-width: 200px; min-height: 48px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-family: var(--titulo); font-size: 16px; letter-spacing: .5px; color: #fff; background: #16223f; border: 2px solid #5b6c92; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); }
+#batalha .rv-botoes .rv-outra { background: linear-gradient(180deg, #e0303e, #a81c28); border-color: #ffd27a; }
+#batalha .rv-botoes button:disabled { filter: grayscale(.8); opacity: .55; cursor: default; }
+#batalha .rv-botoes button:not(:disabled):active { transform: translateY(2px); }
+#batalha .rv-botoes button:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+#batalha .revela.pulou *, #batalha .revela.pulou { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .12s !important; transition-delay: 0s !important; }
+@media (max-height: 560px) {
+#batalha .revela { flex-direction: row; gap: 34px; padding: 16px; --L: min(220px, 52vh); }
+#batalha .rv-info { width: 340px; }
+}
+@media (prefers-reduced-motion: reduce) {
+#batalha .revela *, #batalha .fichas-pacote * { animation: none !important; transition: none !important; }
+#batalha .revela.chegou:not(.rasga) .rv-dica { opacity: 1; }
+}
+#batalha .sache { position: relative; width: 10em; height: 14.6em; filter: drop-shadow(0 .5em .5em rgba(0,0,0,.5)); }
+#batalha .sa-topo, #batalha .sa-base { position: absolute; left: 0; right: 0; height: 1.5em; z-index: 1; background: repeating-linear-gradient(90deg, rgba(255,255,255,.2) 0 .12em, rgba(0,0,0,.2) .12em .34em), linear-gradient(90deg, #5a28c0, #b78bff 40%, #7a45e0 65%, #43209a); }
+#batalha .sa-topo { top: 0; clip-path: polygon(0% 30%, 3.125% 0%, 6.25% 30%, 9.375% 0%, 12.5% 30%, 15.62% 0%, 18.75% 30%, 21.88% 0%, 25% 30%, 28.12% 0%, 31.25% 30%, 34.38% 0%, 37.5% 30%, 40.62% 0%, 43.75% 30%, 46.88% 0%, 50% 30%, 53.12% 0%, 56.25% 30%, 59.38% 0%, 62.5% 30%, 65.62% 0%, 68.75% 30%, 71.88% 0%, 75% 30%, 78.12% 0%, 81.25% 30%, 84.38% 0%, 87.5% 30%, 90.62% 0%, 93.75% 30%, 96.88% 0%, 100% 30%, 100% 100%, 0 100%); }
+#batalha .sa-base { bottom: 0; clip-path: polygon(0 0, 100% 0, 100% 70%, 96.88% 100%, 93.75% 70%, 90.62% 100%, 87.5% 70%, 84.38% 100%, 81.25% 70%, 78.12% 100%, 75% 70%, 71.88% 100%, 68.75% 70%, 65.62% 100%, 62.5% 70%, 59.38% 100%, 56.25% 70%, 53.12% 100%, 50% 70%, 46.88% 100%, 43.75% 70%, 40.62% 100%, 37.5% 70%, 34.38% 100%, 31.25% 70%, 28.12% 100%, 25% 70%, 21.88% 100%, 18.75% 70%, 15.62% 100%, 12.5% 70%, 9.375% 100%, 6.25% 70%, 3.125% 100%, 0% 70%); }
+#batalha .sa-corpo { position: absolute; left: 0; right: 0; top: 1.45em; bottom: 1.45em; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: .7em 0 .6em; text-align: center; color: #fff; font-family: var(--titulo); line-height: 1;
+    background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 12% 86%, rgba(0,0,0,.4)), linear-gradient(155deg, #8d55f5, #4a22a8 48%, #1b0d45); border-top: .12em solid rgba(255,255,255,.5); border-bottom: .12em solid rgba(0,0,0,.4); }
+#batalha .sa-corpo::before { content: ""; position: absolute; left: 50%; top: 48%; width: 24em; height: 24em; margin: -12em; background: repeating-conic-gradient(rgba(255,214,130,.28) 0 9deg, transparent 9deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 58%); mask: radial-gradient(circle, #000 12%, transparent 58%); }
+#batalha .sa-corpo > * { position: relative; }
+#batalha .sa-logo { font-size: 1.36em; letter-spacing: .02em; text-shadow: 0 .12em 0 #16093a; }
+#batalha .sa-logo i { display: block; font-style: normal; color: #ffd27a; }
+#batalha .sa-moeda svg { display: block; width: 4.9em; height: 4.9em; filter: drop-shadow(0 .25em 0 rgba(0,0,0,.45)) drop-shadow(0 0 .8em rgba(253,172,47,.75)); }
+#batalha .sa-faixa { align-self: stretch; padding: .34em 0 .3em; font-size: .86em; letter-spacing: .08em; color: #1a0d40; background: linear-gradient(90deg, #d98a1a, #ffe19a 50%, #d98a1a); }
+#batalha .sa-brilho { position: absolute !important; inset: -10% -60%; background: linear-gradient(105deg, transparent 44%, rgba(255,255,255,.5) 50%, transparent 56%); transform: translateX(-60%); animation: saBrilho 4s ease-in-out infinite; }
+@keyframes saBrilho { 0%, 55% { transform: translateX(-60%); } 90%, 100% { transform: translateX(60%); } }
 #batalha .def-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
 #batalha .def-info > div { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.22); }
 #batalha .def-info b { display: block; font-size: 14px; }
@@ -1635,9 +1736,6 @@
 #batalha .pips i { flex: 1; height: 7px; border-radius: 4px; background: rgba(255,255,255,.1); }
 #batalha .pips i.on { background: linear-gradient(90deg, var(--dourado), var(--dourado2)); box-shadow: 0 0 8px rgba(253,172,47,.5); }
 #batalha .fichas-pacote { flex-direction: row; align-items: center; gap: 16px; background: linear-gradient(135deg, rgba(155,107,255,.16), rgba(74,163,255,.06)); border: 1px solid rgba(155,107,255,.3); }
-#batalha .pac-arte { flex: none; width: 78px; aspect-ratio: 2/3; border-radius: 8px; display: grid; place-items: center; text-align: center; font-family: var(--titulo); font-size: 10px; line-height: 1.15; letter-spacing: 1px; color: #fff;
-    background: linear-gradient(150deg, #9b6bff, #4a2a9e 60%, #2a1760); border: 2px solid #c9b3ff; box-shadow: 0 6px 18px rgba(0,0,0,.4), 0 0 16px rgba(155,107,255,.4); transform: rotate(-6deg); animation: pacFlutua 3s ease-in-out infinite; }
-@keyframes pacFlutua { 50% { transform: rotate(-3deg) translateY(-4px); } }
 #batalha .pac-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 #batalha .missao { gap: 12px; padding: 12px 14px; border: 1px solid transparent; }
 #batalha .missao .m-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: rgba(255,255,255,.08); }
@@ -2983,6 +3081,7 @@ async function desenharMissoes() {
   }).join("");
   const vDia = Math.min(E.vitoriasDia, FICHAS_VITORIA_DIA);
   const pips = Array.from({ length: FICHAS_VITORIA_DIA }, (_, k) => `<i class="${k < vDia ? "on" : ""}"></i>`).join("");
+  const falta = Math.max(0, PRECO_PACOTE - E.fichas);
   const titulo = tituloAtual(E);
   const conq = CONQUISTAS.map(c => { const tem = E.conquistas.includes(c.id);
     if (c.secreta && !tem) return `<div class="conq"><b>${ICO.cadeado} ???</b><small>???</small></div>`;   // secreta: não entrega o segredo
@@ -2993,9 +3092,10 @@ async function desenharMissoes() {
       <div class="fichas-saldo">
         <div class="fs-linha"><span class="fs-moeda">${ic("moeda", "")}</span><div><span>SEUS RYUS</span><b>${E.fichas}</b></div></div>
         <div class="fs-dia"><small>Vitórias que dão Ryu hoje: ${vDia}/${FICHAS_VITORIA_DIA}</small><span class="pips">${pips}</span></div></div>
-      <div class="fichas-pacote"><div class="pac-arte"><span>PACOTE<br>DE<br>BATALHA</span></div>
-        <div class="pac-txt"><b>${ICO.cartas} Pacote de Batalha</b><small>${ryus(PRECO_PACOTE)} = 1 carta para o seu álbum</small>
-        <button class="btn btn-principal" id="btnPacoteBatalha" ${E.fichas < PRECO_PACOTE ? "disabled" : ""}>Abrir por ${ryus(PRECO_PACOTE)}</button>
+      <div class="fichas-pacote"><button type="button" class="pct-cena" id="cenaPacote" aria-label="Abrir o Pacote de Batalha" ${falta ? "disabled" : ""}>${vitrinePacote()}${sacheHTML()}</button>
+        <div class="pac-txt"><b>${ICO.cartas} Pacote de Batalha</b><small>1 carta da Temporada ${TEMPORADA_ATUAL} para o seu álbum</small>
+        <div class="pct-rar">${["comum", "raro", "epico", "lendario", "especial"].map(r => `<span class="r-${r}"><i></i>${NOME_RAR[r]}</span>`).join("")}</div>
+        <button class="btn btn-principal" id="btnPacoteBatalha" ${falta ? "disabled" : ""}>${falta ? `${falta === 1 ? "Falta" : "Faltam"} ${ryus(falta)}` : `Abrir <span class="preco">${ic("moeda", "")}${PRECO_PACOTE}</span>`}</button>
         <div class="pacote-saiu" id="pacoteSaiu"></div></div></div>
     </div>
     <h3>${ICO.alvo} Missões de hoje <small>· ${nFeitas}/${hoje.length} feitas · novas em ${faltaMeiaNoite()}</small></h3>
@@ -3012,31 +3112,71 @@ async function desenharMissoes() {
     try { await RECOMP.escolherTitulo(id); } catch (e) { alert("Não deu para trocar o título agora."); }
     desenharMissoes();
   });
-  $("#btnPacoteBatalha").onclick = async () => {
-    const b = $("#btnPacoteBatalha"); b.disabled = true; b.textContent = "Abrindo...";
-    let r; try { r = await RECOMP.abrirPacote(); } catch (e) { r = { erro: "Não deu para abrir agora." }; }
-    if (r.erro) { $("#pacoteSaiu").textContent = r.erro; b.textContent = `Abrir por ${ryus(PRECO_PACOTE)}`; b.disabled = false; return; }
-    const saiu = r.cartas.map(id => PORID[id]).filter(Boolean);
-    await desenharMissoes();
-    // (sem mostrar a carta aqui embaixo: era spoiler antes da animação revelar)
-    desenharFiltros(); desenharTime();
-    if (saiu[0]) revelarCarta(saiu[0]);
-  };
+  $("#btnPacoteBatalha").onclick = $("#cenaPacote").onclick = telaPacote;
 }
-// animação de abrir o Pacote de Batalha (toque em qualquer lugar para fechar depois que a carta aparece)
-function revelarCarta(c) {
-  const d = document.createElement("div");
-  d.className = "revela r-" + c.rar;
-  d.innerHTML = `<div class="raios-r"></div><div class="pac">PACOTE<br>DE<br>BATALHA</div>
-    <div class="carta-r"><div class="frente"><img src="${fotoCarta(c)}" alt=""></div>
-      <div class="rar">${NOME_RAR[c.rar] || ""}</div><div class="nome"></div><small>Toque para continuar</small></div><div class="clarao"></div>`;
-  d.querySelector(".nome").textContent = c.nome;
-  $("#batalha").append(d);
-  SOM.tocar("entra");
-  let pode = false;
-  setTimeout(() => { d.classList.add("aberto"); d.querySelector(".pac").remove(); SOM.tocar("ultAcerta"); }, 1300);
-  setTimeout(() => pode = true, 2100);
-  d.onclick = () => { if (pode) d.remove(); };
+
+// ---------- PACOTE DE BATALHA ----------
+// o desenho do pacote (usado no painel e na tela de abrir)
+const sacheHTML = () => `<div class="sache" aria-hidden="true"><i class="sa-topo"></i><div class="sa-corpo"><span class="sa-logo">CARDS<i>BATTLE</i></span><span class="sa-moeda">${iconePx("ryu")}</span><span class="sa-faixa">TEMPORADA ${TEMPORADA_ATUAL}</span><i class="sa-brilho"></i></div><i class="sa-base"></i></div>`;
+// 4 cartas em leque atrás do pacote (mudam a cada visita)
+let vitrineIds = null;
+function vitrinePacote() {
+  const uma = r => { const l = CARTAS.filter(c => c.rar === r); return l[Math.floor(Math.random() * l.length)]; };
+  if (!vitrineIds) vitrineIds = ["raro", "epico", "especial", "lendario"].map(uma).filter(Boolean);
+  return vitrineIds.map(c => `<img class="r-${c.rar}" src="${fotoCarta(c)}" alt="">`).join("");
+}
+// tela cheia: gasta o Ryu, o pacote cai, a pessoa toca para rasgar e a carta sobe e vira
+let telaPacoteAberta = false;
+function telaPacote() {
+  if (telaPacoteAberta) return; telaPacoteAberta = true;
+  const d = document.createElement("div"); d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Abrir Pacote de Batalha");
+  let relogios = [], fase = "", carta = null;
+  const depois = (ms, f) => relogios.push(setTimeout(f, ms));
+  const para = () => { relogios.forEach(clearTimeout); relogios = []; };
+  const fechar = () => { para(); d.remove(); telaPacoteAberta = false; document.removeEventListener("keydown", tecla); const b = $("#btnPacoteBatalha"); if (b) b.focus({ preventScroll: true }); };
+  const tecla = e => {
+    if (e.key === "Escape" && (fase === "pronta" || fase === "chegou")) fechar();   // a carta já está no álbum
+    else if ((e.key === "Enter" || e.key === " ") && fase !== "pronta") { e.preventDefault(); toque(); }
+  };
+  async function novo() {
+    para(); fase = "espera"; carta = null; d.className = "revela"; d.innerHTML = "";
+    let r; try { r = await RECOMP.abrirPacote(); } catch (e) { r = { erro: "Não deu para abrir agora." }; }
+    carta = !r.erro && PORID[r.cartas[0]];
+    if (!carta) { fechar(); $("#pacoteSaiu").textContent = r.erro || "Não deu para abrir agora."; return; }
+    const E = await RECOMP.estado(), copias = MINHA[carta.id] || 1, antes = nivelDe(copias - 1), agora = nivelDe(copias);
+    const estado = copias === 1 ? "<b>Nova no seu álbum!</b>" : agora > antes ? `Repetida: nível ${antes} &rarr; <b>${agora}</b>` : "Repetida: já está no nível máximo";
+    const quantas = { comum: 10, raro: 18, epico: 28, lendario: 40, especial: 50 }[carta.rar] || 10;
+    const faiscas = Array.from({ length: quantas }, () => { const a = Math.random() * 6.28, f = 150 + Math.random() * 260;
+      return `<i class="rv-faisca" style="--x:${(Math.cos(a) * f).toFixed()}px;--y:${(Math.sin(a) * f).toFixed()}px;--t:${4 + Math.floor(Math.random() * 7)}px;--d:${(.7 + Math.random() * .8).toFixed(2)}s"></i>`; }).join("");
+    d.innerHTML = `<div class="rv-raios"></div><div class="rv-saldo">${ic("moeda", "")}<span>${E.fichas}</span></div>
+      <div class="rv-palco"><div class="rv-feixe"></div>
+        <div class="rv-carta"><div class="rv-gira"><div class="rv-face rv-costas">${iconePx("ryu")}</div><div class="rv-face rv-frente"><img src="${fotoCarta(carta)}" alt=""></div></div></div>
+        <div class="rv-sache">${sacheHTML()}</div>${faiscas}</div>
+      <div class="rv-info"><div class="rv-dica">Toque para rasgar</div>
+        <div class="rv-fim" aria-live="polite"><span class="rv-rar">${NOME_RAR[carta.rar] || ""}</span><div class="rv-nome">${carta.nome}</div><div class="rv-estado">${estado}</div>
+          <div class="rv-botoes"><button type="button" class="rv-guardar">Guardar</button><button type="button" class="rv-outra" ${E.fichas < PRECO_PACOTE ? "disabled" : ""}>${E.fichas < PRECO_PACOTE ? "Sem Ryus" : `Abrir outra ${ic("moeda", "")}${PRECO_PACOTE}`}</button></div></div></div>
+      <div class="rv-clarao"></div>`;
+    d.querySelector(".rv-guardar").onclick = e => { e.stopPropagation(); if (fase === "pronta") fechar(); };
+    d.querySelector(".rv-outra").onclick = e => { e.stopPropagation(); if (fase === "pronta") novo(); };
+    SOM.tocar("entra"); d.classList.add("chegou"); fase = "chegou";
+    await desenharMissoes(); desenharFiltros(); desenharTime(); atualizarBarra();
+  }
+  const virar = () => { d.classList.remove("tensao"); d.classList.add("vira"); SOM.tocar(["lendario", "especial"].includes(carta.rar) ? "ultAcerta" : carta.rar === "comum" ? "hab" : "tecAcerta"); };
+  const pronta = () => { d.classList.add("pronta"); fase = "pronta"; if (["lendario", "especial"].includes(carta.rar)) SOM.tocar("vitoria"); };
+  function toque() {
+    if (fase === "chegou") {
+      fase = "abrindo"; d.classList.add("r-" + carta.rar, "rasga"); SOM.tocar("rasgar");
+      const tensao = { epico: 600, lendario: 1000, especial: 1300 }[carta.rar] || 0;   // quanto a carta treme antes de virar
+      depois(520, () => d.classList.add("sobe"));
+      depois(1350, () => { if (tensao) { d.classList.add("tensao"); SOM.tocar("tecnica"); } });
+      depois(1400 + tensao, virar);
+      depois(2150 + tensao, pronta);
+    } else if (fase === "abrindo") {   // segundo toque: pula a animação
+      para(); d.classList.add("pulou", "sobe"); if (!d.classList.contains("vira")) virar(); fase = "pulando"; depois(180, pronta);
+    }
+  }
+  d.onclick = toque; document.addEventListener("keydown", tecla);
+  $("#batalha").append(d); novo();
 }
 /* =========================================================
    AVISO DE NOVIDADES
@@ -10609,6 +10749,7 @@ const SOM = (() => {
     bloqueio() { const t = ctx.currentTime; tom(1500, t, .25, "triangle", .25 * VOL_EFEITOS); tom(2250, t, .2, "triangle", .15 * VOL_EFEITOS); },
     cura()     { const t = ctx.currentTime; [72, 76, 79, 84].forEach((n, i) => tom(hz(n), t + i * .07, .25, "sine", .2 * VOL_EFEITOS)); },
     hab()      { const t = ctx.currentTime; tom(hz(81), t, .12, "square", .1 * VOL_EFEITOS); tom(hz(88), t + .08, .15, "square", .1 * VOL_EFEITOS); },
+    rasgar()   { const t = ctx.currentTime; ruido(t, .3, .55 * VOL_EFEITOS, 4500); ruido(t + .12, .25, .4 * VOL_EFEITOS, 2500); },
     entra()    { const t = ctx.currentTime; ruido(t, .35, .25 * VOL_EFEITOS, 2000); tom(200, t, .3, "triangle", .3 * VOL_EFEITOS, null, 600); },
     cai()      { const t = ctx.currentTime; tom(400, t, .8, "square", .2 * VOL_EFEITOS, null, 60); ruido(t + .3, .5, .4 * VOL_EFEITOS, 600); },
     vitoria()  { const t = ctx.currentTime; [[72, 0], [76, .15], [79, .3], [84, .45], [79, .7], [84, .85]].forEach(([n, d]) => tom(hz(n), t + d, d > .8 ? .9 : .2, "square", .2 * VOL_EFEITOS)); },
