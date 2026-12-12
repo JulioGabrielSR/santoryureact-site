@@ -5150,8 +5150,8 @@ const SENTINELA = { id: "sentinela", nome: "SENTRY", parado: "baixo", olhos: "br
   },
   extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x, y, 2.5, 2.5, "#fff4b0"); d.px(x, y, "#ffffff", true); } },   // mão brilhando
 };
-// O VÁCUO: o mesmo corpo tomado pela sombra (preto, olhos vermelhos, capa rasgada e tentáculos)
-const VACUO = { id: "vacuo", nome: "VOID", parado: "baixo", olhos: "bravo", largo: 1,
+// O VÁCUO: apenas uma sombra do Sentinela (silhueta escura com capa rasgada e tentáculos; sombra: true pinta tudo de escuro)
+const VACUO = { id: "vacuo", nome: "VOID", parado: "baixo", olhos: "bravo", largo: 1, sombra: true,
   pele: "#1a1624", olho: "#ff3a3a", cabeloCor: "#0c0a12", roupa: "#16121f", calca: "#110e19", sapato: "#0a0810", manga: "#16121f", mao: "#0a0810",
   costas(d) {
     d.poli([[14, 29], [25, 29], [24, 52], [21, 58], [18, 53], [14, 61], [11, 54], [5, 58]], "#0c0a14");   // capa rasgada
@@ -5376,7 +5376,13 @@ function detalhesHD(d, P, pose, ox, oy) {
 }
 
 // BORDA PRETA (12/12): pinta de preto os pixels vazios encostados no boneco
-function bordaPreta(g, W, H, S) {
+// SOMBRA (12/12): o boneco vira só uma silhueta escura, sem rosto nem detalhe (O Vácuo)
+function viraSombra(g, W, H) {
+  const im = g.getImageData(0, 0, W, H), px = im.data;
+  for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 0) { px[i] = 12; px[i + 1] = 8; px[i + 2] = 20; px[i + 3] = 235; }
+  g.putImageData(im, 0, 0);
+}
+function bordaPreta(g, W, H, S, cor = [10, 8, 18, 255]) {
   const im = g.getImageData(0, 0, W, H), px = im.data, cheio = new Uint8Array(W * H);
   for (let i = 0; i < W * H; i++) cheio[i] = px[i * 4 + 3] > 0 ? 1 : 0;
   const R = Math.max(1, S - 1);                            // grossura em pixels finos (12/12: afinada a pedido do Julio; S = 2 → 1)
@@ -5388,7 +5394,7 @@ function bordaPreta(g, W, H, S) {
       const X = x + dx, Y = y + dy;
       if (X >= 0 && Y >= 0 && X < W && Y < H && cheio[Y * W + X]) { perto = true; break; }
     }
-    if (perto) { const k = (y * W + x) * 4; px[k] = 10; px[k + 1] = 8; px[k + 2] = 18; px[k + 3] = 255; }
+    if (perto) { const k = (y * W + x) * 4; px[k] = cor[0]; px[k + 1] = cor[1]; px[k + 2] = cor[2]; px[k + 3] = cor[3]; }
   }
   g.putImageData(im, 0, 0);
 }
@@ -5409,7 +5415,8 @@ function sprite(P, pose, b = 0, fora = false) {
   c.width = d.W; c.height = d.H; c.mx = MARGEM_X; c.mt = MARGEM_T;
   desenhaBoneco(d, P, pose, b);
   pintar(d, g, P.cabeloCor);
-  bordaPreta(g, c.width, c.height, P.S || 1);
+  if (P.sombra) { viraSombra(g, c.width, c.height); bordaPreta(g, c.width, c.height, P.S || 1, [90, 50, 150, 150]); }   // sombra com contorno roxo fraco
+  else bordaPreta(g, c.width, c.height, P.S || 1);
   return cache[chave] = c;
 }
 const CORES_RAR = { comum: "#b9c0cc", raro: "#4aa3ff", epico: "#b26bff", lendario: "#FDAC2F", especial: "#ff5fa2" };
