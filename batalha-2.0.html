@@ -964,7 +964,7 @@
 #batalha .cbl-foto { background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--lc, #FDAC2F) 28%, transparent), transparent 68%), #0a1020; }
 #batalha .cbl-foto::after { display: none; }
 #batalha .cbl-arte { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
-#batalha .cbl-arte canvas { max-width: 92%; height: 80%; image-rendering: pixelated; }
+#batalha .cbl-arte canvas { max-width: 92%; height: 80%; object-fit: contain; image-rendering: pixelated; }
 #batalha .cbl-arte.t-skin { padding-top: 14px; }
 #batalha .cbl-arte.t-skin canvas { height: 88%; }
 #batalha .cbl-arte.t-vitoria canvas { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: center 60%; }
@@ -1018,7 +1018,7 @@
 #batalha .ps-prog small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 5px; font-size: 12px; color: #c9d1db; }
 #batalha .ps-palco { display: grid; grid-template-columns: 260px 1fr; gap: 20px; align-items: center; padding: 16px; margin-bottom: 14px; background: #0b1426; border: 1px solid rgba(253,172,47,.35); }
 #batalha .ps-ver { position: relative; height: 210px; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 55%, rgba(253,172,47,.25), transparent 65%), #0a1020; border: 2px solid rgba(253,172,47,.45); }
-#batalha .ps-ver canvas { height: 180px; image-rendering: pixelated; }
+#batalha .ps-ver canvas { height: 180px; max-width: 100%; object-fit: contain; image-rendering: pixelated; }
 #batalha .ps-ver > svg { width: 96px; height: 96px; }
 #batalha .ps-ver .pf-av { --mc: #8fa0b8; margin: 0; }
 #batalha .ps-ver .ps-nome { font-family: var(--titulo); font-size: 26px; text-transform: uppercase; }
@@ -1033,7 +1033,7 @@
 #batalha .ps-item.ok .ps-n { color: #081B40; background: #FDAC2F; }
 #batalha .ps-mini { position: relative; height: 84px; display: grid; place-items: center; overflow: hidden; }
 #batalha .ps-mini > svg { width: 42px; height: 42px; }
-#batalha .ps-mini canvas { height: 74px; image-rendering: pixelated; }
+#batalha .ps-mini canvas { height: 74px; max-width: 100%; object-fit: contain; image-rendering: pixelated; }
 #batalha .ps-mini .pf-av { --mc: #8fa0b8; width: 44px; height: 44px; margin: 0; }
 #batalha .ps-mini .pf-av svg { width: 26px; height: 26px; }
 #batalha .ps-mini .ps-nome { font-family: var(--titulo); font-size: 13px; text-transform: uppercase; }
@@ -1114,7 +1114,7 @@
 #batalha .sk-info p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: #c9d1db; }
 #batalha .sk-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; margin-bottom: 14px; }
 #batalha .sk-op { position: relative; padding: 8px 4px; font: inherit; color: #d8dee8; background: #0d1628; border: 2px solid rgba(255,255,255,.14); cursor: pointer; }
-#batalha .sk-op canvas { display: block; height: 84px; margin: 0 auto 6px; image-rendering: pixelated; }
+#batalha .sk-op canvas { display: block; height: 84px; max-width: 100%; object-fit: contain; margin: 0 auto 6px; image-rendering: pixelated; }
 #batalha .sk-op span { display: block; font-size: 12px; font-weight: 700; line-height: 1.2; }
 #batalha .sk-op.sel { border-color: #FDAC2F; background: rgba(253,172,47,.1); }
 #batalha .sk-op.presa canvas { filter: grayscale(.7) brightness(.55); }
@@ -3643,7 +3643,13 @@ function desenharAlbum2() {
 }
 // desenha só o corpo do boneco (sem a margem dos golpes) num canvas pequeno
 function miniBoneco(cv, P) {
-  const im = sprite(P, P.parado || "baixo"), S = P.S || 1, y = Math.max(0, (im.mt || 0) - 6) * S, x = (im.mx || 0) * S, w = im.width - x * 2, h = im.height - y;
+  const im = sprite(P, P.parado || "baixo"), S = P.S || 1, W = im.width, H = im.height, mx = (im.mx || 0) * S;
+  if (!im.caixa) {                                         // mede até onde o desenho vai (capa, asas, patas, chifres)
+    const p = im.getContext("2d").getImageData(0, 0, W, H).data; let e = W, d = 0, t = H;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (p[(y * W + x) * 4 + 3]) { if (x < e) e = x; if (x > d) d = x; if (y < t) t = y; }
+    im.caixa = [e, d, t];
+  }
+  const [e, d, t] = im.caixa, sobra = Math.max(0, mx - e, d - (W - mx - 1)), x = mx - sobra, y = Math.max(0, Math.min(((im.mt || 0) - 6) * S, t)), w = W - x * 2, h = H - y;
   cv.width = w; cv.height = h; cv.getContext("2d").drawImage(im, x, y, w, h, 0, 0, w, h);
 }
 // TELA DO PERSONAGEM: boneco grande se mexendo, poses de teste e as skins
@@ -5915,7 +5921,7 @@ const CAPITAO = { id: "capitao-america", nome: "CAP", parado: "baixo", olhos: "b
   },
   cabelo(d) {
     const a = "#2a4a9a";
-    d.corte(19); d.elip(24, 16, 10, 9.5, a); d.corte(99);                               // capacete
+    d.corte(16.4); d.elip(24, 16, 10, 9.5, a); d.corte(99);                             // capacete (termina na sobrancelha)
     d.poli([[14, 14], [21, 10], [21, 24], [17, 27], [14, 21]], a);
     d.ret(26, 10, 1, 5, "#ffffff", true); d.ret(29, 10, 1, 5, "#ffffff", true); d.ret(26, 9, 4, 1, "#ffffff", true); d.ret(26, 12, 4, 1, "#ffffff", true);   // o "A"
     d.tri([21, 14], [16, 11], [19, 18], "#ffffff"); d.linha(17, 13, 19, 16, .4, "#b0b8c8", true);   // asinha
@@ -6213,15 +6219,16 @@ const CAPITA = { id: "capita-marvel", nome: "CAROL", parado: "baixo", olhos: "br
     if (PODER(pose)) { d.elip(x + 2, y, 3, 3, "#ffd84a"); d.elip(x + 2, y, 1.6, 1.6, "#fffbe0", true); d.linha(x + 4, y, x + 9, y, .6, "#ffe88a"); }   // fótons
   } };
 // WOLVERINE: máscara amarela com as "asas" pretas, uniforme amarelo e azul, garras de adamantium sempre de fora
-const WOLVERINE = { id: "wolverine", nome: "LOGAN", parado: "baixo", olhos: "bravo", largo: 1,
+const WOLVERINE = { id: "wolverine", nome: "LOGAN", parado: "baixo", olhos: "nenhum", largo: 1,
   pele: "#f0c8a8", olho: "#1a1a1a", cabeloCor: "#1a1410", roupa: "#e8c020", calca: "#e8c020", sapato: "#1e3a8a", manga: "#1e3a8a", mao: "#1e3a8a",
   cabelo(d) {
     const y = "#e8c020";
-    d.corte(20); d.elip(24, 16, 10, 9.5, y); d.corte(99);                                 // máscara
+    d.corte(22.4); d.elip(24, 17, 10, 10, y); d.corte(99);                               // máscara (cobre até embaixo dos olhos)
     d.poli([[14, 13], [21, 10], [21, 24], [16, 26], [14, 20]], y);
     d.tri([20, 11], [24, 9], [14, 0], "#111111"); d.tri([16, 13], [20, 12], [9, 4], "#111111");   // asas pretas da máscara
-    d.poli([[26, 15], [34, 16], [34, 20], [27, 20]], "#111111");                           // contorno dos olhos
-    d.ret(28, 17, 5, 2, "#ffffff", true);
+    d.poli([[25.4, 15.6], [35, 17.4], [34.6, 22], [27.4, 22.2]], "#111111", true);         // contorno dos olhos
+    d.poli([[27.6, 18], [33.8, 18.8], [33.6, 20.8], [28.8, 21]], "#ffffff", true);         // olho branco da máscara
+    d.ret(30, 25, 3, 1, "#a8604a", true);                                                  // boca
     d.poli([[24, 22], [29, 23], [29, 29], [24, 28]], "#2a2018");                           // costeleta
   },
   veste(d) {
@@ -6971,7 +6978,7 @@ const ESTRANHO_SOMBRIO = { roupa: "#1a1822", calca: "#121018", manga: "#1a1822",
 const ARANHA_FERRO = { hd: false, calca: "#8e1220",
   costas(d, pose) {                                                                            // 4 patas mecânicas
     const o = "#e0b040", e = "#8a5a14", z = PODER(pose) || pose === "vitoria" ? 3 : 0;
-    [[[17, 33], [4, 20 - z], [-5, 27 - z]], [[17, 36], [2, 33], [-7, 43]], [[19, 32], [9, 12 - z], [0, 5 - z]], [[18, 39], [5, 46], [-2, 58]]].forEach(([a, b, c]) => {
+    [[[17, 33], [4, 20 - z], [-5, 27 - z]], [[17, 36], [2, 33], [-5.5, 43]], [[19, 32], [9, 12 - z], [0, 5 - z]], [[18, 39], [5, 46], [-2, 58]]].forEach(([a, b, c]) => {
       d.linha(a[0], a[1], b[0], b[1], 1.1, o); d.linha(b[0], b[1], c[0], c[1], .8, o); d.elip(b[0], b[1], 1.5, 1.5, e); d.linha(a[0], a[1] - .6, b[0], b[1] - .6, .3, "#fff0a0", true);
     });
   },
@@ -7095,7 +7102,7 @@ const CAPITA_CLASSICA = { roupa: "#1a1a24", calca: "#1a1a24", manga: "#1a1a24", 
     d.poli([[13.8, 42.4], [34.4, 43.4], [34, 46.4], [14.4, 46]], "#c8202c"); d.linha(14.4, 43.2, 34, 44.2, .35, "#ff7a84", true);
     d.poli([[15, 45], [19, 45], [17, 57], [12.6, 55.4]], "#c8202c"); d.linha(16.6, 46.4, 15, 55, .4, "#7a0e18", true);                                                // faixa vermelha caindo
   } };
-const WOLVERINE_X = { roupa: "#f0c8a8", manga: "#f0c8a8", mao: "#f0c8a8", calca: "#3a3d46", sapato: "#24262e", hdx: null,
+const WOLVERINE_X = { olhos: "nenhum", roupa: "#f0c8a8", manga: "#f0c8a8", mao: "#f0c8a8", calca: "#3a3d46", sapato: "#24262e", hdx: null,
   costas(d) { [[20, 12, 3, 22, 14, 36], [18, 16, 0, 34, 15, 42], [19, 20, 6, 34, 16, 33]].forEach(([a, b, c, e, f, h], i) => { const k = ["#c8303a", "#8a92a0", "#3a8ad0"][i]; d.linha(a, b, c, e, .7, k); d.linha(c, e, f, h, .7, k); }); },   // cabos
   cabelo(d) {
     const m = "#8d94a2", e = "#4a505c", c = "#dfe5ee";
@@ -7137,7 +7144,7 @@ const VISAO_BRANCO = { pele: "#eef0f4", olho: "#3aa0ff", cabeloCor: "#b8c0cc", r
   cabelo(d) {
     const s = "#9aa6b8";
     d.linha(18, 9, 22, 24, .4, s, true); d.linha(23, 8, 26, 14, .4, s, true); d.linha(30, 10, 33, 16, .4, s, true);
-    d.elip(30, 12.5, 1.8, 1.6, "#7ac8ff"); d.px(30, 12, "#ffffff", true); d.ret(29, 20, 2.4, 1.4, "#3aa0ff", true);
+    d.elip(30, 12.5, 1.8, 1.6, "#7ac8ff"); d.px(30, 12, "#ffffff", true);
     d.poli([[16, 26], [22, 23], [24, 31], [17, 31]], "#f6f8fb");
   },
   veste(d) { d.poli([[22, 32], [28, 32], [25, 39]], "#c4ccd8"); d.linha(18, 34, 20, 43, .4, "#9aa6b8", true); d.linha(31.6, 34, 30, 43, .4, "#9aa6b8", true); d.ret(15, 43, 19, 2, "#c4ccd8"); } };
@@ -7251,7 +7258,7 @@ function olhos(d, P, pose) {
   const L = "#1a1220", W = "#ffffff", I = hex6(P.olho), Ie = misturar(I, "#000000", .45), Ic = misturar(I, "#ffffff", .4);
   const boca = misturar(P.pele, "#5a1a22", .55), sobr = misturar(P.cabeloCor || "#2a2020", "#000000", .3);
   if (pose === "dano") {   // olhos apertados (> <) e boca aberta
-    d.ret(28, 19, 4, 1, L, true); d.px(31, 18, L, true); d.px(31, 20, L, true);
+    if (P.olhos !== "nenhum") { d.ret(28, 19, 4, 1, L, true); d.px(31, 18, L, true); d.px(31, 20, L, true); }   // máscara com olho próprio: só a boca
     d.ret(28, 24, 3, 2, "#5a1a22", true); d.ret(28, 24, 3, 1, "#ffffff", true);
     return;
   }
