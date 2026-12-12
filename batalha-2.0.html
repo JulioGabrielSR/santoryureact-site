@@ -1112,6 +1112,8 @@
 #batalha .qd-acoes button.on { border-color: #FDAC2F; color: #FDAC2F; }
 #batalha .qd-fita { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
 #batalha .qd-fita div { text-align: center; border: 1px solid rgba(255,255,255,.16); background: #0d1628; padding: 4px; }
+#batalha .qd-fita.muitos { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 3px; }
+#batalha .qd-fita.muitos canvas { height: 50px; }
 #batalha .qd-fita div.on { border-color: #FDAC2F; }
 #batalha .qd-fita canvas { display: block; max-width: 100%; height: 76px; margin: 0 auto; object-fit: contain; image-rendering: pixelated; }
 #batalha .sk-palco canvas { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); image-rendering: pixelated; }
@@ -3930,14 +3932,15 @@ function abrirQuadros(id = "homem-aranha") {
   const TODOS = CARTAS.filter(c => BONECOS[c.id] && BONECOS[c.id].quadros);
   const P = BONECOS[id], ACOES = [["parado", "Parado", 1840], ["soco", "Ataque", 450], ["tras", "Técnica", 700], ["ult", "Ultimate", 1800], ["dano", "Dano", 420], ["defesa", "Defesa", 1800], ["vitoria", "Vitória", 1800]];
   if (!P || !P.quadros) return;
-  let acao = "parado", t0 = performance.now(), lento = false, ultimo = "", contra = 8;
-  const P26 = { ...P, quadros: P.quadrosBase }, conta = Q => Object.values(Q).reduce((n, q) => n + q.ms.length, 0), total = conta(P.quadros), meio = conta(P.quadrosBase);
+  let acao = P.quadros51 ? "soco" : "parado", t0 = performance.now(), lento = false, ultimo = "";
+  const conta = Q => Q ? new Set(Object.entries(Q).flatMap(([a, q]) => q.nomes || q.ms.map((m, i) => a + "#" + i))).size : 8, total = conta(P.quadros);
+  const versoes = [P.quadros51, null, P.quadrosBase].filter(v => v !== undefined); let nv = 0;             // com o que comparar (null = os 8 originais)
   const J = abrirJanela({ titulo: "Antes e depois", icone: "colecao", largura: 760, html: `
     <div class="qd-quem"><button type="button" id="qdE" aria-label="Anterior">‹</button><b>${PORID[id].nome}</b><button type="button" id="qdD" aria-label="Próximo">›</button></div>
-    <div class="qd-dupla"><div><h4 id="qdNA">Antes: 8 no total</h4><div class="sk-palco"><canvas id="qdA"></canvas></div><p id="qdTA"></p></div>
+    <div class="qd-dupla"><div><h4 id="qdNA">Antes: ${conta(versoes[0])} no total</h4><div class="sk-palco"><canvas id="qdA"></canvas></div><p id="qdTA"></p></div>
       <div><h4>Agora: ${total} no total</h4><div class="sk-palco"><canvas id="qdB"></canvas></div><p id="qdTB"></p></div></div>
     <div class="sk-poses qd-acoes">${ACOES.map(([k, n]) => `<button type="button" data-q="${k}">${n}</button>`).join("")}</div>
-    <div class="sk-poses"><button type="button" id="qdContra">Comparar com a versão de ${meio}</button><button type="button" id="qdLento">Câmera lenta: não</button></div>
+    <div class="sk-poses"><button type="button" id="qdContra">Comparar com a versão de ${conta(versoes[1])}</button><button type="button" id="qdLento">Câmera lenta: não</button></div>
     <div class="qd-fita" id="qdFita"></div>` });
   const $j = s => J.corpo.querySelector(s);
   const poe = (cv, pose, b) => { const im = sprite(P, pose, b), px = matchMedia("(max-width: 640px)").matches ? 2.6 : 4;
@@ -3945,6 +3948,7 @@ function abrirQuadros(id = "homem-aranha") {
   const escolhe = k => {
     acao = k; t0 = performance.now(); ultimo = "";
     J.corpo.querySelectorAll("[data-q]").forEach(b => b.classList.toggle("on", b.dataset.q === k));
+    $j("#qdFita").classList.toggle("muitos", P.quadros[k].nomes.length > 10);
     $j("#qdFita").innerHTML = P.quadros[k].nomes.map((q, i) => `<div data-f="${q}"><canvas></canvas><b>${i + 1}</b></div>`).join("");
     J.corpo.querySelectorAll("[data-f]").forEach(d => miniBoneco(d.querySelector("canvas"), P, d.dataset.f));
   };
@@ -3952,21 +3956,24 @@ function abrirQuadros(id = "homem-aranha") {
   $j("#qdLento").onclick = e => { lento = !lento; e.target.textContent = "Câmera lenta: " + (lento ? "sim" : "não"); t0 = performance.now(); };
   const vai = n => { J.fechar(); abrirQuadros(TODOS[(TODOS.findIndex(c => c.id === id) + n + TODOS.length) % TODOS.length].id); };
   $j("#qdE").onclick = () => vai(-1); $j("#qdD").onclick = () => vai(1);
-  $j("#qdContra").onclick = e => { contra = contra === 8 ? meio : 8; ultimo = ""; $j("#qdNA").textContent = `Antes: ${contra} no total`; e.target.textContent = `Comparar com a versão de ${contra === 8 ? meio : 8}`; };
-  escolhe("parado");
-  const roda = setInterval(() => {
-    if (!J.el.isConnected) return clearInterval(roda);
+  $j("#qdContra").onclick = e => { nv = (nv + 1) % versoes.length; ultimo = ""; $j("#qdNA").textContent = `Antes: ${conta(versoes[nv])} no total`; e.target.textContent = `Comparar com a versão de ${conta(versoes[(nv + 1) % versoes.length])}`; };
+  escolhe(acao);
+  const roda = () => {
+    if (!J.el.isConnected) return;
+    requestAnimationFrame(roda);
+    const Pv = versoes[nv] && { ...P, quadros: versoes[nv] };
     const ms = ACOES.find(a => a[0] === acao)[2], fim = acao === "parado" ? ms : ms + 500;       // depois da ação fica meio segundo parado e repete
     const t = ((performance.now() - t0) / (lento ? 4 : 1)) % fim, agindo = t < ms;
     const b = Math.floor(t / 450) % 2;
-    const antes = contra !== 8 ? [agindo ? quadroDe(P26, acao, t, ms) : quadroDe(P26, "parado", t - ms), 0] : acao === "parado" || !agindo ? [P.parado, b] : [acao, 0];
+    const antes = Pv ? [agindo ? quadroDe(Pv, acao, t, ms) : quadroDe(Pv, "parado", t - ms), 0] : acao === "parado" || !agindo ? [P.parado, b] : [acao, 0];
     const depoisQ = agindo ? quadroDe(P, acao, t, ms) : quadroDe(P, "parado", t - ms);
     const chave = antes + depoisQ; if (chave === ultimo) return; ultimo = chave;
     poe($j("#qdA"), antes[0], antes[1]); poe($j("#qdB"), depoisQ, 0);
-    const n = P.quadros[acao].ms.length, nA = contra !== 8 ? P26.quadros[acao].ms.length : acao === "parado" ? 2 : 1;
+    const n = P.quadros[acao].ms.length, nA = Pv ? Pv.quadros[acao].ms.length : acao === "parado" ? 2 : 1;
     $j("#qdTA").textContent = nA + (nA > 1 ? " quadros" : " quadro"); $j("#qdTB").textContent = n + " quadros";
     J.corpo.querySelectorAll("[data-f]").forEach(d => d.classList.toggle("on", d.dataset.f === depoisQ));
-  }, 25);
+  };
+  roda();
 }
 if (new URLSearchParams(location.search).has("quadros")) setTimeout(() => abrirQuadros(), 900);
 // ABA COMBOS: cada combo com o bônus e os personagens que ele precisa
@@ -6112,7 +6119,7 @@ const BONECOS = { mahoraga: MAHORAGA, hajime: HAJIME, "yuji-natal": YUJI, gojo: 
 // mão da frente na pose (mesma conta do braco()), para desenhar coisas na mão
 function maoFrente(pose) { const [, b, c] = bracoF(pose); return [c[0] + (c[0] - b[0]) * .25, c[1] + (c[1] - b[1]) * .25]; }
 const PODER = q => {                                       // poses em que o poder aparece na mão
-  if (q.includes("#")) return /^(soco#(2m|3|3m|4)|tras#(2|2m|3|3m|4)|ult#(2|2m|3|3m|4|4m))$/.test(q);   // quadros novos: acende só na hora do golpe
+  if (q.includes("#")) return /^(soco#(2m|3|3m|4)|tras#(2|2m|3|3m|4)|ult#(2|2m|3|3m|4|4m))$/.test(q.split(".")[0]);   // quadros novos: acende só na hora do golpe
   return q === "carrega" || q === "soco" || q === "tras" || q === "ult"; };
 
 // THANOS: gigante roxo, queixo marcado, armadura azul e dourada, Manopla com as 6 Joias
@@ -6337,7 +6344,7 @@ const IRONMAN_HD = { id: "homem-de-ferro", nome: "STARK", S: 2, parado: "baixo",
 // teia saindo do pulso nos quadros novos: só quando ela é lançada (técnica) ou puxada (ultimate), na direção do braço
 function teiaPulso(d, pose) {
   if (!pose.includes("#")) return false;                     // pose antiga: cada boneco desenha do jeito dele
-  if (!/^(tras|ult)#[34]m?$/.test(pose)) return true;
+  if (!/^(tras|ult)#[34]m?$/.test(pose.split(".")[0])) return true;
   const fio = ([, p, m], n) => { const L = Math.hypot(m[0] - p[0], m[1] - p[1]) || 1, u = (m[0] - p[0]) / L, v = (m[1] - p[1]) / L, X = k => m[0] + u * k, Y = k => m[1] + v * k;
     d.linha(X(3.5), Y(3.5), X(n), Y(n), .3, "#f4f4f4"); [5, 8].forEach(k => { if (k < n) d.linha(X(k) - v * 2, Y(k) + u * 2, X(k) + v * 2, Y(k) - u * 2, .25, "#e0e4ea"); }); };
   fio(segBraco(pose), 12); if (pose.startsWith("ult")) fio(bracoT(pose), 12);
@@ -6985,7 +6992,7 @@ const MAQUINA = { ...IRONMAN_HD, id: "maquina-de-combate", nome: "RHODEY", largo
 // para onde aponta a espada da Gamora em cada pose (nos quadros do meio = média dos vizinhos)
 const ESPADA_QUADROS = { soco: [[-2, -12], [6, -10], [12, -2], [11, 3], [9, 8]], tras: [[-9, -8], [-3, -12], [12, -2], [12, -1]], ult: [[7, 10], [12, 3], [8, -12], [10, -9]], vitoria: [[9, -8], [3, -14], [4, -13]] };
 function pontaEspada(pose) {
-  const [a, n] = pose.split("#"), L = ESPADA_QUADROS[a];
+  const [a, n] = pose.split(".")[0].split("#"), L = ESPADA_QUADROS[a];
   if (n && L) { const i = parseInt(n) - 1, p = L[i], q = n.endsWith("m") ? L[i + 1] || (a === "ult" ? L[2] : a === "vitoria" ? L[1] : [5, 12]) : p; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }
   return { soco: [11, -4], carrega: [8, -11], ult: [8, -12], vitoria: [3, -14], tras: [-9, -9], defesa: [-3, -15], dano: [4, 11] }[a] || [5, 12];
 }
@@ -7623,15 +7630,15 @@ function quadroDe(P, acao, t, ms) {
 }
 // QUADROS DO MEIO: entre dois quadros desenhados entra mais um, calculado no meio do caminho ("soco#2m" fica entre o 2 e o 3).
 // A duração de cada ação não muda: o quadro do meio usa um pedaço do tempo do anterior.
-function meioPose(A, B) {
-  const m = (a, b) => ((a || 0) + (b || 0)) / 2, gira = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) / 2;
+function meioPose(A, B, k = .5) {                             // k: 0 = igual a A, 1 = igual a B
+  const m = (a, b) => (a || 0) + ((b || 0) - (a || 0)) * k, gira = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
   const osso = (o, [a0, a1], [b0, b1]) => {                  // gira o braço em vez de encolher
     const la = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]), lb = Math.hypot(b1[0] - b0[0], b1[1] - b0[1]);
     const ang = gira(Math.atan2(a1[1] - a0[1], a1[0] - a0[0]), Math.atan2(b1[1] - b0[1], b1[0] - b0[0]));
-    return [o[0] + Math.cos(ang) * (la + lb) / 2, o[1] + Math.sin(ang) * (la + lb) / 2]; };
+    return [o[0] + Math.cos(ang) * m(la, lb), o[1] + Math.sin(ang) * m(la, lb)]; };
   const braco = (a, b) => { const o = [m(a[0][0], b[0][0]), m(a[0][1], b[0][1])], c = osso(o, [a[0], a[1]], [b[0], b[1]]); return [o, c, osso(c, [a[1], a[2]], [b[1], b[2]]), b[3]]; };
   const PA = A.pes || [[21, 20], [27.5, 28.5]], PB = B.pes || [[21, 20], [27.5, 28.5]];
-  return { ox: m(A.ox, B.ox), oy: m(A.oy, B.oy), pes: PA.map((x, i) => x.map((v, k) => m(v, PB[i][k]))), frente: braco(A.frente, B.frente), tras: braco(A.tras, B.tras) };
+  return { ox: m(A.ox, B.ox), oy: m(A.oy, B.oy), pes: PA.map((x, i) => x.map((v, j) => m(v, PB[i][j]))), frente: braco(A.frente, B.frente), tras: braco(A.tras, B.tras) };
 }
 function dobraQuadros(P) {
   P.quadrosBase = P.quadros; P.quadros = {};
@@ -7689,7 +7696,33 @@ function preparaQuadros(id) {
   P.poses = { ...velhas, ...novas }; P.quadros = QUADROS_GERAL.quadros;
   dobraQuadros(P);
 }
-[...CARTAS.map(c => c.id), "vacuo", "galactus", "hulk", "groot"].forEach(id => BONECOS[id] && preparaQuadros(id));   // os 4 últimos não são cartas (transformação, chefe e reservas)
+// 60 QUADROS POR SEGUNDO (teste de 12/12, só no Homem-Aranha) nos movimentos rápidos: ataque, técnica e dano.
+// cada linha: [desenho, ms até o próximo, ms parado nele antes de sair, jeito de ir: "" normal, "a" acelera, "s" suave]
+const ACOES_60 = {
+  soco: { estica: true, passo: 16.67, chaves: [["parado#1", 50, 0, "s"], ["soco#1", 50, 0, ""], ["soco#2", 45, 0, "a"], ["soco#3", 155, 75, "s"], ["soco#4", 80, 0, ""], ["soco#5", 70, 0, "s"], ["parado#1"]] },
+  tras: { passo: 16.67, chaves: [["parado#1", 60, 0, "s"], ["tras#1", 70, 10, ""], ["tras#2", 50, 0, "a"], ["tras#3", 200, 110, "s"], ["tras#4"]] },
+  dano: { estica: true, passo: 8.4, chaves: [["parado#1", 25, 0, ""], ["dano#1", 55, 0, ""], ["dano#2", 200, 95, "s"], ["dano#3", 140, 0, "s"], ["parado#1"]] },   // passo menor: no golpe forte esta ação dura o dobro
+};
+function poe60(P) {
+  P.quadros51 = P.quadros; P.quadros = { ...P.quadros };
+  for (const [acao, A] of Object.entries(ACOES_60)) {
+    const nomes = [], ms = [], C = A.chaves; let num = 0;
+    C.forEach(([de, dura, segura, jeito], i) => {
+      if (!dura) { if (de.startsWith(acao)) { nomes.push(de); ms.push(1000); } return; }       // último desenho: fica nele
+      const ate = C[i + 1][0], base = de.startsWith(acao) ? de : ate;
+      if (segura) { nomes.push(de); ms.push(segura); }
+      const anda = dura - segura, n = Math.max(1, Math.round(anda / A.passo));
+      for (let j = 0; j < n; j++) {
+        const x = (j + (segura ? 1 : 0)) / n, k = Math.min(1, jeito === "a" ? x * x : jeito === "s" ? x * x * (3 - 2 * x) : x);
+        const nome = (k < .34 ? base : k < .67 || !ate.startsWith(acao) ? (de === base ? base + "m" : base) : ate) + "." + ++num;   // "soco#2m.14": o começo diz se a arma/poder aparece
+        P.poses[nome] = meioPose(P.poses[de], P.poses[ate], k); nomes.push(nome); ms.push(anda / n);
+      }
+    });
+    P.quadros[acao] = { ms, nomes, estica: A.estica, volta: 0 };
+  }
+}
+[...CARTAS.map(c => c.id), "vacuo", "galactus", "hulk", "groot"].forEach(id => BONECOS[id] && preparaQuadros(id));
+poe60(BONECOS["homem-aranha"]);   // os 4 últimos não são cartas (transformação, chefe e reservas)
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
@@ -7926,13 +7959,18 @@ function quadroLado(st) {
   if (st.qAcao !== acao || st.qNova) { st.qAcao = acao; st.qNova = false; st.q0 = performance.now(); }
   return quadroDe(st.P, acao, performance.now() - st.q0, st.pose === "parado" ? 0 : st.qMs);
 }
-let vezFila = 0;
-setInterval(() => { for (const l of ["A", "B"]) {
-  const st = PX[l]; if (!st.P || !st.P.quadros || !st.el || !st.el.isConnected) continue;
-  if (!st.fila) st.fila = Object.entries(st.P.quadros).flatMap(([, q]) => q.nomes);
-  if (st.fila.length && ++vezFila % 3 === 0) sprite(st.P, st.fila.shift(), 0, st.fora);             // desenha os quadros aos poucos no começo, para não travar no meio da luta
-  if (quadroLado(st) !== st.quadro) pintaLado(l);
-} }, 16);
+let ultimaFila = 0;
+function bateQuadros() {
+  const agora = performance.now();
+  for (const l of ["A", "B"]) {
+    const st = PX[l]; if (!st.P || !st.P.quadros || !st.el || !st.el.isConnected) continue;
+    if (!st.fila) st.fila = ["parado", "dano", "soco", "tras", "defesa", "ult", "vitoria"].flatMap(a => st.P.quadros[a] ? st.P.quadros[a].nomes : []);
+    if (st.fila.length && agora - ultimaFila > 30) { ultimaFila = agora; sprite(st.P, st.fila.shift(), 0, st.fora); }   // desenha os quadros aos poucos no começo, para não travar no meio da luta
+    if (quadroLado(st) !== st.quadro) pintaLado(l);
+  }
+}
+(function acompanhaTela() { bateQuadros(); requestAnimationFrame(acompanhaTela); })();   // troca de quadro junto com a tela (60 vezes por segundo)
+setInterval(bateQuadros, 100);                                                             // reserva: se a aba ficar escondida
 // muda a pose por um tempo (ms) e depois volta a ficar parado
 // ARMA ARREMESSADA (12/12): enquanto o escudo do Capitão ou o martelo do Thor está voando, o boneco fica sem ele
 function armaFora(l) {
