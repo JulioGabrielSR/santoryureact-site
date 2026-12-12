@@ -4564,6 +4564,7 @@ const THOR = { id: "thor", nome: "THOR", parado: "baixo", olhos: "bravo", largo:
   arma: d => { d.linha(44.5, 34, 44.5, 27, .9, "#6a4a2a"); d.ret(40.5, 20, 8, 7, "#9aa0aa"); d.ret(40.5, 20, 8, 1, "#d4d8e0", true); d.ret(43, 22, 3, 3, "#c8ccd4", true); },   // Mjölnir no soco
   extra(d, pose) {
     const [x, y] = maoFrente(pose);
+    if (BONECO_FORA) return;                                                            // martelo arremessado
     if (pose === "baixo" || pose === "dano") {                                          // martelo pendurado na mão
       d.linha(x, y + 1, x, y + 6, .8, "#6a4a2a"); d.ret(x - 3.5, y + 6, 7, 5, "#9aa0aa"); d.ret(x - 3.5, y + 6, 7, 1, "#d4d8e0", true);
     }
@@ -4629,6 +4630,7 @@ const IRONMAN = { id: "homem-de-ferro", nome: "STARK", parado: "baixo", largo: 1
 const CAPITAO = { id: "capitao-america", nome: "CAP", parado: "baixo", olhos: "bravo",
   pele: "#f1c7a6", olho: "#3a6ad0", cabeloCor: "#d8b060", roupa: "#2a4a9a", calca: "#1f3a7c", sapato: "#5a3a20", manga: "#2a4a9a", mao: "#7a4a2a",
   costas(d) {                                                                            // escudo nas costas
+    if (BONECO_FORA) return;                                                             // escudo arremessado
     d.elip(13, 38, 7, 7, "#c62a2a"); d.elip(13, 38, 5.3, 5.3, "#f0f0f0", true); d.elip(13, 38, 3.7, 3.7, "#c62a2a", true);
     d.elip(13, 38, 2.2, 2.2, "#2a4a9a", true); d.px(13, 38, "#ffffff", true); d.px(12, 38, "#ffffff", true); d.px(13, 37, "#ffffff", true);
   },
@@ -5196,6 +5198,7 @@ const BRACO_TRAS = {
   defesa: [[22, 33], [29, 39], [33, 31], "punho"], vitoria: [[22, 33], [18, 38], [21, 42], "punho"], ult: [[21, 33], [28, 31], [36, 29], "aberta"],
 };
 // cada boneco pode ter a pose própria em P.poses[pose] = { ox, oy, passo, frente: [...], tras: [...] } (ex.: ultimate do Thor)
+let BONECO_FORA = false;                                    // true = a arma está voando (escudo do Capitão, martelo do Thor)
 let BONECO_ATUAL = null;                                    // boneco sendo desenhado agora (para maoFrente e os ajudantes)
 const poseDe = (pose, P = BONECO_ATUAL) => (P && P.poses && P.poses[pose]) || null;
 const poseQ = pose => { const e = poseDe(pose); return e ? { ox: 0, oy: 0, ...POSES[pose], ...e } : (POSES[pose] || POSES.baixo); };
@@ -5214,7 +5217,7 @@ function braco(d, P, [a, b, c, mao], tras) {
     d.fino(b[0] - .2, b[1] + .9, tom(cor, -35), true);                         // dobra do cotovelo
   }
   if (!mao) return;
-  if (!tras && P.arma && mao === "punho" && c[0] > 40) P.arma(d);
+  if (!tras && P.arma && !BONECO_FORA && mao === "punho" && c[0] > 40) P.arma(d);
   const pele = P.mao || P.pele, corMao = tras ? misturar(pele, "#1a1030", .2) : pele;
   const hx = c[0] + (c[0] - b[0]) * .25, hy = c[1] + (c[1] - b[1]) * .25;
   const pm = P.maoGrande || 1;                                                // maoGrande: punho maior (Hulk)
@@ -5345,18 +5348,19 @@ function bordaPreta(g, W, H, S) {
   g.putImageData(im, 0, 0);
 }
 
-function sprite(P, pose, b = 0) {
-  const chave = P.id + pose + b + (P.S || 1);
+function sprite(P, pose, b = 0, fora = false) {
+  const chave = P.id + pose + b + (P.S || 1) + (fora ? "f" : "");
   if (cache[chave]) return cache[chave];
   const c = document.createElement("canvas"), g = c.getContext("2d");
   if (pose === "ko") {   // caído = boneco de "dano" deitado de costas
-    const im = sprite(P, "dano", 0), lado = Math.max(im.width, im.height);
+    const im = sprite(P, "dano", 0, fora), lado = Math.max(im.width, im.height);
     c.width = lado; c.height = lado; c.mx = (lado / (P.S || 1) - BW) / 2; c.mt = lado / (P.S || 1) - BH;
     g.translate(0, lado); g.rotate(-Math.PI / 2);
     g.drawImage(im, 0, 0);
     return cache[chave] = c;
   }
   const d = criaDesenho(P.S || 1, MARGEM_X, MARGEM_T);
+  BONECO_FORA = fora;                                                         // arma arremessada: não desenha escudo/martelo
   c.width = d.W; c.height = d.H; c.mx = MARGEM_X; c.mt = MARGEM_T;
   desenhaBoneco(d, P, pose, b);
   pintar(d, g, P.cabeloCor);
@@ -5374,7 +5378,7 @@ function pintaLado(l) {
   const g = el.getContext("2d");
   if (st.P) {
     const pose = st.pose === "parado" ? (st.defende ? "defesa" : st.P.parado) : st.pose;
-    const img = sprite(st.P, pose, st.pose === "parado" ? respiraPx : 0);
+    const img = sprite(st.P, pose, st.pose === "parado" ? respiraPx : 0, st.fora);
     el.width = img.width; el.height = img.height; let tam = st.P.tamanho || 1;   // tamanho: bonecos gigantes (Mahoraga = 1,5x)
     const pal = el.closest(".palco");
     if (tam > 1 && pal) {          // não deixa passar do topo da arena (no celular fica um pouco menor que 2x)
@@ -5398,6 +5402,16 @@ function pintaLado(l) {
   }
 }
 // muda a pose por um tempo (ms) e depois volta a ficar parado
+// ARMA ARREMESSADA (12/12): enquanto o escudo do Capitão ou o martelo do Thor está voando, o boneco fica sem ele
+function armaFora(l) {
+  const st = PX[l]; if (!l || !st || !st.P) return;
+  st.fora = true; pintaLado(l);
+  clearTimeout(st.timerFora); st.timerFora = setTimeout(() => armaVolta(l), 2500);   // segurança: se não voltar, volta sozinha
+}
+function armaVolta(l) {
+  const st = PX[l]; if (!l || !st || !st.fora) return;
+  clearTimeout(st.timerFora); st.fora = false; if (st.P) pintaLado(l);
+}
 function poseLado(l, pose, ms) {
   const st = PX[l]; if (!st || !st.P) return;
   clearTimeout(st.timer);
@@ -6402,7 +6416,7 @@ const fxg = () => $("#fxPx").getContext("2d");
 function posLado(l) {
   const pr = $("#palco").getBoundingClientRect(), el = $("#lado" + l + " .grande") || $("#lado" + l), r = el.getBoundingClientRect();
   const fm = +(el.dataset && el.dataset.mt) || 0, e = { left: r.left, width: r.width, bottom: r.bottom, top: r.top + r.height * fm, height: r.height * (1 - fm) };   // tira a margem de cima
-  return { x: (e.left + e.width / 2 - pr.left) / 3, y: (e.top + e.height * .45 - pr.top) / 3, pe: (e.bottom - pr.top) / 3, topo: (e.top - pr.top) / 3 };
+  return { l, x: (e.left + e.width / 2 - pr.left) / 3, y: (e.top + e.height * .45 - pr.top) / 3, pe: (e.bottom - pr.top) / 3, topo: (e.top - pr.top) / 3 };
 }
 const idLado = l => PX[l] && PX[l].c ? PX[l].c.id : "";
 function novoFx(dur, desenho) { EFEITOS.push({ t: 0, dur, desenho }); }
@@ -6954,8 +6968,8 @@ Object.assign(FX_PERSONAGEM, {
     } },
   thor: { cor: "#7ff3ff",
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#7ff3ff", "#4ab0ff"], 13); relampago({ x: b.x - 6, y: b.y - 10 }, { x: b.x + 4, y: b.y + 6 }, "#7ff3ff", 8); },
-    tecnica(a, b) { voa(a, b, { dur: 18, arco: 6, rastro: "#7ff3ff", desenho: MARTELO }); return 520; },
-    tecImpacto(a, b) { relampago({ x: b.x, y: -5 }, b, "#7ff3ff", 14); estouro(b.x, b.y, ["#ffffff", "#9aa0aa", "#7ff3ff"], 14); estrelinhas(b); voa(b, a, { atraso: 10, dur: 14, arco: 6, desenho: MARTELO }); },
+    tecnica(a, b) { armaFora(a.l); voa(a, b, { dur: 18, arco: 6, rastro: "#7ff3ff", desenho: MARTELO }); return 520; },
+    tecImpacto(a, b) { relampago({ x: b.x, y: -5 }, b, "#7ff3ff", 14); estouro(b.x, b.y, ["#ffffff", "#9aa0aa", "#7ff3ff"], 14); estrelinhas(b); voa(b, a, { atraso: 10, dur: 14, arco: 6, desenho: MARTELO, chegou: () => armaVolta(a.l) }); },
     ult(a, b) {
       novoFx(60, (g, k, W, H) => { g.fillStyle = `rgba(10,20,50,${.55 * Math.sin(k * Math.PI)})`; g.fillRect(0, 0, W, H); });   // a tempestade escurece tudo
       for (let i = 0; i < 6; i++) depois(i * 110, () => relampago({ x: b.x + (Math.random() - .5) * 50, y: -5 }, { x: b.x + (Math.random() - .5) * 20, y: b.pe }, i % 2 ? "#4ab0ff" : "#bff6ff", 14));
@@ -6979,11 +6993,12 @@ Object.assign(FX_PERSONAGEM, {
     } },
   "capitao-america": { cor: "#4a7ad8",
     golpe(a, b) { estouro(b.x, b.y, ["#ffffff", "#4a7ad8", "#c62a2a"], 12); },
-    tecnica(a, b) { voa(a, b, { dur: 14, arco: 3, rastro: "#f0f0f0", desenho: ESCUDO_CAP }); return 380; },
-    tecImpacto(a, b) { estouro(b.x, b.y, ["#ffffff", "#c62a2a", "#2a4a9a"], 13); estrelinhas(b); textoFx(b.x, b.topo, "TANG!", "#f0f0f0"); voa(b, a, { dur: 14, arco: 8, desenho: ESCUDO_CAP }); },
+    tecnica(a, b) { armaFora(a.l); voa(a, b, { dur: 14, arco: 3, rastro: "#f0f0f0", desenho: ESCUDO_CAP }); return 380; },
+    tecImpacto(a, b) { estouro(b.x, b.y, ["#ffffff", "#c62a2a", "#2a4a9a"], 13); estrelinhas(b); textoFx(b.x, b.topo, "TANG!", "#f0f0f0"); voa(b, a, { dur: 14, arco: 8, desenho: ESCUDO_CAP, chegou: () => armaVolta(a.l) }); },
     ultInicio(a) { textoFx(a.x, a.topo - 6, "AVANTE!", "#f0f0f0", 50); aura(a, "#4a7ad8", 40); },
     ult(a, b) {
-      voa(a, b, { dur: 12, rastro: "#f0f0f0", desenho: ESCUDO_CAP, chegou: () => { explosao(b, ["#ffffff", "#2a4a9a", "#c62a2a"], 20); voa(b, a, { dur: 14, arco: 10, desenho: ESCUDO_CAP }); } });
+      armaFora(a.l);
+      voa(a, b, { dur: 12, rastro: "#f0f0f0", desenho: ESCUDO_CAP, chegou: () => { explosao(b, ["#ffffff", "#2a4a9a", "#c62a2a"], 20); voa(b, a, { dur: 14, arco: 10, desenho: ESCUDO_CAP, chegou: () => armaVolta(a.l) }); } });
       depois(250, () => { bolha(a, "#4a7ad8", 50); curaFx(a); });
     } },
   "homem-aranha": { cor: "#ff3a4a",
