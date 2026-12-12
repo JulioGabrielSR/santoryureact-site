@@ -4474,9 +4474,7 @@ function maoFrente(pose) { const [, b, c] = BRACO_FRENTE[pose] || BRACO_FRENTE.b
 const PODER = p => p === "carrega" || p === "soco" || p === "tras";      // poses em que o poder aparece na mão
 
 // THANOS: gigante roxo, queixo marcado, armadura azul e dourada, Manopla com as 6 Joias
-// (corpo refeito 11/12: ombros largos em V, braços e pernas grossos, armadura dourada no peito, ombros e botas)
-const THANOS = { id: "thanos", nome: "THANOS", S: 2, parado: "baixo", olhos: "bravo", largo: 3, ombro: 4, tamanho: 1.3,
-  bracoGrosso: 3.2, pernaGrossa: 3.3, maoGrande: 1.15,
+const THANOS = { id: "thanos", nome: "THANOS", parado: "baixo", olhos: "bravo", largo: 3, tamanho: 1.15,
   pele: "#8d62ad", olho: "#1e1430", cabeloCor: "#4a2e66", roupa: "#2f4a8f", calca: "#26386e", sapato: "#c9982f", manga: "#2f4a8f", mao: "#8d62ad",
   rosto(d, pose) {
     const p = this.pele, s = tom(p, -45);
@@ -4486,17 +4484,11 @@ const THANOS = { id: "thanos", nome: "THANOS", S: 2, parado: "baixo", olhos: "br
     d.ret(21, 13, 1, 6, tom(p, -25), true);
   },
   veste(d) {
-    const o = "#c9982f", oc = "#f0c45a", oe = "#8a6418", a = this.roupa, ac = tom(a, 22), ae = tom(a, -30);
-    d.poli([[22, 26], [28, 26], [29, 31], [21, 31]], tom(this.pele, -20));                // pescoço grosso
-    d.poli([[9, 30], [19, 29], [20, 34], [17, 37.5], [10, 37], [8, 33]], tom(o, -18));    // ombreira dourada de trás
-    d.poli([[17, 30], [32, 30], [33, 36], [28.5, 40], [24.5, 41], [20.5, 40], [16.5, 36]], o);   // peitoral dourado em V
-    d.poli([[19, 31], [30, 31], [30.5, 34.5], [24.5, 37.5], [18.5, 34.5]], ac);           // centro azul do peito
-    d.linha(24.5, 31.5, 24.5, 37, .5, ae, true); d.ret(19.5, 31.4, 4, .5, tom(ac, 20), true);
-    d.linha(17.5, 36, 24.5, 40.6, .5, oe, true); d.linha(31.5, 36, 24.5, 40.6, .5, oe, true); d.ret(18, 30.4, 6, .6, oc, true);
-    d.poli([[30, 29], [41, 29.5], [42.5, 34], [40, 38], [33, 38], [30.5, 34]], o);        // ombreira dourada da frente (grande)
-    d.linha(31, 30.2, 41, 30.6, .6, oc, true); d.linha(33, 37.4, 40, 37.2, .5, oe, true);
-    d.ret(19, 41.5, 11, 1, ae, true);                                                     // barriga
-    d.ret(15, 44, 19, 2.6, o); d.ret(15, 44, 19, .6, oc, true); d.ret(23, 44, 3.4, 2.6, oc, true);   // cinto com fivela
+    const o = "#c9982f", oc = "#f0c45a";
+    d.poli([[13, 30], [25, 29], [24, 37], [12, 36]], o); d.ret(14, 30, 9, 1, oc, true);    // ombreira
+    d.poli([[19, 33], [31, 33], [30, 39], [20, 39]], tom(this.roupa, 18));               // peitoral
+    d.ret(13, 41, 22, 3, o); d.ret(23, 41, 3, 3, oc, true);                              // cinto com fivela
+    d.ret(25, 34, 1, 5, "#5a78c8", true);
   },
   extra(d, pose) {                                                                       // Manopla do Infinito
     const [x, y] = maoFrente(pose), o = "#e2b440";
