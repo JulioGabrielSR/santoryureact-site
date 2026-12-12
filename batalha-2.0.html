@@ -1107,10 +1107,10 @@
 #batalha .qd-acoes { flex-wrap: wrap; }
 #batalha .qd-acoes button { flex: 1 0 22%; }
 #batalha .qd-acoes button.on { border-color: #FDAC2F; color: #FDAC2F; }
-#batalha .qd-fita { display: flex; gap: 6px; margin-top: 10px; }
-#batalha .qd-fita div { flex: 1; max-width: 120px; text-align: center; border: 1px solid rgba(255,255,255,.16); background: #0d1628; padding: 4px; }
+#batalha .qd-fita { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+#batalha .qd-fita div { text-align: center; border: 1px solid rgba(255,255,255,.16); background: #0d1628; padding: 4px; }
 #batalha .qd-fita div.on { border-color: #FDAC2F; }
-#batalha .qd-fita canvas { display: block; width: 100%; image-rendering: pixelated; }
+#batalha .qd-fita canvas { display: block; max-width: 100%; height: 76px; margin: 0 auto; object-fit: contain; image-rendering: pixelated; }
 #batalha .sk-palco canvas { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); image-rendering: pixelated; }
 #batalha .sk-seta { position: absolute; top: 50%; z-index: 2; width: 42px; height: 52px; margin-top: -26px; font-size: 22px; color: #FDAC2F; background: rgba(10,18,34,.85); border: 1px solid rgba(253,172,47,.5); cursor: pointer; }
 #batalha .sk-seta.e { left: 8px; }
@@ -3926,12 +3926,13 @@ function abrirPersonagem(idIni) {
 function abrirQuadros(id = "homem-aranha") {
   const P = BONECOS[id], ACOES = [["parado", "Parado", 1840], ["soco", "Ataque", 450], ["tras", "Técnica", 700], ["ult", "Ultimate", 1800], ["dano", "Dano", 420], ["defesa", "Defesa", 1800], ["vitoria", "Vitória", 1800]];
   if (!P || !P.quadros) return;
-  let acao = "parado", t0 = performance.now(), lento = false, ultimo = "";
+  let acao = "parado", t0 = performance.now(), lento = false, ultimo = "", contra = 8;
+  const P26 = { ...P, quadros: P.quadrosBase }, conta = Q => Object.values(Q).reduce((n, q) => n + q.ms.length, 0), total = conta(P.quadros), meio = conta(P.quadrosBase);
   const J = abrirJanela({ titulo: "Antes e depois", icone: "colecao", largura: 760, html: `
-    <div class="qd-dupla"><div><h4>Antes</h4><div class="sk-palco"><canvas id="qdA"></canvas></div><p id="qdTA"></p></div>
-      <div><h4>Depois</h4><div class="sk-palco"><canvas id="qdB"></canvas></div><p id="qdTB"></p></div></div>
+    <div class="qd-dupla"><div><h4 id="qdNA">Antes: 8 no total</h4><div class="sk-palco"><canvas id="qdA"></canvas></div><p id="qdTA"></p></div>
+      <div><h4>Agora: ${total} no total</h4><div class="sk-palco"><canvas id="qdB"></canvas></div><p id="qdTB"></p></div></div>
     <div class="sk-poses qd-acoes">${ACOES.map(([k, n]) => `<button type="button" data-q="${k}">${n}</button>`).join("")}</div>
-    <div class="sk-poses"><button type="button" id="qdLento">Câmera lenta: não</button></div>
+    <div class="sk-poses"><button type="button" id="qdContra">Comparar com a versão de ${meio}</button><button type="button" id="qdLento">Câmera lenta: não</button></div>
     <div class="qd-fita" id="qdFita"></div>` });
   const $j = s => J.corpo.querySelector(s);
   const poe = (cv, pose, b) => { const im = sprite(P, pose, b), px = matchMedia("(max-width: 640px)").matches ? 2.6 : 4;
@@ -3939,22 +3940,23 @@ function abrirQuadros(id = "homem-aranha") {
   const escolhe = k => {
     acao = k; t0 = performance.now(); ultimo = "";
     J.corpo.querySelectorAll("[data-q]").forEach(b => b.classList.toggle("on", b.dataset.q === k));
-    $j("#qdFita").innerHTML = P.quadros[k].ms.map((m, i) => `<div data-f="${k}#${i + 1}"><canvas></canvas><b>${i + 1}</b></div>`).join("");
+    $j("#qdFita").innerHTML = P.quadros[k].nomes.map((q, i) => `<div data-f="${q}"><canvas></canvas><b>${i + 1}</b></div>`).join("");
     J.corpo.querySelectorAll("[data-f]").forEach(d => miniBoneco(d.querySelector("canvas"), P, d.dataset.f));
   };
   J.corpo.querySelectorAll("[data-q]").forEach(b => b.onclick = () => escolhe(b.dataset.q));
   $j("#qdLento").onclick = e => { lento = !lento; e.target.textContent = "Câmera lenta: " + (lento ? "sim" : "não"); t0 = performance.now(); };
+  $j("#qdContra").onclick = e => { contra = contra === 8 ? meio : 8; ultimo = ""; $j("#qdNA").textContent = `Antes: ${contra} no total`; e.target.textContent = `Comparar com a versão de ${contra === 8 ? meio : 8}`; };
   escolhe("parado");
   const roda = setInterval(() => {
     if (!J.el.isConnected) return clearInterval(roda);
     const ms = ACOES.find(a => a[0] === acao)[2], fim = acao === "parado" ? ms : ms + 500;       // depois da ação fica meio segundo parado e repete
     const t = ((performance.now() - t0) / (lento ? 4 : 1)) % fim, agindo = t < ms;
     const b = Math.floor(t / 450) % 2;
-    const antes = acao === "parado" || !agindo ? [P.parado, b] : [acao, 0];
+    const antes = contra !== 8 ? [agindo ? quadroDe(P26, acao, t, ms) : quadroDe(P26, "parado", t - ms), 0] : acao === "parado" || !agindo ? [P.parado, b] : [acao, 0];
     const depoisQ = agindo ? quadroDe(P, acao, t, ms) : quadroDe(P, "parado", t - ms);
     const chave = antes + depoisQ; if (chave === ultimo) return; ultimo = chave;
     poe($j("#qdA"), antes[0], antes[1]); poe($j("#qdB"), depoisQ, 0);
-    const n = P.quadros[acao].ms.length, nA = acao === "parado" ? 2 : 1;
+    const n = P.quadros[acao].ms.length, nA = contra !== 8 ? P26.quadros[acao].ms.length : acao === "parado" ? 2 : 1;
     $j("#qdTA").textContent = nA + (nA > 1 ? " quadros" : " quadro"); $j("#qdTB").textContent = n + " quadros";
     J.corpo.querySelectorAll("[data-f]").forEach(d => d.classList.toggle("on", d.dataset.f === depoisQ));
   }, 25);
@@ -6323,6 +6325,15 @@ const IRONMAN_HD = { id: "homem-de-ferro", nome: "STARK", S: 2, parado: "baixo",
     else d.elip(x, y + 1, .7, .7, "#9ff4ff", true);
   } };
 // HOMEM-ARANHA HD: teia fina saindo dos olhos, olhos grandes com borda grossa, aranha com patas, laterais azuis
+// teia saindo do pulso nos quadros novos: só quando ela é lançada (técnica) ou puxada (ultimate), na direção do braço
+function teiaPulso(d, pose) {
+  if (!pose.includes("#")) return false;                     // pose antiga: cada boneco desenha do jeito dele
+  if (!/^(tras|ult)#[34]m?$/.test(pose)) return true;
+  const fio = ([, p, m], n) => { const L = Math.hypot(m[0] - p[0], m[1] - p[1]) || 1, u = (m[0] - p[0]) / L, v = (m[1] - p[1]) / L, X = k => m[0] + u * k, Y = k => m[1] + v * k;
+    d.linha(X(3.5), Y(3.5), X(n), Y(n), .3, "#f4f4f4"); [5, 8].forEach(k => { if (k < n) d.linha(X(k) - v * 2, Y(k) + u * 2, X(k) + v * 2, Y(k) - u * 2, .25, "#e0e4ea"); }); };
+  fio(segBraco(pose), 12); if (pose.startsWith("ult")) fio(bracoT(pose), 12);
+  return true;
+}
 const ARANHA_HD = { id: "homem-aranha", nome: "PETER", S: 2, parado: "baixo",
   pele: "#c8202c", olho: "#ffffff", roupa: "#c8202c", calca: "#2446a8", sapato: "#c8202c", manga: "#c8202c", mao: "#c8202c",
   cabeca(d) {
@@ -6370,13 +6381,7 @@ const ARANHA_HD = { id: "homem-aranha", nome: "PETER", S: 2, parado: "baixo",
     });
     d.desl(...volta);
     const [x, y] = maoFrente(pose);
-    if (pose.includes("#")) {
-      if (!/^(tras#[34]|ult#[34])$/.test(pose)) return;
-      const fio = ([, p, m], n) => { const L = Math.hypot(m[0] - p[0], m[1] - p[1]) || 1, u = (m[0] - p[0]) / L, v = (m[1] - p[1]) / L, X = k => m[0] + u * k, Y = k => m[1] + v * k;
-        d.linha(X(3.5), Y(3.5), X(n), Y(n), .3, "#f4f4f4"); [5, 8].forEach(k => { if (k < n) d.linha(X(k) - v * 2, Y(k) + u * 2, X(k) + v * 2, Y(k) - u * 2, .25, "#e0e4ea"); }); };
-      fio(segBraco(pose), 12); if (pose.startsWith("ult")) fio(bracoT(pose), 12);
-      return;
-    }
+    if (teiaPulso(d, pose)) return;
     if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.linha(x + 4, y + 2, x + 8, y - 2.5, .25, "#e0e4ea"); d.fino(x + 9, y - 1, "#ffffff", true); }
   } };
 Object.assign(BONECOS, { "homem-aranha": ARANHA, thanos: THANOS, thor: THOR, "feiticeira-escarlate": WANDA, "homem-de-ferro": IRONMAN, "capitao-america": CAPITAO });
@@ -7305,7 +7310,7 @@ const ARANHA_FERRO = { hd: false, calca: "#8e1220",
     pernasPose(pose).forEach(([hx, fx], i) => { const q = [hx, 45], pe = [fx, 58.5], k = ponto(q, pe, .5), b1 = ponto(q, pe, .72); d.elip(k[0] + .6, k[1], 1.5, 1.2, i ? o : tom(o, -40), true); d.linha(b1[0], b1[1], fx, 58.5, 2.7, i ? "#c8202c" : "#8a141e", true); d.linha(b1[0] - 2.3, b1[1], b1[0] + 2.3, b1[1] - .4, .4, i ? o : tom(o, -40), true); });
     d.desl(...volta);
     const [x, y] = maoFrente(pose);
-    if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.fino(x + 9, y - 1, "#ffffff", true); }
+    if (teiaPulso(d, pose)) return; if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.fino(x + 9, y - 1, "#ffffff", true); }
   } };
 const ARANHA_CASEIRO = { hd: true, hdx: null, roupa: "#b8242e", manga: "#2f5aa8", calca: "#2f5aa8", mao: "#b8242e", sapato: "#b8242e",
   cabeca(d) {
@@ -7330,7 +7335,7 @@ const ARANHA_CASEIRO = { hd: true, hdx: null, roupa: "#b8242e", manga: "#2f5aa8"
     pernasPose(pose).forEach(([hx, fx], i) => { const j = ponto([hx, 45], [fx, 58.5], .72); d.linha(j[0], j[1], fx, 58.5, 2.7, i ? "#b8242e" : "#7a141e", true); d.linha(j[0] - 2.3, j[1], j[0] + 2.3, j[1], .5, "#f0f0f0", true); });
     d.desl(...volta);
     const [x, y] = maoFrente(pose);
-    if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.fino(x + 9, y - 1, "#ffffff", true); }
+    if (teiaPulso(d, pose)) return; if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.fino(x + 9, y - 1, "#ffffff", true); }
   } };
 const MILES_ESPORTIVO = { sapato: "#d8242f", manga: "#2f3f5c", hdx: null,
   cabeca(d) {
@@ -7602,8 +7607,37 @@ function quadroDe(P, acao, t, ms) {
   if (Q.estica && ms) t = t * total / ms;
   if (Q.volta && t >= total) { const ini = Q.volta - 1, antes = soma(Q.ms.slice(0, ini)); t = antes + (t - antes) % (total - antes); }
   let i = 0; while (i < n - 1 && t >= Q.ms[i]) t -= Q.ms[i++];
-  return acao + "#" + (i + 1);
+  return Q.nomes ? Q.nomes[i] : acao + "#" + (i + 1);
 }
+// QUADROS DO MEIO: entre dois quadros desenhados entra mais um, calculado no meio do caminho ("soco#2m" fica entre o 2 e o 3).
+// A duração de cada ação não muda: o quadro do meio usa um pedaço do tempo do anterior.
+function meioPose(A, B) {
+  const m = (a, b) => ((a || 0) + (b || 0)) / 2, gira = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) / 2;
+  const osso = (o, [a0, a1], [b0, b1]) => {                  // gira o braço em vez de encolher
+    const la = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]), lb = Math.hypot(b1[0] - b0[0], b1[1] - b0[1]);
+    const ang = gira(Math.atan2(a1[1] - a0[1], a1[0] - a0[0]), Math.atan2(b1[1] - b0[1], b1[0] - b0[0]));
+    return [o[0] + Math.cos(ang) * (la + lb) / 2, o[1] + Math.sin(ang) * (la + lb) / 2]; };
+  const braco = (a, b) => { const o = [m(a[0][0], b[0][0]), m(a[0][1], b[0][1])], c = osso(o, [a[0], a[1]], [b[0], b[1]]); return [o, c, osso(c, [a[1], a[2]], [b[1], b[2]]), b[3]]; };
+  const PA = A.pes || [[21, 20], [27.5, 28.5]], PB = B.pes || [[21, 20], [27.5, 28.5]];
+  return { ox: m(A.ox, B.ox), oy: m(A.oy, B.oy), pes: PA.map((x, i) => x.map((v, k) => m(v, PB[i][k]))), frente: braco(A.frente, B.frente), tras: braco(A.tras, B.tras) };
+}
+function dobraQuadros(P) {
+  P.quadrosBase = P.quadros; P.quadros = {};
+  for (const [acao, Q] of Object.entries(P.quadrosBase)) {
+    const n = Q.ms.length, ms = [], nomes = []; let volta = 0;
+    Q.ms.forEach((tempo, i) => {
+      const nome = acao + "#" + (i + 1), repete = Q.volta && i >= Q.volta - 1;
+      if (Q.volta === i + 1) volta = ms.length + 1;
+      const prox = i < n - 1 ? acao + "#" + (i + 2) : Q.volta ? acao + "#" + Q.volta : Q.estica ? "parado#1" : "";   // o último volta para o começo da repetição ou para o parado
+      if (!prox) { ms.push(tempo); nomes.push(nome); return; }
+      const meio = repete ? tempo / 2 : Math.min(tempo * .45, 70);
+      P.poses[nome + "m"] = meioPose(P.poses[nome], P.poses[prox]);
+      ms.push(tempo - meio, meio); nomes.push(nome, nome + "m");
+    });
+    P.quadros[acao] = { ...Q, ms, nomes, volta };
+  }
+}
+dobraQuadros(ARANHA_HD);
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .22) : manga;
@@ -7839,10 +7873,10 @@ function quadroLado(st) {
 }
 setInterval(() => { for (const l of ["A", "B"]) {
   const st = PX[l]; if (!st.P || !st.P.quadros || !st.el || !st.el.isConnected) continue;
-  if (!st.fila) st.fila = Object.entries(st.P.quadros).flatMap(([a, q]) => q.ms.map((m, i) => a + "#" + (i + 1)));
+  if (!st.fila) st.fila = Object.entries(st.P.quadros).flatMap(([, q]) => q.nomes);
   if (st.fila.length) sprite(st.P, st.fila.shift(), 0, st.fora);             // desenha os quadros aos poucos no começo, para não travar no meio da luta
   if (quadroLado(st) !== st.quadro) pintaLado(l);
-} }, 33);
+} }, 16);
 // muda a pose por um tempo (ms) e depois volta a ficar parado
 // ARMA ARREMESSADA (12/12): enquanto o escudo do Capitão ou o martelo do Thor está voando, o boneco fica sem ele
 function armaFora(l) {
