@@ -2238,9 +2238,9 @@ const ICO = {"espadas": "<svg class=\"ico-s\" viewBox=\"0 0 24 24\" aria-hidden=
 
 const IMG = location.pathname.includes("/teste-colecao/") ? "../site/personagens/" : "personagens/";
 
-const ROSTOS = {
-
-};
+const ROSTOS = { gojo: .27, sukuna: .22, yuta: .28, hajime: .3, toji: .22, geto: .27, todo: .28, hakari: .26, nanami: .25, maki: .3, ryu: .27, mahito: .26, choso: .3, yuki: .28,
+  kenjaku: .24, jogo: .28, hanami: .24, megumi: .28, nobara: .24, panda: .24, inumaki: .26, miwa: .24, mai: .28, momo: .5, kamo: .25, mechamaru: .42, ijichi: .24, yaga: .27, kusakabe: .24, uraume: .27, junpei: .24, "yuji-natal": .29 };
+const ROSTOS_X = { momo: .45, kenjaku: .37, nanami: .43, mahito: .45, kamo: .45, nobara: .45, junpei: .55, geto: .55 };
 const rostoDe = c => ROSTOS[c.id] ?? .3;
 const rostoUlt = c => Math.round(Math.max(0, Math.min(1, (rostoDe(c) - .4 * .533) / .467)) * 100);
 const FOTOS_BONECO = {};
@@ -2606,10 +2606,17 @@ function faltaMeiaNoite() {
   const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
   return h ? `${h}h ${m}min` : `${m}min`;
 }
+const prazo = (p, ms = 12000) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error("demorou")), ms))]);
+const avisoAba = (caixa, txt, denovo) => { caixa.innerHTML = `<p class="vazio-rank">${txt}${denovo ? `<br><button type="button" class="btn fraco" style="margin-top:14px">Tentar de novo</button>` : ""}</p>`; if (denovo) caixa.querySelector("button").onclick = denovo; };
 async function desenharMissoes() {
   const caixa = $("#missoes"); if (!caixa) return;
+  if (!caixa.innerHTML.trim() || caixa.querySelector(".vazio-rank")) avisoAba(caixa, "Carregando suas missões...");
+  try { await montarMissoes(); } catch (e) { console.error(e); avisoAba(caixa, "Não deu para carregar as missões agora.", desenharMissoes); }
+}
+async function montarMissoes() {
+  const caixa = $("#missoes"); if (!caixa) return;
   if (!RECOMP.logado()) { caixa.innerHTML = `<p class="vazio-rank">Entre com a Twitch para ganhar Ryus, cumprir missões e liberar conquistas.</p>`; return; }
-  let E; try { E = await RECOMP.estado(); } catch (e) { caixa.innerHTML = `<p class="vazio-rank">Não deu para carregar as missões agora.</p>`; return; }
+  const E = await prazo(RECOMP.estado());
   const P = lerProgresso();
   const hoje = missoesDeHoje(), nFeitas = hoje.filter(m => E.feitas.includes(m.id)).length;
   const lista = hoje.map((m, i) => {
@@ -2772,7 +2779,8 @@ function avisoNovidades() {
 }
 async function desenharRanking() {
   const caixa = $("#ranking"); if (!caixa) return;
-  let L; try { L = await RANKING.lista(); } catch (e) { caixa.innerHTML = ""; return; }
+  if (!caixa.innerHTML.trim() || caixa.querySelector(".vazio-rank")) avisoAba(caixa, "Carregando o ranking...");
+  let L; try { L = await prazo(RANKING.lista()); } catch (e) { avisoAba(caixa, "Não deu para carregar o ranking agora.", desenharRanking); return; }
   ultimoRanking = L;
   const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -3243,7 +3251,7 @@ function fotoRosto(id) {
     im.onerror = () => { delete ROSTO_PRONTO[id]; ok(""); };
     im.onload = () => {
       try {
-        const L = Math.min(im.width, im.height) * .72, x = (im.width - L) / 2, y = Math.max(0, Math.min(im.height - L, im.height * rostoDe(c) - L / 2));
+        const L = Math.min(im.width, im.height) * .72, x = Math.max(0, Math.min(im.width - L, im.width * (ROSTOS_X[id] ?? .5) - L / 2)), y = Math.max(0, Math.min(im.height - L, im.height * rostoDe(c) - L / 2));
         const cv = document.createElement("canvas"); cv.width = cv.height = 168;
         cv.getContext("2d").drawImage(im, x, y, L, L, 0, 0, 168, 168); ok(cv.toDataURL("image/jpeg", .88));
       } catch (e) { ok(url); }
@@ -3319,7 +3327,8 @@ function ligarPerfil(caixa, redesenhar) {
 async function desenharPerfil() {
   const caixa = $("#perfilCaixa"); if (!caixa) return;
   if (!RECOMP.logado()) { caixa.innerHTML = `<div class="painel-jogo"><p class="vazio-rank">Entre com a Twitch para ver o seu perfil.</p></div>`; return; }
-  let P; try { P = await meuPerfil(); } catch (e) { caixa.innerHTML = `<div class="painel-jogo"><p class="vazio-rank">Não deu para carregar o seu perfil agora.</p></div>`; return; }
+  if (!caixa.innerHTML.trim() || caixa.querySelector(".vazio-rank")) { caixa.innerHTML = `<div class="painel-jogo"></div>`; avisoAba(caixa.firstElementChild, "Carregando o seu perfil..."); }
+  let P; try { P = await prazo(meuPerfil()); } catch (e) { caixa.innerHTML = `<div class="painel-jogo"></div>`; avisoAba(caixa.firstElementChild, "Não deu para carregar o seu perfil agora.", desenharPerfil); return; }
   caixa.innerHTML = `<div class="painel-jogo">${htmlPerfil(P)}</div>`;
   ligarPerfil(caixa, desenharPerfil);
 }
