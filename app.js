@@ -754,7 +754,6 @@ function paginaInicio() {
       <h1 class="so-leitor">${esc(CONFIG.nome)} — ${esc(CONFIG.frase)}</h1>
       <div id="lancamentos"></div><!-- "Últimos lançamentos na Cinefy" entra aqui sozinho (carregarLancamentos) -->
       ${fileiraHTML("✓ Adiantados", fila.filter(t => t.adiantado && t.tipo !== "leitura"), "em-breve.html?tipo=adiantado")}
-      ${fileiraHTML("Próximos da fila", fila.filter(t => !t.adiantado && t.tipo !== "leitura"), "em-breve.html")}
       ${fileiraHTML("Lista de leitura", fila.filter(t => t.tipo === "leitura"), "em-breve.html?tipo=leitura")}
       ${(() => { const fv = videos.filter(v => v.status === "em-breve"); return fv.length ? `<section class="secao">
         <div class="secao-topo"><h2>Vídeos na fila<small>${fv.length} no total</small></h2><a class="ver-tudo" href="videos.html">Ver todos →</a></div>
