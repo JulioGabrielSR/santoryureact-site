@@ -58,19 +58,29 @@ const PLANILHA = {
    Dia sem live: deixe []  */
 const CRONOGRAMA = {
   segunda: [
-    { inicio: "11:30", fim: "16:30", titulo: "Reacts Patrocinados", tipo: "video", detalhe: "Vídeos da fila de patrocínios" }
+    { inicio: "11:30", fim: "16:30", titulo: "Homem-Formiga e a Vespa: Quantumania", tipo: "filme" },
+    { inicio: "11:30", fim: "16:30", titulo: "Guardiões da Galáxia Vol. 3", tipo: "filme" },
+    { inicio: "19:00", titulo: "Falcão e o Soldado Invernal", tipo: "serie", detalhe: "1ª Temporada, Episódios 05 e 06" }
   ],
   terca: [
-    { inicio: "11:30", fim: "16:30", titulo: "Your Lie in April", tipo: "anime", detalhe: "Episódio 01 até Episódio 08", capa: "capas/your-lie-in-april.jpg" }
+    { inicio: "11:30", fim: "16:30", titulo: "As Marvels", tipo: "filme" },
+    { inicio: "11:30", fim: "16:30", titulo: "Capitão América: Admirável Mundo Novo", tipo: "filme" },
+    { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
   ],
   quarta: [
-    { inicio: "11:30", fim: "16:30", titulo: "Your Lie in April", tipo: "anime", detalhe: "Episódio 09 até Episódio 15", capa: "capas/your-lie-in-april.jpg" }
+    { inicio: "11:30", fim: "16:30", titulo: "X-Men: O Filme", tipo: "filme" },
+    { inicio: "11:30", fim: "16:30", titulo: "X-Men 2", tipo: "filme" },
+    { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
   ],
   quinta: [
-    { inicio: "11:30", fim: "16:30", titulo: "Your Lie in April", tipo: "anime", detalhe: "Episódio 16 até Episódio 22", capa: "capas/your-lie-in-april.jpg" }
+    { inicio: "11:30", fim: "16:30", titulo: "X-Men: O Confronto Final", tipo: "filme" },
+    { inicio: "11:30", fim: "16:30", titulo: "Reagindo a um Vídeo Especial", tipo: "video" },
+    { inicio: "11:30", fim: "16:30", titulo: "Your Lie in April", tipo: "anime", detalhe: "1ª Temporada, Episódio 17 em diante", capa: "capas/your-lie-in-april.jpg" },
+    { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
   ],
   sexta: [
-    { inicio: "11:30", fim: "16:30", titulo: "Gameplay GTA VI", tipo: "jogo" }
+    { inicio: "11:30", fim: "16:30", titulo: "Reacts Patrocinados", tipo: "video", detalhe: "Vídeos da fila de patrocínios" },
+    { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
   ],
   sabado: [],
   domingo: []
