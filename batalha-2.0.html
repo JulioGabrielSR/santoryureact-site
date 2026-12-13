@@ -7575,7 +7575,7 @@ function esqueleto(p) {
   let B = monta(0), sobe = 0;
   for (let i = 0; i < 3; i++) { const G = B.G, passa = Math.max(G(B.q0)[1] + 4.4, G(B.loc(B.q0, -2.4, -.4))[1] + 3.9, G(B.loc(B.q0, 2.4, -.4))[1] + 3.9, G(B.c0)[1] + 7.3, G(B.loc(B.c0, 4.2, 1))[1] + 5.5, G(B.oF)[1] + 3.6, G(B.oT)[1] + 3.6, G(B.cab0)[1] + 9.8) - piso; if (passa <= 0) break; B = monta(sobe += passa / p.esc); }
   const { q0, loc, c0, n0, ah, oF, oT, cab0, G } = B, baixo = (P, r) => { const y = piso - r; return P[1] > y ? [P[0], y] : P; };
-  const braco = (o, m, lado) => { const y = p.rot ? 1e9 : chao - (chao - piso + 2.5) / p.esc, alvo = [o[0] + m[0], Math.min(y, o[1] + m[1])], [c, h] = junta(o, alvo, 7, 6.8, lado); return [G(o), baixo(G(c), 2.6), baixo(G(h), 2.5)]; };
+  const br = p.br || 1, braco = (o, m, lado) => { const y = p.rot ? 1e9 : chao - (chao - piso + 2.5) / p.esc, alvo = [o[0] + m[0], Math.min(y, o[1] + m[1])], [c, h] = junta(o, alvo, 7, 6.8 * br, lado); return [G(o), baixo(G(c), 2.6), baixo(G(h), 2.5)]; };
   const perna = (hx, pe) => { const h = loc(q0, hx, 0), [j, t] = junta(h, [pe[0], 60.4 - pe[1]], 8.2, 8.2, -1), a = pe[2] || 0, d = [t[0] + Math.cos(a) * 4.6, t[1] + .9 + Math.sin(a) * 4.6]; return [G(h), baixo(G(j), 2.9), baixo(G(t), 2.1), baixo(G(d), 1.5)]; };
   return { p, G, piso, loc: (o, a, b) => G(loc(o, a, b)), c0, q0, q: G(q0), c: G(c0), n: G(n0), cab: G(cab0), ah: ah + p.rot, inc: p.inc + p.rot, F: braco(oF, p.mf, p.cf), T: braco(oT, p.mt, p.ct), pf: perna(3, p.pf), pt: perna(-3.2, p.pt) };
 }
@@ -7655,6 +7655,7 @@ const OLHOS = {
 const BASE = {
   x: 0, y: 1.6, inc: .14, cab: -.08, rot: 0, esc: 1,        // quadril, inclinação do tronco, cabeça, giro do corpo inteiro, achatar/esticar
   mf: [8.2, 5.6], mt: [-.5, 11], cf: 1, ct: 1,                // mão da frente, mão de cá, lado do cotovelo
+  br: 1, cruza: 0,                                        // antebraço esticado e braços em X (só na vitória)
   pf: [31, 0, 0], pt: [17, 0, 0],                         // pés: [x, altura, ângulo]
   garra: .5, abre: .7, luz: .25, masc: 1, olho: "bravo",
   ava: 0, alt: 0, vento: 0, rastro: 0,                        // quanto avançou até o rival (0 a 1), altura do pulo
@@ -7756,6 +7757,10 @@ function desenhaPantera(T, p, olho, capa, mundo) {
   if (capa) fazCapa(T, capa, mundo);
   T.sombra = .72; fazPerna(T, E.pt, luz); T.sombra = 1; fazPerna(T, E.pf, luz);
   fazTronco(T, E, p, luz); fazBraco(T, E.T, p, luz); fazCabeca(T, E, p, luz, olho); fazBraco(T, E.F, p, luz);
+  if (p.cruza > .5) {                                         // braços em X: o punho de cá passa por cima do braço da frente
+    const [, b, m] = E.T, n = Math.hypot(m[0] - b[0], m[1] - b[1]) || 1, d = [(m[0] - b[0]) / n, (m[1] - b[1]) / n];
+    T.filtro = (X, Y, x, y) => (x - m[0]) * d[0] + (y - m[1]) * d[1] > -.8 ? 1 : 0; fazBraco(T, E.T, p, luz); T.filtro = null;
+  }
   return E;
 }
 
@@ -7820,11 +7825,12 @@ const GOLPES = {
     [620, { esc: 1, cab: -.2 }, "mola"], [740, { olho: "bravo", cab: -.7, luz: .8 }, "s"], [980, "base", "s"] ] },
   defesa: { linhas: [
     [110, { y: 7, inc: .08, cab: .05, mf: [3.5, -5.5], mt: [17, -5], pf: [33, 0, 0], pt: [13, 0, 0], garra: .7, abre: .2, luz: .7, esc: .96 }, "mola"], [60000, {}, "l"] ] },
-  // VITÓRIA: a máscara se desfaz e ele cruza os braços ("Wakanda para sempre")
+  // VITÓRIA: a máscara se desfaz e ele cruza os braços em X, punhos fechados e cotovelos para baixo ("Wakanda para sempre")
   vitoria: { linhas: [
-    [180, { y: -1.8, inc: -.04, cab: -.05, mf: [3, 12], mt: [-2, 12.5], pf: [30, 0, 0], pt: [17.5, 0, 0], garra: 0, abre: 0, luz: .6, olho: "calmo" }, "s"],
-    [760, { masc: 0, vento: .7 }, "l"], [840, { mf: [9, 7], mt: [-8, 6] }, "s"],
-    [980, { mf: [-9.5, 0], mt: [10.5, 0], luz: 1, esc: 1.02, cf: 1, ct: -1 }, "in"], [1150, { esc: 1, luz: .5 }, "mola"], [60000, {}, "l"] ] },
+    [180, { y: -1.8, inc: -.04, cab: -.05, mf: [3, 12], mt: [-2, 12.5], cf: -1, pf: [30, 0, 0], pt: [17.5, 0, 0], garra: 0, abre: 0, luz: .6, olho: "calmo" }, "s"],
+    [760, { masc: 0, vento: .7 }, "l"], [860, { mf: [10.5, 8], mt: [-10.5, 8] }, "s"],
+    [960, { mf: [-1.5, 11], mt: [2, 11], br: 1.2 }, "l"],
+    [1080, { mf: [-11, -.3], mt: [12.2, -.8], br: 1.8, cruza: 1, luz: 1, esc: 1.02 }, "out"], [1250, { esc: 1, luz: .5 }, "mola"], [60000, {}, "l"] ] },
   // PERDEU: cambaleia, cai de joelhos e tomba para a frente (bate no chão em 760)
   caido: { linhas: [
     [70, { x: -3, inc: -.5, cab: -.45, mf: [7, -8], mt: [-9, 0], olho: "dor", garra: 0, luz: .8 }, "out"], [230, { x: -4, inc: -.35, mf: [6, 2], mt: [-7, 6] }, "s"],
