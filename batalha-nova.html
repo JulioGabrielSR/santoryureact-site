@@ -2184,6 +2184,7 @@ body[data-pagina="batalha"] .neve { z-index: 0; }
 body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .intro-vs, .cb-fundo, .cb-guia)) { position: relative; z-index: 1; }
 body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-faixa) { display: none !important; }
 html.col-cheia { overflow: hidden !important; } html:has(#abaPacotes:not([hidden])) :is(body, footer, main) { overflow-anchor: none; } html:has(#abaPacotes:not([hidden])) { overflow-anchor: none; } html.col-cheia body > :not(main), html.col-cheia #batalha .cb-hud { visibility: hidden !important; }
+.cb-velha { text-align: center; display: grid; gap: 12px; justify-items: center; line-height: 1.5; } .cb-velha p { margin: 0; } .cb-velha button { width: min(100%, 280px); justify-content: center; text-align: center; }
 </style>
 </head>
 <body data-pagina="batalha">
@@ -2922,12 +2923,13 @@ function telaPacote() {
 }
 
 const NOVIDADE = {
-  data: "20261213ranking",
+  data: "20261213versao",
   chamada: "NOVIDADE",
   titulo: "O JOGO ESTÁ DE CARA NOVA!",
   texto: "Suas cartas, títulos e pontos do ranking continuam iguais.",
   regras: [
-    "<b>Ranking mais justo:</b> as vitórias vão passar por uma conferência. Se uma luta não contar, atualize a página e jogue de novo.",
+    "<b>Aviso de versão nova:</b> quando o jogo atualizar, ele avisa antes da luta e você atualiza com um toque. Assim nenhuma luta fica sem contar.",
+    "<b>Ranking mais justo:</b> as vitórias agora passam por uma conferência.",
     "<b>Corrigido, conquista Jackpot!:</b> ela não marcava quando o Hakari tirava o jackpot. Agora marca. Quem já tinha tirado precisa tirar mais uma vez.",
     "<b>Luta pelo toque:</b> toque no rival para atacar, segure para usar a técnica e toque em você para defender.",
     "<b>Chat do site:</b> converse com os outros jogadores pelo botão do canto. Embaixo da logo você vê quantos estão online.",
@@ -8129,6 +8131,40 @@ RANKING.iniciar = () => lutaIniciada = (async () => {
     await new Promise(r => setTimeout(r, 1500));
   }
 })().catch(() => {});
+// PÁGINA DESATUALIZADA: antes de cada luta confere se saiu uma versão nova do jogo (versao-batalha.txt).
+// O número é preenchido sozinho pelo publicar-oficial.py; vazio = não confere (páginas de teste)
+const VERSAO_PAGINA = "";
+async function versaoNova() {
+  if (!VERSAO_PAGINA) return "";
+  try {
+    const r = await fetch("versao-batalha.txt?" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(2500) });
+    const v = (await r.text()).trim();
+    return r.ok && /^[0-9a-f]{10}$/.test(v) && v !== VERSAO_PAGINA && sessionStorage.getItem("cb1-versao") !== v ? v : "";
+  } catch (e) { return ""; }                       // sem internet ou demorou: deixa jogar
+}
+{
+  const bt = $("#btnComecar"), lutar = bt.onclick;
+  bt.onclick = async () => {
+    bt.disabled = true; const v = await versaoNova(); bt.disabled = false;
+    if (!$("#ordem").offsetParent) return;         // a pessoa voltou enquanto conferia
+    if (!v) { lutar(); return; }
+    const J = abrirJanela({ titulo: "Atualização do jogo", icone: "batalha", largura: 460, html: `<div class="cb-velha">
+      <p><b>Saiu uma versão nova do CardsBattle.</b></p>
+      <p>Sua página está na versão antiga, e a luta pode não contar pontos nem Ryus. Atualize antes de lutar: é rápido e você não perde nada.</p>
+      <button class="btn btn-principal" id="velhaSim" type="button">Atualizar agora</button>
+      <button class="btn fraco" id="velhaNao" type="button">Lutar assim mesmo</button></div>` });
+    const visto = () => sessionStorage.setItem("cb1-versao", v);   // não pergunta duas vezes pela mesma versão
+    J.corpo.querySelector("#velhaSim").onclick = () => { visto(); sessionStorage.setItem("cb1-time", JSON.stringify(meuTime)); location.replace(location.pathname + "?v=" + v); };
+    J.corpo.querySelector("#velhaNao").onclick = () => { visto(); J.fechar(); lutar(); };
+  };
+  // voltou da atualização: monta de novo o deck que a pessoa ia usar
+  const guardado = sessionStorage.getItem("cb1-time");
+  if (guardado && window.CARREGA) CARREGA.fim.then(() => {
+    sessionStorage.removeItem("cb1-time");
+    const t = JSON.parse(guardado).filter(id => MINHA[id]);
+    if (t.length && !meuTime.length) { meuTime = t; desenharTime(); }
+  }).catch(() => {});
+}
 RANKING.registrar = async ganhou => {
   if (!meuNick) return null;                       // não entrou com a Twitch: não conta
   await lutaIniciada;
