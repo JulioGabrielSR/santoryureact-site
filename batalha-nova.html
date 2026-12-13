@@ -2020,6 +2020,12 @@
 #batalha .aviso-novo .av-passos { grid-template-columns: minmax(0, 1fr); }
 #batalha .cb-logo small i { letter-spacing: 0; font-size: 8.5px; }
 }
+#batalha .col-quadro { position: relative; min-height: 420px; }
+#batalha .col-quadro > p { position: absolute; inset: 60px 0 auto; text-align: center; }
+#batalha .col-quadro iframe { position: relative; display: block; width: 100%; height: 420px; border: 0; background: none; color-scheme: dark; opacity: 0; transition: opacity .25s; }
+#batalha .col-quadro iframe.ok { opacity: 1; }
+#batalha .col-quadro iframe.cheia { position: fixed; inset: 0; z-index: 100010; width: 100vw; height: 100% !important; }
+#batalha .col-quadro { overflow-anchor: none; }
 #batalha .pf-nota { margin: 10px 0 0; font-size: 12px; opacity: .6; }
 #batalha .av-ex-ic { gap: 14px; }
 #batalha .av-ex-ic svg { width: 46px; height: 46px; }
@@ -2177,6 +2183,7 @@
 body[data-pagina="batalha"] .neve { z-index: 0; }
 body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .intro-vs, .cb-fundo, .cb-guia)) { position: relative; z-index: 1; }
 body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-faixa) { display: none !important; }
+html.col-cheia { overflow: hidden !important; } html:has(#abaColecao:not([hidden])) :is(body, footer, main) { overflow-anchor: none; } html:has(#abaColecao:not([hidden])) { overflow-anchor: none; } html.col-cheia body > :not(main), html.col-cheia #batalha .cb-hud { visibility: hidden !important; }
 </style>
 </head>
 <body data-pagina="batalha">
@@ -2278,7 +2285,7 @@ window.CARREGA = (() => {
     </div>
     <div class="convite" id="convite" hidden></div>
     <div class="aba-ranking" id="abaPerfil" hidden><div id="perfilCaixa"></div></div>
-    <div class="aba-ranking" id="abaColecao" hidden><div class="painel-jogo em-breve"><span class="eb-ic"><span data-px="colecao"></span></span><small>COLEÇÃO</small><h2>Em breve<span class="eb-pts"><i>.</i><i>.</i><i>.</i></span></h2><p>Chega na <b>Temporada 2</b>.</p><div class="eb-trilha"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+    <div class="aba-ranking" id="abaColecao" hidden><div class="col-quadro" id="colecaoQuadro"><p class="vazio-rank">Abrindo sua coleção...</p></div></div>
     <div class="aba-ranking" id="abaCombos" hidden>
       <div class="painel-jogo">
         <p class="combos-intro">Coloque estes personagens <b>juntos no mesmo deck</b> para ganhar o bônus durante a luta.</p>
@@ -2910,7 +2917,7 @@ function telaPacote() {
 }
 
 const NOVIDADE = {
-  data: "20261212carga",
+  data: "20261212colecao",
   chamada: "NOVIDADE",
   titulo: "O JOGO ESTÁ DE CARA NOVA!",
   texto: "Suas cartas, títulos e pontos do ranking continuam iguais.",
@@ -2922,7 +2929,7 @@ const NOVIDADE = {
     "<b>Volume do som:</b> toque no ícone de som para aumentar, diminuir ou mudar.",
     "<b>Guia:</b> cada aba explica como funciona na primeira vez que você entra.",
   ],
-  maisNovidades: ["<b>Carregamento mais rápido</b>, com tela nova", "Pacotes com <b>Ryus sem limite</b> por dia na Coleção", "Música no menu", "Nova abertura do <b>Pacote de Batalha</b>", "<b>Coleção, Passe e Loja</b> chegam na Temporada 2"],
+  maisNovidades: ["<b>Coleção dentro do jogo</b>: álbum e pacotes sem sair do CardsBattle", "<b>Carregamento mais rápido</b>, com tela nova", "Pacotes com <b>Ryus sem limite</b> por dia na Coleção", "Música no menu", "Nova abertura do <b>Pacote de Batalha</b>", "<b>Passe e Loja</b> chegam na Temporada 2"],
   botao: "Entendi, bora lutar!",
 };
 
@@ -3091,6 +3098,38 @@ function abrirDef(i) {
   editDef = i; meuTime = (defs[i] || []).slice(); cartaAberta = null; avisoDeck("");
   desenharTime();
 }
+const COLECAO = window.CB_COLECAO = {
+  quadro: null, retrato: "",
+  // muda quando os Ryus ou as cartas mudam: aí a Coleção precisa ler a conta de novo
+  tirar() { return ((RECOMP.ultimo || {}).fichas ?? "") + "|" + Object.values(MINHA).reduce((a, b) => a + b, 0); },
+  abrir(parte) {
+    const q = this.quadro;
+    if (!q) {
+      const f = this.quadro = document.createElement("iframe");
+      f.title = "Coleção"; f.src = "colecao-nova.html?dentro=1";   // abre em Pacotes
+      $("#colecaoQuadro").append(f); this.retrato = this.tirar(); return;
+    }
+    const J = q.contentWindow; if (!J || !J.COLECAO_DENTRO) return;
+    if (parte) J.COLECAO_DENTRO.ir(parte);
+    if (this.retrato !== this.tirar()) { this.retrato = this.tirar(); J.COLECAO_DENTRO.atualizar(); }
+    J.COLECAO_DENTRO.medir();
+  },
+  altura(h) { const q = this.quadro; q.style.height = h + "px"; this.mostrar(); },
+  mostrar() { this.quadro.classList.add("ok"); const p = $("#colecaoQuadro > p"); if (p) p.remove(); },
+  cheia(on) {
+    const c = $("#colecaoQuadro"); c.style.height = on ? c.offsetHeight + "px" : "";   // segura o lugar para a página não pular
+    this.mostrar(); this.quadro.classList.toggle("cheia", on); document.documentElement.classList.toggle("col-cheia", on);
+    if (on) this.rolagem = scrollY; else scrollTo({ top: this.rolagem, behavior: "instant" });   // volta para onde a pessoa estava
+  },
+  // abriu pacote na Coleção: as cartas novas e os saldos já aparecem no jogo
+  async mudou() { await carregarAlbum(); this.retrato = this.tirar(); await RECOMP.estado().then(atualizarBarra).catch(() => {}); this.retrato = this.tirar(); },
+  entrar() { entrarTwitch(); },
+};
+// os links para a Coleção que ficam no jogo abrem a aba
+document.getElementById("batalha").addEventListener("click", e => {
+  const a = e.target.closest('a[href^="colecao"]'); if (!a || e.ctrlKey || e.metaKey) return;
+  e.preventDefault(); trocarAba("colecao"); COLECAO.abrir(a.hash.slice(1) || "loja");
+});
 async function trocarAba(aba) {
   document.querySelectorAll("#abasBatalha button").forEach(b => b.classList.toggle("on", b.dataset.aba === aba));
   $("#defTopo").hidden = aba !== "defesa";
@@ -3103,7 +3142,7 @@ async function trocarAba(aba) {
   document.querySelectorAll("#montar > .painel-jogo, #montar > .layout").forEach(el => el.style.display = rank || miss || comb || passe || perf || cole || loja ? "none" : "");
   avisoDeck("");
   if (perf) { desenharPerfil(); return; }
-  if (cole) { desenharAlbum2(); return; }
+  if (cole) { COLECAO.abrir(); return; }
   if (passe) { desenharPasse(); return; }
   if (loja) { desenharLoja(); return; }
   if (rank) { desenharRanking(); return; }
@@ -3390,6 +3429,7 @@ const GUIAS = {
   batalha: [["Monte seu deck", "Escolha 5 cartas da sua coleção. Regra: 1 Lendário + 1 Especial, ou 2 Lendários (sem Especial)."],
             ["A ficha da carta", "Toque numa carta para ver a ficha dela: Poder, Nível, atributos, habilidades e combos."],
             ["Hora da luta", "Com o deck pronto, escolha um rival. Na arena: toque no rival para atacar, segure para técnica (e mais tempo para a ultimate) e toque em você para defender."]],
+  colecao: [["Coleção", "Seu álbum agora fica dentro do jogo. Em Pacotes você usa pontos do canal ou Ryus, e as cartas novas já entram no seu deck."]],
   defesa: [["Seus decks", "Salve até 5 decks para trocar rápido. O deck de defesa é o que os outros jogadores enfrentam quando desafiam você."]],
   combos: [["Combos", "Algumas cartas juntas no mesmo deck ganham bônus. Veja quais combos você já pode montar e quais cartas faltam."]],
   missoes: [["Ryus", "Ryu é a moeda do jogo (as antigas fichas). Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
