@@ -2518,8 +2518,13 @@ const SOM = (() => {
     else if (document.hidden) musica.pause(); else pausa = setTimeout(() => musica.pause(), 900);
   }
   document.addEventListener("visibilitychange", () => tocaMusica());
-  const comeca = () => { ["pointerup", "keydown"].forEach(e => document.removeEventListener(e, comeca)); tocaMusica(); };
-  ["pointerup", "keydown"].forEach(e => document.addEventListener(e, comeca));
+  // (alguns celulares não liberam o som no primeiro toque: tenta de novo a cada toque até tocar mesmo)
+  const GESTOS = ["pointerup", "touchend", "click", "keydown"];
+  const comeca = () => {
+    if (musica && !musica.paused && ctx.state === "running") { GESTOS.forEach(e => document.removeEventListener(e, comeca)); return; }
+    tocaMusica();
+  };
+  GESTOS.forEach(e => document.addEventListener(e, comeca));
   return {
     acorda, calado, cfg,
     tocar(nome, arg) { try { if (acorda()) sons[nome](arg); } catch (e) {} },

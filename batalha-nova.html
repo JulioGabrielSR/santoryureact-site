@@ -3128,6 +3128,7 @@ const COLECAO = window.CB_COLECAO = {
   // abriu pacote na Coleção: as cartas novas e os saldos já aparecem no jogo
   async mudou() { await carregarAlbum(); this.retrato = this.tirar(); await RECOMP.estado().then(atualizarBarra).catch(() => {}); this.retrato = this.tirar(); },
   entrar() { entrarTwitch(); },
+  tocou() { comecaLobby(); },   // tocaram dentro do quadro: começa a música do jogo
 };
 // os links para a Coleção que ficam no jogo abrem a aba
 document.getElementById("batalha").addEventListener("click", e => {
@@ -7315,7 +7316,7 @@ const SOM = (() => {
   }
 
   function iniciar() {
-    if (ctx) { if (ctx.state === "suspended") ctx.resume(); return true; }
+    if (ctx) { if (ctx.state !== "running") ctx.resume().catch(() => {}); return true; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
     ctx = new AC();
     mestre = ctx.createGain(); mestre.gain.value = 0; mestre.connect(ctx.destination);
@@ -7542,11 +7543,17 @@ const SOM = (() => {
     if (iniciar()) aplicarVolumes();
     lobby();
   }
-  return { musica, lobby, tocar, mudar, calado, cfg: CFG };
+  const lobbyTocando = () => !!lobbyAudio && !lobbyAudio.paused && ctx.state === "running";
+  return { musica, lobby, lobbyTocando, tocar, mudar, calado, cfg: CFG };
 })();
 
-const comecaLobby = () => { ["pointerup", "keydown"].forEach(e => document.removeEventListener(e, comecaLobby)); if ($("#arena").offsetParent === null) SOM.lobby(true); };
-["pointerup", "keydown"].forEach(e => document.addEventListener(e, comecaLobby));
+const GESTOS_SOM = ["pointerup", "touchend", "click", "keydown"];
+const comecaLobby = () => {
+  if ($("#arena").offsetParent !== null) return;
+  if (SOM.lobbyTocando()) { GESTOS_SOM.forEach(e => document.removeEventListener(e, comecaLobby)); return; }
+  SOM.lobby(true);
+};
+GESTOS_SOM.forEach(e => document.addEventListener(e, comecaLobby));
 
 function janelaSom(botao, som, completo = false) {
   const velha = document.querySelector(".cx-som"); if (velha) { const mesma = velha._botao === botao; velha._fechar(); if (mesma) return; }

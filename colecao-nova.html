@@ -2449,7 +2449,7 @@ const SOM = (() => {
   // a música começa no primeiro toque na página (regra do navegador) e pausa com a aba escondida
   let musica, ganho, pausa;
   function tocaMusica() {
-    if (DENTRO) return;   // a música é a do jogo
+    if (DENTRO) { if (parent.CB_COLECAO.tocou) parent.CB_COLECAO.tocou(); return; }   // a música é a do jogo
     const toca = !calado() && cfg.musica && cfg.volMus > 0 && !document.hidden;
     if (!toca && !musica) return;
     acorda(); if (!ctx) return;
@@ -2464,8 +2464,13 @@ const SOM = (() => {
     else if (document.hidden) musica.pause(); else pausa = setTimeout(() => musica.pause(), 900);
   }
   document.addEventListener("visibilitychange", () => tocaMusica());
-  const comeca = () => { ["pointerup", "keydown"].forEach(e => document.removeEventListener(e, comeca)); tocaMusica(); };
-  ["pointerup", "keydown"].forEach(e => document.addEventListener(e, comeca));
+  // (alguns celulares não liberam o som no primeiro toque: tenta de novo a cada toque até tocar mesmo)
+  const GESTOS = ["pointerup", "touchend", "click", "keydown"];
+  const comeca = () => {
+    if (musica && !musica.paused && ctx.state === "running") { GESTOS.forEach(e => document.removeEventListener(e, comeca)); return; }
+    tocaMusica();
+  };
+  GESTOS.forEach(e => document.addEventListener(e, comeca));
   return {
     acorda, calado, cfg,
     tocar(nome, arg) { try { if (acorda()) sons[nome](arg); } catch (e) {} },
