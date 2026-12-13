@@ -2218,6 +2218,20 @@
 #batalha #fim.fim .botoes-fim .btn { font-size: 11px; }
 #batalha #fim.fim .botoes-fim #btnDeNovo { font-size: 18px; }
 }
+#batalha .mx-vulto { position: absolute; left: 0; top: 0; z-index: -1; image-rendering: pixelated; opacity: .5; animation: mxVulto .23s linear forwards; pointer-events: none; }
+@keyframes mxVulto { to { opacity: 0; } }
+#batalha .lutador.px .inclina { position: relative; }
+#batalha .mx-cena { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 11; overflow: hidden; border: solid var(--cor, #a06cff); border-width: 3px 0; background: #05030c; }
+#batalha .mx-cena canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+#batalha .mx-cena div { position: absolute; right: 4%; bottom: 10px; text-align: right; color: #fff; text-shadow: 2px 2px 0 #1a0a3a, 0 0 14px var(--cor, #8a4aff); opacity: 0; transform: translateX(40px); transition: .22s; }
+#batalha .mx-cena.nome div { opacity: 1; transform: none; }
+#batalha .mx-cena small { display: block; font: 700 13px "Rajdhani", sans-serif; color: #d9c4ff; }
+#batalha .mx-cena strong { font: 400 clamp(24px, 6.5vw, 44px)/1 "Russo One", sans-serif; }
+@keyframes mxSome { 0%, 40%, 80% { opacity: .15; } 20%, 60% { opacity: .8; } 100% { opacity: 0; } }
+#batalha .lutador:has(.mx-leve) { --voo: .5; }
+@media (max-width: 600px) {
+#batalha .lutador:has(.mx-leve) { --voo: .1; }
+}
 
 /* ---------- só na página do site ---------- */
 #batalha { background: none; min-height: 0; padding-bottom: 10px; position: relative; isolation: isolate; }
@@ -4062,8 +4076,8 @@ const LOJA_TIPOS = {
 };
 const LOJA_LISTA = [
   ...["ciclope/classico", "ciclope/fugitivo", "jean-grey/fenix-negra", "jean-grey/anos-90", "thor/rei", "thor/viking", "feiticeira-escarlate/classica", "feiticeira-escarlate/branca", "loki/presidente",
-    "doutor-estranho/sombrio", "homem-aranha/ferro", "homem-aranha/caseiro", "miles-morales/esportivo", "homem-de-ferro/mark1", "pantera-negra/dourado", "viuva-negra/branca", "capita-marvel/classica",
-    "wolverine/arma-x", "deadpool/unicornio", "visao/branco", "sentinela/vacuo"].map(v => ({ tipo: "skin", v })),
+    "doutor-estranho/sombrio", "homem-aranha/ferro", "homem-aranha/caseiro", "miles-morales/esportivo", "homem-de-ferro/mark1", "pantera-negra/dourado", "pantera-negra/branca", "viuva-negra/branca", "capita-marvel/classica",
+    "wolverine/arma-x", "deadpool/unicornio", "visao/branco", "sentinela/vacuo", "sentinela/bob"].map(v => ({ tipo: "skin", v })),
   { tipo: "moldura", v: "teia", nome: "Moldura Teia" }, { tipo: "moldura", v: "escudo", nome: "Moldura Escudo" }, { tipo: "moldura", v: "asgard", nome: "Moldura Raio de Asgard" }, { tipo: "moldura", v: "garras", nome: "Moldura Garras" },
   { tipo: "moldura", v: "portal", nome: "Moldura Portal Místico" }, { tipo: "moldura", v: "fenix", nome: "Moldura Asas da Fênix" }, { tipo: "moldura", v: "loki", nome: "Moldura Chifres do Loki" }, { tipo: "moldura", v: "ultron", nome: "Moldura Vírus Ultron" },
   { tipo: "titulo", v: "lj-vizinhanca", nome: "Amigão da Vizinhança" }, { tipo: "titulo", v: "lj-digno", nome: "Eu Sou Digno" }, { tipo: "titulo", v: "lj-inevitavel", nome: "Eu Sou Inevitável" },
@@ -4176,6 +4190,7 @@ function desenharAlbum2() {
 }
 // desenha só o corpo do boneco (sem a margem dos golpes) num canvas pequeno
 function miniBoneco(cv, P, pose) {
+  if (P.max && (cv.dataset.vs || cv.closest("#fimMvp"))) return animaMax(cv, P, pose);      // boneco novo: no VS e na vitória ele se mexe
   const im = sprite(P, pose || P.parado || "baixo"), S = P.S || 1, W = im.width, H = im.height, mx = (im.mx || 0) * S;
   if (!im.caixa) {                                         // mede até onde o desenho vai (capa, asas, patas, chifres)
     const p = im.getContext("2d").getImageData(0, 0, W, H).data; let e = W, d = 0, t = H;
@@ -4199,20 +4214,21 @@ function abrirPersonagem(idIni) {
         <div class="sk-lista">${L.map(k => `<button type="button" class="sk-op ${k.id === K.id ? "sel" : ""} ${skinTrancada(id, k) ? "presa" : ""}" data-sk="${k.id}">${tem && emUso === k.id ? `<i class="sk-uso">EM USO</i>` : ""}<canvas></canvas>${skinTrancada(id, k) ? `<i class="sk-cad">${iconePx("cadeado")}</i>` : ""}<span>${k.nome}</span></button>`).join("")}</div>
         ${L.length < 2 ? `<p class="sk-vazio">Este personagem ainda não tem outras skins.</p>` : `<button type="button" class="cb-btn" id="skUsar" ${botao[1] ? "disabled" : ""}>${botao[0]}</button>`}</div></div>`;
     J.corpo.querySelectorAll("[data-sk]").forEach(b => { miniBoneco(b.querySelector("canvas"), bonecoSkin(id, b.dataset.sk)); b.onclick = () => { ver = b.dataset.sk; mostra(); }; });
-    J.corpo.querySelectorAll("[data-pose]").forEach(b => b.onclick = () => { pose = b.dataset.pose; iniPose = Date.now(); fimPose = iniPose + (pose === "soco" && bonecoSkin(id, ver).quadros ? 450 : 1100); pinta(); });
+    J.corpo.querySelectorAll("[data-pose]").forEach(b => b.onclick = () => { pose = b.dataset.pose; iniPose = Date.now(); fimPose = iniPose + (bonecoSkin(id, ver).max ? duraTela(bonecoSkin(id, ver).max, pose) : pose === "soco" && bonecoSkin(id, ver).quadros ? 450 : 1100); pinta(); });
     J.corpo.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => { const A = listaAlbum(), n = A.findIndex(x => x.id === id); id = A[(n + +b.dataset.ir + A.length) % A.length].id; ver = lerSkins()[id] || ""; pose = ""; mostra(); });
-    const u = J.corpo.querySelector("#skUsar"); if (u) u.onclick = () => { usarSkin(id, K.id); pose = "vitoria"; iniPose = Date.now(); fimPose = Date.now() + 1100; mostra(); desenharAlbum2(); };
+    const u = J.corpo.querySelector("#skUsar"); if (u) u.onclick = () => { usarSkin(id, K.id); pose = "vitoria"; iniPose = Date.now(); fimPose = Date.now() + (bonecoSkin(id, ver).max ? 2600 : 1100); mostra(); desenharAlbum2(); };
     pinta();
   };
   const pinta = () => {
     const cv = J.corpo.querySelector("#skGrande"), P = bonecoSkin(id, ver); if (!cv || !P) return;
     if (pose && Date.now() > fimPose) pose = "";
+    if (P.max) return pintaPersonagem(cv, P, pose, Date.now() - iniPose);
     const im = P.quadros ? sprite(P, quadroDe(P, pose || "parado", Date.now() - iniPose, fimPose - iniPose)) : sprite(P, pose || P.parado || "baixo", pose ? 0 : sopro), S = P.S || 1, px = matchMedia("(max-width: 640px)").matches ? 3.5 : 4.5;
     cv.width = im.width; cv.height = im.height; cv.style.width = im.width / S * px + "px"; cv.getContext("2d").drawImage(im, 0, 0);
   };
   ver = lerSkins()[id] || ""; mostra();
   const t = setInterval(() => { if (!J.el.isConnected) return clearInterval(t); sopro ^= 1; pinta(); }, 450);
-  const t2 = setInterval(() => { if (!J.el.isConnected) return clearInterval(t2); const P = bonecoSkin(id, ver); if (P && P.quadros) pinta(); }, 16);   // quem tem mais quadros
+  const t2 = setInterval(() => { if (!J.el.isConnected) return clearInterval(t2); const P = bonecoSkin(id, ver); if (P && (P.quadros || P.max)) pinta(); }, 16);   // quem tem mais quadros
 }
 // ANTES E DEPOIS DOS QUADROS (teste): abra a página com ?quadros=1
 function abrirQuadros(id = "homem-aranha") {
@@ -6851,28 +6867,6 @@ const VIUVA = { id: "viuva-negra", nome: "NAT", parado: "baixo",
   },
   arma: d => { d.linha(44.5, 34, 44.5, 24, .7, "#2a2a34"); d.linha(44.5, 26, 44.5, 22, .5, "#6ab0ff"); },   // bastão elétrico
   extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.ret(x, y - 1.5, 6, 2, "#3a3a44"); d.ret(x + 1, y + .5, 2, 2, "#3a3a44"); } } };   // pistola
-// PANTERA NEGRA: traje preto de vibranium com detalhes prateados e roxos, máscara com orelhas, garras
-const PANTERA = { id: "pantera-negra", nome: "T'CHALLA", parado: "baixo", largo: 1,
-  pele: "#1c1c26", olho: "#ffffff", roupa: "#1c1c26", calca: "#1a1a24", sapato: "#1a1a24", manga: "#1c1c26", mao: "#1c1c26",
-  cabeca(d) {
-    const v = "#1c1c26", pr = "#a8a8c0";
-    d.elip(24, 17, 9, 9.5, v);
-    d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], v);
-    d.tri([19, 10], [22, 8], [19, 4], v); d.tri([23, 8], [26, 8], [24, 3], v);          // orelhas
-    d.poli([[28, 17], [33.5, 17.5], [33, 19.5], [29, 19]], "#f0f0ff");                    // olho branco
-    d.linha(27, 12, 33, 15, .4, pr, true); d.linha(25, 20, 26, 27, .4, pr, true);       // linhas prateadas
-  },
-  veste(d) {
-    const pr = "#a8a8c0";
-    d.poli([[19, 30], [31, 30], [30, 33], [25, 35], [20, 33]], tom(pr, -20));             // colar de garras
-    [21, 23, 25, 27, 29].forEach(x => d.px(x, 33, "#e0e0f0", true));
-    d.linha(20, 36, 22, 46, .4, "#9a6aff", true); d.linha(30, 36, 28, 46, .4, "#9a6aff", true);   // brilho roxo do vibranium
-  },
-  extra(d, pose) {
-    const [x, y] = maoFrente(pose);
-    [-1.5, 0, 1.5].forEach(k => d.linha(x + 1, y + k, x + (PODER(pose) ? 5 : 3), y + k - 1, .3, "#e0e0f0", true));   // garras
-    if (PODER(pose)) d.elip(x + 1, y, 3, 3, "#9a6aff", true);
-  } };
 // CAPITÃ MARVEL: cabelo loiro, uniforme vermelho e azul com a estrela dourada, mãos brilhando
 const CAPITA = { id: "capita-marvel", nome: "CAROL", parado: "baixo", olhos: "bravo",
   pele: "#f2d0bc", olho: "#3a6ad0", cabeloCor: "#e6be5c", roupa: "#1e3a8a", calca: "#1e3a8a", sapato: "#b5202a", manga: "#b5202a", mao: "#b5202a",
@@ -7112,42 +7106,7 @@ const XAVIER_TURBO = { S: 2,
     d.ret(26, 13, 4, 1, "#c88aff", true); d.px(28, 12, "#ffffff", true);               // brilho na testa
   } };
 
-// SENTINELA: cabelo loiro, traje dourado, capa, luvas e botas azuis, brilho no peito
-const SENTINELA = { id: "sentinela", nome: "SENTRY", parado: "baixo", olhos: "bravo", largo: 1,
-  pele: "#f2c9a8", olho: "#3f86e0", cabeloCor: "#f0cf5a", roupa: "#e8b830", calca: "#d9a226", sapato: "#2a4ab0", manga: "#e8b830", mao: "#2a4ab0",
-  costas(d) {                                                                            // capa azul
-    d.poli([[14, 29], [25, 29], [24, 58], [16, 60], [5, 57]], "#2a4ab0");
-    d.linha(12, 34, 7, 55, .5, "#1a2e7a", true); d.linha(18, 34, 15, 58, .5, "#1a2e7a", true);
-  },
-  cabelo(d) {
-    cabeloBase(d, this.cabeloCor, { nuca: 24, corte: 15, costeleta: false, pontas: [[32, 13], [29, 13]] });
-    d.linha(22, 9.5, 27, 8.5, .4, "#fff0a0", true);                                      // brilho no cabelo
-    d.ret(29, 25, 2, 1, "#b0705a", true);
-  },
-  veste(d) {
-    d.poli([[20, 30], [30, 30], [29, 32], [21, 32]], "#2a4ab0");                          // gola
-    d.linha(17, 31, 21, 44, .5, "#b88418", true); d.linha(31, 31, 27, 44, .5, "#b88418", true);   // linhas do traje
-    d.elip(25, 36.5, 2.4, 2.4, "#fff4b0"); d.elip(25, 36.5, 1.2, 1.2, "#ffffff", true);   // brilho no peito
-    d.ret(14, 44, 20, 2.5, "#2a4ab0"); d.ret(23.5, 44, 3, 2, "#ffe88a", true);            // cinto
-  },
-  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x, y, 2.5, 2.5, "#fff4b0"); d.px(x, y, "#ffffff", true); } },   // mão brilhando
-};
-// O VÁCUO: apenas uma sombra do Sentinela (silhueta escura com capa rasgada; sombra: true pinta tudo de escuro)
-const VACUO = { id: "vacuo", nome: "VOID", parado: "baixo", olhos: "bravo", largo: 1, sombra: true,
-  pele: "#1a1624", olho: "#ff3a3a", cabeloCor: "#0c0a12", roupa: "#16121f", calca: "#110e19", sapato: "#0a0810", manga: "#16121f", mao: "#0a0810",
-  costas(d) {
-    d.poli([[14, 29], [25, 29], [24, 52], [21, 58], [18, 53], [14, 61], [11, 54], [5, 58]], "#0c0a14");   // capa rasgada
-  },
-  cabelo(d) {
-    cabeloBase(d, this.cabeloCor, { nuca: 25, corte: 15, costeleta: false, pontas: [[32, 12], [29, 12], [26, 12]] });
-    d.ret(28, 25, 4, 1, "#5a0c12", true);                                                // boca sombria
-  },
-  veste(d) {
-    d.linha(18, 31, 22, 40, .4, "#4a2a8a", true); d.linha(31, 32, 27, 42, .4, "#4a2a8a", true); d.linha(22, 40, 20, 46, .4, "#4a2a8a", true);   // veias roxas
-    d.elip(25, 36.5, 2.4, 2.4, "#05040a"); d.elip(25, 36.5, 1, 1, "#ff3a3a", true);       // o sol virou um buraco negro
-  },
-};
-Object.assign(BONECOS, { sentinela: SENTINELA, vacuo: VACUO });
+// (PANTERA NEGRA, SENTINELA e O VÁCUO: bonecos novos, na pasta bonecos/)
 
 // GAVIÃO ARQUEIRO: cabelo curto loiro escuro, traje preto e roxo, aljava nas costas e arco na mão
 const GAVIAO = { id: "gaviao-arqueiro", nome: "CLINT", parado: "baixo", olhos: "bravo",
@@ -7483,7 +7442,7 @@ const MILES = { id: "miles-morales", nome: "MILES", parado: "baixo",
 Object.assign(JEAN, { hdx: { bota: ["#e0a92e", .42] } }); Object.assign(CICLOPE, { hdx: { pulso: ["#f0c22e", .55], bota: ["#e0b028", .7] } });
 Object.assign(SHANG, { hdx: { bota: ["#16171c", .7] } }); Object.assign(MILES, { hdx: { pulso: ["#c8202c", .7], bota: ["#c8202c", .78] } });
 Object.assign(BONECOS, { "jean-grey": JEAN, ciclope: CICLOPE, "shang-chi": SHANG, "miles-morales": MILES });
-[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, PANTERA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, SENTINELA, VACUO, GAVIAO, GROOT, QUILL, BABYGROOT, FALCAO, BUCKY, GAMORA, FORMIGA, JEAN, CICLOPE, SHANG, MILES]
+[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, GAVIAO, GROOT, QUILL, BABYGROOT, FALCAO, BUCKY, GAMORA, FORMIGA, JEAN, CICLOPE, SHANG, MILES]
   .forEach(P => { P.S = 2; P.hd = true; });
 // ULTIMATE com pose própria (12/12)
 THOR.poses = { ult: { oy: 0, frente: [[31, 33], [33, 25], [34, 17], "punho"], tras: [[21, 33], [18, 38], [21, 43], "punho"] },
@@ -7500,13 +7459,906 @@ Object.assign(THOR, { hdx: { pulso: ["#9aa0aa", .4], bota: ["#3d3f48", .62] } })
 Object.assign(CAPITAO, { hdx: { pulso: ["#c62a2a", .62], bota: ["#8a5a2a", .66] } });
 Object.assign(LOKI, { hdx: { pulso: ["#d4a63a", .82], bota: ["#1f5a3a", .68] } });
 Object.assign(VIUVA, { hdx: { pulso: ["#d4a03a", .8] } });
-Object.assign(PANTERA, { hdx: { risco: "#b08aff" } });
 Object.assign(CAPITA, { hdx: { pulso: ["#c8202c", .6], bota: ["#c8202c", .58] } });
 Object.assign(WOLVERINE, { hdx: { pulso: ["#2446a8", .5], bota: ["#2446a8", .58] } });
 Object.assign(DEADPOOL, { hdx: { risco: "#1a1a22", joelho: "#1a1a22" } });
 Object.assign(VISAO, { hdx: { risco: "#e0b040" } });
 Object.assign(ULTRON, { hdx: { joelho: "#cdd3dc", risco: "#ff2a2a" } });
-Object.assign(BONECOS, { hulk: HULK, "viuva-negra": VIUVA, "pantera-negra": PANTERA, "capita-marvel": CAPITA, wolverine: WOLVERINE, deadpool: DEADPOOL, visao: VISAO, ultron: ULTRON });
+Object.assign(BONECOS, { hulk: HULK, "viuva-negra": VIUVA, "capita-marvel": CAPITA, wolverine: WOLVERINE, deadpool: DEADPOOL, visao: VISAO, ultron: ULTRON });
+/* >>> BONECOS NOVOS: DESENHO (vem da pasta bonecos/, não editar aqui) */
+/* =========================================================
+   BONECOS NO MÁXIMO - motor: a base que serve para todos os personagens
+   Em vez de quadros prontos, o boneco tem um esqueleto e é desenhado na hora, a cada quadro da tela.
+   Cada pixel guarda a cor e para onde está virado; a luz do cenário e dos golpes é calculada em cima disso.
+   Cada personagem tem o seu arquivo (pantera.js, sentinela.js...) e se registra em MAXIMO.
+   Para gerar a página: python bonecos/gerar-bonecos.py  →  bonecos-teste.html
+   ========================================================= */
+const MAXIMO = {};
+const rgb = (() => { const pronto = {}; return c => pronto[c] || (pronto[c] = [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16))); })();
+
+// ---------- "papel": w x h pixels, S = pixels por unidade do boneco, (mx, mt) = margem em unidades ----------
+function novaTela(w, h, S, mx, mt) {
+  const N = w * h, alb = new Uint8Array(N * 3), nor = new Float32Array(N * 3), emi = new Float32Array(N), par = new Uint8Array(N), prof = new Float32Array(N);
+  const T = { w, h, S, mx, mt, alb, nor, emi, par, parte: 1, filtro: null, sombra: 1, chato: 1, piso: 1e9,
+    limpa() { par.fill(0); emi.fill(0); T.parte = 1; T.filtro = null; T.sombra = 1; T.chato = 1; },
+    nova() { T.parte++; } };                          // outra parte do corpo: ganha uma linha escura na divisa
+  const passa = (X, Y) => !T.filtro || T.filtro(X, Y, (X + .5) / T.S - T.mx, (Y + .5) / T.S - T.mt);
+  function poe(X, Y, c, nx, ny, nz, e, z = 0) {          // z = altura: na mesma parte fica a superfície mais alta (as juntas se fundem)
+    if ((Y + .5) / T.S - T.mt > T.piso) return;                                        // garantia: nada é pintado abaixo do chão
+    let f = 1; if (T.filtro) { f = passa(X, Y); if (!f) return; }
+    const i = Y * w + X, j = i * 3, s = T.sombra; if (par[i] === T.parte && prof[i] > z) return; prof[i] = z;
+    if (T.chato < 1) { nx *= T.chato; ny *= T.chato; nz = Math.sqrt(1 - nx * nx - ny * ny); }      // chato: menos relevo (rosto)
+    alb[j] = c[0] * s; alb[j + 1] = c[1] * s; alb[j + 2] = c[2] * s; nor[j] = nx; nor[j + 1] = ny; nor[j + 2] = nz; emi[i] = e; par[i] = T.parte;
+    if (f === 2) { alb[j] = 200; alb[j + 1] = 160; alb[j + 2] = 255; emi[i] = 1; }      // beirada da máscara se formando
+  }
+  function tinta(X, Y, c, e, so) {                                                      // detalhe: só pinta em cima do que já existe
+    const i = Y * w + X; if (!par[i] || (so && par[i] !== so) || !passa(X, Y)) return;
+    const j = i * 3; alb[j] = c[0]; alb[j + 1] = c[1]; alb[j + 2] = c[2]; emi[i] = e;
+  }
+  const caixa = (x0, y0, x1, y1, fn) => {
+    const S = T.S, a = Math.max(0, Math.floor((x0 + T.mx) * S)), b = Math.min(w - 1, Math.ceil((x1 + T.mx) * S)), c = Math.max(0, Math.floor((y0 + T.mt) * S)), d = Math.min(h - 1, Math.ceil((y1 + T.mt) * S));
+    for (let Y = c; Y <= d; Y++) for (let X = a; X <= b; X++) fn(X, Y, (X + .5) / S - T.mx, (Y + .5) / S - T.mt);
+  };
+  const seg = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1e-6))); return [t, x - a[0] - dx * t, y - a[1] - dy * t]; };
+  const dentro = (pts, y) => { const xs = []; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); } return xs.sort((a, b) => a - b); };
+  const lim = pts => [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
+  // músculo: de a até b, com grossura r1 → r2
+  T.musculo = (a, b, r1, r2, cor, e = 0) => { const c = rgb(cor), R = Math.max(r1, r2);
+    caixa(Math.min(a[0], b[0]) - R, Math.min(a[1], b[1]) - R, Math.max(a[0], b[0]) + R, Math.max(a[1], b[1]) + R, (X, Y, x, y) => {
+      const [t, ex, ey] = seg(x, y, a, b), r = r1 + (r2 - r1) * t, q = (ex * ex + ey * ey) / (r * r); if (q <= 1) poe(X, Y, c, ex / r, ey / r, Math.sqrt(1 - q), e, r * Math.sqrt(1 - q)); }); };
+  // mecha: fio liso que passa por vários pontos, com uma grossura em cada um (cabelo, tentáculo, cauda)
+  T.mecha = (P, R, cor, e = 0, z = 0) => { const c = rgb(cor), [x0, y0, x1, y1] = lim(P), M = Math.max(...R);
+    caixa(x0 - M, y0 - M, x1 + M, y1 + M, (X, Y, x, y) => { let q = 1, nx, ny, r; for (let i = 0; i + 1 < P.length; i++) { const [t, ex, ey] = seg(x, y, P[i], P[i + 1]), ri = R[i] + (R[i + 1] - R[i]) * t, v = (ex * ex + ey * ey) / (ri * ri); if (v < q) { q = v; nx = ex / ri; ny = ey / ri; r = ri; } } if (q < 1) poe(X, Y, c, nx, ny, Math.sqrt(1 - q), e, z + r * Math.sqrt(1 - q)); }); };
+  T.ovo = (o, rx, ry, ang, cor, e = 0) => { const c = rgb(cor), R = Math.max(rx, ry), cs = Math.cos(ang), sn = Math.sin(ang);
+    caixa(o[0] - R, o[1] - R, o[0] + R, o[1] + R, (X, Y, x, y) => { const dx = x - o[0], dy = y - o[1], u = (dx * cs + dy * sn) / rx, v = (-dx * sn + dy * cs) / ry, q = u * u + v * v; if (q <= 1) poe(X, Y, c, u * cs - v * sn, u * sn + v * cs, Math.sqrt(1 - q), e, Math.min(rx, ry) * Math.sqrt(1 - q)); }); };
+  // dobras: n = quantas dobras de tecido (0 = superfície arredondada)
+  T.forma = (pts, cor, n = 0, e = 0, fase = 0) => { const c = rgb(cor), [x0, y0, x1, y1] = lim(pts); let linha = -1, xs = [];
+    caixa(x0, y0, x1, y1, (X, Y, x, y) => { if (Y !== linha) { linha = Y; xs = dentro(pts, y); }
+      for (let k = 0; k + 1 < xs.length; k += 2) if (x >= xs[k] && x < xs[k + 1]) { const u = (x - xs[k]) / (xs[k + 1] - xs[k] || 1), nx = n ? Math.sin((u * n + fase) * Math.PI * 2) * .8 : (u * 2 - 1) * .8; poe(X, Y, c, nx, 0, Math.sqrt(1 - nx * nx), e); } }); };
+  T.risco = (a, b, r, cor, e = 0, so = 0) => { const c = rgb(cor); r = Math.max(r, .5 / T.S);
+    caixa(Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, (X, Y, x, y) => { const [, ex, ey] = seg(x, y, a, b); if (ex * ex + ey * ey <= r * r) tinta(X, Y, c, e, so); }); };
+  T.mancha = (pts, cor, e = 0, so = 0) => { const c = rgb(cor), [x0, y0, x1, y1] = lim(pts); let linha = -1, xs = [];
+    caixa(x0, y0, x1, y1, (X, Y, x, y) => { if (Y !== linha) { linha = Y; xs = dentro(pts, y); } for (let k = 0; k + 1 < xs.length; k += 2) if (x >= xs[k] && x < xs[k + 1]) tinta(X, Y, c, e, so); }); };
+  return T;
+}
+
+// ---------- luz: L = { amb, cor, dir, fundo, pontos: [{ x, y, cor, f, raio }] } ----------
+const TONS = [.46, .7, 1, 1.28, 1.6];
+function ilumina(T, img, L) {
+  const { w, h, alb, nor, emi, par } = T, px = img.data, K = L.dir, kc = L.cor, rc = L.fundo, mk = Math.max(...kc) || 1, tinta = kc.map(v => .62 + .5 * v / mk);   // tinta: a luz do mapa colore o corpo todo
+  px.fill(0);
+  for (let Y = 0, i = 0; Y < h; Y++) for (let X = 0; X < w; X++, i++) {
+    const p = par[i], o = i * 4;
+    if (!p) {                                                                            // contorno preto
+      if ((X && par[i - 1]) || (X < w - 1 && par[i + 1]) || (Y && par[i - w]) || (Y < h - 1 && par[i + w])) { px[o] = 10; px[o + 1] = 8; px[o + 2] = 18; px[o + 3] = 255; }
+      continue;
+    }
+    const j = i * 3, nx = nor[j], ny = nor[j + 1], nz = nor[j + 2], e = emi[i];
+    let r = alb[j], g = alb[j + 1], b = alb[j + 2];
+    if (e < 1) {
+      const d = nx * K[0] + ny * K[1] + nz * K[2], v = L.amb + Math.max(0, d) * (1 - L.amb), q = v < .34 ? 0 : v < .54 ? 1 : v < .84 ? 2 : v < .965 ? 3 : 4, m = TONS[q], t = q < 2 ? (2 - q) * .16 : 0;
+      let R = r * m * tinta[0], G = g * m * tinta[1], B = b * m * tinta[2];
+      if (q > 2) { const s = (q - 2) * .1; R += kc[0] * s; G += kc[1] * s; B += kc[2] * s; }          // brilho com a cor da luz do mapa
+      R += (rc[0] * .5 - R) * t; G += (rc[1] * .5 - G) * t; B += (rc[2] * .5 - B) * t;                    // sombra com a cor do cenário
+      if (nz < .52 && nx * -K[0] + ny * -.75 > .5) { R += rc[0] * .72; G += rc[1] * .72; B += rc[2] * .72; }   // luz de trás recortando o corpo
+      for (const l of L.pontos) {
+        const x = (X + .5) / T.S - T.mx - l.x, y = (Y + .5) / T.S - T.mt - l.y, dd = Math.sqrt(x * x + y * y + 64), dot = (-x * nx - y * ny + 8 * nz) / dd;
+        if (dot <= 0) continue;
+        const a = Math.round(dot * l.f / (1 + (dd / l.raio) * (dd / l.raio)) * 5) / 5; if (!a) continue;
+        R += l.cor[0] * a * (.28 + r / 400); G += l.cor[1] * a * (.28 + g / 400); B += l.cor[2] * a * (.28 + b / 400);
+      }
+      r = R + (r * 1.25 - R) * e; g = G + (g * 1.25 - G) * e; b = B + (b * 1.25 - B) * e;
+    }
+    // linha escura onde uma parte passa na frente da outra
+    if (e < .8 && ((X && par[i - 1] > p) || (X < w - 1 && par[i + 1] > p) || (Y && par[i - w] > p) || (Y < h - 1 && par[i + w] > p))) { r *= .3; g *= .28; b *= .36; }
+    px[o] = r; px[o + 1] = g; px[o + 2] = b; px[o + 3] = 255;                            // (o navegador já corta em 255)
+  }
+}
+
+// ---------- esqueleto (medidas em unidades do boneco; o chão é a linha 63) ----------
+const giraP = (p, o, a, e = 1) => { const c = Math.cos(a), s = Math.sin(a), x = p[0] - o[0], y = p[1] - o[1]; return [o[0] + x * c - y * s, o[1] + (x * s + y * c) * e]; };
+const entre = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+function junta(a, c, l1, l2, lado) {                          // acha o cotovelo/joelho
+  let dx = c[0] - a[0], dy = c[1] - a[1], d = Math.hypot(dx, dy) || .01; const m = Math.min(d, l1 + l2 - .05); dx /= d; dy /= d; d = Math.max(m, Math.abs(l1 - l2) + .1);
+  const f = [a[0] + dx * d, a[1] + dy * d], k = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - k * k)) * lado;
+  return [[a[0] + dx * k - dy * h, a[1] + dy * k + dx * h], f];
+}
+// trava do chão: quadril, tronco, joelhos, mãos e pés nunca passam da linha do chão (63), em nenhum golpe
+function esqueleto(p) {
+  const piso = 63 + (p.alt || 0), chao = 63;
+  const monta = sobe => {
+    const q0 = [24 + p.x, 46 + p.y - sobe], u = [Math.sin(p.inc), -Math.cos(p.inc)], f = [-u[1], u[0]], loc = (o, a, b) => [o[0] + f[0] * a + u[0] * b, o[1] + f[1] * a + u[1] * b];
+    const c0 = loc(q0, 0, 12.8), n0 = loc(q0, .8, 17.4), ah = p.inc * .45 + p.cab, oF = loc(c0, 7.4, 1.2), oT = loc(c0, -8, 1.2), cab0 = [n0[0] + Math.sin(ah) * 11, n0[1] - Math.cos(ah) * 11], meio = [24 + p.x, 40 + p.y - sobe];
+    const G = P => { const r = p.rot ? giraP(P, meio, p.rot) : P; return p.esc === 1 ? r : [24 + p.x + (r[0] - 24 - p.x) / Math.sqrt(p.esc), chao + (r[1] - chao) * p.esc]; };
+    return { q0, loc, c0, n0, ah, oF, oT, cab0, G };
+  };
+  let B = monta(0), sobe = 0;
+  for (let i = 0; i < 3; i++) { const G = B.G, passa = Math.max(G(B.q0)[1] + 4.4, G(B.loc(B.q0, -2.4, -.4))[1] + 3.9, G(B.loc(B.q0, 2.4, -.4))[1] + 3.9, G(B.c0)[1] + 7.3, G(B.loc(B.c0, 4.2, 1))[1] + 5.5, G(B.oF)[1] + 3.6, G(B.oT)[1] + 3.6, G(B.cab0)[1] + 9.8) - piso; if (passa <= 0) break; B = monta(sobe += passa / p.esc); }
+  const { q0, loc, c0, n0, ah, oF, oT, cab0, G } = B, baixo = (P, r) => { const y = piso - r; return P[1] > y ? [P[0], y] : P; };
+  const braco = (o, m, lado) => { const y = p.rot ? 1e9 : chao - (chao - piso + 2.5) / p.esc, alvo = [o[0] + m[0], Math.min(y, o[1] + m[1])], [c, h] = junta(o, alvo, 7, 6.8, lado); return [G(o), baixo(G(c), 2.6), baixo(G(h), 2.5)]; };
+  const perna = (hx, pe) => { const h = loc(q0, hx, 0), [j, t] = junta(h, [pe[0], 60.4 - pe[1]], 8.2, 8.2, -1), a = pe[2] || 0, d = [t[0] + Math.cos(a) * 4.6, t[1] + .9 + Math.sin(a) * 4.6]; return [G(h), baixo(G(j), 2.9), baixo(G(t), 2.1), baixo(G(d), 1.5)]; };
+  return { p, G, piso, loc: (o, a, b) => G(loc(o, a, b)), c0, q0, q: G(q0), c: G(c0), n: G(n0), cab: G(cab0), ah: ah + p.rot, inc: p.inc + p.rot, F: braco(oF, p.mf, p.cf), T: braco(oT, p.mt, p.ct), pf: perna(3, p.pf), pt: perna(-3.2, p.pt) };
+}
+
+// ---------- capa: tecido de verdade (pontos ligados, com peso e vento) ----------
+const CAPA_PADRAO = { n: 7, passo: 3.5, larg: 14, cor: "#55309a", borda: "#22202c", barra: "#84849c" };
+function novaCapa(est) { return { L: null, t: 0, vx: 0, est: { ...CAPA_PADRAO, ...est } }; }
+function moveCapa(C, E, mundo, dt, vento) {                   // mundo = quanto o boneco andou na tela, em unidades
+  const n = C.est.n, passo = C.est.passo, a = E.loc(E.c0, -10 + Math.min(4, Math.abs(E.inc) * 4), 3.6), b = E.loc(E.c0, 3.4, 5.4), W = P => [P[0] + mundo[0], P[1] + mundo[1]], pa = [W(a), W(b)], chao = 62.6;
+  const Q = W(E.q), fx = Math.cos(E.inc), fy = Math.sin(E.inc), deita = Math.max(0, Math.min(1, Math.abs(E.inc) * 1.2 - .2));
+  if (!C.L || dt > .4) C.L = [0, 1].map(l => Array.from({ length: n }, (_, i) => { const p = [pa[l][0] - i * (l ? 1.1 : .9), pa[l][1] + i * passo]; return { p, a: p.slice() }; }));
+  if (dt > 0) { const ax = C.ax == null ? pa[0][0] : C.ax; C.vx += (Math.max(-160, Math.min(160, (pa[0][0] - ax) / dt)) - C.vx) * Math.min(1, dt * 9); C.ax = pa[0][0]; }      // velocidade (o cabelo usa)
+  const passos = Math.max(1, Math.min(8, Math.round(dt * 120))), h = Math.min(dt, .07) / passos;
+  for (let s = 0; s < passos; s++) {
+    C.t += h;
+    C.L.forEach((F, l) => { F.forEach((q, i) => {
+      if (!i) { q.a = q.p; q.p = [q.p[0] + (pa[l][0] - q.p[0]) / (passos - s), q.p[1] + (pa[l][1] - q.p[1]) / (passos - s)]; return; }
+      const vx = (q.p[0] - q.a[0]) * .975, vy = (q.p[1] - q.a[1]) * .975, brisa = -(70 + vento * 190) * (l ? .12 : 1.2) * (.6 + .4 * Math.sin(C.t * 5 + i * .9 + l)) * i / n; q.a = q.p;
+      q.p = [q.p[0] + vx + brisa * h * h * 3, q.p[1] + vy + (170 - vento * 60 * Math.sin(C.t * 7 + i)) * h * h];
+    }); });
+    for (let k = 0; k < 3; k++) {
+      for (const F of C.L) for (let i = 1; i < n; i++) { const A = F[i - 1], B = F[i], dx = B.p[0] - A.p[0], dy = B.p[1] - A.p[1], d = Math.hypot(dx, dy) || .01, e = (d - passo) / d; if (i === 1) B.p = [B.p[0] - dx * e, B.p[1] - dy * e]; else { A.p = [A.p[0] + dx * e / 2, A.p[1] + dy * e / 2]; B.p = [B.p[0] - dx * e / 2, B.p[1] - dy * e / 2]; } }
+      for (let i = 1; i < n; i++) { const A = C.L[0][i], B = C.L[1][i], dx = B.p[0] - A.p[0], dy = B.p[1] - A.p[1], d = Math.hypot(dx, dy) || .01, larg = C.est.larg + i * 1.5, e = (d - larg) / d * .5; A.p = [A.p[0] + dx * e, A.p[1] + dy * e]; B.p = [B.p[0] - dx * e, B.p[1] - dy * e]; }
+      // o tecido não atravessa o corpo: encosta nas costas
+      C.L.forEach((F, l) => F.forEach((q, i) => { if (!i) return;
+        const x = q.p[0] - Q[0], y = q.p[1] - Q[1], fr = x * fx + y * fy, up = x * fy - y * fx, lim = l ? 5.5 - deita * 9 : -4 - deita * 2; if (up > -5 && fr > lim) q.p = [q.p[0] - fx * (fr - lim), q.p[1] - fy * (fr - lim)]; }));
+      for (const F of C.L) for (const q of F) if (q.p[1] > chao) q.p = [q.a[0] + (q.p[0] - q.a[0]) * .5, chao];
+    }
+  }
+}
+function fazCapa(T, C, mundo) {
+  if (!C.L) return; const P = (l, i) => [C.L[l][i].p[0] - mundo[0], C.L[l][i].p[1] - mundo[1]], n = C.L[0].length, est = C.est;
+  T.nova();
+  for (let i = 0; i < n - 1; i++) T.forma([P(0, i), P(1, i), P(1, i + 1), P(0, i + 1)], est.cor, 1.6 + i * .16, 0, i * .05 + C.t * .3);
+  const k = T.parte; for (let i = 0; i < n - 1; i++) T.risco(P(0, i), P(0, i + 1), .8, est.borda, 0, k);
+  if (est.barra) T.risco(P(0, n - 1), P(1, n - 1), .9, est.barra, 0, k);
+  else for (let i = 0; i < 5; i++) { const a = entre(P(0, n - 1), P(1, n - 1), i / 5), b = entre(P(0, n - 1), P(1, n - 1), (i + 1) / 5), c = entre(a, b, .5), d = entre(P(0, n - 2), P(1, n - 2), (i + .5) / 5); T.musculo(c, [c[0] + (c[0] - d[0]) * (1 + i % 2), c[1] + (c[1] - d[1]) * (1 + i % 2)], 1.6, .1, est.cor); }      // capa rasgada
+}
+
+// ---------- movimentos ----------
+// cada linha é [tempo em ms, o que muda na pose, jeito de chegar]. O que não é dito continua como estava.
+// jeito: s suave, in acelera, out freia, l reto, mola passa do ponto e volta · acerta = quando o golpe pega no rival
+const JEITO = { s: t => t * t * (3 - 2 * t), in: t => t * t, out: t => 1 - (1 - t) * (1 - t), l: t => t, mola: t => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2) };
+// junta as linhas: cada uma herda o que a anterior não mudou
+function preparaGolpes(K) {
+  for (const G of Object.values(K.golpes)) { if (G.pose) continue; const B = { ...K.base, ...(G.de || {}) }; let antes = B; G.quadros = [[0, B, "l"], ...G.linhas.map(([t, p, j]) => [t, antes = p === "base" ? K.base : { ...antes, ...p }, j || "s"])]; G.dura = G.linhas[G.linhas.length - 1][0]; }
+  MAXIMO[K.id] = K;
+}
+const numeros = (a, b, k) => Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : typeof a === "number" ? a + (b - a) * k : k < .5 ? a : b;
+function mistura(A, B, k) { const r = {}; for (const c in A) r[c] = numeros(A[c], B[c], k); return r; }
+const abreOlho = (K, P) => ({ ...P, olho: typeof P.olho === "string" ? K.olhos[P.olho] : P.olho });
+// andar: metade do passo com o pé no chão indo para trás, metade no ar voltando (28 unidades por ciclo, igual ao modo História)
+const ANDA_CICLO = 792;
+function pernasAndar(t) { const pe = p => { p = (p + 1) % 1; if (p < .5) return [7 - p * 28, 0, 0]; const k = (p - .5) * 2; return [-7 + (1 - Math.cos(k * Math.PI)) * 7, Math.sin(k * Math.PI) * 4.5, (1 - k) * .9 - .1]; }, f = t / ANDA_CICLO, A = pe(f), B = pe(f + .5); return { f, pf: [24 + A[0], A[1], A[2]], pt: [23 + B[0], B[1], B[2]] }; }
+function poseEm(K, nome, t) {
+  if (K.golpes[nome].pose) return abreOlho(K, K.golpes[nome].pose(t));
+  const Q = K.golpes[nome].quadros; let i = 1; while (i < Q.length - 1 && t > Q[i][0]) i++;
+  const [t0, A] = Q[i - 1], [t1, B, j] = Q[i], k = Math.max(0, Math.min(1, (t - t0) / (t1 - t0 || 1)));
+  return mistura(abreOlho(K, A), abreOlho(K, B), JEITO[j](k));
+}
+/* =========================================================
+   PANTERA NEGRA
+   ========================================================= */
+(() => {
+const CAPA = true;                                   // false = sem a capa
+const COR_BASE = { traje: "#302d3e", trajeS: "#22202c", prata: "#c9c9de", prataS: "#84849c", roxo: "#a06cff", claro: "#d9c4ff", forro: "#55309a", olho: "#ffffff", pele: "#7a4a32", cabelo: "#17121a", garra: "#b79af2", garraR: "#8a5cf0", sulco: "#0e0c16", unha: "#f2f4ff", unhaB: "#b4b9d4", dente: "#f2f2ff" };
+const COR_OURO = { ...COR_BASE, traje: "#2b2730", prata: "#ffd86a", prataS: "#b07f22", roxo: "#ffb52e", claro: "#fff0b4", olho: "#fff4c8", garra: "#ffdc7a", garraR: "#f0a02a" };      // skin Pantera Dourado
+const COR_BRANCA = { ...COR_BASE, traje: "#bcc3d8", trajeS: "#7f89a8", prata: "#4a5578", prataS: "#5d688c", roxo: "#1f8cff", claro: "#bfe6ff", olho: "#4cc0ff", garra: "#8fcdf8", garraR: "#2f86de", sulco: "#707b9c", unha: "#3d486a", unhaB: "#59658a", dente: "#e9eeff" };      // skin Pantera Branca
+let COR = COR_BASE;
+
+// expressões dos olhos da máscara: 4 pontos (as formas se transformam uma na outra)
+const OLHOS = {
+  calmo:  [4, -.6, 9.8, -1, 9.2, 2, 4.9, 2.1], bravo: [3.6, -1.5, 10, 1, 9, 2.3, 4.8, 2], aberto: [3.4, -2.2, 10, -2.2, 9.6, 3, 4.4, 3],
+  dor:    [3.6, -2.2, 9.4, .7, 3.6, 3.6, 6, .7], fechado: [3.8, .9, 9.6, .6, 9.6, 1.2, 3.8, 1.6], feliz: [3.8, 1.6, 6.6, -1.2, 9.6, 1.4, 6.6, .3],
+};
+// a pose de descanso (guarda de pantera). Medidas em unidades do boneco; mãos contam a partir do ombro.
+const BASE = {
+  x: 0, y: 1.6, inc: .14, cab: -.08, rot: 0, esc: 1,        // quadril, inclinação do tronco, cabeça, giro do corpo inteiro, achatar/esticar
+  mf: [8.2, 5.6], mt: [-.5, 11], cf: 1, ct: 1,                // mão da frente, mão de cá, lado do cotovelo
+  pf: [31, 0, 0], pt: [17, 0, 0],                         // pés: [x, altura, ângulo]
+  garra: .5, abre: .7, luz: .25, masc: 1, olho: "bravo",
+  ava: 0, alt: 0, vento: 0, rastro: 0,                        // quanto avançou até o rival (0 a 1), altura do pulo
+};
+// ---------- cada parte do corpo ----------
+function fazPerna(T, [h, j, t, d], luz) {
+  T.nova(); T.musculo(h, j, 3.7, 2.8, COR.traje); T.musculo(j, t, 2.9, 1.95, COR.traje); T.musculo([t[0], t[1] + .5], d, 2, 1.45, COR.traje);
+  const k = T.parte, v = [j[0] - h[0], j[1] - h[1]], n = Math.hypot(...v) || 1, l = [-v[1] / n, v[0] / n];
+  T.ovo(j, 1.7, 1.5, 0, COR.prataS); T.risco(entre(h, j, .25).map((x, i) => x - l[i] * 1.2), entre(h, j, .8).map((x, i) => x - l[i] * 1), .28, COR.roxo, luz, k); T.risco(entre(j, t, .25), entre(j, t, .95), .28, COR.roxo, luz, k);
+  T.risco([t[0] - 1.8, t[1] - 1], [t[0] + 1.8, t[1] - 1], .35, COR.prata, 0, k);
+}
+// mão vista de perto (cena da ultimate): dedos com juntas, placas e garras de metal curvas
+function maoPerto(T, p, luz, d, l, em) {
+  const gira = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)], anda = (q, v, n) => [q[0] + v[0] * n, q[1] + v[1] * n];
+  const gancho = Math.max(-1, Math.min(1, d[0] * 2.5)), ab = p.abre, gr = p.garra;                                    // para que lado os dedos dobram
+  const dedo = (c, giro, sai, tam) => {
+    T.nova(); const f = tam * (.62 + ab * .62); let v = gira(d, giro * (.4 + ab * .6) + ab * c * .3 - gancho * .22 * ab);
+    const a = em(sai, c), b = anda(a, v, 1.75 * f); v = gira(v, gancho * .42); const e = anda(b, v, 1.35 * f);
+    if (gr > .1) {                                                                                                   // garra: arco que vai afinando
+      let q = anda(e, v, .1), u = v; const n = 9, L = gr * 4.7 * tam / n, arco = [q];
+      for (let i = 0; i < n; i++) { const r = .74 * (1 - i / n) ** .8 + .06, r2 = .74 * (1 - (i + 1) / n) ** .8 + .06, w = anda(q, u, L); T.musculo(q, w, r, r2, "#aeb4d2"); q = w; u = gira(u, gancho * .115); arco.push(q); }
+      const k = T.parte, N = i => { const x = arco[i + 1][0] - arco[i][0], y = arco[i + 1][1] - arco[i][1], m = Math.hypot(x, y) || 1, r = .74 * (1 - i / n) ** .8; return [y / m * gancho * r, -x / m * gancho * r]; };
+      for (let i = 1; i < n - 1; i++) { const A = N(i), B = N(i + 1); T.risco([arco[i][0] + A[0] * .45, arco[i][1] + A[1] * .45], [arco[i + 1][0] + B[0] * .45, arco[i + 1][1] + B[1] * .45], .1, "#ffffff", .9, k);      // fio brilhando
+        if (i < 6) T.risco([arco[i][0] - A[0] * .7, arco[i][1] - A[1] * .7], [arco[i + 1][0] - B[0] * .7, arco[i + 1][1] - B[1] * .7], .1, luz > .6 ? COR.garraR : "#5a5f86", luz > .6 ? .7 : 0, k); }                        // parte de baixo
+    }
+    T.nova(); T.musculo(a, b, 1.02, .88, COR.traje); T.musculo(b, e, .9, .84, COR.traje); const k = T.parte, t = [-v[1], v[0]];
+    T.risco(anda(e, t, -.95), anda(e, t, .95), .2, COR.prata, .1, k); T.risco(anda(b, t, -.7), anda(b, t, .7), .12, COR.trajeS, 0, k);       // anel da garra e dobra do dedo
+    T.risco(anda(a, v, .5), anda(b, v, -.35), .13, COR.roxo, luz, k);
+  };
+  dedo(1.85, 0, 1.3, .86); dedo(.65, 0, 1.75, 1.02); dedo(-.6, 0, 1.8, 1.06); dedo(-1.8, 0, 1.45, .95);
+  T.nova(); T.musculo(em(-1, 0), em(1.25, 0), 2.15, 2.55, COR.traje); const k = T.parte;                              // palma
+  T.risco(em(-.6, -.9), em(1.7, -1.1), .14, COR.roxo, luz, k); T.risco(em(-.6, .9), em(1.7, 1.1), .14, COR.roxo, luz, k); T.risco(em(2.1, -2), em(2.1, 2), .13, COR.trajeS, 0, k);
+  dedo(-1.75, -.95, -.2, .84);                                                                                       // polegar
+}
+function fazBraco(T, [o, b, m], p, luz) {
+  T.nova(); T.ovo(o, 3.5, 3.4, 0, COR.traje); T.musculo(o, b, 3, 2.4, COR.traje); T.musculo(b, m, 2.6, 1.95, COR.traje);
+  const k = T.parte, dx = m[0] - b[0], dy = m[1] - b[1], n = Math.hypot(dx, dy) || 1, d = [dx / n, dy / n], l = [-d[1], d[0]], em = (a, c) => [m[0] + d[0] * a + l[0] * c, m[1] + d[1] * a + l[1] * c];
+  T.risco(entre(o, b, .1), entre(o, b, .9), .28, COR.roxo, luz, k); T.risco(entre(b, m, .1), entre(b, m, .6), .28, COR.roxo, luz, k);
+  T.risco(em(-2.2, -2.4), em(-2.2, 2.4), .4, COR.prata, 0, k); T.risco(em(-3.3, -2.4), em(-3.3, 2.4), .25, COR.prataS, 0, k);       // bracelete
+  if (T.S > 3) return maoPerto(T, p, luz, d, l, em);
+  // mão perto do chão: o pulso dobra, os dedos se apoiam para a frente em vez de furar o piso
+  const perto = Math.max(0, Math.min(1, (m[1] - T.piso + 7) / 3.5)) * Math.max(0, d[1]); if (perto > 0) { const x = d[0] * (1 - perto) + perto, y = d[1] * (1 - perto), z = Math.hypot(x, y) || 1; d[0] = x / z; d[1] = y / z; l[0] = -d[1]; l[1] = d[0]; }
+  const raso = (P, r) => { if (P[1] > T.piso - r) P[1] = T.piso - r; return P; };
+  for (const [c, giro, sai, tam] of [[-2.1, -1.05, -.4, .8], [-1.75, 0, 1.6, .95], [-.6, 0, 1.8, 1.08], [.6, 0, 1.8, 1.04], [1.75, 0, 1.5, .88]]) {   // o primeiro é o polegar                                                                                               // dedos e garras
+    const a = giro * (.45 + p.abre * .55) + p.abre * c * .34, r = (1.1 + p.abre * 1.9) * tam, v = [d[0] * Math.cos(a) + l[0] * Math.sin(a), d[1] * Math.cos(a) + l[1] * Math.sin(a)], i = em(sai, c), pt = raso([i[0] + v[0] * r, i[1] + v[1] * r], .9), g = p.garra * 4.6 * tam; raso(i, 1);
+    if (g > .3) {                                                                                                                          // garra em dois pedaços: base de metal e ponta clara dobrada
+      const h = Math.max(-1, Math.min(1, d[0] * 2.5)), vira = (u, b) => [u[0] * Math.cos(b) - u[1] * Math.sin(b), u[0] * Math.sin(b) + u[1] * Math.cos(b)], u = vira(v, h * .18), w = vira(v, h * .75), q = raso([pt[0] + u[0] * g * .5, pt[1] + u[1] * g * .5], .7), cor = luz > .6 ? COR.claro : COR.unha;
+      T.musculo(pt, q, .66, .5, luz > .6 ? COR.garra : COR.unhaB, .25); T.musculo(q, raso([q[0] + w[0] * g * .42, q[1] + w[1] * g * .42], .4), .48, .2, cor, luz > .6 ? .8 : .4);
+    }
+    T.musculo(i, pt, .85, .68, COR.traje);
+  }
+  T.ovo(em(.7, 0), 2.6, 2.5, 0, COR.traje);
+}
+function fazCabeca(T, E, p, luz, olho) {
+  const g = (x, y) => giraP([E.cab[0] + x, E.cab[1] + y], E.cab, E.ah), M = L => L.map(([x, y]) => g(x, y)), c = Math.cos(E.ah), s = Math.sin(E.ah);
+  T.nova(); T.musculo(E.n, entre(E.n, E.cab, .4), 4, 3.8, COR.traje);
+  if (p.masc < 1) {                                                                                                                       // o rosto do T'Challa, embaixo da máscara
+    T.nova(); T.ovo(g(0, -.2), 8.6, 8.5, E.ah, COR.pele); T.musculo(g(1.5, 2), g(5, 5), 6.6, 4.8, COR.pele); T.ovo(g(9.4, 2.6), 1.4, 1.1, E.ah, COR.pele);
+    const k = T.parte;
+    T.mancha(M([[-10, 3], [-10, -10], [10, -10], [8.4, -6.2], [2.4, -5.4], [1, -2], [.8, 2], [-1.6, 2], [-4, 4.6]]), COR.cabelo, 0, k);
+    T.mancha(M([[-.6, 2], [1, 2], [3, 6.4], [8.6, 6.8], [8, 10.5], [2, 11], [-2, 7]]), "#2a1a18", 0, k);                                    // barba
+    T.mancha(M([[4, -.8], [8, -.8], [8, 1.8], [4, 1.8]]), "#ffffff", .3, k); T.mancha(M([[5.6, -.8], [7.6, -.8], [7.6, 1.8], [5.6, 1.8]]), "#2a1410", 0, k); T.mancha(M([[5.8, -.6], [6.5, -.6], [6.5, .1], [5.8, .1]]), "#ffffff", .6, k);
+    T.risco(g(3.4, -2.6), g(8.6, -2.5), .5, COR.cabelo, 0, k);
+    T.mancha(M([[4.6, 5], [8.6, 4.4], [8, 6.4], [5.6, 6.6]]), "#ffffff", .25, k);                                                           // sorriso
+    T.ovo(g(-2.4, 2), 1.7, 2.3, E.ah, "#6b3f2a");
+    const lim = p.masc * 24 - 12.5;
+    T.filtro = (X, Y, x, y) => { const v = (x - E.cab[0]) * c + (y - E.cab[1]) * s + ((X * 73 + Y * 151) % 7) * .5; return v > lim ? 0 : v > lim - 1.6 ? 2 : 1; };   // a máscara entra e sai da nuca para a frente
+  }
+  T.nova();
+  T.forma(M([[-6.6, -6], [-5.4, -13.6], [-1.4, -8.4]]), COR.traje); T.forma(M([[-.6, -8.4], [2, -14], [4.2, -7.6]]), COR.traje);              // orelhas
+  T.mancha(M([[-5.2, -8], [-4.9, -11.4], [-3, -8.6]]), COR.roxo, luz * .5, T.parte); T.mancha(M([[.7, -8.6], [2, -11.8], [3, -8]]), COR.roxo, luz * .5, T.parte);
+  T.ovo(g(0, -.4), 9.2, 9.3, E.ah, COR.traje); T.musculo(g(1.6, 2.2), g(5.4, 5.2), 6.7, 4.7, COR.traje); T.ovo(g(8.6, 3.4), 2.1, 1.8, E.ah, COR.traje);
+  const k = T.parte, gr = T.S > 3;
+  T.risco(g(4.4, -9), g(6.6, -3.4), .34, COR.prata, 0, k); T.risco(g(6.6, -3.4), g(9.4, -1.8), .3, COR.prata, 0, k);                            // linhas prateadas
+  T.risco(g(6.6, -3.4), g(2.6, -2.6), .3, COR.prata, 0, k); T.risco(g(1.6, 2), g(2.8, 6.6), .34, COR.prata, 0, k); T.risco(g(2.8, 6.6), g(6, 9), .3, COR.prata, 0, k);
+  T.mancha(M([[9.2, 2.4], [10.6, 2.2], [10.2, 3.6]]), "#0c0a12", 0, k);                                                                    // nariz
+  T.risco(g(-6, -3), g(-3.4, 3), .26, COR.roxo, luz, k); T.risco(g(-3.4, 3), g(-1, 6.6), .26, COR.roxo, luz, k);
+  if (gr) {                                                                                                                                // close: gravações e trama do traje
+    for (let i = 0; i < 5; i++) { T.risco(g(-7.6 + i * 1.5, -5.5 + i * .3), g(-6.6 + i * 1.5, -4.1 + i * .3), .12, COR.prataS, 0, k); T.risco(g(3.4 + i * 1.1, 8.2 + (i % 2) * .5), g(4 + i * 1.1, 7.4 + (i % 2) * .5), .1, COR.prataS, 0, k); }
+    T.risco(g(8, 5.4), g(5.2, 6), .16, "#0c0a12", 0, k); T.risco(g(0, -8), g(1.6, -4), .14, COR.prataS, 0, k); T.risco(g(1.6, -4), g(-.4, 0), .14, COR.prataS, 0, k);
+  }
+  const O = M([0, 1, 2, 3].map(i => [olho[i * 2], olho[i * 2 + 1]])), m = O.reduce((a, x) => [a[0] + x[0] / 4, a[1] + x[1] / 4], [0, 0]);
+  T.mancha(O.map(x => [m[0] + (x[0] - m[0]) * 1.28, m[1] + (x[1] - m[1]) * 1.5]), "#0c0a12", 0, k);
+  T.mancha(O, luz > .7 ? COR.claro : COR.olho, 1, k);
+  T.filtro = null;
+}
+function fazTronco(T, E, p, luz) {
+  const L = E.loc, c0 = E.c0, q0 = E.q0;
+  T.nova(); T.musculo(L(q0, -2.4, -.4), L(q0, 2.4, -.4), 3.7, 3.7, COR.traje); T.musculo(E.q, E.c, 4.9, 7.2, COR.traje); T.musculo(L(c0, -4.4, 1), L(c0, 4.2, 1), 5.4, 5.4, COR.traje); T.musculo(L(c0, 0, 3.4), E.n, 4.6, 3.6, COR.traje);
+  const k = T.parte, R = (a, b, c, d, r, cor, e = 0) => T.risco(L(c0, a, b), L(c0, c, d), r, cor, e, k);
+  R(-6.5, -2.4, -1, -3.2, .26, COR.sulco); R(1, -3.2, 7, -2.2, .26, COR.sulco); R(0, 2, 0, -11, .22, COR.sulco); R(-3.6, -6.4, 3.8, -6.4, .2, COR.sulco); R(-3.4, -9, 3.6, -9, .2, COR.sulco);   // músculos
+  R(-6.4, 1.5, -3.4, -4.5, .34, COR.roxo, luz); R(-3.4, -4.5, -3, -11, .34, COR.roxo, luz); R(6.6, 1.5, 4, -4.5, .34, COR.roxo, luz); R(4, -4.5, 3.4, -11, .34, COR.roxo, luz);                // vibranium
+  T.risco(L(q0, -6, 1), L(q0, 6, 1), .6, COR.prataS, 0, k); T.mancha([L(q0, -1.4, 2), L(q0, 2, 2.2), L(q0, .2, -1.6)], COR.prata, 0, k);                                             // cinto
+  for (let i = -3; i <= 3; i++) { const a = i * 1.75 + .4, b = 4.2 - Math.abs(i) * -.25; T.mancha([L(c0, a - .85, b), L(c0, a + .85, b), L(c0, a * 1.06, b - 2.5)], i % 2 ? COR.prata : COR.dente, .1, k); }   // colar de garras
+}
+
+function desenhaPantera(T, p, olho, capa, mundo) {
+  const E = esqueleto(p), luz = p.luz; T.limpa(); T.piso = E.piso;
+  if (capa) fazCapa(T, capa, mundo);
+  T.sombra = .72; fazPerna(T, E.pt, luz); T.sombra = 1; fazPerna(T, E.pf, luz);
+  fazTronco(T, E, p, luz); fazBraco(T, E.T, p, luz); fazCabeca(T, E, p, luz, olho); fazBraco(T, E.F, p, luz);
+  return E;
+}
+
+// ---------- movimentos ----------
+const GOLPES = {
+  // ATAQUE: agacha, dispara rente ao chão, rasga de cima para baixo, devolve com a outra mão e salta de volta
+  golpe: { acerta: 385, linhas: [
+    [130, { y: 11, inc: .6, cab: -.4, mf: [-1, 9], mt: [-8, 5], pf: [32, 0, 0], pt: [11, 0, 0], garra: 1, esc: .95 }, "out"],
+    [205, { esc: .87, y: 12.5 }, "s"],
+    [340, { ava: .88, alt: 9, y: 4, inc: .95, cab: -.65, mf: [5, -10.5], mt: [-10, 2], pf: [21, 7, .7], pt: [4, 11, 1.3], esc: 1.1, rastro: 1, vento: 1 }, "in"],
+    [385, { ava: 1, alt: 3, inc: .75, mf: [12.5, 4], luz: .9 }, "l"],
+    [425, { alt: 0, mf: [8, 12], y: 8, pf: [36, 0, 0], pt: [13, 0, 0], esc: .94 }, "out"],
+    [500, { inc: .55, mt: [-6, 10] }, "s"],
+    [575, { inc: .2, cab: -.2, mt: [19, -7], mf: [-3, 8], esc: 1.05, y: 4 }, "in"],
+    [650, { rastro: 0, luz: .5 }, "l"],
+    [720, { y: 10, esc: .9, inc: .5, mt: [-2, 9], mf: [6, 8] }, "s"],
+    [860, { ava: .45, alt: 17, y: 3, inc: -.2, cab: .1, pf: [31, 9, .5], pt: [19, 11, .8], mf: [10, 1], mt: [-9, 3], esc: 1.06, vento: -.6 }, "out"],
+    [1000, { ava: 0, alt: 0, y: 11, inc: .5, cab: -.35, pf: [33, 0, 0], pt: [13, 0, 0], mf: [8, 9], mt: [-7, 8], esc: .88, vento: 0 }, "in"],
+    [1180, "base", "mola"] ] },
+  // TÉCNICA (preparo): vira fera, de quatro, garras de fora
+  furia: { linhas: [
+    [150, { y: 14.5, inc: 1.12, cab: -1, mf: [4.5, 14], mt: [4.5, 14], pf: [23, 0, 0], pt: [9, 0, 0], garra: .9, luz: .6, olho: "fechado", esc: .96 }, "out"],
+    [240, { olho: "bravo", luz: 1 }, "s"],
+    [380, { x: -2.5, y: 15.5, inc: 1.2, cab: -1.1, esc: .92 }, "s"], [3000, {}, "l"] ] },
+  // TÉCNICA: mortal por cima, desce com as duas garras e volta de mortal para trás
+  mortal: { acerta: 480, linhas: [
+    [70, { y: 16, esc: .86 }, "s"],
+    [290, { x: 0, ava: .42, alt: 46, rot: 3.5, y: 4, inc: .6, cab: .3, pf: [29, 14, .4], pt: [23, 15, .4], mf: [4, 8], mt: [8, 7], esc: 1, vento: .6 }, "out"],
+    [425, { ava: .84, alt: 30, rot: 6.283, inc: -.35, cab: .1, mf: [2, -13], mt: [-1, -13], pf: [27, 5, .7], pt: [12, 12, 1.3], rastro: 1, olho: "aberto", luz: 1, esc: 1.08 }, "l"],
+    [480, { ava: 1, alt: 3, inc: .85, cab: -.45, mf: [12, 5], mt: [17, 4], olho: "bravo" }, "in"],
+    [515, { alt: 0, y: 11, mf: [7, 13], mt: [10, 13], pf: [36, 0, 0], pt: [11, 0, 0], esc: .84 }, "out"],
+    [640, { esc: 1, rastro: 0, luz: .7 }, "mola"],
+    [730, { y: 13, esc: .86 }, "s"],
+    [940, { ava: .5, alt: 40, rot: 3.1, y: 4, inc: .4, pf: [30, 13, .4], pt: [23, 14, .4], mf: [6, 6], mt: [6, 7], esc: 1, vento: -.6, luz: .5 }, "out"],
+    [1130, { ava: 0, alt: 0, rot: 0, y: 12, inc: .5, cab: -.4, pf: [33, 0, 0], pt: [13, 0, 0], mf: [9, 8], mt: [-8, 7], esc: .86, vento: 0 }, "in"],
+    [1320, "base", "mola"] ] },
+  // ULTIMATE (preparo): de joelho, o traje junta a energia
+  carga: { linhas: [
+    [200, { y: 12.5, inc: .5, cab: .35, mf: [2, 12], mt: [5, 12.5], pf: [34, 0, 0], pt: [11, 2, 1], abre: 0, garra: 0, olho: "fechado", luz: .4 }, "s"],
+    [900, { luz: 1 }, "s"], [1250, { luz: .6 }, "s"], [1600, { luz: 1, olho: "aberto" }, "s"], [6000, {}, "l"] ] },
+  // ULTIMATE: some no alto, mergulha e solta o pulso no chão
+  queda: { acerta: 640, linhas: [
+    [110, { y: 15, esc: .8, inc: .6, olho: "bravo" }, "s"],
+    [330, { alt: 88, ava: .34, y: 2, inc: .05, cab: -.3, mf: [5, -12], mt: [-10, -2], pf: [29, 4, 1], pt: [20, 6, 1.2], esc: 1.16, vento: -1, luz: 1, abre: 0 }, "out"],
+    [480, { alt: 94, ava: .5, inc: .5, pf: [31, 12, .5], pt: [17, 8, 1] }, "s"],
+    [615, { alt: 10, ava: .84, inc: 1, cab: -.6, mf: [10, 11], mt: [-11, -5], pf: [26, 12, .9], pt: [8, 14, 1.4], esc: 1.16, vento: -.4, rastro: 1 }, "in"],
+    [640, { alt: 0, y: 14.5, inc: .9, cab: -.75, mf: [5, 14.5], mt: [-12, -7], pf: [36, 0, 0], pt: [6, 3, 1], esc: .8, vento: 1.2 }, "l"],
+    [800, { esc: 1, rastro: 0 }, "mola"], [1080, { luz: .6, vento: 0 }, "s"],
+    [1200, { y: 11, inc: .4, cab: -.3, mt: [-5, 9], mf: [7, 8], pt: [13, 0, 0], abre: .7, esc: .9 }, "s"],
+    [1360, { ava: .4, alt: 22, y: 3, inc: -.2, pf: [31, 9, .5], pt: [19, 11, .8], mf: [10, 1], mt: [-9, 3], esc: 1.06, vento: -.5 }, "out"],
+    [1510, { ava: 0, alt: 0, y: 11, inc: .5, cab: -.35, pf: [33, 0, 0], pt: [13, 0, 0], mf: [8, 9], mt: [-7, 8], esc: .88, vento: 0 }, "in"],
+    [1700, "base", "mola"] ] },
+  // APANHAR: o traje acende porque guarda a energia do golpe
+  dano: { linhas: [
+    [45, { x: -4, y: 2, inc: -.5, cab: -.5, mf: [8, -8], mt: [-9, -2], pf: [32, 1, -.3], pt: [13, 0, 0], olho: "dor", luz: 1, garra: 0, esc: 1.05 }, "out"],
+    [150, { x: -6, inc: -.6, cab: -.2 }, "out"],
+    [290, { x: -3, y: 9, inc: .4, cab: -.1, mf: [6, 9], mt: [-5, 10], pf: [33, 0, 0], esc: .93, luz: .6 }, "s"], [430, "base", "mola"] ] },
+  danoForte: { linhas: [
+    [50, { x: -4, inc: -.7, cab: -.6, mf: [10, -7], mt: [-8, -8], pf: [38, 10, -.6], pt: [30, 9, -.4], olho: "dor", luz: 1, garra: 0, esc: 1.08 }, "out"],
+    [400, { inc: -.95, pf: [41, 13, -.8], pt: [34, 11, -.6], mf: [8, -10], mt: [-4, -11] }, "s"],
+    [450, { x: -2, y: 14, inc: .9, cab: -.1, mf: [4.5, 14], mt: [-9, 5], pf: [35, 0, 0], pt: [8, 2, 1], esc: .8, olho: "fechado" }, "out"],
+    [620, { esc: 1, cab: -.2 }, "mola"], [740, { olho: "bravo", cab: -.7, luz: .8 }, "s"], [980, "base", "s"] ] },
+  defesa: { linhas: [
+    [110, { y: 7, inc: .08, cab: .05, mf: [3.5, -5.5], mt: [17, -5], pf: [33, 0, 0], pt: [13, 0, 0], garra: .7, abre: .2, luz: .7, esc: .96 }, "mola"], [60000, {}, "l"] ] },
+  // VITÓRIA: a máscara se desfaz e ele cruza os braços ("Wakanda para sempre")
+  vitoria: { linhas: [
+    [180, { y: -1.8, inc: -.04, cab: -.05, mf: [3, 12], mt: [-2, 12.5], pf: [30, 0, 0], pt: [17.5, 0, 0], garra: 0, abre: 0, luz: .6, olho: "calmo" }, "s"],
+    [760, { masc: 0, vento: .7 }, "l"], [840, { mf: [9, 7], mt: [-8, 6] }, "s"],
+    [980, { mf: [-9.5, 0], mt: [10.5, 0], luz: 1, esc: 1.02, cf: 1, ct: -1 }, "in"], [1150, { esc: 1, luz: .5 }, "mola"], [60000, {}, "l"] ] },
+  // PERDEU: cambaleia, cai de joelhos e tomba para a frente (bate no chão em 760)
+  caido: { linhas: [
+    [70, { x: -3, inc: -.5, cab: -.45, mf: [7, -8], mt: [-9, 0], olho: "dor", garra: 0, luz: .8 }, "out"], [230, { x: -4, inc: -.35, mf: [6, 2], mt: [-7, 6] }, "s"],
+    [430, { x: -3, y: 11, inc: .25, cab: .45, mf: [3, 12], mt: [-3, 12], pf: [22, 1.5, .9], pt: [9, 1.5, .9], luz: .3, olho: "fechado" }, "in"], [560, { inc: .3, cab: .5 }, "s"],
+    [760, { x: -2, y: 13, inc: 1.28, cab: .95, mf: [11, 3], mt: [8, 8], pf: [9, .5, .6], pt: [5, 1, .8], luz: .1, abre: .5 }, "in"], [840, { y: 11.5, cab: .85 }, "out"], [930, { y: 13, cab: .95, luz: 0 }, "in"], [60000, {}, "l"] ] },
+  // CHEGADA: despenca girando, crava a mão no chão de cabeça baixa, segura... e levanta o olhar com os olhos acendendo
+  pousa: { linhas: [
+    [1, { alt: 140, rot: -6.4, y: 3, inc: .5, cab: .3, mf: [5, 7], mt: [6, 7], pf: [30, 13, .5], pt: [22, 14, .5], vento: -1, esc: 1.04, olho: "fechado", luz: .8, garra: 1, abre: 1 }, "l"],
+    [260, { alt: 48, rot: -.7 }, "in"],
+    [335, { alt: 12, rot: 0, inc: .6, cab: .1, mf: [9, 9], mt: [-10, -10], pf: [33, 6, .6], pt: [5, 10, 1.2], esc: 1.16, rastro: 1 }, "l"],
+    [365, { alt: 0, x: -4, y: 13, inc: 1, cab: .3, mf: [8, 10], mt: [-12.5, -5], pf: [33, 0, 0], pt: [-1, 2, 1], esc: .74, vento: 1.8, luz: 1 }, "l"],
+    [570, { esc: 1, y: 10.5, inc: .82, cab: .28, mf: [8, 11.5], mt: [-10, -10], rastro: 0 }, "mola"],
+    [1000, { luz: .2, vento: .5, mt: [-11, -8.5] }, "s"],
+    [1130, { cab: -.58, inc: .75, mf: [8, 12], olho: "aberto", luz: 1 }, "out"], [1230, { olho: "bravo" }, "s"],
+    [1640, { y: 10, luz: .8 }, "s"], [1860, "base", "mola"] ] },
+};
+// parado: respira, o peso passa de um pé para o outro, as mãos acompanham atrasadas e ele pisca
+function poseParado(t) {
+  const s = t / 1000, r = Math.sin(s * 2.5), a = Math.sin(s * 2.5 - .7), P = abreOlho(K, BASE);
+  P.y += r * .75; P.x += Math.sin(s * 1.25) * .5; P.inc += r * .022; P.cab += -a * .03; P.mf = [P.mf[0] + a * .5, P.mf[1] - a * .8]; P.mt = [P.mt[0] - a * .4, P.mt[1] - a * .5]; P.abre += a * .15; P.luz += (Math.sin(s * 1.6) + 1) * .1;
+  return P;
+}
+const respira = (P, t) => { const a = Math.sin(t / 1000 * 2.6); P.y += a * .5; P.mf = [P.mf[0], P.mf[1] - a * .3]; P.mt = [P.mt[0], P.mt[1] - a * .3]; P.cab += a * .015; return P; };
+
+// ---------- efeitos ----------
+// o impacto: rachaduras no chão, onda roxa, poeira e tremida
+function pousoFx(l) {
+  const x = VIVO[l].cx, y = cenaPx.CHAO + 2, R = (a, b) => a + Math.random() * (b - a), trincas = [];
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + R(-.2, .2), n = 5, q = [[x, y]]; let d = 0; for (let k = 0; k < n; k++) { d += R(3.5, 7.5); const b = a + R(-.35, .35); q.push([x + Math.cos(b) * d, y + Math.sin(b) * d * .3]); } trincas.push(q); }
+  SOM.tocar("tecAcerta"); anima($("#palco"), "treme"); acende(x, y - 6, "#9a5aff", 1.5, 620, 52);
+  novoFx(130, (g, k) => { const abre = Math.min(1, k * 14), some = k > .6 ? 1 - (k - .6) / .4 : 1, brilho = Math.max(0, 1 - k * 2.6);
+    for (const q of trincas) for (let i = 1; i < q.length; i++) { if (i / q.length > abre) break; const [a, b] = [q[i - 1], q[i]], m = 12;
+      for (let j = 0; j < m; j++) { const X = a[0] + (b[0] - a[0]) * j / m, Y = a[1] + (b[1] - a[1]) * j / m; g.globalAlpha = some * .75; pxr(g, X, Y, i < 3 ? 2 : 1, 1, "#140a1e"); if (brilho > 0) { g.globalAlpha = brilho; pxr(g, X, Y, 1, 1, i < 3 ? "#e6d8ff" : "#a06cff"); } } } g.globalAlpha = 1; });
+  novoFx(26, (g, k) => { for (let i = 0; i < 3; i++) { const r = (k * 1.4 - i * .16) * 62; if (r <= 0) continue; g.globalAlpha = Math.max(0, 1 - k); g.strokeStyle = i % 2 ? "#e6d8ff" : "#9a5aff"; g.lineWidth = i ? 1 : 2; g.beginPath(); g.ellipse(x, y, r, r * .28, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; });
+  poeiraChao(x, y, 0, 34); fagulhas(x, y - 2, ["#9a6aff", "#ffffff", "#5a4a7a"], 26, 2.6, .09); hitStop(70);
+}
+// o olhar: os olhos acendem quando ele levanta a cabeça
+function olhosFx(l) {
+  SOM.tocar("hab");
+  novoFx(26, (g, k) => { const v = VIVO[l]; if (!v || !v.E) return; const dir = l === "A" ? 1 : -1, a = v.E.ah, c = v.E.cab, o = [c[0] + Math.cos(a) * 7 - Math.sin(a) * .4, c[1] + Math.sin(a) * 7 + Math.cos(a) * .4], x = v.cx + dir * (o[0] - 24) * v.u, y = v.pe + (o[1] - 63) * v.u, f = Math.sin(Math.min(1, k * 1.15) * Math.PI); if (f <= 0) return;
+    g.globalAlpha = f * .75; pxr(g, x - 22 * f, y, 44 * f, 1, "#a06cff"); g.globalAlpha = f; pxr(g, x - 12 * f, y, 24 * f, 1, "#ffffff"); pxr(g, x, y - 6 * f, 1, 12 * f + 1, "#e6d8ff"); pxr(g, x - 1, y - 1, 3, 3, "#ffffff"); g.globalAlpha = 1; });
+  const v = VIVO[l]; acende(v.cx + (l === "A" ? 12 : -12), v.pe - 22, "#b48aff", 1, 420, 26);
+}
+const FX = {
+  golpe(a, b) { garras(b, 1); depois(185, () => garras(b, -1)); }, tecnica(a) { aura(a, "#9a6aff", 26); return 620; },
+  tecImpacto(a, b) { garras(b, 1); depois(70, () => garras(b, -1)); fagulhas(b.x, b.y, ["#c22a3a", "#e0e0f0", "#9a6aff"], 18, 2); },
+  ult(a, b) {
+    const x = maxDe("A") ? VIVO.A.cx : b.x, pe = cenaPx.CHAO;
+    novoFx(34, (g, k) => { for (let i = 0; i < 4; i++) { const r = (k * 1.5 - i * .16) * 120; if (r <= 0) continue; g.globalAlpha = Math.max(0, 1 - k); g.strokeStyle = i % 2 ? "#e6d8ff" : "#9a5aff"; g.lineWidth = 3 - i * .5; g.beginPath(); g.ellipse(x, pe, r, r * .3, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; });       // pulso correndo no chão
+    novoFx(26, (g, k) => { for (let i = 0; i < 9; i++) { const d = (i - 4) * 13, h = Math.sin(Math.min(1, k * 1.6) * Math.PI) * (46 - Math.abs(d) * .55); if (h > 1) { pxr(g, x + d - 2, pe - h, 5, h, "#7a3aff"); pxr(g, x + d - 1, pe - h, 3, h, "#b48aff"); pxr(g, x + d, pe - h + 2, 1, h, "#ffffff"); } } });                                  // colunas de energia
+    explosao(b, ["#9a6aff", "#c8b0ff", "#ffffff"], 20); fagulhas(x, pe - 2, ["#9a6aff", "#ffffff", "#5a4a7a"], 40, 3, .08); poeiraChao(x, pe, 0, 30); textoFx(b.x, b.topo, "WAKANDA!", "#c8b0ff", 44);
+  } };
+function garras(b, lado) {                                               // cinco rasgos paralelos (um por dedo) em arco
+  novoFx(17, (g, k) => { for (const d of [-12, -6, 0, 6, 12]) { const n = 26; for (let i = 0; i < n; i++) { const t = i / n; if (t > k * 3 || t < k * 1.6 - .6) continue; const x = b.x + lado * (-17 + t * 34) , y = b.y + d - 14 + t * 24 + Math.sin(t * Math.PI) * -5, h = Math.sin(t * Math.PI) * 3.4; pxr(g, x, y - h / 2, 2, Math.max(1, h), "#8a4aff"); if (h > 1.6) pxr(g, x, y - h / 4, 2, Math.max(1, h / 2), "#ffffff"); } } });
+}
+
+
+// ---------- ULTIMATE: cena em close ----------
+const CENA_DURA = 2300;
+const CENA = { de: { y: 0, inc: .05, cab: .42, mf: [2, 12], mt: [-2, 12], abre: 0, garra: 0, luz: .1, olho: "fechado" }, linhas: [[450, { cab: .3, luz: .3 }, "s"], [700, { cab: -.06, luz: .8 }, "out"], [760, { olho: "aberto", luz: 1 }, "l"], [900, { olho: "bravo" }, "s"],
+    [1050, { mf: [-5, -3], mt: [15, -3], ct: -1 }, "in"], [1150, { y: .8 }, "out"], [1500, { luz: .7, y: 0 }, "s"], [1620, { mf: [12, -9], mt: [-10, -7], abre: .8, garra: .72, ct: 1, luz: 1, inc: .25, cab: -.2 }, "in"], [2300, { mf: [13, -10], inc: .3, garra: .78 }, "out"]] };
+function quadroCena(c, t) {                                              // t de 0 a CENA_DURA
+  const { W, H, g, T, img, off, capa } = c, P = poseEm(K, "cena", t), abre = Math.min(1, t / 160), treme = t > 1050 && t < 1200 ? Math.sin(t) * 2 : t > 1600 && t < 1800 ? Math.sin(t * .7) * 2 : 0;
+  const zoom = t < 700 ? 1.25 : t < 1580 ? 1.25 - Math.min(1, (t - 700) / 900) * .14 : 1.0, S = H / 37 * zoom, en = P.luz;
+  // fundo: noite roxa, listras correndo e desenhos de Wakanda
+  for (let y = 0; y < H; y++) { const k = y / H + (y % 2) * .04, n = Math.floor(k * 5) / 5; g.fillStyle = `rgb(${18 + 50 * n * en},${8 + 14 * n * en},${36 + 90 * n * en})`; g.fillRect(0, y, W, 1); }
+  for (let i = 0; i < 26; i++) { const v = .12 + (i * 37 % 10) / 22, y = (i * 53) % H, l = 16 + (i * 29) % 46, x = W + 60 - ((t * v * (t > 1600 ? 2 : .7) + i * 97) % (W + 120)); g.fillStyle = i % 3 ? `rgba(130,70,255,${.2 + .4 * en})` : `rgba(220,200,255,${.12 + .4 * en})`; g.fillRect(Math.round(x), y, l, i % 4 ? 1 : 2); }
+  for (let i = -1; i < W / 22; i++) { const x = Math.round(i * 22 + (t * .01) % 22); g.strokeStyle = `rgba(200,160,255,${.14 + .3 * en})`; g.lineWidth = 1; for (const [y, s] of [[3, 1], [H - 4, -1]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 11, y + s * 9); g.lineTo(x + 22, y); g.moveTo(x + 6, y); g.lineTo(x + 11, y + s * 4); g.lineTo(x + 16, y); g.stroke(); } }
+  // boneco em close
+  T.S = S; T.mx = W / S * .4 - 24.5 + treme / S; T.mt = H / S * .5 - 19.5; P.y += Math.sin(t / 300) * .15;
+  const E0 = esqueleto(P); moveCapa(capa, E0, [0, 0], 1 / 60, .6 + en * .6); desenhaPantera(T, P, P.olho, CAPA ? capa : null, [0, 0]);
+  const pulso = .5 + .5 * Math.sin(t / 70), pts = [{ x: 44, y: 46, cor: [150, 80, 255], f: en * (1 + pulso * .3), raio: 26 }, { x: 6, y: 22, cor: [255, 150, 110], f: .4, raio: 24 }];
+  if (t > 1600) pts.push({ x: 46, y: 24, cor: [230, 210, 255], f: 1.2, raio: 20 });
+  ilumina(T, img, { amb: .2 + en * .08, cor: [220, 200, 255], dir: [.52, -.52, .67], fundo: [90, 50, 170], pontos: pts });
+  off.getContext("2d").putImageData(img, 0, 0); g.drawImage(off, 0, 0);
+  const u = (x, y) => [(x + T.mx) * S, (y + T.mt) * S];
+  if (t > 740 && t < 1060) { const k = (t - 740) / 320, [x, y] = u(E0.cab[0] + 7, E0.cab[1] + .4), w = W * Math.sin(k * Math.PI); g.fillStyle = "rgba(200,160,255,.55)"; g.fillRect(x - w / 2, y - 1, w, 3); g.fillStyle = "#fff"; g.fillRect(x - w / 3, y, w / 1.5, 1); g.fillRect(x, y - 7 * (1 - k), 1, 15 * (1 - k)); }     // brilho dos olhos abrindo
+  for (let i = 0; i < 14 * en; i++) { const k = (t * .0011 + i * .173) % 1, x = (i * 61 + Math.sin(t / 200 + i) * 5) % W; g.fillStyle = i % 2 ? "#c8a8ff" : "#8a4aff"; g.fillRect(x, H * (1 - k), 1 + i % 2, 1 + i % 2); }                                                     // faíscas subindo
+  if (t > 1600 && t < 1850) { const k = (t - 1600) / 250; g.fillStyle = `rgba(240,225,255,${.85 * (1 - k)})`; g.fillRect(0, 0, W, H); }
+  if (t > 1620) { const k = Math.min(1, (t - 1620) / 130); for (let i = 0; i < 5; i++) { const x0 = W * (.42 + i * .11); for (let y = 0; y < H * k; y++) { const w = 3.4 * Math.sin(y / H * Math.PI); g.fillStyle = "#8a4aff"; g.fillRect(x0 - y * .5 - 1, y, w + 2, 1); g.fillStyle = "#fff"; g.fillRect(x0 - y * .5, y, w, 1); } } }         // rasgos na tela
+  if (abre < 1) { g.fillStyle = "#05030c"; const m = H / 2 * (1 - abre); g.fillRect(0, 0, W, m); g.fillRect(0, H - m, W, m); }
+  if (t > CENA_DURA - 90) { g.fillStyle = `rgba(255,255,255,${1 - (CENA_DURA - t) / 90})`; g.fillRect(0, 0, W, H); }
+}
+
+GOLPES.cena = CENA;
+GOLPES.anda = { dura: 1e9, pose(t) { const A = pernasAndar(t), b = Math.cos(A.f * Math.PI * 2); return { ...BASE, y: 1.2 - Math.cos(A.f * Math.PI * 4) * .6, inc: .2, cab: -.12, mf: [4.5 - b * 3.4, 10], mt: [-1.5 + b * 3.4, 10.4], pf: A.pf, pt: A.pt, abre: .5, garra: .3, vento: .4 }; } };
+const pinta = C => (...a) => { COR = C; return desenhaPantera(...a); }, cenaDe = C => (c, t) => { COR = C; quadroCena(c, t); };
+const K = {
+  id: "pantera-negra", nome: "PANTERA NEGRA", base: BASE, olhos: OLHOS, golpes: GOLPES, parado: poseParado, desenha: pinta(COR_BASE), topo: 66, capa: CAPA ? {} : null, fx: FX,
+  troca: { soco: "golpe", tras: "furia", ult: "carga", dano: "dano", danoForte: "danoForte", defesa: "defesa", vitoria: "vitoria", andar: "anda" }, bate: { nor: "golpe", tec: "mortal", ult: "queda" },
+  descansa: { golpe: 260, mortal: 420, queda: 820 }, entra: 1150, chega: "pousa", duraChega: 1860, caiEm: 760,
+  luz: "#9a5aff", sombra: "150,90,255", vulto: "130,70,255", riscos: ["#9a6aff", "#f0e6ff"],
+  ajusta(v, P, agora) { if (v.acao === "defesa" || (v.acao === "vitoria" && v.t > 1200) || (v.acao === "carga" && v.t > 200)) respira(P, agora); if (v.acao === "furia" && v.t > 240) { P.x += Math.sin(agora / 22) * .25; P.inc += Math.sin(agora / 160) * .02; } },
+  aoChegar(l, vale) { depois(365, () => { if (vale()) pousoFx(l); }); depois(1060, () => { if (vale()) olhosFx(l); }); },
+  aoBater(l, n) { SOM.tocar("troca"); if (n === "queda") setTimeout(() => SOM.tocar("tecnica"), 420); },
+  rastro(f, v, agora) {                                                                                               // riscos das garras no ar
+    for (const m of ["a", "b"]) for (const d of [-5, -2.5, 0, 2.5, 5]) for (let i = 1; i < v.rastros.length; i++) { const A = v.rastros[i - 1], B = v.rastros[i], k = 1 - (agora - B.t) / 170; if (k <= 0) continue; f.globalAlpha = k * .9; f.strokeStyle = d ? v.K.riscos[0] : v.K.riscos[1]; f.lineWidth = d ? 1 : 1 + k; f.beginPath(); f.moveTo(A[m][0], Math.min(cenaPx.CHAO, A[m][1] + d)); f.lineTo(B[m][0], Math.min(cenaPx.CHAO, B[m][1] + d)); f.stroke(); }
+  },
+  cena: { dura: CENA_DURA, quadro: cenaDe(COR_BASE), nomeEm: 1150, sons: [[740, "hab"], [1600, "tecAcerta"]] },
+  habs: ["Garras de Vibranium", "Pulso Cinético"],
+};
+preparaGolpes(K);
+K.skins = { dourado: { ...K, desenha: pinta(COR_OURO), capa: CAPA ? { cor: "#8a6414", borda: "#2a2018", barra: "#ffd86a" } : null, cena: { ...K.cena, quadro: cenaDe(COR_OURO) }, luz: "#ffb52e", sombra: "255,180,60", vulto: "255,180,50", riscos: ["#ffb52e", "#fff4c8"] },
+  branca: { ...K, desenha: pinta(COR_BRANCA), capa: CAPA ? { cor: "#c3cde8", borda: "#5d6c94", barra: "#2f9cff" } : null, cena: { ...K.cena, quadro: cenaDe(COR_BRANCA) }, luz: "#4cb4ff", sombra: "90,180,255", vulto: "120,190,255", riscos: ["#4cb4ff", "#ffffff"] } };
+})();
+/* =========================================================
+   SENTINELA e O VÁCUO (a ultimate transforma um no outro)
+   Ele voa o tempo todo: "alt" é a altura. Não passar muito de 26 para a cabeça não sair da tela.
+   ========================================================= */
+(() => {
+// cores de cada um: o corpo é o mesmo, muda a paleta
+const SOL = { traje: "#e9b52e", trajeS: "#a9741a", luva: "#2c50c0", luvaS: "#1b3080", pele: "#f0c29c", peleS: "#c98a66", cabelo: "#f2cb4c", cabeloM: "#dcae36", cabeloS: "#b98522", sobr: "#5f3a08", iris: "#2f7be0", brilho: "#fff2b0", ouro: "#ffe27a", boca: "#8a3a30" };
+const VAC = { traje: "#1d1829", trajeS: "#4a2a8a", luva: "#120e1b", luvaS: "#3a1f6e", pele: "#2a2338", peleS: "#171221", cabelo: "#0f0c17", cabeloM: "#14101e", cabeloS: "#3a2a5e", sobr: "#07050c", iris: "#ff2a2a", brilho: "#ff3a3a", ouro: "#5a2fae", boca: "#ff3a3a" };
+const TRAJE = { ...SOL, traje: "#2c2838", trajeS: "#7a46c8", luva: "#4a2a6e", luvaS: "#2c1844", pele: "#dcc4b6", peleS: "#a8887e", cabelo: "#e9dfc2", cabeloM: "#d0c4a2", cabeloS: "#a08f66", sobr: "#5a4c34", iris: "#e02a2a", brilho: "#ff5a4a", ouro: "#c23a4a" };      // skin Traje do Vácuo
+const BOB = { ...SOL, comum: true, traje: "#8c3f4b", trajeS: "#56222c", luva: "#70303b", luvaS: "#c98a66", calca: "#3f5f96", calcaS: "#2a426e", tenis: "#f1f1f4", sola: "#d8493e", cabelo: "#c79a55", cabeloM: "#b08343", cabeloS: "#7d5828", iris: "#4a7fb8", fio: "#e8cf98" };      // skin Bob Reynolds: moletom, jeans e tênis (comum = sem uniforme e sem capa)
+// expressões: [olho aberto, sobrancelha de dentro, de fora, boca aberta, curva da boca, brilho dos olhos]
+const OLHOS = { calmo: [.85, .5, .1, 0, 0, 0], bravo: [.75, 1.3, -.2, 0, -.3, 0], poder: [1.05, 1.3, -.4, .15, -.3, 1], grito: [1.2, 1.5, -.6, 1, -.2, 1], dor: [.35, .9, 1, .7, -.6, 0], fechado: [0, .4, .2, 0, 0, 0], feliz: [.8, -.2, -.3, .25, .9, 0], medo: [1.25, -1.2, 1, .5, -.8, 0] };
+const BASE = {
+  x: 0, y: -1.2, inc: .05, cab: -.02, rot: 0, esc: 1,
+  mf: [5.5, 11], mt: [-5, 11], cf: 1, ct: 1,                // punhos ao lado do corpo
+  pf: [28.5, 3.6, 1.15], pt: [21.5, -2, 1.35],                  // pernas soltas no ar, pontas dos pés para baixo
+  abre: .15, garra: 0, luz: .3, olho: "calmo", vac: 0,      // vac: 0 = Sentinela, 1 = Vácuo
+  ava: 0, alt: 10, vento: -.18, rastro: 0,
+};
+const BASE_V = { ...BASE, y: 0, inc: .3, cab: -.14, mf: [9.5, 7], mt: [-7, 9], pf: [29, 5, 1.2], pt: [18.5, -1, 1.4], abre: 1, garra: .55, luz: .45, olho: "poder", vac: 1, vento: .15 };
+
+// ---------- desenho ----------
+const anda = (q, v, n) => [q[0] + v[0] * n, q[1] + v[1] * n], gira = (v, a) => [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a)];
+function pernaJeans(T, [h, j, t, d], C) {
+  T.nova(); const f = entre(j, t, .9); T.musculo(h, j, 4.1, 3.1, C.calca); T.musculo(j, f, 3.1, 2.75, C.calca);
+  const k = T.parte, v = [t[0] - j[0], t[1] - j[1]], n = Math.hypot(...v) || 1, l = [-v[1] / n, v[0] / n]; T.risco(anda(f, l, -3), anda(f, l, 3), .5, "#7f9ccc", .1, k);      // barra dobrada
+  T.risco(entre(h, j, .1), entre(h, j, .9), .2, C.calcaS, 0, k); T.risco(entre(j, f, .1), entre(j, f, .9), .2, C.calcaS, 0, k); T.risco(anda(j, l, -1.6), anda(j, l, 1.2), .2, C.calcaS, 0, k);
+  T.nova(); T.musculo([t[0], t[1] + .7], d, 2.25, 1.7, C.tenis); const q = T.parte, w = [d[0] - t[0], d[1] - t[1]], m = Math.hypot(...w) || 1, u = [-w[1] / m, w[0] / m], s = u[1] < 0 ? -1 : 1;
+  T.risco(anda([t[0], t[1] + .7], u, 1.7 * s), anda(d, u, 1.35 * s), .45, C.sola, .1, q); T.risco(anda(entre(t, d, .35), u, -1 * s), anda(entre(t, d, .7), u, -.9 * s), .3, "#9aa0ae", 0, q);      // sola e cadarço
+}
+function perna(T, [h, j, t, d], C, luz) {
+  if (C.comum) return pernaJeans(T, [h, j, t, d], C);
+  T.nova(); const m = entre(j, t, .3); T.musculo(h, j, 4, 2.9, C.traje); T.musculo(j, m, 2.9, 2.75, C.traje); T.musculo(m, t, 3.1, 2.1, C.luva); T.musculo([t[0], t[1] + .4], d, 2.15, 1.4, C.luva);
+  const k = T.parte, v = [t[0] - j[0], t[1] - j[1]], n = Math.hypot(...v) || 1, l = [-v[1] / n, v[0] / n];
+  T.risco(anda(m, l, -3), anda(m, l, 3), .42, C.ouro, .25, k); T.risco(entre(h, j, .15), entre(h, j, .85), .24, C.trajeS, C === VAC ? luz : 0, k);
+}
+function braco(T, [o, b, m], p, C, luz) {
+  const dx = m[0] - b[0], dy = m[1] - b[1], n = Math.hypot(dx, dy) || 1, d = [dx / n, dy / n], l = [-d[1], d[0]], em = (a, c) => [m[0] + d[0] * a + l[0] * c, m[1] + d[1] * a + l[1] * c], c0 = entre(b, m, .38), raso = P => { if (P[1] > T.piso - .8) P[1] = T.piso - .8; return P; };
+  const mao = C.comum ? C.pele : C.luva;                                                                    // sem uniforme a mão é de pele
+  T.nova(); if (C.comum) { T.chato = .6; T.musculo(o, b, 3.6, 3.1, C.traje); T.musculo(b, m, 3.1, 2.5, C.traje); T.chato = 1; } else { T.ovo(o, 4, 3.8, 0, C.traje); T.musculo(o, b, 3.3, 2.5, C.traje); T.musculo(b, c0, 2.6, 2.5, C.traje); T.musculo(c0, m, 2.75, 2.05, C.luva); }
+  const k = T.parte; if (C.comum) { T.risco(em(-1.3, -2.6), em(-1.3, 2.6), .75, C.luva, 0, k); T.risco(em(-2.3, -2.6), em(-2.3, 2.6), .16, C.trajeS, 0, k); } else T.risco(anda(c0, l, -2.8), anda(c0, l, 2.8), .4, C.ouro, .25, k); T.risco(entre(o, b, .05), entre(o, b, .8), .24, C.trajeS, C === VAC ? luz : 0, k);
+  const perto = T.S > 3, a = p.abre, gancho = Math.max(-1, Math.min(1, d[0] * 2.5));
+  const dedo = (c, giro, sai, tam) => {                                                                  // abre 0 = punho fechado, 1 = mão aberta
+    if (perto) T.nova();
+    let v = gira(d, giro * (.35 + a * .65) + a * c * .26);
+    const f = tam * (.55 + a * 1.15), i = raso(em(sai, c)), j = raso(anda(i, v, f * 1.25)); v = gira(v, gancho * (.5 - a * .25)); const e = raso(anda(j, v, f));
+    if (p.garra > .1) { let q = e, u = v; for (let z = 0; z < 4; z++) { const w = raso(anda(q, u, p.garra * 1.15 * tam)); T.musculo(q, w, .62 * (1 - z / 4) + .1, .62 * (1 - (z + 1) / 4) + .06, "#0a0710", .1); q = w; u = gira(u, gancho * .16); } }
+    T.musculo(i, j, 1, .9, mao); T.musculo(j, e, .9, .78, mao); if (perto) T.risco(anda(j, [-v[1], v[0]], -.6), anda(j, [-v[1], v[0]], .6), .12, C.luvaS, 0, T.parte);
+  };
+  dedo(1.6, 0, 1.2, .88); dedo(.55, 0, 1.6, 1); dedo(-.55, 0, 1.65, 1.04); dedo(-1.6, 0, 1.3, .95);
+  if (perto) T.nova();
+  T.musculo(em(-.8, 0), em(1, 0), 2.1, 2.35, mao); if (perto) T.risco(em(1.9, -1.8), em(1.9, 1.8), .12, C.luvaS, 0, T.parte);
+  dedo(-1.5, -.95, -.1, .85);                                                                              // polegar
+}
+const roda = (s, n, r) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, q = typeof r === "function" ? r(i) : r; return [s[0] + Math.cos(a) * q, s[1] + Math.sin(a) * q]; });
+function moletom(T, E, p, C, luz) {
+  const L = E.loc, c0 = E.c0, q0 = E.q0;
+  T.nova(); T.musculo(L(q0, -2.2, -.2), L(q0, 2.2, -.2), 3.4, 3.4, C.calca);                                 // quadril de jeans
+  T.nova(); T.chato = .6; T.musculo(L(q0, 0, 3), E.c, 5.9, 7.2, C.traje); T.musculo(L(c0, -5, 1.2), L(c0, 4.8, 1.2), 5.6, 5.6, C.traje); T.musculo(L(c0, 0, 3.4), E.n, 4.6, 3.3, C.traje); T.chato = 1;
+  const k = T.parte, R = (a, b, c, d, r, cor, e = 0) => T.risco(L(c0, a, b), L(c0, c, d), r, cor, e, k);
+  T.risco(L(q0, -6.4, -1.2), L(q0, 6.6, -1.2), 1, C.luva, 0, k); T.risco(L(q0, -6.4, .4), L(q0, 6.6, .4), .16, C.trajeS, 0, k);                                        // barra do moletom
+  R(-3.6, -11.4, -2.2, -7.6, .2, C.trajeS); R(-2.2, -7.6, 4.4, -7.6, .2, C.trajeS); R(4.4, -7.6, 5.8, -11.4, .2, C.trajeS); R(-6.6, -1, -4.6, -4, .18, C.trajeS); R(6.8, -1, 5, -4, .18, C.trajeS);      // bolso e dobras
+  const s = L(c0, 1.4, -2.6); T.mancha(roda(s, 16, i => i % 2 ? 1.5 : 2.7 + luz * .4), "#ffc93a", .2 + luz * .6, k); T.mancha(roda(s, 10, 1), "#fff2b0", .3 + luz * .6, k);                             // o sol estampado
+  T.risco(L(c0, 2, 3), L(c0, 1.7, .2), .3, "#f4f4f8", .25, k); T.risco(L(c0, 4.2, 3), L(c0, 4.3, .6), .3, "#f4f4f8", .25, k);      // cordinhas
+}
+function capuz(T, E, C) {                                                                                   // capuz caído em volta do pescoço
+  const L = E.loc, c0 = E.c0; T.nova(); T.chato = .6; T.musculo(L(c0, -5.6, 5.6), L(c0, -2, 4.9), 2.6, 2.2, C.traje); T.musculo(L(c0, -2, 4.9), L(c0, 3.4, 4.3), 2.1, 1.6, C.traje); T.musculo(L(c0, 3.4, 4.3), L(c0, 5.4, 5.8), 1.6, 1.2, C.traje); T.chato = 1;
+  T.risco(L(c0, -5.4, 6.4), L(c0, -1.6, 5.4), .22, C.trajeS, 0, T.parte); T.risco(L(c0, -1.6, 5.4), L(c0, 3.6, 4.9), .22, C.trajeS, 0, T.parte);
+}
+function tronco(T, E, p, C, luz) {
+  if (C.comum) return moletom(T, E, p, C, luz);
+  const L = E.loc, c0 = E.c0, q0 = E.q0, ev = C === VAC ? luz : 0;
+  T.nova(); T.chato = .5; T.musculo(L(q0, -2.2, .6), L(q0, 2.2, .6), 3.2, 3.2, C.traje); T.chato = 1; T.musculo(E.q, E.c, 4.7, 7.5, C.traje); T.musculo(L(c0, -5, 1.2), L(c0, 4.8, 1.2), 5.6, 5.6, C.traje); T.musculo(L(c0, 0, 3.4), E.n, 4.6, 3.3, C.traje);
+  const k = T.parte, R = (a, b, c, d, r, cor, e = 0) => T.risco(L(c0, a, b), L(c0, c, d), r, cor, e, k);
+  R(-6.5, -4, -1.6, -5.4, .24, C.trajeS, ev); R(3.6, -5.4, 7, -4, .24, C.trajeS, ev); R(.4, 2.4, .4, -11, .2, C.trajeS, ev); R(-3.4, -7, 3.8, -7, .18, C.trajeS, ev); R(-3.2, -9.6, 3.6, -9.6, .18, C.trajeS, ev);
+  R(-6.8, 2, -4, -5, .22, C.trajeS, ev); R(7, 2, 4.6, -5, .22, C.trajeS, ev);
+  T.risco(L(q0, -5.4, 1.2), L(q0, 5.6, 1.2), 1.05, C.luva, 0, k); T.ovo(L(q0, 1.2, 1.2), 1.7, 1.5, E.inc, C.ouro, .35); T.risco(L(q0, .5, 1.8), L(q0, 1.9, .7), .25, C.trajeS, 0, T.parte);      // cinto com fivela
+  const s = L(c0, 1.2, -2.2);                                                                               // o sol no peito
+  if (C !== VAC) { T.mancha(roda(s, 16, i => i % 2 ? 1.9 : 3.5 + luz * .9), C.brilho, .5 + luz * .5, k); T.mancha(roda(s, 10, 1.3), "#ffffff", 1, k); }
+  else {                                                                                                   // no Vácuo ele vira um buraco negro, com veias roxas
+    T.mancha(roda(s, 14, 2.9), "#030206", 0, k); T.mancha(roda(s, 10, .9 + luz * .7), C.brilho, 1, k);
+    for (const [a, b, c, d, e, f] of [[2.6, 1, 4.6, 2.4, 6.4, 1.6], [-.6, .6, -3, 2.6, -5.6, 1.6], [2.8, -2.4, 4, -5.4, 3, -8.6], [0, -3, -1.8, -6, -1.4, -9.4]]) { R(a, b, c, d, .2, "#8a4aff", luz); R(c, d, e, f, .16, "#8a4aff", luz); }
+  }
+  T.nova(); T.musculo(L(c0, -3.6, 5), L(c0, 4, 5), 1.5, 1.5, C.luva); T.ovo(L(c0, 4.6, 4.2), 1.3, 1.3, 0, C.ouro, .3);      // gola e fecho da capa
+}
+// cabelo comprido: mechas que balançam atrasadas em relação ao corpo
+function mecha(T, g, E, capa, x, y, ang, comp, r, cor, i, linha) {
+  const t = capa ? capa.t : 0, vx = capa ? capa.vx : 0, n = 7, sobe = capa && capa.sobe ? .75 : 0, puxa = Math.max(-1.1, Math.min(1.1, vx * .012)) * (Math.abs(E.inc) > .7 ? .3 : 1);
+  let q = g(x, y), a = ang + E.ah; const P = [q], R = [r];
+  for (let z = 0; z < n; z++) { a += Math.sin(t * 3.1 - z * .5 + i) * .07 + (puxa + sobe) * .16; q = [q[0] + Math.cos(a) * comp / n, q[1] + Math.sin(a) * comp / n]; P.push(q); R.push(r * (1 - ((z + 1) / n) ** 1.5) + .2); }
+  T.mecha(P, R, cor); if (linha) for (let z = 0; z < n - 2; z++) T.risco(P[z], P[z + 1], .2, linha, 0, T.parte);
+}
+function cabeca(T, E, p, C, luz, o, capa) {
+  const g = (x, y) => giraP([E.cab[0] + x, E.cab[1] + y], E.cab, E.ah), M = L => L.map(([x, y]) => g(x, y)), ev = C === VAC;
+  if (capa) capa.sobe = ev;
+  T.nova(); [[-5.5, -4, 2.35, 13, 4], [-6.6, 0, 2.1, 13.5, 4.1], [-5.6, 3, 1.85, 12.5, 3.9], [-3.4, 4.5, 1.6, 10.5, 3.4]].forEach((m, i) => mecha(T, g, E, capa, m[0], m[1], m[2], m[3] * (C.comum ? .62 : 1), m[4], i % 2 ? C.cabelo : C.cabeloM, i, C.cabeloS));      // cabelo de trás
+  T.nova(); T.chato = .3; T.musculo(E.n, entre(E.n, E.cab, .4), 3.5, 3.4, C.pele); T.chato = 1; T.risco(g(-1, 8.6), g(4.4, 10), .5, C.peleS, 0, T.parte);
+  T.nova(); T.chato = .1; T.ovo(g(.5, .6), 8.4, 9.4, E.ah, C.pele); T.musculo(g(1, 5), g(4.3, 7), 4.4, 3.2, C.pele); T.ovo(g(8.5, 2.3), 1.3, 1.5, E.ah, C.pele); T.chato = 1;
+  const k = T.parte, X = (a, b, c, d, r, cor, e = 0) => T.risco(g(a, b), g(c, d), r, cor, e, k), [ab, bi, bo, abre, curva, br] = o;
+  X(1.6, 8.2, 4.6, 9.6, .3, C.peleS); X(8.5, 3.5, 9.6, 3.5, .22, C.peleS);                                  // queixo e nariz
+  const olho = (x0, x1, f) => {
+    const alto = .6 - 1.75 * ab, baixoY = .9 + 1.15 * Math.min(1, ab), m = (x0 + x1) / 2, fora = f ? x1 : x0, dentro = f ? x0 : x1, aceso = br > .5 || ev;
+    if (ab < .18) { X(x0, 1, x1, 1.2, .3, C.sobr); return; }
+    if (br > .5 && !ev) T.mancha(M([[x0 - .7, alto - .1], [x1 + .5, alto - .1], [x1 + .5, baixoY + .5], [x0 - .7, baixoY + .5]]), "#ffb52a", 1, k);      // contorno do olho aceso
+    T.mancha(M([[fora, alto + .5], [dentro, alto + Math.max(0, bi) * .55], [dentro, baixoY - .2], [m, baixoY + .15], [fora, baixoY - .3]]), aceso ? (ev ? C.brilho : "#fffbe0") : "#ffffff", aceso ? 1 : .35, k);
+    if (!aceso) { const c = m + .35, w = f ? .55 : .85; T.mancha(M([[c - w, alto + .45], [c + w, alto + .45], [c + w, baixoY], [c - w, baixoY]]), C.iris, .25, k); T.mancha(M([[c - .3, .2], [c + .35, .2], [c + .35, 1.1], [c - .3, 1.1]]), "#0d1a3a", 0, k); T.mancha(M([[c - .1, -.1], [c + .6, -.1], [c + .6, .4], [c - .1, .4]]), "#ffffff", 1, k); }
+    X(fora, alto + .3, dentro, alto + Math.max(0, bi) * .55 - .1, .3, ev ? "#05030a" : "#5a3410");
+  };
+  olho(2.5, 6, 0); olho(7.5, 9.3, 1);
+  X(2, -2.1 - bo * .6, 6.4, -2.4 + bi * .75, .68, C.sobr); X(7.2, -2.4 + bi * .75, 9.2, -2.1 - bo * .5, .55, C.sobr);                // sobrancelhas
+  if (abre > .12) { const h = 1.1 + abre * 2; T.mancha(M([[4.6, 5 - curva * .3], [8.6, 4.8 - curva * .3], [8.2, 4.9 + h], [6.4, 5.3 + h], [5, 4.9 + h * .8]]), ev ? C.boca : "#4a1414", ev ? .9 : 0, k); T.mancha(M([[4.9, 5 - curva * .3], [8.4, 4.9 - curva * .3], [8.2, 5.8], [5.1, 5.9]]), ev ? "#05030a" : "#ffffff", ev ? 0 : .3, k); }
+  else { X(4.8, 5.7 - curva * .7, 6.6, 6 + curva * .35, .26, C.boca, ev ? .8 : 0); X(6.6, 6 + curva * .35, 8.6, 5.6 - curva * .6, .26, C.boca, ev ? .8 : 0); }
+  if (ev) for (const L of [[2.6, 2.2, 1.4, 5], [1.4, 5, 2.2, 7.6], [7.9, 2.4, 7.6, 4.4], [3, -4, 1.6, -6]]) X(...L, .18, "#8a4aff", luz);      // rachaduras
+  T.ovo(g(-2.2, 2), 1.5, 2.2, E.ah, C.pele); T.risco(g(-2.6, 1), g(-1.9, 2.9), .25, C.peleS, 0, T.parte);    // orelha
+  T.nova(); T.chato = .75; T.ovo(g(-3, -4), 7, 7, E.ah, C.cabelo);                                           // topo do cabelo, mechas penteadas para trás
+  const e = ev ? luz * .7 : 0;
+  [[[[7.4, -5.6], [5, -8.6], [-1, -9.8], [-7, -7], [-9.6, -1]], [.5, 2.2, 2.7, 2.6, 1.6], 0], [[[6, -5.4], [2, -7.4], [-4, -6.6], [-8, -1.6], [-9, 5]], [.5, 2, 2.5, 2.6, .6], 1], [[[1.4, -5], [-1.6, -5.2], [-5, -2.6], [-7.2, 2.6], [-7.6, 8.6]], [.4, 1.9, 2.4, 2.4, .3], 2], [[[.2, -3], [-2.6, -2], [-4.4, 1.6], [-4.8, 5], [-4.2, 9]], [.3, 1.6, 2, 1.8, .2], 3]].forEach(([P, R, z]) => {
+    const Q = P.map(([x, y]) => g(x, y)); T.mecha(Q, R, z % 2 ? C.cabeloM : C.cabelo, 0, z * 3 + 6); for (let i = 1; i < 4; i++) T.risco(Q[i], Q[i + 1], .22, C.cabeloS, e, T.parte); if (!ev) T.risco(g(P[1][0], P[1][1] - .6), g(P[2][0] + 1, P[2][1] - .7), .28, C.fio || "#fff3b4", .5, T.parte);
+  }); T.chato = 1;
+  T.nova(); if (capa) capa.sobe = false; mecha(T, g, E, capa, 6.6, -7, .95, 5, .8, C.cabelo, 7);      // franja
+}
+// tentáculos de sombra do Vácuo, saindo das costas
+function tentaculos(T, E, capa, forca) {
+  const t = capa ? capa.t : 0, o = E.loc(E.c0, -5, 0), b = E.inc * .5;
+  [[2.5, 23, .2], [3.05, 26, 1.7], [3.6, 25, 3.1], [4.15, 20, 4.4], [1.95, 17, 5.6]].forEach(([a, c, f]) => {
+    T.nova(); let q = o, w = a + b; const n = 9, L = c * forca / n;
+    for (let z = 0; z < n; z++) { w += Math.sin(t * 2.3 + f - z * .75) * .2; const e = [q[0] + Math.cos(w) * L, q[1] + Math.sin(w) * L]; if (e[1] > T.piso - 1) e[1] = T.piso - 1; T.musculo(q, e, 2.3 * (1 - z / n) + .25, 2.3 * (1 - (z + 1) / n) + .2, "#17121f"); q = e; }
+  });
+}
+const CAPA_S = { ...CAPA_PADRAO, n: 8, passo: 4.3, larg: 11, cor: "#2c50c0", borda: "#1b3080", barra: "#ffe27a" }, CAPA_V = { ...CAPA_S, cor: "#181322", borda: "#07050c", barra: null }, CAPA_T = { ...CAPA_S, cor: "#3a2160", borda: "#1a0e2c", barra: "#c23a4a" };
+function corpo(T, E, p, C, olho, capa, mundo) {
+  const luz = p.luz;
+  if (capa && !C.comum) { const antes = capa.est; capa.est = C === VAC ? CAPA_V : C === TRAJE ? CAPA_T : CAPA_S; fazCapa(T, capa, mundo); capa.est = antes; }
+  if (C === VAC && T.S < 3) tentaculos(T, E, capa, .55 + p.vac * .3 + luz * .25);
+  T.sombra = .74; perna(T, E.pt, C, luz); T.sombra = 1; perna(T, E.pf, C, luz);
+  tronco(T, E, p, C, luz); braco(T, E.T, p, C, luz); cabeca(T, E, p, C, luz, olho, capa); if (C.comum) capuz(T, E, C); braco(T, E.F, p, C, luz);
+}
+const pinta = claro => (T, p, olho, capa, mundo) => {                                                     // claro = as cores dele quando não é o Vácuo
+  const E = esqueleto(p); T.limpa(); T.piso = E.piso;
+  if (p.vac < 1) corpo(T, E, p, claro, olho, capa, mundo);
+  if (p.vac > 0) {                                                                                         // a sombra sobe engolindo o corpo
+    if (p.vac < 1) { const lim = 66 - p.vac * 84, tt = capa ? capa.t : 0; T.filtro = (X, Y, x, y) => { const v = y + Math.sin(x * .55 + tt * 5) * 2.6 + ((X * 73 + Y * 151) % 7) * .5; return v < lim ? 0 : v < lim + 1.5 ? 2 : 1; }; }
+    corpo(T, E, p, VAC, olho, capa, mundo); T.filtro = null;
+  }
+  return E;
+};
+const desenha = pinta(SOL);
+
+// ---------- movimentos ----------
+const VOO = { x: 0, y: 0, rot: 1.25, inc: 0, cab: -.98, mf: [3, -13.6], mt: [-4, 10.5], pf: [27, 0, 1.4], pt: [21.5, 1.5, 1.4], esc: 1 };      // deitado no ar, punho na frente
+const GOLPES = {
+  // ATAQUE: recua, dispara voando com o punho na frente e volta por cima
+  golpe: { acerta: 350, perto: 35, linhas: [
+    [150, { x: -4, y: 1, rot: -.14, inc: -.15, cab: .12, mf: [-3, 2], mt: [6, 5], pf: [31, 9, .9], pt: [17, 4, 1.2], alt: 12, luz: .85, olho: "bravo", abre: 0, vento: .4 }, "out"], [215, { x: -5.5 }, "s"],
+    [340, { ...VOO, ava: .94, alt: 4, rastro: 1, luz: 1, vento: 1.2, olho: "poder" }, "in"], [350, { ava: 1 }, "l"], [430, { ava: 1.06 }, "out"],
+    [560, { rot: .15, inc: .3, cab: -.15, mf: [12.5, -2], mt: [-7, 6], alt: 10, rastro: 0, ava: .95, pf: [31, 8, .9], pt: [19, 3, 1.2], vento: .3 }, "s"],
+    [800, { ava: .5, alt: 25, rot: -.45, inc: -.1, cab: .1, mf: [7, 8], mt: [-8, 3], luz: .6, olho: "bravo", vento: -.5 }, "s"], [1030, { ava: 0, alt: 12, rot: .05, inc: .12, vento: .2 }, "s"], [1230, "base", "mola"] ] },
+  // TÉCNICA (preparo): sobe e junta a luz do sol entre as mãos
+  junta: { linhas: [
+    [200, { alt: 14, inc: .02, cab: .1, mf: [1, 5], mt: [9, 5], abre: .8, luz: .6, olho: "fechado", pf: [30, 9, 1], vento: .6 }, "out"],
+    [560, { alt: 17, x: -3, inc: -.1, cab: -.02, mf: [-4, 7.5], mt: [5, 8], luz: 1, olho: "poder", vento: 1 }, "s"], [3000, { alt: 18 }, "l"] ] },
+  // TÉCNICA: solta a Explosão Solar e segura o raio, sendo empurrado para trás
+  raio: { acerta: 230, de: { alt: 17, x: -3, inc: -.1, mf: [-4, 7.5], mt: [5, 8], luz: 1, olho: "poder", abre: .9, vento: 1 }, linhas: [
+    [90, { x: -5, inc: -.2 }, "out"], [185, { x: 1.5, inc: .24, cab: -.1, mf: [12.6, 3.6], mt: [13, 4.4], abre: 1, olho: "grito", pf: [25, 7, 1.1], pt: [15, 4, 1.3], vento: 1.8 }, "in"],
+    [640, { x: -3.5, inc: .12 }, "l"], [760, { x: -1, luz: .7, olho: "bravo", mf: [11, 6], mt: [8, 8], vento: .4 }, "s"], [1050, "base", "s"] ] },
+  // ULTIMATE (preparo): a sombra aparece e ele segura a cabeça
+  luta: { linhas: [
+    [250, { alt: 7, inc: .45, cab: .3, mf: [5.5, -5], mt: [11, -6], abre: .6, olho: "dor", luz: .5, pf: [29, 10, 1], pt: [20, 7, 1.2], vento: .1 }, "s"], [900, { inc: .6, cab: .35, luz: .2 }, "s"], [6000, {}, "l"] ] },
+  // APANHAR
+  dano: { linhas: [
+    [50, { x: -5, rot: -.3, inc: -.2, cab: -.3, mf: [8, -5], mt: [-9, 0], pf: [34, 10, .4], pt: [27, 8, .6], olho: "dor", luz: .7, abre: .7 }, "out"], [170, { x: -7, alt: 12 }, "out"], [330, { x: -2, rot: .08, alt: 8, olho: "bravo" }, "s"], [470, "base", "mola"] ] },
+  danoForte: { linhas: [
+    [60, { x: 2, rot: -.6, inc: -.3, cab: -.4, mf: [9, -8], mt: [-6, -9], pf: [36, 12, .2], pt: [30, 10, .3], olho: "dor", luz: .9, abre: 1 }, "out"], [330, { x: 7, rot: -1.15, alt: 15, vento: -.8 }, "out"],
+    [520, { rot: -.2, alt: 4, x: 2, inc: .5, cab: .2, mf: [7, 9], mt: [-7, 8], pf: [31, 9, .8], pt: [19, 6, 1], olho: "fechado", luz: .2, vento: 0 }, "s"], [720, { cab: -.3, olho: "poder", luz: 1, inc: .35 }, "s"], [980, "base", "s"] ] },
+  defesa: { linhas: [
+    [130, { y: .5, inc: .06, cab: .06, mf: [3.5, -4.6], mt: [16, -4], abre: 0, luz: .75, olho: "bravo", pf: [30, 7, 1], pt: [20, 0, 1.3] }, "mola"], [60000, {}, "l"] ] },
+  // VITÓRIA: sobe de braços abertos na frente do sol
+  vitoria: { linhas: [
+    [350, { alt: 12, inc: .1, cab: .15, mf: [4, 11], mt: [-4, 11], olho: "fechado", luz: .6 }, "s"], [1000, { alt: 18, inc: -.1, cab: -.16, mf: [11.5, -5.5], mt: [-12, -5.5], abre: 1, luz: 1, olho: "feliz", vento: .9, pf: [28, 3, 1.3], pt: [21, 0, 1.35] }, "s"], [60000, {}, "l"] ] },
+  // CHEGADA: desce do céu como um cometa, freia em cima do chão e abre os braços
+  chega: { perto: 20, linhas: [
+    [1, { ...VOO, ava: -.5, alt: 135, rot: 2.05, rastro: 1, luz: 1, olho: "poder", vento: 1.6, abre: 0 }, "l"], [300, { ava: -.02, alt: 12 }, "in"],
+    [365, { ava: 0, rot: 0, alt: 3, inc: .42, cab: .25, mf: [8, 8], mt: [-9, 6], pf: [33, 8, .4], pt: [17, 3, .9], rastro: 0, vento: -1.4, olho: "fechado", esc: .9 }, "l"],
+    [600, { esc: 1, alt: 8, inc: .2, cab: .32, mf: [6, 10], mt: [-6, 10], vento: 0, luz: .5 }, "mola"], [960, {}, "l"],
+    [1130, { alt: 13, inc: -.14, cab: -.14, mf: [11.5, 4], mt: [-12, 4], abre: 1, luz: 1, olho: "poder", vento: 1.3 }, "out"], [1650, { alt: 14 }, "s"], [1900, "base", "s"] ] },
+  // PERDEU: a luz apaga e ele despenca
+  caido: { linhas: [
+    [80, { x: -4, rot: -.4, inc: -.3, cab: -.4, mf: [8, -6], mt: [-8, -4], olho: "dor", luz: 1, alt: 13, abre: 1 }, "out"], [330, { rot: -.65, alt: 16, luz: 0, olho: "fechado", mf: [5, -10], mt: [0, -11], pf: [35, 13, .2], pt: [30, 11, .2], vento: -1 }, "s"],
+    [640, { alt: 0, rot: 0, x: -2, y: 13, inc: 1.28, cab: .95, mf: [11, 3], mt: [8, 8], pf: [9, .5, .6], pt: [5, 1, .8], vento: 0 }, "in"], [720, { y: 11.5, cab: .85 }, "out"], [810, { y: 13, cab: .95 }, "in"], [60000, {}, "l"] ] },
+};
+// o Sentinela volta quando o Vácuo vai embora
+GOLPES.volta = { de: { vac: .99 }, linhas: [ [80, { vac: .95, alt: 6, inc: .5, cab: .3, mf: [5, 4], mt: [2, 5], olho: "dor", luz: .4 }, "out"], [620, { vac: 0, luz: 1 }, "s"], [760, { olho: "fechado", cab: .1, inc: .25 }, "s"], [1000, "base", "s"] ] };
+GOLPES.anda = { dura: 1e9, pose: t => { const P = parado(BASE)(t); return { ...P, alt: P.alt + 1, inc: P.inc + .42, cab: P.cab - .3, mf: [7, 9.5], mt: [-8.5, 7.5], pf: [P.pf[0] - 4, P.pf[1] + 1, 1.3], pt: [P.pt[0] - 5, P.pt[1] + 3, 1.4], vento: .7 }; } };      // no modo História ele vai voando
+const V = { abre: 1, garra: .8 };
+const GOLPES_V = {
+  ...GOLPES,
+  // o Vácuo ataca rasgando com a mão aberta
+  golpe: { ...GOLPES.golpe, perto: 32, linhas: GOLPES.golpe.linhas.map(([t, p, j]) => [t, typeof p === "string" ? p : { ...p, ...V, olho: "poder" }, j]) },
+  raio: { ...GOLPES.raio, de: { ...GOLPES.raio.de, garra: .6 } },
+  // ULTIMATE: levanta a sombra do chão e fecha as mãos em cima do rival
+  devora: { acerta: 820, linhas: [
+    [260, { alt: 15, inc: -.22, cab: -.2, mf: [9.5, -9.5], mt: [-9.5, -9.5], ...V, luz: 1, olho: "grito", vento: 1.2, pf: [29, 6, 1.1], pt: [19, 2, 1.3] }, "out"], [690, { alt: 18, inc: -.3 }, "s"],
+    [820, { alt: 11, inc: .55, cab: -.35, mf: [12.6, 4], mt: [11, 7], abre: 0 }, "in"], [1250, { inc: .5 }, "s"], [1600, "base", "s"] ] },
+  // o Vácuo acabou de tomar o corpo
+  surge: { linhas: [ [60, { alt: 11, inc: -.1, cab: -.2, mf: [10, -4], mt: [-11, -4], ...V, luz: 1, olho: "grito", vento: 1.5 }, "out"], [520, { alt: 14, inc: -.2 }, "s"], [850, "base", "s"] ] },
+  vitoria: { linhas: [ [350, { alt: 10, inc: .4, cab: .1, luz: .5 }, "s"], [900, { alt: 16, inc: -.12, cab: -.25, mf: [11, -4], mt: [-12, -4], ...V, luz: 1, olho: "grito", vento: 1.2 }, "s"], [60000, {}, "l"] ] },
+};
+const parado = B => t => {                                                                                // flutua: sobe e desce devagar, braços e pernas atrasados
+  const s = t / 1000, r = Math.sin(s * 1.9), a = Math.sin(s * 1.9 - .8), b = Math.sin(s * 1.9 - 1.4), P = { ...B, olho: (B === BASE ? OLHOS.calmo : OLHOS.poder).slice() };
+  if (B === BASE) { const z = s % 3.7; if (z > 3.55) P.olho[0] *= Math.abs(z - 3.625) / .075; }            // pisca
+  P.alt += r * 1.7; P.x += Math.sin(s * .95) * .7; P.inc += a * .025; P.cab -= a * .03; P.mf = [P.mf[0] + a * .6, P.mf[1] - a * .5]; P.mt = [P.mt[0] - a * .6, P.mt[1] - b * .5];
+  P.pf = [P.pf[0] + a * .8, P.pf[1] + b, P.pf[2]]; P.pt = [P.pt[0] - b * .6, P.pt[1] + a * .5, P.pt[2]]; P.vento += Math.sin(s * 1.3) * .2; P.luz += (Math.sin(s * 2.2) + 1) * .08;
+  return P;
+};
+
+// ---------- efeitos ----------
+const ponta = (l, q) => { const v = VIVO[l], d = l === "A" ? 1 : -1; return { x: v.cx + d * (q[0] - 24) * v.u, y: v.pe + (q[1] - 63) * v.u }; };
+const maos = l => { const E = VIVO[l].E; return ponta(l, entre(E.F[2], E.T[2], .5)); };
+const CORES_S = ["#ffffff", "#fff2b0", "#ffd24a", "#ff9a2a"], CORES_V = ["#ff3a3a", "#8a4aff", "#1a1028", "#05040a"];
+function ondaChao(x, cores, R) {
+  const y = cenaPx.CHAO + 2;
+  novoFx(28, (g, k) => { for (let i = 0; i < 3; i++) { const r = (k * 1.35 - i * .15) * R; if (r <= 0) continue; g.globalAlpha = Math.max(0, 1 - k); g.strokeStyle = cores[i % 2]; g.lineWidth = i ? 1 : 2; g.beginPath(); g.ellipse(x, y, r, r * .26, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; });
+}
+function raiosSol(x, y, R, dur, cores) {
+  novoFx(dur, (g, k) => {
+    const f = Math.sin(Math.min(1, k * 1.1) * Math.PI); if (f <= 0) return;
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + k * .7, n = Math.ceil(R * f * (i % 2 ? .62 : 1) / 2); for (let j = 4; j < n; j++) { const q = j < n * .4 ? 2 : 1; g.globalAlpha = f * (1 - j / n) * .85; pxr(g, x + Math.cos(a) * j * 2, y + Math.sin(a) * j * 2, q, q, cores[i % 3]); } }
+    g.globalAlpha = 1;
+  });
+}
+function fxSoco(b, cores, d) {                                                                            // o soco quebra a barreira do som
+  estouro(b.x, b.y, cores, 18); raiosSol(b.x, b.y, 34, 16, cores);
+  novoFx(18, (g, k) => { for (let i = 0; i < 2; i++) { const r = (k * 1.3 - i * .2) * 30; if (r <= 0) continue; g.globalAlpha = 1 - k; g.strokeStyle = cores[i]; g.lineWidth = 2 - i; g.beginPath(); g.ellipse(b.x + d * k * 16, b.y, r * .38, r, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; });
+}
+function feixao(l, cores, dur) {                                                                          // raio grosso saindo das mãos até o rival
+  const r = l === "A" ? "B" : "A", d = l === "A" ? 1 : -1;
+  novoFx(dur, function (g, k) {
+    if (!VIVO[l] || !VIVO[l].E) return;
+    const a = maos(l), b = posLado(r), some = k > .8 ? (1 - k) / .2 : Math.min(1, k * 8), L = Math.hypot(b.x - a.x, b.y - a.y) || 1, dx = (b.x - a.x) / L, dy = (b.y - a.y) / L; a.x += d * 5;
+    for (const [larg, cor] of [[11, cores[3]], [8, cores[2]], [5.4, cores[1]], [2.8, cores[0]]]) for (let i = 0; i < L; i++) { const w = larg * some * Math.min(1, .45 + i / 18) * (1 + Math.sin(i * .5 - this.t * 1.7) * .13); pxr(g, a.x + dx * i, a.y + dy * i - w / 2, 1, Math.max(1, Math.round(w)), cor); }
+    for (let i = 0; i < 7; i++) { const z = (this.t * .09 + i / 7) % 1, q = L * z, o = Math.sin(z * 14 + i * 2) * 9 * some; pxr(g, a.x + dx * q, a.y + dy * q + o, 2, 1, cores[i % 3]); }      // faíscas enroladas no raio
+    bola(g, a.x, a.y, 7 * some + Math.sin(this.t) * .8, cores[1]); bola(g, a.x, a.y, 4 * some, cores[0]); bola(g, b.x, b.y, (11 + Math.sin(this.t * 1.3) * 2) * some, cores[2]); bola(g, b.x, b.y, 7 * some, cores[0]);
+    if (this.t % 2 === 0) fagulhas(b.x, b.y, cores, 3, 2.4);
+    if (this.t % 5 === 0) { acende(b.x, b.y, cores[2], 1.2, 170, 46); acende(a.x, a.y, cores[2], 1, 150, 34); acende((a.x + b.x) / 2, (a.y + b.y) / 2, cores[2], .7, 150, 40); }
+  });
+}
+function engole(l) {                                                                                      // tentáculos sobem do chão e fecham numa esfera preta
+  const r = l === "A" ? "B" : "A", Q = 48, n = 26;                                                      // 48 quadros = até o impacto
+  novoFx(90, function (g, k, W, H) {
+    const b = posLado(r), y0 = cenaPx.CHAO + 3, t = this.t, sobe = Math.min(1, t / 34), fecha = Math.max(0, Math.min(1, (t - 30) / 16)), some = Math.max(0, (t - Q - 6) / 34); if (some >= 1) return;
+    g.globalAlpha = .55 * Math.min(1, t / 16) * (1 - some); g.fillStyle = "#05030c"; g.fillRect(0, 0, W, H); g.globalAlpha = 1 - some;
+    g.fillStyle = "#05030a"; g.beginPath(); g.ellipse(b.x, y0, 32 * sobe, 6 * sobe, 0, 0, 7); g.fill(); g.strokeStyle = "#8a4aff"; g.lineWidth = 1; g.stroke();
+    if (t < Q + 4) for (let i = 0; i < 8; i++) {
+      const o = (i - 3.5) * 8, lado = Math.sign(o), alt = 50 + (i * 17) % 14;
+      for (const [mais, cor] of [[2, "#6a35d0"], [0, "#0b0714"]]) for (let j = 0; j < n * sobe; j++) { const z = j / n, w = 5 * (1 - z) + 1.4 + mais; pxr(g, b.x + o * (1 - z * z * fecha) + Math.sin(z * 5 + t * .16 + i * 1.4) * 5 * z * (1 - fecha * .6) + lado * Math.sin(z * Math.PI) * 9 * (1 - fecha) - w / 2, y0 - z * alt, w, 3, cor); }
+    }
+    if (fecha > 0 && t < Q + 10) { const R = 27 * fecha * (t > Q ? 1 - (t - Q) / 10 : 1); bola(g, b.x, b.y, R + 1, "#6a35d0"); bola(g, b.x, b.y, R, "#07040e"); for (let i = 0; i < 6; i++) { const a = t * .3 + i * 1.05; pxr(g, b.x + Math.cos(a) * R * .8, b.y + Math.sin(a) * R * .8, 2, 2, i % 2 ? "#8a4aff" : "#ff3a3a"); } }
+    g.globalAlpha = 1;
+  });
+}
+const sentido = (a, b) => b.x >= a.x ? 1 : -1;
+const FX = {
+  golpe(a, b) { fxSoco(b, CORES_S, sentido(a, b)); }, tecnica: () => 640, ultInicio: () => 0,
+  tecImpacto(a, b) { explosao(b, CORES_S, 20); raiosSol(b.x, b.y, 44, 26, CORES_S); flashTela("rgba(255,240,180,.5)", 8); textoFx(b.x, b.topo, "CEGO!", "#fff4b0", 34); },
+  ult(a, b) { FX_V.ult(a, b); },
+};
+const FX_V = {
+  golpe(a, b) { fxSoco(b, CORES_V, sentido(a, b)); for (const d of [-8, -4, 0, 4, 8]) novoFx(15, (g, k) => { for (let i = 0; i < 24; i++) { const t = i / 24; if (t > k * 3 || t < k * 1.6 - .6) continue; const h = Math.sin(t * Math.PI) * 3; pxr(g, b.x - 15 + t * 30, b.y + d - 12 + t * 22 - h / 2, 2, Math.max(1, h), h > 1.8 ? "#ff3a3a" : "#8a4aff"); } }); },
+  tecnica: () => 640,
+  tecImpacto(a, b) { explosao(b, ["#8a4aff", "#1a1028", "#ff3a3a"], 20); raiosSol(b.x, b.y, 40, 24, CORES_V); },
+  ult(a, b) { explosao(b, ["#ff3a3a", "#8a4aff", "#05040a", "#ffffff"], 30, 34); raiosSol(b.x, b.y, 60, 30, CORES_V); ondaChao(b.x, ["#ff3a3a", "#8a4aff"], 80); fagulhas(b.x, b.y, CORES_V, 44, 3.2, .05); textoFx(b.x, b.topo - 4, "ENGOLIDO", "#ff3a3a", 46); },
+};
+// desenhos atrás e na frente do boneco (nas medidas dele): sol nas costas, cauda do voo, partículas, esfera de luz e escudo
+const meio = n => Math.round(n * 2) / 2;
+const ponto = (g, x, y, t, cor) => { g.fillStyle = cor; g.fillRect(meio(x), meio(y), t, t); };
+const disco = (g, x, y, r, cor) => { g.fillStyle = cor; for (let j = -Math.ceil(r); j < r; j += .5) { const w = meio(Math.sqrt(Math.max(0, r * r - j * j))); if (w > 0) g.fillRect(meio(x) - w, meio(y + j), w * 2, .5); } };
+function atras(g, v, P, agora) {
+  const esc = v.K.escuro, c = v.E.c, sol = P.vac < .5 && !esc, f = Math.max(0, P.luz - .5) * 2, s = agora / 1000;
+  if (f > .05 && P.vac < .5 && P.rastro < .5) {
+    const A = esc ? "#8a4aff" : "#ffd24a", B = esc ? "#c23a4a" : "#ffe27a", C = esc ? "#ff7a6a" : "#fff2b0";
+    const R = 19 + Math.sin(s * 5); g.globalAlpha = f * .16; disco(g, c[0], c[1] - 3, R + 9, A); g.globalAlpha = f * .24; disco(g, c[0], c[1] - 3, R, B); g.globalAlpha = f * .7;
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + s * .5, L = (i % 2 ? 7 : 13) * f; for (let j = 0; j < L; j++) ponto(g, c[0] + Math.cos(a) * (R + 2 + j), c[1] - 3 + Math.sin(a) * (R + 2 + j), j < L / 2 ? 1 : .5, i % 2 ? A : C); }
+  }
+  if (P.rastro > .5) {                                                                                     // cauda de cometa
+    const d = [Math.sin(P.rot), -Math.cos(P.rot)];
+    for (let i = 0; i < 46; i++) { const z = i / 46, w = (1 - z) * 8 * (1 + Math.sin(i + s * 40) * .15), x = 24 + P.x - d[0] * (8 + i * .95), y = 40 + P.y - d[1] * (8 + i * .95), lw = w * Math.abs(d[1]) + 1, lh = w * Math.abs(d[0]) + 1; g.globalAlpha = (1 - z) * .55; g.fillStyle = sol ? (z < .35 ? "#fff2b0" : z < .7 ? "#ffd24a" : "#ff9a2a") : (z < .35 ? "#8a4aff" : "#150d24"); g.fillRect(meio(x - lw / 2), meio(y - lh / 2), meio(lw), meio(lh)); }
+  }
+  g.globalAlpha = 1;
+}
+function frente(g, v, P, agora) {
+  const E = v.E, sol = P.vac < .5 && !v.K.escuro, s = agora / 1000;
+  for (let i = 0; i < 11; i++) { const k = (s * (.32 + (i % 4) * .07) + i * .37) % 1; g.globalAlpha = Math.sin(k * Math.PI) * (.35 + P.luz * .6); ponto(g, 24 + P.x + Math.sin(i * 2.4) * 15 + Math.sin(s * 1.6 + i) * 2, 62 - k * 56, i % 3 ? .5 : 1, sol ? (i % 2 ? "#ffe27a" : "#fff6cf") : (i % 2 ? "#8a4aff" : "#ff3a3a")); }      // partículas
+  g.globalAlpha = 1;
+  if (v.acao === "junta") {
+    const k = Math.min(1, v.t / 600), m = entre(E.F[2], E.T[2], .5), r = 1 + k * 6 + Math.sin(s * 30) * .5, c = sol ? ["#ff9a2a", "#ffd24a", "#fff2b0", "#ffffff"] : ["#3a1f6e", "#8a4aff", "#ff3a3a", "#0a0612"]; m[0] += 1.5;
+    for (let i = 0; i < 12; i++) { const z = 1 - (s * 1.7 + i / 12) % 1, a = i * 2.4 + s * 2; g.globalAlpha = 1 - z; ponto(g, m[0] + Math.cos(a) * z * 20, m[1] + Math.sin(a) * z * 20, 1, c[1]); }
+    g.globalAlpha = .35; disco(g, m[0], m[1], r + 2.5, c[0]); g.globalAlpha = 1; disco(g, m[0], m[1], r, c[1]); disco(g, m[0], m[1], r * .7, c[2]); disco(g, m[0], m[1], r * .42, c[3]);
+  }
+  if (v.acao === "defesa") { const k = Math.min(1, v.t / 160), cor = sol ? "#ffe27a" : "#8a4aff"; for (let i = -24; i <= 24; i++) { const a = i / 24 * 1.25, x = 25 + Math.cos(a) * 19, y = 34 + Math.sin(a) * 31 * k; g.globalAlpha = (.5 + .35 * Math.sin(s * 7 + i * .5)) * (1 - Math.abs(i) / 34); ponto(g, x, y, 1.5, cor); g.globalAlpha *= .45; g.fillRect(x - 5, y, 5, 1); } g.globalAlpha = 1; }
+}
+
+// ---------- ULTIMATE: o Vácuo toma o corpo (cena em close) ----------
+const CENA_DURA = 3000;
+GOLPES.cena = { de: { y: 0, inc: .03, cab: -.04, mf: [3, 12], mt: [-3, 12], abre: 0, luz: .9, olho: "calmo", vento: .5, alt: 0 }, linhas: [
+  [500, { olho: "poder", luz: 1 }, "s"], [800, { olho: "medo", luz: .6, cab: .02 }, "in"], [1050, { olho: "dor", mf: [6.5, -6], mt: [13.5, -7], abre: .75, cab: .24, inc: .1, luz: .4 }, "in"],
+  [1500, { vac: .3, cab: .3 }, "s"], [2050, { vac: .999, cab: .36, olho: "fechado" }, "in"], [2200, { vac: 1, luz: .4 }, "l"], [2320, { cab: -.1, olho: "grito", luz: 1, mf: [12.5, -8], mt: [-10, -7], abre: 1, garra: .9, inc: .2, vento: 1.4 }, "in"], [3000, { inc: .27 }, "out"] ] };
+const quadroCena = desenha => (c, t) => {
+  const { W, H, g, T, img, off, capa } = c, P = poseEm(K, "cena", t), abre = Math.min(1, t / 160), noite = Math.min(1, P.vac * 1.3), dia = noite < .5, ruge = t > 2260, treme = (t > 800 && t < 2200 ? Math.sin(t * .09) * 1.2 : 0) + (ruge && t < 2700 ? Math.sin(t * .7) * 2.4 : 0);
+  const S = H / 37 * (t < 800 ? 1.16 : ruge ? 1.02 : 1.16 + (t - 800) / 1460 * .14), M = (a, b) => Math.round(a + (b - a) * noite);
+  for (let y = 0; y < H; y++) { const n = 1 - Math.floor((1 - y / H + (y % 2) * .05) * 6) / 6; g.fillStyle = `rgb(${M(26 + 130 * n, 26 + 60 * n)},${M(74 + 110 * n, 6)},${M(176 + 54 * n, 34 + 40 * n)})`; g.fillRect(0, y, W, 1); }
+  const sx = W * .4 + treme, sy = H * .5, R = H * .42;                                                  // o sol atrás dele, que vira eclipse
+  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + t * .0004, L = H * (i % 2 ? .55 : .95); g.fillStyle = dia ? `rgba(255,248,200,${.4 * (1 - noite)})` : `rgba(255,40,60,${.26 * noite})`; for (let j = R; j < R + L; j += 2) { const w = 1 + (j - R) * .07; g.fillRect(Math.round(sx + Math.cos(a) * j), Math.round(sy + Math.sin(a) * j - w / 2), 2, w); } }
+  const circ = (r, cor) => { g.fillStyle = cor; for (let j = -Math.ceil(r); j < r; j++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - j * j))); g.fillRect(Math.round(sx - w), Math.round(sy + j), w * 2, 1); } };
+  circ(R + 3, dia ? "#fff2b0" : "#ff3a4a"); circ(R, `rgb(${M(255, 10)},${M(226, 4)},${M(120, 16)})`); if (noite < .4) circ(R * .8, "#ffeaa0");
+  if (P.vac > 0) for (let i = 0; i < 11; i++) {                                                            // sombra subindo
+    const bx = (i + .5) / 11 * W, alt = H * (.55 + (i * 37 % 10) / 20) * Math.min(1, P.vac * 1.2) * (ruge ? 1.15 : 1), n = 30;
+    for (const [mais, cor] of [[2, "#5a2fae"], [0, "#08050f"]]) { g.fillStyle = cor; for (let j = 0; j < n; j++) { const z = j / n, w = 9 * (1 - z) + 1 + mais; g.fillRect(Math.round(bx + Math.sin(z * 4 + t * .004 + i) * 11 * z - w / 2), Math.round(H - z * alt), Math.round(w), 4); } }
+  }
+  T.S = S; T.mx = W / S * .4 - 25 + treme / S; T.mt = H / S * .5 - 19; const E0 = esqueleto(P); moveCapa(capa, E0, [0, 0], 1 / 60, P.vento); desenha(T, P, P.olho, capa, [0, 0]);
+  ilumina(T, img, { amb: .34 - noite * .1, cor: dia ? [255, 240, 220] : [210, 190, 255], dir: [.5, -.55, .66], fundo: dia ? [255, 190, 90] : [130, 60, 220],
+    pontos: noite < .6 ? [{ x: 46, y: 20, cor: [255, 220, 130], f: .4 * (1 - noite), raio: 26 }] : [{ x: 46, y: 44, cor: [255, 40, 50], f: .9, raio: 26 }, { x: 4, y: 16, cor: [138, 74, 255], f: 1, raio: 24 }] });
+  off.getContext("2d").putImageData(img, 0, 0); g.drawImage(off, 0, 0);
+  for (let i = 0; i < 18; i++) { const k = (t * .0009 + i * .173) % 1; g.fillStyle = dia ? (i % 2 ? "#fff6cf" : "#ffd24a") : (i % 2 ? "#ff3a3a" : "#8a4aff"); g.fillRect(Math.round((i * 61 + Math.sin(t / 200 + i) * 6) % W), Math.round(H * (1 - k)), 1 + i % 2, 1 + i % 2); }
+  if (t > 440 && t < 760) { const k = (t - 440) / 320, q = giraP([E0.cab[0] + 6, E0.cab[1] + .8], E0.cab, E0.ah), x = (q[0] + T.mx) * S, y = (q[1] + T.mt) * S, w = W * .8 * Math.sin(k * Math.PI); g.fillStyle = "rgba(255,240,180,.6)"; g.fillRect(x - w / 2, y - 1, w, 3); g.fillStyle = "#fff"; g.fillRect(x - w / 3, y, w / 1.5, 1); }      // brilho nos olhos
+  if (t > 760 && t < 900) { g.fillStyle = `rgba(20,4,30,${.8 * (1 - (t - 760) / 140)})`; g.fillRect(0, 0, W, H); }
+  if (ruge && t < 2560) { const k = (t - 2260) / 300; g.fillStyle = `rgba(255,40,50,${.75 * (1 - k)})`; g.fillRect(0, 0, W, H); for (let i = 0; i < 3; i++) { const r = (k * 1.3 - i * .15) * W * .7; if (r > 0) { g.strokeStyle = `rgba(255,120,120,${1 - k})`; g.lineWidth = 2; g.beginPath(); g.arc(sx, sy, r, 0, 7); g.stroke(); } } }
+  if (abre < 1) { g.fillStyle = "#05030c"; const m = H / 2 * (1 - abre); g.fillRect(0, 0, W, m); g.fillRect(0, H - m, W, m); }
+  if (t > CENA_DURA - 110) { g.fillStyle = `rgba(5,3,12,${1 - (CENA_DURA - t) / 110})`; g.fillRect(0, 0, W, H); }
+};
+
+// ---------- registro ----------
+const coresDe = v => v.K.id === "vacuo" ? CORES_V : CORES_S;
+const comum = {
+  leve: true,                                                                                            // o golpe forte joga ele menos (não sai da tela)
+  olhos: OLHOS, desenha, atras, frente, descansa: { golpe: 400, raio: 420, devora: 620 }, entra: 1200, chega: "chega", duraChega: 1900, caiEm: 640,
+  ajusta(v, P, agora) {
+    if (["defesa", "vitoria", "junta", "luta"].includes(v.acao)) { P.alt += Math.sin(agora / 420) * 1.2; P.y += Math.sin(agora / 420 - .8) * .3; }
+    if (v.acao === "junta" && v.t > 200) P.x += Math.sin(agora / 20) * .2;
+    if (v.acao === "luta") { P.x += Math.sin(agora / 26) * .5; P.cab += Math.sin(agora / 90) * .05; }
+    if (v.acao === "raio" && v.t > 185 && v.t < 640) P.y += Math.sin(agora / 18) * .3;
+  },
+  aoChegar(l, vale) {
+    depois(350, () => { if (!vale()) return; const v = VIVO[l], x = v.cx, C = coresDe(v); SOM.tocar("tecAcerta"); anima($("#palco"), "treme"); ondaChao(x, C, 74); poeiraChao(x, cenaPx.CHAO, 0, 40); fagulhas(x, cenaPx.CHAO - 4, C, 26, 2.8, .04); acende(x, cenaPx.CHAO - 14, C[2], 1.5, 520, 56); hitStop(60); });
+    depois(1090, () => { if (!vale()) return; const v = VIVO[l], p = ponta(l, v.E.c), C = coresDe(v); SOM.tocar("hab"); raiosSol(p.x, p.y, 62, 40, C); acende(p.x, p.y, C[2], 1.4, 700, 62); ondaChao(p.x, C, 60); });
+  },
+  aoCair(l) { depois(90, () => { const v = VIVO[l]; if (v && v.E) { const p = ponta(l, v.E.c); fagulhas(p.x, p.y, coresDe(v), 30, 2.2, .06); } }); },
+};
+const tira = (G, ...nomes) => { const r = {}; for (const n in G) if (!nomes.includes(n)) r[n] = { ...G[n] }; return r; };
+const TROCA = { tras: "junta", ult: "luta", dano: "dano", danoForte: "danoForte", defesa: "defesa", vitoria: "vitoria", andar: "anda" };
+const K = { ...comum, id: "sentinela", nome: "SENTINELA", base: BASE, golpes: tira(GOLPES), parado: parado(BASE), capa: CAPA_S, fx: FX, vira: "vacuo", surge: "volta",
+  troca: TROCA, bate: { nor: "golpe", tec: "raio", ult: "raio" }, luz: "#ffc83a", sombra: "255,205,80", vulto: "255,200,70",
+  aoBater(l, n) { SOM.tocar("troca"); if (n === "raio") { SOM.tocar("tecnica"); depois(170, () => { if (maxDe(l)) feixao(l, CORES_S, 30); }); } },
+  cena: { dura: CENA_DURA, quadro: quadroCena(desenha), nomeEm: 2330, sons: [[780, "bloqueio"], [2260, "ultAcerta"]] } };
+const KV = { ...comum, id: "vacuo", nome: "O VÁCUO", base: BASE_V, golpes: tira(GOLPES_V, "volta", "luta", "anda"), parado: parado(BASE_V), capa: CAPA_V, fx: FX_V, vira: "sentinela", surge: "surge",
+  troca: { ...TROCA, ult: "surge" }, bate: { nor: "golpe", tec: "raio", ult: "devora" }, luz: "#8a4aff", sombra: "140,60,255", vulto: "40,14,70",
+  aoSurgir(l) { depois(40, () => { const v = VIVO[l]; if (!v || !v.E) return; const p = ponta(l, v.E.c); anima($("#palco"), "treme"); explosao(p, ["#05040a", "#8a4aff", "#ff3a3a"], 24, 26); ondaChao(p.x, ["#ff3a3a", "#8a4aff"], 70); acende(p.x, p.y, "#8a4aff", 1.4, 600, 56); }); },
+  aoBater(l, n) { SOM.tocar("troca"); if (n === "raio") { SOM.tocar("tecnica"); depois(170, () => { if (maxDe(l)) feixao(l, ["#ffffff", "#ff3a3a", "#8a4aff", "#1a1028"], 30); }); } if (n === "devora") { SOM.tocar("tecnica"); engole(l); } },
+  cena: null };
+preparaGolpes(K); preparaGolpes(KV);
+// tela do personagem: o botão Ultimate mostra a transformação inteira
+const sobeVac = t => Math.max(0, Math.min(1, (t - 350) / 650));
+K.telaUlt = { dura: 3700, pose: t => t < 1100 ? { ...poseEm(K, "luta", t), vac: sobeVac(t) } : t < 2700 ? poseEm(KV, "devora", t - 1100) : poseEm(K, "volta", t - 2700) };
+K.topo = KV.topo = 80;
+K.skins = { bob: { ...K, desenha: pinta(BOB), cena: { ...K.cena, quadro: quadroCena(pinta(BOB)) } }, vacuo: { ...K, escuro: true, desenha: pinta(TRAJE), capa: CAPA_T, cena: { ...K.cena, quadro: quadroCena(pinta(TRAJE)) } } };
+})();
+/* =========================================================
+   BONECOS NO MÁXIMO - nas outras telas (loja, coleção, skins, VS, vitória...)
+   Troca o boneco antigo pelo novo em BONECOS. Quem pede um desenho parado recebe fotoMax;
+   quem mostra o boneco grande usa animaMax (VS e vitória) ou pintaPersonagem (tela do personagem).
+   ========================================================= */
+const bonecoNovo = id => BONECOS[id] = { id, nome: MAXIMO[id].nome, parado: "baixo", S: 2, max: MAXIMO[id] };
+for (const id in MAXIMO) bonecoNovo(id);
+const FOTO = { w: 112, h: 104, mx: 32, mt: 40, mb: 24 };                 // medidas em unidades do boneco; mb = só para desenhar o que fica abaixo do pé no voo
+const LUZ_FOTO = { amb: .34, cor: [255, 240, 220], dir: [.5, -.6, .62], fundo: [90, 100, 170], pontos: [] };
+let mesaFoto = null;                                                   // uma folha de rascunho serve para todos
+// qual movimento mostrar em cada pose pedida pelas telas
+function acaoTela(K, pose) {
+  pose = String(pose || "parado").split("#")[0];
+  return { soco: K.bate.nor, tras: K.troca.tras, ult: K.telaUlt ? "telaUlt" : K.bate.ult, dano: "dano", defesa: "defesa", vitoria: "vitoria", ko: "caido" }[pose] || "parado";
+}
+const duraTela = (K, pose) => { const a = acaoTela(K, pose); return a === "parado" ? 0 : a === "vitoria" ? 2600 : a === "defesa" ? 1800 : a === "telaUlt" ? K.telaUlt.dura : K.golpes[a].dura; };
+// desenha um instante do movimento em g. estado = { capa, K } guardado por quem chama. Devolve a caixa do corpo em pixels [esquerda, direita, topo]
+function pintaFora(g, estado, acao, t, dt, agora, brilho) {
+  const K = estado.K, F = FOTO, M = mesaFoto ||= (() => { const T = novaTela(F.w * 2, (F.h + F.mb) * 2, 2, F.mx, F.mt), off = document.createElement("canvas"); off.width = T.w; off.height = T.h; return { T, off, img: new ImageData(T.w, T.h) }; })();
+  let P = acao === "parado" ? K.parado(t) : acao === "telaUlt" ? K.telaUlt.pose(t) : poseEm(K, acao, t);
+  const v = { K, acao, t, E: null }; if (K.ajusta) K.ajusta(v, P, agora);
+  if (estado.acao !== acao) { estado.de = estado.P; estado.mistura = estado.de ? 0 : 1; estado.acao = acao; }
+  if (estado.mistura < 1) { estado.mistura = Math.min(1, estado.mistura + dt / 130); const k = JEITO.s(estado.mistura), vac = P.vac; P = { ...mistura(estado.de, P, k), ct: P.ct, cf: P.cf }; if (vac != null) P.vac = vac; }
+  estado.P = P;
+  const alto = Math.min(P.alt, 46), E0 = esqueleto(P), mundo = [0, -P.alt]; if (estado.capa) moveCapa(estado.capa, E0, mundo, dt / 1000, P.vento);
+  v.E = K.desenha(M.T, P, P.olho, estado.capa, mundo); ilumina(M.T, M.img, LUZ_FOTO); M.off.getContext("2d").putImageData(M.img, 0, 0);
+  g.clearRect(0, 0, F.w * 2, F.h * 2); g.save(); g.imageSmoothingEnabled = false; g.translate(0, -Math.round(alto * 2)); g.save(); g.scale(2, 2); g.translate(F.mx, F.mt); if (brilho && K.atras) K.atras(g, v, P, agora); g.restore();
+  g.drawImage(M.off, 0, 0); g.save(); g.scale(2, 2); g.translate(F.mx, F.mt); if (K.frente) K.frente(g, v, P, agora); g.restore(); g.restore();
+  let e = 1e9, d = 0, c = 1e9; const { w, h, par } = M.T; if (estado.mede) for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) if (par[i * w + j]) { if (j < e) e = j; if (j > d) d = j; if (i < c) c = i; }
+  return [e, d, c - Math.round(alto * 2)];
+}
+const novoEstado = K => ({ K, capa: K.capa ? novaCapa(K.capa) : null });
+const folhaFoto = () => { const c = document.createElement("canvas"); c.width = FOTO.w * 2; c.height = FOTO.h * 2; c.mx = FOTO.mx; c.mt = FOTO.mt; return c; };
+// desenho parado (o resultado fica guardado)
+const FOTOS_MAX = {}, HORA_FOTO = { golpe: 350, vitoria: 1400, caido: 1500, dano: 90, telaUlt: 2000 };
+function fotoMax(P, pose) {
+  const K = P.max, acao = acaoTela(K, pose), chave = P.id + "@" + (P.skin || "") + acao; if (FOTOS_MAX[chave]) return FOTOS_MAX[chave];
+  const c = folhaFoto(), g = c.getContext("2d"), S = novoEstado(K), t = HORA_FOTO[acao] || 500;
+  for (let i = 0; i < 45 && S.capa; i++) { const p = acao === "parado" ? K.parado(0) : acao === "telaUlt" ? K.telaUlt.pose(t) : poseEm(K, acao, t); moveCapa(S.capa, esqueleto(p), [0, -p.alt], 1 / 60, p.vento); }      // deixa a capa assentar
+  pintaFora(g, S, acao, acao === "parado" ? 0 : t, 16, 1000, false); return FOTOS_MAX[chave] = c;
+}
+// boneco vivo numa tela qualquer, recortado no tamanho dele
+const CAIXAS_MAX = {};
+function animaMax(cv, P, pose) {
+  const K = P.max, acao = acaoTela(K, pose), chave = P.id + acao, folha = folhaFoto(), g = folha.getContext("2d");
+  const [e, d, c] = CAIXAS_MAX[chave] ||= (() => { let e = 1e9, d = 0, c = 1e9; const S = novoEstado(K); S.mede = true; const ini = acao === "parado" ? 0 : 1100; for (let i = 0; i < 36; i++) { const [a, b, t] = pintaFora(g, S, acao, (acao === "parado" ? 0 : Math.min(1, i / 12) * ini) + i * 90, 90, i * 90, false); if (i > 5) { e = Math.min(e, a); d = Math.max(d, b); c = Math.min(c, t); } } return [e, d, c]; })();
+  const eixo = (FOTO.mx + 24) * 2, meio = Math.min(eixo, Math.max(eixo - e, d - eixo) + 4), topo = Math.max(0, c - 4), w = meio * 2, h = FOTO.h * 2 - topo, S = novoEstado(K), senha = cv._max = {};
+  cv.width = w; cv.height = h; const ini = performance.now(); let antes = ini - 16, visto = false;
+  (function quadro() {
+    if (cv._max !== senha) return; const agora = performance.now(); if (cv.isConnected) visto = true; else if (visto || agora - ini > 3000) return;      // a tela fechou: para
+    if (cv.isConnected || agora - ini < 40) { pintaFora(g, S, acao, agora - ini, Math.min(60, agora - antes), agora, false); const G = cv.getContext("2d"); G.clearRect(0, 0, w, h); G.drawImage(folha, eixo - meio, topo, w, h, 0, 0, w, h); } antes = agora;
+    requestAnimationFrame(quadro);
+  })();
+}
+// tela do personagem: grande, respirando, e fazendo os golpes quando toca nos botões
+let telaP = null;
+function pintaPersonagem(cv, P, pose, t) {
+  const agora = performance.now(), K = P.max; if (!telaP || telaP.P0 !== P) telaP = { ...novoEstado(K), P0: P, antes: agora - 16 };
+  const dt = Math.min(60, agora - telaP.antes); if (dt < 12 && cv.width === FOTO.w * 2) return; telaP.antes = agora;
+  const acao = acaoTela(K, pose), alto = cv.parentElement.clientHeight || 350, px = Math.min(matchMedia("(max-width: 640px)").matches ? 3.5 : 4.5, (alto - 54) / (K.topo || 64));
+  if (cv.width !== FOTO.w * 2) { cv.width = FOTO.w * 2; cv.height = FOTO.h * 2; } cv.style.width = FOTO.w * px + "px"; cv.style.maxWidth = "none";
+  pintaFora(cv.getContext("2d"), telaP, acao, acao === "parado" ? agora % 1e6 : t, dt, agora, true);
+}
+/* <<< BONECOS NOVOS: DESENHO */
 // SKIN (teste): Gojo de praia: óculos escuros, camisa havaiana, bermuda e chinelo
 const GOJO_PRAIA = { ...GOJO_OCULOS, id: "gojo-praia", parado: "baixo",
   roupa: "#27a7c9", calca: "#f08a2c", sapato: "#f4f4f4", mangaCurta: true, shorts: true, chinelo: true,
@@ -7761,20 +8613,6 @@ const FERRO_MARK1 = { hd: true, hdx: null, pele: "#8a8f98", roupa: "#7d828c", ca
     const [x, y] = maoFrente(pose);
     if (PODER(pose)) { d.poli([[x + 2, y - 1], [x + 8, y - 4.5], [x + 7, y - 1.6], [x + 12, y - .5], [x + 7, y + 1], [x + 8.6, y + 4], [x + 2, y + 1.6]], "#ff6a1e"); d.poli([[x + 2, y - .6], [x + 7, y - 2], [x + 8.6, y], [x + 7, y + 1.8], [x + 2, y + 1]], "#ffd24a", true); }   // lança-chamas
   } };
-const PANTERA_DOURADO = { olho: "#ffe9a0", hdx: { risco: "#f0b83a" },
-  cabeca(d) {
-    const v = "#1c1c26", o = "#f0b83a";
-    d.elip(24, 17, 9, 9.5, v); d.poli([[16, 20], [33, 16], [34.5, 20.5], [33.5, 24.5], [29.5, 28.5], [23, 28.5], [18, 25]], v);
-    d.tri([19, 10], [22, 8], [19, 4], v); d.tri([23, 8], [26, 8], [24, 3], v); d.linha(24, 5, 24.6, 8, .4, o, true);
-    d.poli([[28, 17], [33.5, 17.5], [33, 19.5], [29, 19]], "#fff4c8");
-    d.linha(27, 12, 33, 15, .45, o, true); d.linha(25, 20, 26, 27, .45, o, true); d.linha(28, 22, 32, 26, .4, o, true); d.linha(18, 14, 21, 22, .4, o, true);
-  },
-  veste(d) {
-    const o = "#f0b83a";
-    d.poli([[19, 30], [31, 30], [30, 33], [25, 35], [20, 33]], o); [21, 23, 25, 27, 29].forEach(x => d.linha(x, 33, x, 35.4, .5, "#fff0b0"));
-    d.linha(20, 36, 22, 46, .5, o, true); d.linha(30, 36, 28, 46, .5, o, true); d.linha(21, 40, 25, 42, .4, o, true); d.linha(29, 40, 25, 42, .4, o, true); d.ret(15, 44.6, 19, 1.4, o, true);
-  },
-  extra(d, pose) { const [x, y] = maoFrente(pose); if (PODER(pose)) d.elip(x + 1, y, 3, 3, "#f0b83a", true); [-1.5, 0, 1.5].forEach(k => d.linha(x + 1, y + k, x + (PODER(pose) ? 6 : 4), y + k - 1, .4, "#ffe07a", true)); } };
 const VIUVA_BRANCA = { roupa: "#eef0f5", calca: "#eef0f5", manga: "#eef0f5", mao: "#eef0f5", sapato: "#d8dce6", hdx: { pulso: ["#22232c", .7], bota: ["#dfe3ec", .55] },
   veste(d) {
     d.ret(26, 31, .6, 12, "#8a90a0", true); d.linha(18, 34, 19.4, 43, .4, "#b8bece", true); d.linha(20, 35.5, 25, 37, .3, "#b8bece", true); d.linha(27, 37, 32, 35.5, .3, "#b8bece", true);
@@ -7833,14 +8671,6 @@ const VISAO_BRANCO = { pele: "#eef0f4", olho: "#3aa0ff", cabeloCor: "#b8c0cc", r
     d.poli([[16, 26], [22, 23], [24, 31], [17, 31]], "#f6f8fb");
   },
   veste(d) { d.poli([[22, 32], [28, 32], [25, 39]], "#c4ccd8"); d.linha(18, 34, 20, 43, .4, "#9aa6b8", true); d.linha(31.6, 34, 30, 43, .4, "#9aa6b8", true); d.ret(15, 43, 19, 2, "#c4ccd8"); } };
-const SENTINELA_VACUO = { olho: "#ff2a2a", cabeloCor: "#e6dcc0", pele: "#d8c4b8", roupa: "#17151f", calca: "#14121b", manga: "#17151f", mao: "#2a1a3c", sapato: "#2a1a3c", hdx: { pulso: ["#2a1a3c", .5], bota: ["#2a1a3c", .55] },
-  costas(d) { d.poli([[14, 29], [25, 29], [24, 54], [21, 60], [18, 55], [14, 62], [11, 55], [4, 59]], "#24163a"); d.linha(12, 34, 7, 55, .5, "#4a2a78", true); d.linha(18, 34, 15, 56, .5, "#4a2a78", true); },
-  veste(d) {
-    d.poli([[20, 30], [30, 30], [29, 32], [21, 32]], "#2a1a3c"); d.linha(17, 31, 21, 44, .5, "#6a3ab0", true); d.linha(31, 31, 27, 44, .5, "#6a3ab0", true);
-    d.elip(25, 36.5, 2.8, 2.8, "#6a0e1a"); d.elip(25, 36.5, 1.7, 1.7, "#ff3a3a", true); d.elip(25, 36.5, .9, .9, "#0a0408", true);
-    d.ret(14, 44, 20, 2.5, "#2a1a3c"); d.ret(23.5, 44, 3, 2, "#ff3a3a", true);
-  },
-  extra(d, pose) { if (PODER(pose)) { const [x, y] = maoFrente(pose); d.elip(x, y, 3, 3, "#4a1a78"); d.elip(x, y, 1.4, 1.4, "#ff3a3a", true); } } };
 /* ===== SKINS DA T2 (12/12): carta → lista de skins. Para criar outra: copie uma linha.
    id = nome curto sem espaço · nome = o que aparece · troca = cores da roupa (veja trocaCores) · presa = texto do cadeado (sem "presa" = liberada)
    As skins que estão na lista PASSE ficam trancadas até pegar o prêmio, e as da LOJA_LISTA até comprar. As outras estão liberadas só para teste (o Julio decide como ganhar). */
@@ -7862,11 +8692,13 @@ const SKINS_T2 = {
   "loki":            [{ id: "presidente", nome: "Presidente", muda: LOKI_PRESIDENTE }],
   "doutor-estranho": [{ id: "sombrio", nome: "Sombrio", muda: ESTRANHO_SOMBRIO }],
   "miles-morales":   [{ id: "esportivo", nome: "Esportivo", muda: MILES_ESPORTIVO }],
-  "pantera-negra":   [{ id: "dourado", nome: "Pantera Dourado", muda: PANTERA_DOURADO }],
+  "pantera-negra":   [{ id: "dourado", nome: "Pantera Dourado", muda: { max: MAXIMO["pantera-negra"].skins.dourado } },
+                      { id: "branca", nome: "Pantera Branca", muda: { max: MAXIMO["pantera-negra"].skins.branca } }],
   "viuva-negra":     [{ id: "branca", nome: "Viúva Branca", muda: VIUVA_BRANCA }],
   "capita-marvel":   [{ id: "classica", nome: "Clássica", muda: CAPITA_CLASSICA }],
   "visao":           [{ id: "branco", nome: "Visão Branco", muda: VISAO_BRANCO }],
-  "sentinela":       [{ id: "vacuo", nome: "Traje do Vácuo", muda: SENTINELA_VACUO }],
+  "sentinela":       [{ id: "vacuo", nome: "Traje do Vácuo", muda: { max: MAXIMO.sentinela.skins.vacuo } },
+                      { id: "bob", nome: "Bob Reynolds", muda: { max: MAXIMO.sentinela.skins.bob } }],
 };
 const SKIN_CHAVE = "cb2-skins";   // a skin escolhida de cada carta (só neste navegador; no lançamento vai para o Supabase)
 const lerSkins = () => { try { return JSON.parse(localStorage.getItem(SKIN_CHAVE)) || {}; } catch (e) { return {}; } };
@@ -8081,7 +8913,7 @@ function poe60(P) {
     P.quadros[acao] = { ms, nomes, estica: A.estica, volta };
   }
 }
-[...CARTAS.map(c => c.id), "vacuo"].forEach(id => { if (BONECOS[id]) { preparaQuadros(id); poe60(BONECOS[id]); } });   // O Vácuo não é carta: é a transformação do Sentinela
+[...CARTAS.map(c => c.id), "vacuo"].forEach(id => { if (BONECOS[id] && !BONECOS[id].max) { preparaQuadros(id); poe60(BONECOS[id]); } });   // O Vácuo não é carta: é a transformação do Sentinela
 
 function braco(d, P, [a, b, c, mao], tras) {
   const manga = (tras && P.mangaTras) || P.manga || P.roupa, cor = tras ? misturar(manga, "#1a1030", .07) : manga;
@@ -8282,6 +9114,7 @@ function trocaCores(g, w, h, regras) {
   g.putImageData(im, 0, 0);
 }
 function sprite(P, pose, b = 0, fora = false) {
+  if (P.max) return fotoMax(P, pose);                                         // boneco novo (pasta bonecos/)
   const chave = P.id + (P.skin ? "@" + P.skin : "") + pose + b + (P.S || 1) + (fora ? "f" : "");
   if (cache[chave]) return cache[chave];
   const c = document.createElement("canvas"), g = c.getContext("2d");
@@ -11217,7 +12050,9 @@ async function mostrar(passos, minha) {
     }
     logar(p.txt);
     if (p.t === "ataque") {
-      if (!p.semBater) { poseLado(p.lado, "soco", 450); anima($("#lado" + p.lado + " .grande"), "bate-" + p.lado); await espera(170); }
+      const tMax = golpeMax(p);                                          // boneco novo: tempo próprio até o impacto
+      if (tMax) await espera(tMax);
+      else if (!p.semBater) { poseLado(p.lado, "soco", 450); anima($("#lado" + p.lado + " .grande"), "bate-" + p.lado); await espera(170); }
       const forte = p.dano > 0 && p.tipo !== "dot" && (p.crit || p.tipo === "ult" || p.dano >= 140);   // golpe forte = arremessa
       if (forte) { await hitStop(p.tipo === "ult" ? 150 : 90); if (minha !== idPartida) return; }
       anima($("#lado" + p.alvo + " .grande"), "apanha");
@@ -11235,6 +12070,7 @@ async function mostrar(passos, minha) {
     if (p.t === "cura") { numero(p.lado, p.valor, "cura"); SOM.tocar("cura"); }
     if (p.t === "entra") SOM.tocar("entra");
     if (p.hab) { balao(p.habLado || p.lado, p.hab); if (p.t !== "ataque") SOM.tocar("hab"); }
+    if (p.t === "ataque" || p.t === "entra") await espera(descansaMax(p));
     await espera(p.t === "entra" ? 700 : p.t === "ataque" ? (p.semBater ? 450 : 650) : p.hab ? 850 : 500);
   }
 }
@@ -11708,6 +12544,166 @@ if (rep) {
   const [nomeR, estiloR, mapaR] = (rep[5] || "Rival").split("|");
   comecar({ timeA: dec(rep[1]), timeB: dec(rep[2]), semente: +rep[3], acoes, nomeB: decodeURIComponent(nomeR || "Rival"), estiloB: estiloR || "normal", mapa: mapaR || "" }, true);
 }
+/* >>> BONECOS NOVOS: LUTA (vem da pasta bonecos/, não editar aqui) */
+/* =========================================================
+   BONECOS NO MÁXIMO - dentro da luta
+   Entra no fim do script da batalha-2.0.html (o gerar-bonecos.py copia para lá). Os outros lutadores continuam com o boneco de sempre.
+   ========================================================= */
+for (const id in MAXIMO) FX_PERSONAGEM[id] = { ...FX_PERSONAGEM[id], ...MAXIMO[id].fx };
+const TL = { w: 112, h: 128, mx: 32, mt: 40, mb: 24 };               // mb = sobra embaixo, para o mortal não sair cortado
+const VIVO = {};                                                        // movimento de cada lado: { acao, t, ini, pose, capa, tela... }
+const maxDe = l => { const st = PX[l]; return st && st.P && st.P.max && st.el && st.el.isConnected ? st : null; };
+
+// ---------- luzes dos golpes (em "pixels do cenário") ----------
+let LUZES = [];
+const acende = (x, y, cor, f = 1, ms = 260, raio = 34) => LUZES.push({ x, y, cor: rgb(hex6(cor)), f, ms, raio, ini: performance.now() });
+const forcaLuz = (l, agora) => { const k = (agora - l.ini) / l.ms; return k < 0 ? 0 : l.f * (k < .12 ? k / .12 : Math.max(0, 1 - (k - .12) / .88)); };
+// luz do cenário: olha o desenho do mapa e descobre de que lado vem a claridade e de que cor ela é
+const LUZ_MAPA = {};
+function luzDoMapa() {
+  const C = cenaPx, chave = C.mapa + C.W; if (LUZ_MAPA[chave]) return LUZ_MAPA[chave];
+  if (!C.fundo) return { amb: .32, cor: [255, 240, 215], lado: .5, fundo: [80, 80, 140] };
+  const c = document.createElement("canvas"); c.width = 40; c.height = 30; const g = c.getContext("2d"); g.drawImage(C.fundo, 0, 0, C.W, C.CHAO, 0, 0, 40, 30); g.drawImage(C.frente, 0, 0, C.W, C.CHAO, 0, 0, 40, 30);
+  const p = g.getImageData(0, 0, 40, 30).data; let m = [0, 0, 0], s = [0, 0, 0], sx = 0, sp = 1e-4, n = 0;
+  for (let i = 0; i < p.length; i += 4) { const r = p[i], q = p[i + 1], b = p[i + 2], v = (r * .5 + q * .4 + b * .1) / 255, w = Math.max(0, v - .35) ** 2; m[0] += r; m[1] += q; m[2] += b; n++; s[0] += r * w; s[1] += q * w; s[2] += b * w; sx += (i / 4 % 40) / 40 * w; sp += w; }
+  m = m.map(v => v / n); const cor = s.map(v => 255 * .2 + v / sp * .8), maior = Math.max(...m, 1), k = 120 / maior;
+  return LUZ_MAPA[chave] = { amb: .26 + Math.min(.16, maior / 255 * .3), cor, lado: sx / sp, fundo: m.map(v => Math.min(190, v * Math.max(1, Math.min(2.4, k)))) };
+}
+
+// ---------- começa um movimento ----------
+const bateNo = (K, a) => Object.values(K.bate).includes(a) || a === K.chega;
+function comeca(l, acao) {
+  const v = VIVO[l]; if (!v) return;
+  v.de = v.pose || null; v.acao = acao; v.t = 0; v.mistura = 0; v.rastros = [];
+  if (acao && bateNo(v.K, acao)) {            // distância até o rival, medida na hora
+    const eu = $("#lado" + l).getBoundingClientRect(), ele = ($("#lado" + (l === "A" ? "B" : "A") + " .grande") || $("#lado" + (l === "A" ? "B" : "A"))).getBoundingClientRect();
+    v.dist = Math.abs(ele.left + ele.width / 2 - eu.left - eu.width / 2) - (v.K.golpes[acao].perto || 27) * v.px;
+    $("#canto" + l).style.zIndex = 3; $("#canto" + (l === "A" ? "B" : "A")).style.zIndex = 2;
+  }
+}
+function quadroMax(l, dt) {
+  const st = maxDe(l); if (!st) return;
+  let v = VIVO[l];
+  const K = st.P.max;
+  if (!v || v.st !== st) { const era = v && v.K !== K && v.K.vira === K.id ? v : null; v = VIVO[l] = { st, K, capa: era ? Object.assign(novaCapa(K.capa), { L: era.capa.L, t: era.capa.t }) : novaCapa(K.capa), tela: novaTela(TL.w * 2, TL.h * 2, 2, TL.mx, TL.mt), vida: Math.random() * 3000, t: 0, acao: null, mistura: 1, dist: 0, vistas: "" }; v.img = new ImageData(v.tela.w, v.tela.h); v.off = document.createElement("canvas"); v.off.width = v.tela.w; v.off.height = v.tela.h; v.g = v.off.getContext("2d"); v.px = escalaPx(); if (K.leve) st.el.classList.add("mx-leve"); if (era && K.surge) { v.pose = era.pose; comeca(l, K.surge); if (K.aoSurgir) K.aoSurgir(l); } }
+  const px = v.px = escalaPx(), agora = performance.now(), parou = $("#palco").classList.contains("congela");
+  if (parou) dt = 0; dt *= vel;                                          // congelado no impacto
+  v.t += dt; v.vida += dt; v.mistura = Math.min(1, v.mistura + dt / (v.acao ? 70 : 170));
+  if (st.defende && !v.acao && st.pose === "parado") comeca(l, "defesa"); if (!st.defende && v.acao === "defesa") comeca(l, null);
+  if (v.acao && K.golpes[v.acao].dura < 2500 && v.t >= K.golpes[v.acao].dura) { v.acao = null; v.mistura = 1; v.vida = 0; }
+  let P = v.acao ? poseEm(K, v.acao, v.t) : K.parado(v.vida);
+  if (K.ajusta) K.ajusta(v, P, agora);
+  if (!v.acao || v.acao === "defesa") { const b = agora % 3400; if (b < 130) P.olho = numeros(P.olho, K.olhos.fechado, Math.sin(b / 130 * Math.PI)); }   // piscada
+  if (v.mistura < 1 && v.de) { const a = v.de; P = { ...mistura(a, P, JEITO.s(v.mistura)), ct: P.ct, cf: P.cf }; }
+  v.pose = P;
+  // anda pela arena
+  const dir = l === "A" ? 1 : -1, X = P.ava * (v.dist || 0), E0 = esqueleto(P), mundo = [X / px, -P.alt];
+  moveCapa(v.capa, E0, mundo, dt / 1000, P.vento);
+  const E = K.desenha(v.tela, P, P.olho, K.capa ? v.capa : null, mundo); v.E = E;
+  // luzes
+  const M = luzDoMapa(), r = st.el.parentElement.getBoundingClientRect(), pal = $("#palco").getBoundingClientRect(), cx = (r.left + r.width / 2 - pal.left) / 3 + dir * X / 3, pe = ((v.altAntes == null ? r.bottom : st.el.getBoundingClientRect().bottom - TL.mb * px + v.altAntes * px) - pal.top) / 3 - P.alt * px / 3;
+  v.cx = cx; v.pe = pe; v.u = px / 3;
+  const pontos = LUZES.map(z => ({ x: 24 + dir * (z.x - cx) / v.u, y: 63 + (z.y - pe) / v.u, cor: z.cor, f: forcaLuz(z, agora), raio: z.raio / v.u })).filter(z => z.f > .05);
+  const lado = (M.lado - cx / cenaPx.W) * dir, k = [Math.max(-.7, Math.min(.7, lado * 1.5)), -.6, .6], n = Math.hypot(...k) || 1;
+  ilumina(v.tela, v.img, { amb: M.amb, cor: M.cor, dir: k.map(q => q / n), fundo: M.fundo, pontos });
+  v.g.putImageData(v.img, 0, 0);
+  // põe na tela
+  v.altAntes = P.alt; const el = st.el, g = el.getContext("2d"); if (el.width !== v.tela.w) { el.width = v.tela.w; el.height = v.tela.h; }
+  el.style.width = TL.w * px + "px"; el.style.margin = `${-TL.mt * px}px ${-TL.mx * px}px ${-TL.mb * px}px`; el.dataset.mt = TL.mt / TL.h;
+  el.style.translate = `${dir * X}px ${-P.alt * px}px`; el.style.filter = P.luz > .55 ? `drop-shadow(0 0 ${Math.round(P.luz * 7)}px rgba(${K.sombra},${(P.luz * .8).toFixed(2)}))` : "";
+  g.clearRect(0, 0, el.width, el.height); g.save(); if (l === "B") { g.translate(el.width, 0); g.scale(-1, 1); } g.scale(2, 2); g.translate(TL.mx, TL.mt); if (K.atras) K.atras(g, v, P, agora); g.save(); g.translate(-TL.mx, -TL.mt); g.drawImage(v.off, 0, 0, TL.w, TL.h); g.restore(); if (K.frente) K.frente(g, v, P, agora); g.restore();
+  // rastro das garras, sombras do corpo em alta velocidade
+  const pt = q => [cx + dir * (q[0] - 24) * v.u, pe + (q[1] - 63) * v.u];
+  v.rastros = (v.rastros || []).filter(q => agora - q.t < 170);
+  if (P.rastro > .5 && !parou) {
+    v.rastros.push({ t: agora, a: pt(E.F[2]), b: pt(E.T[2]) });
+    if (agora - (v.vulto || 0) > 42) { v.vulto = agora; const c = document.createElement("canvas"); c.width = el.width; c.height = el.height; const h = c.getContext("2d"); h.drawImage(el, 0, 0); h.globalCompositeOperation = "source-atop"; h.fillStyle = `rgba(${K.vulto},.8)`; h.fillRect(0, 0, c.width, c.height); c.className = "mx-vulto"; c.style.cssText = `width:${el.style.width};margin:${el.style.margin};translate:${el.style.translate}`; el.parentElement.prepend(c); setTimeout(() => c.remove(), 230); }
+  } else if (v.acao) novoFx(2, () => {});                                // mantém o cenário a 60 quadros durante o golpe
+  if (P.luz > .85 && (!v.acesa || agora - v.acesa > 90)) { v.acesa = agora; acende(cx + dir * 4, pe - 22 * v.u, K.luz, .55, 160, 30); }
+}
+
+// ---------- encaixes na luta ----------
+const pintaNormal = pintaLado;
+pintaLado = l => {
+  if (maxDe(l)) return; pintaNormal(l);
+  // o rival também recebe a luz dos golpes
+  const st = PX[l], el = st.el; if (!st.P || !el) return; const agora = performance.now(), L = LUZES.filter(z => forcaLuz(z, agora) > .08); st.comLuz = L.length > 0; if (!L.length) return;
+  const g = el.getContext("2d"), a = posLado(l), S = el.width / (el.getBoundingClientRect().width / 3 || 1), x0 = a.x - el.width / S / 2, y0 = a.pe - el.height / S;
+  g.save(); g.globalCompositeOperation = "source-atop";
+  for (const z of L) { const x = (z.x - x0) * S, y = (z.y - y0) * S, R = z.raio * 1.5 * S, f = forcaLuz(z, agora); if (!isFinite(x + y + R)) continue; for (const [q, o] of [[1, .16], [.7, .2], [.42, .26]]) { g.fillStyle = `rgba(${z.cor},${(o * f).toFixed(3)})`; g.beginPath(); g.arc(x, y, R * q, 0, 7); g.fill(); } }
+  g.restore();
+};
+const poseNormal = poseLado;
+poseLado = (l, pose, ms) => {
+  const st = maxDe(l); if (!st) return poseNormal(l, pose, ms);
+  clearTimeout(st.timer); st.pose = pose; st.q0 = performance.now(); if (!VIVO[l] || VIVO[l].st !== st) quadroMax(l, 0);
+  comeca(l, pose === "parado" ? null : st.P.max.troca[pose === "dano" && ms > 600 ? "danoForte" : pose] || null);
+  if (ms) st.timer = setTimeout(() => { if (PX[l] === st && st.pose === pose) { st.pose = "parado"; if (VIVO[l].acao === st.P.max.troca[pose]) comeca(l, null); } }, pose === "ult" ? 9000 : pose === "tras" ? 1500 : Math.max(ms, 1000));
+};
+// chamado no lugar do soco normal: devolve quanto esperar até o impacto (0 = personagem comum)
+function golpeMax(p) {
+  if (!maxDe(p.lado) || p.semBater) return 0;
+  const st = PX[p.lado], K = st.P.max, n = K.bate[p.tipo] || K.bate.nor; st.pose = "soco"; clearTimeout(st.timer);
+  st.timer = setTimeout(() => { if (PX[p.lado] === st) st.pose = "parado"; }, K.golpes[n].dura);
+  comeca(p.lado, n); K.aoBater(p.lado, n); return K.golpes[n].acerta;
+}
+const descansaMax = p => p.t === "entra" ? (maxDe(p.lado) ? maxDe(p.lado).P.max.entra : 0) : maxDe(p.lado) && !p.semBater ? VIVO[p.lado].K.descansa[VIVO[p.lado].acao] || 0 : 0;      // espera ele voltar para o lugar
+const chegaAntes = chegaNaArena;
+chegaNaArena = l => {
+  const st = maxDe(l); if (!st) return chegaAntes(l);
+  const K = st.P.max; quadroMax(l, 0); comeca(l, K.chega); VIVO[l].t = 2; VIVO[l].mistura = 1; quadroMax(l, 0);
+  K.aoChegar(l, () => maxDe(l) === st && VIVO[l].acao === K.chega);
+};
+const morreAntes = morreLado;
+morreLado = async l => {
+  const st = maxDe(l); if (!st) return morreAntes(l);
+  clearTimeout(st.timer); st.pose = "dano"; st.defende = false; comeca(l, "caido"); SOM.tocar("bloqueio");
+  if (st.P.max.aoCair) st.P.max.aoCair(l); await espera(st.P.max.caiEm); const v = VIVO[l], dir = l === "A" ? 1 : -1, pe = cenaPx.CHAO;
+  poeiraChao(v.cx + dir * 8, pe, 0, 28); anima($("#palco"), "treme"); SOM.tocar("cai"); textoFx(v.cx, pe - 50, "K.O.", "#ff5a5a", 42);
+  await espera(620); st.el.style.animation = "mxSome .5s steps(1) forwards"; await espera(500); st.el.style.animation = ""; st.el.style.opacity = "0";
+};
+// sombra no chão e luz dos golpes no piso
+const fxNormal = desenhaFx;
+desenhaFx = () => {
+  const agora = performance.now(), g = $("#cenaPx").getContext("2d"); LUZES = LUZES.filter(z => agora - z.ini < z.ms);
+  for (const z of LUZES) { const f = forcaLuz(z, agora); if (f < .05) continue; for (const [q, o] of [[1.3, .1], [.85, .14], [.45, .2]]) { g.fillStyle = `rgba(${z.cor},${(o * f).toFixed(3)})`; g.beginPath(); g.ellipse(Math.round(z.x), cenaPx.CHAO + 5, z.raio * q, z.raio * q * .24, 0, 0, 7); g.fill(); } }
+  for (const l of ["A", "B"]) if (maxDe(l) && VIVO[l] && VIVO[l].pose && PX[l].el.style.opacity !== "0") { const v = VIVO[l], a = v.pose.alt, w = 15 * v.u * Math.max(.45, 1 - a / 110); g.fillStyle = `rgba(6,4,14,${Math.max(.15, .5 - a / 180)})`; g.beginPath(); g.ellipse(Math.round(v.cx), cenaPx.CHAO, w, 2.6, 0, 0, 7); g.fill(); }
+  fxNormal();
+  const f = fxg();
+  for (const l of ["A", "B"]) { const v = maxDe(l) && VIVO[l]; if (!v || !v.rastros || v.rastros.length < 2) continue;                 // riscos das garras no ar
+    if (v.K.rastro) v.K.rastro(f, v, agora);
+    f.globalAlpha = 1; }
+};
+// a posição dele na arena não conta a sobra de baixo do desenho
+const posNormal = posLado;
+posLado = l => { const q = posNormal(l), st = maxDe(l); if (!st || +st.el.dataset.mt !== TL.mt / TL.h) return q; const u = st.el.getBoundingClientRect().height / TL.h / 3; return { ...q, pe: q.pe - TL.mb * u, y: q.topo + 64 * u * .45 }; };
+const ataqueNormal = fxAtaque;
+fxAtaque = p => {
+  ataqueNormal(p); const b = posLado(p.alvo), cor = (FX_PERSONAGEM[idLado(p.lado)] || {}).cor || "#ffd66b", forte = p.tipo === "ult" || p.crit;
+  if (p.tipo !== "dot") acende(b.x, b.y, cor, forte ? 1.5 : 1, forte ? 620 : 320, forte ? 60 : 38);
+};
+// ---------- ULTIMATE: cena em close, desenhada na hora (cada personagem tem a sua) ----------
+function criaCena(larg, alt, p, est) { const W = Math.ceil(larg / p), H = Math.ceil(alt / p), cv = document.createElement("canvas"), off = document.createElement("canvas"); cv.width = off.width = W; cv.height = off.height = H; return { W, H, cv, off, g: cv.getContext("2d"), T: novaTela(W, H, 5, 0, 0), img: new ImageData(W, H), capa: novaCapa(est) }; }
+const cenaNormal = cortarCena;
+cortarCena = async (l, nome) => {
+  if (!maxDe(l) || !maxDe(l).P.max.cena) return cenaNormal(l, nome);
+  const K = maxDe(l).P.max, N = K.cena;
+  const pal = $("#palco"), d = document.createElement("div"), alt = Math.min(250, pal.clientHeight * .62), c = criaCena(pal.clientWidth, alt, pal.clientWidth < 600 ? 2 : 3, K.capa);
+  d.className = "mx-cena"; d.style.setProperty("--cor", K.luz); d.style.height = alt + "px"; d.append(c.cv); d.insertAdjacentHTML("beforeend", `<div><small>${K.nome} · ULTIMATE</small><strong></strong></div>`); d.querySelector("strong").textContent = nome; pal.append(d);
+  const t0 = performance.now(); let som = 0;
+  await new Promise(ok => { const passo = () => { const t = (performance.now() - t0) * vel; if (t >= N.dura || !d.isConnected) return ok(); N.quadro(c, t); d.classList.toggle("nome", t > N.nomeEm); if (N.sons[som] && t > N.sons[som][0]) SOM.tocar(N.sons[som++][1]); requestAnimationFrame(passo); }; passo(); });
+  d.remove();
+};
+
+// ---------- relógio: um desenho por quadro da tela ----------
+let antesMax = performance.now();
+function bateMax() {
+  const agora = performance.now(), dt = Math.min(100, agora - antesMax); antesMax = agora;
+  if (!$("#palco").offsetParent) return;
+  for (const l of ["A", "B"]) { if (maxDe(l)) quadroMax(l, dt); else if (PX[l].P && PX[l].el && (LUZES.length || PX[l].comLuz)) pintaLado(l); }
+}
+(function giraMax() { bateMax(); requestAnimationFrame(giraMax); })();
+/* <<< BONECOS NOVOS: LUTA */
 })();
 </script>
 </body>
