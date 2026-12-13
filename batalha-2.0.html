@@ -5405,7 +5405,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (cfg.jackpot) {   // HAKARI: puxa a alavanca todo turno
       const premio = chance(cfg.jackpot);
       passo({ t: "jackpot", lado: f.lado, premio, txt: premio ? `<b>JACKPOT!</b> ${nome(f)} cura a vida toda e fica IMORTAL por 2 turnos!` : `Quase! ${nome(f)} ganha +10% de ataque.` });
-      if (premio) { curar(f, f.max, `${nome(f)} cura a vida toda.`); f.imortal = 3; } else f.mods.push({ s: "atq", v: 1.1, t: 99 });
+      if (premio) { curar(f, f.max, `${nome(f)} cura a vida toda.`); f.imortal = 3; J.cont[f.lado].jackpot++; } else f.mods.push({ s: "atq", v: 1.1, t: 99 });
     }
     if (df && df.vivo && (cfg.dano || cfg.shiki)) {
       if (["toji", "maki"].includes(df.c.id) || df.domSimples) {   // sem energia amaldiçoada ou com Domínio Simples: o domínio não acerta

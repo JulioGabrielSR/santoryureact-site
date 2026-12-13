@@ -2921,11 +2921,12 @@ function telaPacote() {
 }
 
 const NOVIDADE = {
-  data: "20261212colecao",
+  data: "20261213jackpot",
   chamada: "NOVIDADE",
   titulo: "O JOGO ESTÁ DE CARA NOVA!",
   texto: "Suas cartas, títulos e pontos do ranking continuam iguais.",
   regras: [
+    "<b>Corrigido, conquista Jackpot!:</b> ela não marcava quando o Hakari tirava o jackpot. Agora marca. Quem já tinha tirado precisa tirar mais uma vez.",
     "<b>Luta pelo toque:</b> toque no rival para atacar, segure para usar a técnica e toque em você para defender.",
     "<b>Chat do site:</b> converse com os outros jogadores pelo botão do canto. Embaixo da logo você vê quantos estão online.",
     "<b>Histórico de todos:</b> toque em alguém no Ranking para ver o perfil e as partidas da pessoa.",
@@ -4137,7 +4138,7 @@ function criarJogo(timeA, timeB, semente, estiloB) {
     if (cfg.jackpot) {
       const premio = chance(cfg.jackpot);
       passo({ t: "jackpot", lado: f.lado, premio, txt: premio ? `<b>JACKPOT!</b> ${nome(f)} cura a vida toda e fica IMORTAL por 2 turnos!` : `Quase! ${nome(f)} ganha +10% de ataque.` });
-      if (premio) { curar(f, f.max, `${nome(f)} cura a vida toda.`); f.imortal = 3; } else f.mods.push({ s: "atq", v: 1.1, t: 99 });
+      if (premio) { curar(f, f.max, `${nome(f)} cura a vida toda.`); f.imortal = 3; J.cont[f.lado].jackpot++; } else f.mods.push({ s: "atq", v: 1.1, t: 99 });
     }
     if (df && df.vivo && (cfg.dano || cfg.shiki)) {
       if (["toji", "maki"].includes(df.c.id) || df.domSimples) {
