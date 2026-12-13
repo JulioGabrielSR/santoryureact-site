@@ -3089,6 +3089,8 @@ const RANKING = {
     return { top: [eu], eu };
   },
   // grava o resultado e devolve a posição (ou null se não deu para salvar)
+  // avisa que a luta começou (no site, o gerador troca pela função do Supabase)
+  async iniciar() {},
   async registrar(ganhou) {
     let R = null; try { R = JSON.parse(localStorage.getItem(RANK_CHAVE)); } catch (e) {}
     R = R || { voce: 0, v: 0, d: 0 };
@@ -4695,7 +4697,7 @@ function editarPerfil(depois) {
     if (nome.length < 2) { q("#peErro").textContent = "O nome precisa ter pelo menos 2 letras."; campo.focus(); return; }
     q("#peSalvar").disabled = true;
     try { await salvarPerfil(nome, avatar); await RECOMP.escolherTitulo(titulo || null); TV.forEach(t => usarVisual(t, visual[t])); }
-    catch (e) { q("#peErro").textContent = "Não deu para salvar agora. Tente de novo."; q("#peSalvar").disabled = false; return; }
+    catch (e) { q("#peErro").textContent = e && e.code === "P0001" ? e.message : "Não deu para salvar agora. Tente de novo."; q("#peSalvar").disabled = false; return; }
     J.fechar(); if (ultimoRanking) desenharRanking(); depois();
   };
   q("#peSalvar").onclick = salvar;
@@ -12625,6 +12627,7 @@ async function comecar(p, replay = false) {
   $("#pergunta").innerHTML = replay ? "<b>Replay</b>" : "Preparando...";
   $("#descricao").innerHTML = "";
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!replay) RANKING.iniciar();
   jogo = criarJogo(p.timeA, p.timeB, p.semente, p.estiloB);
   ocupado = true;
   await introVS(p.nomeB);
@@ -12669,7 +12672,7 @@ function telaFim(venc) {
       $("#fimPontos").textContent = !info ? (ganhou ? "Vitória! Entre com a Twitch para aparecer no ranking." : "Tente de novo!")
         : info.fora ? (ganhou ? "Vitória! (esta conta fica fora do ranking)" : "Tente de novo! (esta conta fica fora do ranking)")
         : ganhou ? `+15 pontos no ranking · você está em ${info.pos}º lugar` : `−5 pontos no ranking · você está em ${info.pos}º lugar. Tente de novo!`;
-    }).catch(() => { $("#fimPontos").textContent = "Não deu para salvar no ranking agora."; })
+    }).catch(e => { $("#fimPontos").textContent = e && e.code === "P0001" ? e.message : "Não deu para salvar no ranking agora."; })
       .then(() => processarLuta(R)).then(res => {   // fichas, missões e conquistas
         if (!res) return;
         const L = [];
