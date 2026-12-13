@@ -2228,7 +2228,7 @@ window.CARREGA = (() => {
   const DICAS = [   // uma delas aparece por vez, sorteada
     "Cartas repetidas não são à toa: cada repetida <b>sobe o nível</b> da carta.",
     "Cada vitória dá <b>4 Ryus</b>, sem limite por dia.",
-    "Com <b>Ryus</b> você abre pacotes na Coleção, sem limite por dia.",
+    "Com <b>Ryus</b> você abre pacotes na aba Pacotes, sem limite por dia.",
     "Entre todo dia: o <b>login do mês</b> dá Ryus.",
     "Toque no nome de alguém no Ranking para ver o <b>histórico de lutas</b> da pessoa.",
   ];
@@ -2259,7 +2259,7 @@ window.CARREGA = (() => {
         <div class="cb-logo"><b><img src="img/logo-cardsbattle.webp" alt="CardsBattle"></b><small><i>TEMPORADA 1 · JUJUTSU KAISEN</i></small></div>
         <div class="cb-chips">
           <div class="cb-chip" title="Ryus: a moeda do jogo (abre pacotes)"><span data-px="ryu"></span><div><b id="cbFichas">0</b> <span>ryus</span></div></div>
-          <a class="cb-chip" href="colecao.html#loja" title="Pontos do canal: você ganha assistindo à live e usa para abrir pacotes na Coleção"><span data-px="estrela"></span><div><b id="cbPontos">–</b> <span>pontos</span></div></a>
+          <a class="cb-chip" href="colecao.html#loja" title="Pontos do canal: você ganha assistindo à live e usa para abrir pacotes"><span data-px="estrela"></span><div><b id="cbPontos">–</b> <span>pontos</span></div></a>
           <div class="cb-chip" title="Cartas da temporada que você tem"><span data-px="cartas"></span><div><b id="cbCartas">0</b> <span>cartas</span></div></div>
           <div class="cb-chip" title="Vitórias"><span data-px="trofeu"></span><div><b id="cbVitorias">0</b> <span>vitórias</span></div></div>
         </div>
@@ -2424,7 +2424,7 @@ window.CARREGA = (() => {
 </main>
 <footer class="rodape" id="rodape"></footer>
 <script src="dados.js?v=20261207a"></script>
-<script src="app.js?v=20261212c"></script>
+<script src="app.js?v=20261212d"></script>
 <script src="chat.js?v=20261212b"></script>
 <script src="supabase.js?v=2.120.0"></script>
 <script>
@@ -2927,13 +2927,13 @@ const NOVIDADE = {
   texto: "Suas cartas, títulos e pontos do ranking continuam iguais.",
   regras: [
     "<b>Luta pelo toque:</b> toque no rival para atacar, segure para usar a técnica e toque em você para defender.",
-    "<b>Chat do site:</b> converse com os outros jogadores pelo botão do canto. A conversa é a mesma na Coleção, e embaixo da logo você vê quantos estão online.",
+    "<b>Chat do site:</b> converse com os outros jogadores pelo botão do canto. Embaixo da logo você vê quantos estão online.",
     "<b>Histórico de todos:</b> toque em alguém no Ranking para ver o perfil e as partidas da pessoa.",
     "<b>Aba Perfil:</b> seu nível de jogador, estatísticas, conquistas e o histórico das partidas. Dá para trocar o nome e a foto.",
     "<b>Volume do som:</b> toque no ícone de som para aumentar, diminuir ou mudar.",
     "<b>Guia:</b> cada aba explica como funciona na primeira vez que você entra.",
   ],
-  maisNovidades: ["<b>Pacotes e Álbum dentro do jogo</b>, sem sair do CardsBattle", "<b>Carregamento mais rápido</b>, com tela nova", "Pacotes com <b>Ryus sem limite</b> por dia na Coleção", "Música no menu", "Nova abertura do <b>Pacote de Batalha</b>", "<b>Coleção, Passe e Loja</b> chegam na Temporada 2"],
+  maisNovidades: ["<b>Pacotes e Álbum dentro do jogo</b>, sem sair do CardsBattle", "<b>Carregamento mais rápido</b>, com tela nova", "Pacotes com <b>Ryus sem limite</b> por dia", "Música no menu", "Nova abertura do <b>Pacote de Batalha</b>", "<b>Coleção, Passe e Loja</b> chegam na Temporada 2"],
   botao: "Entendi, bora lutar!",
 };
 
@@ -2958,10 +2958,10 @@ function avisoNovidades() {
             <p><span>Login do mês, 1 prêmio por dia</span><b>+${LOGIN_PREMIOS.reduce((a, b) => a + b, 0)}</b></p></div>
           <div class="ar-usa"><h6>Onde usar</h6>
             <p><span>Pacote de Batalha, 1 carta <i>(aba Missões)</i></span><b>${PRECO_PACOTE}</b></p>
-            <p><span>Pacote Simples, 1 carta <i>(página Coleção)</i></span><b>2</b></p>
-            <p><span>Pacote Mega, 5 cartas <i>(página Coleção)</i></span><b>6</b></p></div>
+            <p><span>Pacote Simples, 1 carta <i>(aba Pacotes)</i></span><b>2</b></p>
+            <p><span>Pacote Mega, 5 cartas <i>(aba Pacotes)</i></span><b>6</b></p></div>
         </div>
-        <small>Ryus não são os pontos do canal. Os pontos você continua ganhando na live, e eles também abrem pacotes na Coleção.</small>
+        <small>Ryus não são os pontos do canal. Os pontos você continua ganhando na live, e eles também abrem pacotes.</small>
       </div>
       <div class="av-passos">
         <div class="av-passo"><h5><b>Personagens</b> refeitos</h5>
@@ -8300,6 +8300,12 @@ else carregarAlbum().then(() => {   // espera as fotos do deck (no máximo 2,5 s
   return Promise.race([Promise.all(fotos), new Promise(r => setTimeout(r, 2500))]);
 }).catch(e => console.error(e)).then(CARGA.pronto);
 SantoryuChat({ sb, foto: fotoRosto, entrar: entrarTwitch });
+// links diretos: batalha.html#pacotes, #album e #ajuda (o menu da sua foto usa)
+function abaDoLink() {
+  const a = location.hash.slice(1); if (!["pacotes", "album", "ajuda"].includes(a)) return;
+  abaAtual2 = a; trocarAba(a); history.replaceState(null, "", location.pathname + location.search);   // limpa para o link funcionar de novo
+}
+abaDoLink(); addEventListener("hashchange", abaDoLink);
 })();
 </script>
 </body>

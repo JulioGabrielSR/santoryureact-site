@@ -19,6 +19,11 @@ const PAGINAS = [
   ["redes.html", "redes", "Redes"],
   ["quem-somos.html", "quem-somos", "Quem somos"]
 ];
+// Pacotes e Álbum agora ficam dentro do CardsBattle: a Coleção sai do menu do topo.
+// Por enquanto só nas páginas de teste ("-nova"); no lançamento, trocar a linha abaixo por: const JOGO_NOVO = true;
+const JOGO_NOVO = /-nova/.test(location.pathname);
+const PAG_JOGO = /batalha-nova/.test(location.pathname) ? "batalha-nova.html" : "batalha.html";
+if (JOGO_NOVO) PAGINAS.splice(PAGINAS.findIndex(p => p[1] === "colecao"), 1);
 /* ---------- LINKS SEM ".html" ----------
    No site publicado (Netlify), "santoryureact.com.br/catalogo" já abre o catalogo.html.
    Aqui o site troca os links "catalogo.html" por "catalogo" e limpa o endereço da barra.
@@ -464,8 +469,8 @@ async function montarConta() {
     <button class="avatar" type="button" aria-expanded="false" aria-label="Minha conta">${foto ? `<img src="${esc(foto)}" alt="">` : esc(nome[0])}</button>
     <div class="conta-menu" hidden>
       <div class="conta-quem"><b>@${esc(nome)}</b><small class="conta-pontos">${icone("moeda")} carregando...</small></div>
-      <a href="colecao.html#album">${icone("livro")} Meu álbum</a>
-      <a href="colecao.html#loja">${icone("cartas")} Pacotes da coleção</a>
+      <a href="${JOGO_NOVO ? PAG_JOGO : "colecao.html"}#album">${icone("livro")} Meu álbum</a>
+      <a href="${JOGO_NOVO ? PAG_JOGO + "#pacotes" : "colecao.html#loja"}">${icone("cartas")} Pacotes da coleção</a>
       <a href="loja.html">${icone("carrinho")} Resgates</a>
       ${ehCanal ? `<a href="painel.html">${icone("olhos")} Painel do Canal</a><a href="resgates.html">${icone("prancheta")} Painel de Resgates</a>` : ""}
       <button class="sair" type="button">Sair</button>
