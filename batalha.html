@@ -2018,6 +2018,12 @@
 #batalha .aviso-novo .av-passos { grid-template-columns: minmax(0, 1fr); }
 #batalha .cb-logo small i { letter-spacing: 0; font-size: 8.5px; }
 }
+#batalha .col-quadro { position: relative; min-height: 420px; }
+#batalha .col-quadro > p { position: absolute; inset: 60px 0 auto; text-align: center; }
+#batalha .col-quadro iframe { position: relative; display: block; width: 100%; height: 420px; border: 0; background: none; color-scheme: dark; opacity: 0; transition: opacity .25s; }
+#batalha .col-quadro iframe.ok { opacity: 1; }
+#batalha .col-quadro iframe.cheia { position: fixed; inset: 0; z-index: 100010; width: 100vw; height: 100% !important; }
+#batalha .col-quadro { overflow-anchor: none; }
 #batalha .pf-nota { margin: 10px 0 0; font-size: 12px; opacity: .6; }
 #batalha .av-ex-ic { gap: 14px; }
 #batalha .av-ex-ic svg { width: 46px; height: 46px; }
@@ -2175,6 +2181,7 @@
 body[data-pagina="batalha"] .neve { z-index: 0; }
 body[data-pagina="batalha"] #conteudo:not(:has(.aviso-novo, .revela, .fim.on, .intro-vs, .cb-fundo, .cb-guia)) { position: relative; z-index: 1; }
 body:has(#arena[style*="block"]) :is(.natal-boneco, .natal-presentes, .natal-faixa) { display: none !important; }
+html.col-cheia { overflow: hidden !important; } html:has(#abaPacotes:not([hidden])) :is(body, footer, main) { overflow-anchor: none; } html:has(#abaPacotes:not([hidden])) { overflow-anchor: none; } html.col-cheia body > :not(main), html.col-cheia #batalha .cb-hud { visibility: hidden !important; }
 </style>
 </head>
 <body data-pagina="batalha">
@@ -2219,7 +2226,7 @@ window.CARREGA = (() => {
   const DICAS = [   // uma delas aparece por vez, sorteada
     "Cartas repetidas não são à toa: cada repetida <b>sobe o nível</b> da carta.",
     "Cada vitória dá <b>4 Ryus</b>, sem limite por dia.",
-    "Com <b>Ryus</b> você abre pacotes na Coleção, sem limite por dia.",
+    "Com <b>Ryus</b> você abre pacotes na aba Pacotes, sem limite por dia.",
     "Entre todo dia: o <b>login do mês</b> dá Ryus.",
     "Toque no nome de alguém no Ranking para ver o <b>histórico de lutas</b> da pessoa.",
   ];
@@ -2250,7 +2257,7 @@ window.CARREGA = (() => {
         <div class="cb-logo"><b><img src="img/logo-cardsbattle.webp" alt="CardsBattle"></b><small><i>TEMPORADA 1 · JUJUTSU KAISEN</i></small></div>
         <div class="cb-chips">
           <div class="cb-chip" title="Ryus: a moeda do jogo (abre pacotes)"><span data-px="ryu"></span><div><b id="cbFichas">0</b> <span>ryus</span></div></div>
-          <a class="cb-chip" href="colecao.html#loja" title="Pontos do canal: você ganha assistindo à live e usa para abrir pacotes na Coleção"><span data-px="estrela"></span><div><b id="cbPontos">–</b> <span>pontos</span></div></a>
+          <a class="cb-chip" href="colecao.html#loja" title="Pontos do canal: você ganha assistindo à live e usa para abrir pacotes"><span data-px="estrela"></span><div><b id="cbPontos">–</b> <span>pontos</span></div></a>
           <div class="cb-chip" title="Cartas da temporada que você tem"><span data-px="cartas"></span><div><b id="cbCartas">0</b> <span>cartas</span></div></div>
           <div class="cb-chip" title="Vitórias"><span data-px="trofeu"></span><div><b id="cbVitorias">0</b> <span>vitórias</span></div></div>
         </div>
@@ -2268,14 +2275,18 @@ window.CARREGA = (() => {
       <button data-aba="colecao"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="12" height="16" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v13"/></svg>Coleção</button>
       <button data-aba="defesa"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Decks</button>
       <button data-aba="combos"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Combos</button>
+      <button data-aba="pacotes">Pacotes</button>
+      <button data-aba="album">Álbum</button>
       <button data-aba="missoes"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Missões</button>
       <button data-aba="ranking"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>Ranking</button>
       <button data-aba="passe"><svg class="ico-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></svg>Passe de Batalha</button>
       <button data-aba="loja">Loja</button>
+      <button data-aba="ajuda">Ajuda</button>
     </div>
     </div>
     <div class="convite" id="convite" hidden></div>
     <div class="aba-ranking" id="abaPerfil" hidden><div id="perfilCaixa"></div></div>
+    <div class="aba-ranking" id="abaPacotes" hidden><div class="col-quadro" id="colecaoQuadro"><p class="vazio-rank">Carregando...</p></div></div>
     <div class="aba-ranking" id="abaColecao" hidden><div class="painel-jogo em-breve"><span class="eb-ic"><span data-px="colecao"></span></span><small>COLEÇÃO</small><h2>Em breve<span class="eb-pts"><i>.</i><i>.</i><i>.</i></span></h2><p>Chega na <b>Temporada 2</b>.</p><div class="eb-trilha"><i></i><i></i><i></i><i></i><i></i></div></div></div>
     <div class="aba-ranking" id="abaCombos" hidden>
       <div class="painel-jogo">
@@ -2411,7 +2422,7 @@ window.CARREGA = (() => {
 </main>
 <footer class="rodape" id="rodape"></footer>
 <script src="dados.js?v=20261207a"></script>
-<script src="app.js?v=20261212c"></script>
+<script src="app.js?v=20261212e"></script>
 <script src="chat.js?v=20261212b"></script>
 <script src="supabase.js?v=2.120.0"></script>
 <script>
@@ -2908,19 +2919,19 @@ function telaPacote() {
 }
 
 const NOVIDADE = {
-  data: "20261212carga",
+  data: "20261212colecao",
   chamada: "NOVIDADE",
   titulo: "O JOGO ESTÁ DE CARA NOVA!",
   texto: "Suas cartas, títulos e pontos do ranking continuam iguais.",
   regras: [
     "<b>Luta pelo toque:</b> toque no rival para atacar, segure para usar a técnica e toque em você para defender.",
-    "<b>Chat do site:</b> converse com os outros jogadores pelo botão do canto. A conversa é a mesma na Coleção, e embaixo da logo você vê quantos estão online.",
+    "<b>Chat do site:</b> converse com os outros jogadores pelo botão do canto. Embaixo da logo você vê quantos estão online.",
     "<b>Histórico de todos:</b> toque em alguém no Ranking para ver o perfil e as partidas da pessoa.",
     "<b>Aba Perfil:</b> seu nível de jogador, estatísticas, conquistas e o histórico das partidas. Dá para trocar o nome e a foto.",
     "<b>Volume do som:</b> toque no ícone de som para aumentar, diminuir ou mudar.",
     "<b>Guia:</b> cada aba explica como funciona na primeira vez que você entra.",
   ],
-  maisNovidades: ["<b>Carregamento mais rápido</b>, com tela nova", "Pacotes com <b>Ryus sem limite</b> por dia na Coleção", "Música no menu", "Nova abertura do <b>Pacote de Batalha</b>", "<b>Coleção, Passe e Loja</b> chegam na Temporada 2"],
+  maisNovidades: ["<b>Pacotes e Álbum dentro do jogo</b>, sem sair do CardsBattle", "<b>Carregamento mais rápido</b>, com tela nova", "Pacotes com <b>Ryus sem limite</b> por dia", "Música no menu", "Nova abertura do <b>Pacote de Batalha</b>", "<b>Coleção, Passe e Loja</b> chegam na Temporada 2"],
   botao: "Entendi, bora lutar!",
 };
 
@@ -2945,10 +2956,10 @@ function avisoNovidades() {
             <p><span>Login do mês, 1 prêmio por dia</span><b>+${LOGIN_PREMIOS.reduce((a, b) => a + b, 0)}</b></p></div>
           <div class="ar-usa"><h6>Onde usar</h6>
             <p><span>Pacote de Batalha, 1 carta <i>(aba Missões)</i></span><b>${PRECO_PACOTE}</b></p>
-            <p><span>Pacote Simples, 1 carta <i>(página Coleção)</i></span><b>2</b></p>
-            <p><span>Pacote Mega, 5 cartas <i>(página Coleção)</i></span><b>6</b></p></div>
+            <p><span>Pacote Simples, 1 carta <i>(aba Pacotes)</i></span><b>2</b></p>
+            <p><span>Pacote Mega, 5 cartas <i>(aba Pacotes)</i></span><b>6</b></p></div>
         </div>
-        <small>Ryus não são os pontos do canal. Os pontos você continua ganhando na live, e eles também abrem pacotes na Coleção.</small>
+        <small>Ryus não são os pontos do canal. Os pontos você continua ganhando na live, e eles também abrem pacotes.</small>
       </div>
       <div class="av-passos">
         <div class="av-passo"><h5><b>Personagens</b> refeitos</h5>
@@ -3089,19 +3100,52 @@ function abrirDef(i) {
   editDef = i; meuTime = (defs[i] || []).slice(); cartaAberta = null; avisoDeck("");
   desenharTime();
 }
+const COLECAO = window.CB_COLECAO = {
+  quadro: null, retrato: "",
+  // muda quando os Ryus ou as cartas mudam: aí a Coleção precisa ler a conta de novo
+  tirar() { return ((RECOMP.ultimo || {}).fichas ?? "") + "|" + Object.values(MINHA).reduce((a, b) => a + b, 0); },
+  abrir(parte) {
+    const q = this.quadro;
+    if (!q) {
+      const f = this.quadro = document.createElement("iframe");
+      f.title = "Coleção"; f.src = "colecao.html?dentro=1&aba=" + parte;
+      $("#colecaoQuadro").append(f); this.retrato = this.tirar(); return;
+    }
+    const J = q.contentWindow; if (!J || !J.COLECAO_DENTRO) return;
+    J.COLECAO_DENTRO.ir(parte);
+    if (this.retrato !== this.tirar()) { this.retrato = this.tirar(); J.COLECAO_DENTRO.atualizar(); }
+    J.COLECAO_DENTRO.medir();
+  },
+  altura(h) { const q = this.quadro; q.style.height = h + "px"; this.mostrar(); },
+  mostrar() { this.quadro.classList.add("ok"); const p = $("#colecaoQuadro > p"); if (p) p.remove(); },
+  cheia(on) {
+    const c = $("#colecaoQuadro"); c.style.height = on ? c.offsetHeight + "px" : "";   // segura o lugar para a página não pular
+    this.mostrar(); this.quadro.classList.toggle("cheia", on); document.documentElement.classList.toggle("col-cheia", on);
+    if (on) this.rolagem = scrollY; else scrollTo({ top: this.rolagem, behavior: "instant" });   // volta para onde a pessoa estava
+  },
+  // abriu pacote na Coleção: as cartas novas e os saldos já aparecem no jogo
+  async mudou() { await carregarAlbum(); this.retrato = this.tirar(); await RECOMP.estado().then(atualizarBarra).catch(() => {}); this.retrato = this.tirar(); },
+  entrar() { entrarTwitch(); },
+};
+// os links para a Coleção que ficam no jogo abrem a aba
+document.getElementById("batalha").addEventListener("click", e => {
+  const a = e.target.closest('a[href^="colecao"]'); if (!a || e.ctrlKey || e.metaKey) return;
+  e.preventDefault(); trocarAba("pacotes");
+});
 async function trocarAba(aba) {
   document.querySelectorAll("#abasBatalha button").forEach(b => b.classList.toggle("on", b.dataset.aba === aba));
   $("#defTopo").hidden = aba !== "defesa";
   $("#decksTopo").hidden = aba !== "batalha";
 
   const rank = aba === "ranking", miss = aba === "missoes", comb = aba === "combos", passe = aba === "passe";
-  const perf = aba === "perfil", cole = aba === "colecao", loja = aba === "loja";
+  const perf = aba === "perfil", cole = aba === "colecao", quad = ["pacotes", "album", "ajuda"].includes(aba), loja = aba === "loja";
   $("#abaRanking").hidden = !rank; $("#abaMissoes").hidden = !miss; $("#abaCombos").hidden = !comb; $("#abaPasse").hidden = !passe;
-  $("#abaPerfil").hidden = !perf; $("#abaColecao").hidden = !cole; $("#abaLoja").hidden = !loja;
-  document.querySelectorAll("#montar > .painel-jogo, #montar > .layout").forEach(el => el.style.display = rank || miss || comb || passe || perf || cole || loja ? "none" : "");
+  $("#abaPerfil").hidden = !perf; $("#abaColecao").hidden = !cole; $("#abaPacotes").hidden = !quad; $("#abaLoja").hidden = !loja;
+  document.querySelectorAll("#montar > .painel-jogo, #montar > .layout").forEach(el => el.style.display = rank || miss || comb || passe || perf || cole || loja || quad ? "none" : "");
   avisoDeck("");
   if (perf) { desenharPerfil(); return; }
-  if (cole) { desenharAlbum2(); return; }
+  if (quad) { COLECAO.abrir({ album: "album", ajuda: "como" }[aba] || "loja"); return; }
+  if (cole) return;
   if (passe) { desenharPasse(); return; }
   if (loja) { desenharLoja(); return; }
   if (rank) { desenharRanking(); return; }
@@ -3282,6 +3326,9 @@ const ICONES_PX = {
     "........aa..", ".......aaaa.", "......bbaaa.", ".....cbbba..", "....cccbb...", "...cccdd....", "..cccdd.....",
     ".ecddd......", ".eedd.......", ".fee........", ".ff........."]],
 };
+ICONES_PX.album = [{ a: "#7a3b1e", b: "#b5622f", c: "#f4ead2", d: "#FDAC2F", e: "#4aa3ff", f: "#ff5b6a" }, ["aaaaa...aaaaa", "abbbba.abbbba", "acccccaccccca", "aceeccaccffca", "aceeccaccffca", "acccccaccccca", "acddccaccddca", "acddccaccddca", "acccccaccccca", "abbbbbabbbbba", ".aaaaaaaaaaa."]]; ICONES_PX.ajuda = ICONES_PX.guia;
+ICONES_PX.pacotes = [{ a: "#e8eef8", b: "#8a4dff", c: "#5a2bb8", d: "#FDAC2F", e: "#fff3c4" }, [
+    "aaaaaaaaa", "a.a.a.a.a", "bbbbbbbbc", "bbbbdbbbc", "bbbdedbbc", "bdddedddc", "bbdeeedbc", "bbbdedbbc", "bbddbddbc", "bbbbbbbbc", "a.a.a.a.a", "aaaaaaaaa"]];
 function iconePx(nome) {
   const [pal, linhas] = ICONES_PX[nome], H = linhas.length, W = Math.max(...linhas.map(l => l.length));
   let r = "";
@@ -3290,7 +3337,7 @@ function iconePx(nome) {
 }
 
 function montarAbasPx() {
-  const NOMES = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe", loja: "Loja" };
+  const NOMES = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", pacotes: "Pacotes", album: "Álbum", ajuda: "Ajuda", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe", loja: "Loja" };
   const box = document.getElementById("abasBatalha"); if (!box) return;
   box.classList.add("abas-px");
   box.querySelectorAll("button[data-aba]").forEach(b => { const k = b.dataset.aba; if (ICONES_PX[k]) b.innerHTML = iconePx(k) + `<span>${NOMES[k] || k}</span>`; });
@@ -3388,6 +3435,8 @@ const GUIAS = {
   batalha: [["Monte seu deck", "Escolha 5 cartas da sua coleção. Regra: 1 Lendário + 1 Especial, ou 2 Lendários (sem Especial)."],
             ["A ficha da carta", "Toque numa carta para ver a ficha dela: Poder, Nível, atributos, habilidades e combos."],
             ["Hora da luta", "Com o deck pronto, escolha um rival. Na arena: toque no rival para atacar, segure para técnica (e mais tempo para a ultimate) e toque em você para defender."]],
+  pacotes: [["Pacotes", "Abra pacotes com Ryus ou com os pontos do canal. As cartas novas já ficam prontas para usar no deck."]],
+  album: [["Álbum", "Aqui ficam as suas cartas e as que faltam. Toque numa carta para ver os detalhes."]],
   defesa: [["Seus decks", "Salve até 5 decks para trocar rápido. O deck de defesa é o que os outros jogadores enfrentam quando desafiam você."]],
   combos: [["Combos", "Algumas cartas juntas no mesmo deck ganham bônus. Veja quais combos você já pode montar e quais cartas faltam."]],
   missoes: [["Ryus", "Ryu é a moeda do jogo (as antigas fichas). Você ganha Ryus vencendo lutas, cumprindo as missões do dia e no Login do mês."],
@@ -3396,7 +3445,7 @@ const GUIAS = {
   perfil: [["Seu cartão", "Aqui fica o seu cartão de jogador: nível (vitória dá 30 XP e derrota 10), categoria (bronze, prata, ouro e diamante), posição no ranking e pontos. Toque no lápis para trocar o nome, a foto e o título."],
            ["Títulos", "Toque numa conquista que você já tem para usá-la como título. Os outros jogadores veem o seu perfil tocando no seu nome no Ranking."]],
 };
-const NOME_ABA = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe", loja: "Loja" };
+const NOME_ABA = { perfil: "Perfil", batalha: "Batalhas", colecao: "Coleção", pacotes: "Pacotes", album: "Álbum", ajuda: "Ajuda", defesa: "Decks", combos: "Combos", missoes: "Missões", ranking: "Ranking", passe: "Passe", loja: "Loja" };
 let abaAtual2 = "batalha";
 function abrirGuia(aba, forcar) {
   const passos = GUIAS[aba]; if (!passos) return;
@@ -8249,6 +8298,12 @@ else carregarAlbum().then(() => {   // espera as fotos do deck (no máximo 2,5 s
   return Promise.race([Promise.all(fotos), new Promise(r => setTimeout(r, 2500))]);
 }).catch(e => console.error(e)).then(CARGA.pronto);
 SantoryuChat({ sb, foto: fotoRosto, entrar: entrarTwitch });
+// links diretos: batalha.html#pacotes, #album e #ajuda (o menu da sua foto usa)
+function abaDoLink() {
+  const a = location.hash.slice(1); if (!["pacotes", "album", "ajuda"].includes(a)) return;
+  abaAtual2 = a; trocarAba(a); history.replaceState(null, "", location.pathname + location.search);   // limpa para o link funcionar de novo
+}
+abaDoLink(); addEventListener("hashchange", abaDoLink);
 })();
 </script>
 </body>

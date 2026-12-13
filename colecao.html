@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" class="tema-noite">
 <head>
+<script>const DENTRO = parent !== window && location.search.includes("dentro") && !!parent.CB_COLECAO; if (DENTRO) document.documentElement.classList.add("dentro");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coleção • SantoryuReact</title>
@@ -1303,6 +1304,14 @@ body.col2 #btnSomTopo { flex: none; width: 40px; height: 40px; }
     body.col2 .cb-barra { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; } .col2 .cb-barra .conta { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 6px; width: 100%; }
     .col2 .conta .cb-chip { flex: 1 1 auto; min-width: 0; padding: 4px 8px; white-space: nowrap; } .col2 .conta .cb-chip svg { flex: none; } .col2 .cb-logo small { flex-wrap: wrap; } .col2 .cb-logo small i { white-space: nowrap; }
   }
+  /* dentro do CardsBattle */
+  html.dentro, html.dentro body { background: none !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; overflow: hidden; } html.dentro body::before, html.dentro body::after { display: none !important; }
+  html.dentro :is(#topo, #rodape, .cb-barra), html.dentro body > :is([class*="natal"], [class*="neve"]) { display: none !important; }
+  html.dentro #conteudo { padding: 2px 0 12px !important; margin: 0 !important; min-height: 0 !important; } html.dentro #conteudo > .container { width: 100% !important; max-width: none !important; padding: 0 2px !important; margin: 0 !important; }
+  .abertura { overflow-x: hidden; }
+  html.dentro .so-pagina { display: none !important; }
+  html.dentro.cheia #conteudo { visibility: hidden; }
+  html.dentro body.col2 .abas { position: relative !important; inset: auto !important; } html.dentro .cb-hud { display: none !important; }   /* as abas Pacotes, Álbum e Ajuda ficam na barra do jogo */
 </style>
 </head>
 <body data-pagina="colecao" class="col2">
@@ -1420,7 +1429,8 @@ body.col2 #btnSomTopo { flex: none; width: 40px; height: 40px; }
 </div>
 
 <script src="dados.js?v=20261207a"></script>
-<script src="app.js?v=20261212c"></script>
+<script>if (DENTRO) CONFIG.natal = null;   // a neve é a do jogo</script>
+<script src="app.js?v=20261212e"></script>
 <script src="chat.js?v=20261212b"></script>
 <script src="supabase.js?v=2.120.0"></script>
 <script>
@@ -1771,6 +1781,7 @@ async function carregarBase() {
 
 /* ---------- Login com a Twitch ---------- */
 async function entrar() {
+  if (DENTRO) { parent.CB_COLECAO.entrar(); return; }
   await sb.auth.signInWithOAuth({ provider: "twitch", options: { redirectTo: location.origin + location.pathname } });
 }
 async function sair() { await sb.auth.signOut(); location.reload(); }
@@ -1856,6 +1867,7 @@ function escolherLendaria(f) {
     avisar("Você ganhou 3 Pacotes Mega de presente! Eles estão aqui na loja, é só abrir.");
     // mostra a lendária saindo, igual a abrir um pacote
     sorteados = data.cards.map(id => porId[id]).filter(Boolean);
+    if (DENTRO) avisarJogo = true;
     $("#abertura").classList.add("ativo");
     $("#btnFechar").style.display = "none";
     mostrarCards();
@@ -2436,6 +2448,7 @@ const SOM = (() => {
   // a música começa no primeiro toque na página (regra do navegador) e pausa com a aba escondida
   let musica, ganho, pausa;
   function tocaMusica() {
+    if (DENTRO) return;   // a música é a do jogo
     const toca = !calado() && cfg.musica && cfg.volMus > 0 && !document.hidden;
     if (!toca && !musica) return;
     acorda(); if (!ctx) return;
@@ -2467,6 +2480,7 @@ btnSom.onclick = () => janelaSom(btnSom, SOM, true);
 btnSomTopo.onclick = () => janelaSom(btnSomTopo, SOM, true); pintaSom();
 $("#abertura").append(btnSom);
 
+let avisarJogo = false;   // abriu pacote dentro do jogo: avisa quando fechar
 async function abrirPacote(p, moeda) {
   if (!eu || abrindo) return;
   SOM.acorda(); pintaSom();
@@ -2487,6 +2501,7 @@ async function abrirPacote(p, moeda) {
   if (data.pontos != null) meusPontos = data.pontos;
   desenharConta(); desenharLoja();
   sorteados = data.cards.map(id => porId[id]).filter(Boolean);
+  if (DENTRO) avisarJogo = true;
 
   // 1º: mostra o pacote fechado. Clique para rasgar.
   desenharAbertura(); $("#btnOutro").style.display = "none";
@@ -2613,8 +2628,9 @@ function irPara(aba, nick) {
   const daPessoa = aba === "album" || aba === "perfil";
   location.hash = daPessoa && nick && (!eu || nick !== eu.nick) ? aba + "/" + encodeURIComponent(nick) : aba;
 }
+let abaDoJogo = new URLSearchParams(location.search).get("aba") || "loja";   // a aba escolhida na barra do CardsBattle
 function abrirAbaDoLink() {
-  const [aba0, quem0] = location.hash.replace("#", "").split("/");
+  const [aba0, quem0] = (DENTRO ? abaDoJogo : location.hash).replace("#", "").split("/");
   const aba = ABAS.includes(aba0) ? aba0 : "loja";
   document.querySelectorAll(".aba").forEach(el => el.classList.toggle("ativa", el.dataset.aba === aba));
   document.querySelectorAll(".abas a").forEach(el => el.classList.toggle("ativa", el.dataset.aba === aba));
@@ -2717,7 +2733,7 @@ function desenharComo() {
         <p>A 1ª cópia é o <b>nível 1</b>. Cada cópia repetida sobe 1 nível, até o <b>nível 10</b>. Cada nível deixa a carta <b>0,5% mais forte</b> no CardsBattle.</p></div>
       ${esp ? `<div class="como-item"><h3>${icone("arcoiris")} Carta Especial</h3>
         <p>Toda temporada tem <b>1 carta Especial</b>, ainda mais rara que as Lendárias (${esp} por carta). Ela tem moldura RGB e um visual único.</p></div>` : ""}
-      <div class="como-item"><h3>${icone("imagem")} Perfil e vitrine</h3>
+      <div class="como-item so-pagina"><h3>${icone("imagem")} Perfil e vitrine</h3>
         <p>Na aba Perfil, clique em <b>${icone("lapis")} Editar perfil</b> e escolha até 3 cartas para a vitrine e até 3 títulos para mostrar. Todo mundo pode ver o perfil e o álbum de todo mundo.</p></div>
     </div>`;
 }
@@ -2785,9 +2801,33 @@ document.addEventListener("click", e => {
   await lerConta();
   atualizarListas();
   abrirAbaDoLink();
-  SantoryuChat({ sb, foto: id => (TODOS_CARDS.find(c => c.id === id) || {}).img || "", entrar });
+  if (!DENTRO) SantoryuChat({ sb, foto: id => (TODOS_CARDS.find(c => c.id === id) || {}).img || "", entrar });
   sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !eu) lerConta().then(abrirAbaDoLink); });
 })();
+
+/* ---------- Dentro do CardsBattle (aba Coleção) ---------- */
+if (DENTRO) {
+  const jogo = parent.CB_COLECAO, raiz = document.documentElement, corpo = $("#conteudo");
+  document.querySelector('.aba[data-aba="loja"] h2').lastChild.textContent = " Pacotes";   // "Loja" já é outra aba do jogo
+  // quem troca de aba é a barra do jogo (Pacotes, Álbum e Ajuda)
+  const ir = aba => { abaDoJogo = aba; dispatchEvent(new HashChangeEvent("hashchange")); };
+  const medir = () => { if (!raiz.classList.contains("cheia") && corpo.offsetHeight) jogo.altura(corpo.offsetHeight); };
+  new ResizeObserver(medir).observe(corpo);
+  // pacote abrindo, carta aberta ou presente: ocupa a tela toda
+  const olhar = () => {
+    const on = !!document.querySelector(".abertura.ativo, .detalhe.cc-aberto, .cc-presente-fundo");
+    if (on === raiz.classList.contains("cheia")) return;
+    raiz.classList.toggle("cheia", on); jogo.cheia(on);
+    if (!on) { medir(); if (avisarJogo) { avisarJogo = false; jogo.mudou(); } }
+  };
+  const olho = new MutationObserver(olhar);
+  olho.observe(document.body, { childList: true }); ["#abertura", "#detalhe"].forEach(x => olho.observe($(x), { attributes: true, attributeFilter: ["class"] }));
+  // trocou de aba com a página rolada: volta para o começo da Coleção
+  addEventListener("hashchange", () => { const y = frameElement.getBoundingClientRect().top; if (y < 0) parent.scrollTo({ top: parent.scrollY + y - 90, behavior: "smooth" }); });
+  // mudou o volume no jogo: vale aqui também
+  addEventListener("storage", e => { if (e.key === "batalhaSomCfg" && e.newValue) { Object.assign(SOM.cfg, JSON.parse(e.newValue)); pintaSom(); } });
+  window.COLECAO_DENTRO = { medir, ir, atualizar() { if (!abrindo) lerConta().then(() => { albumAtual = null; abrirAbaDoLink(); }); } };
+}
 
 /* =====================================================================
    ANIMAÇÕES DA PÁGINA (só visual; o estilo delas está no último <style>)
@@ -2845,7 +2885,7 @@ new MutationObserver(() => {
 }).observe($("#conta"), { childList: true });
 
 // 4) Fundo com partículas de "energia" subindo devagar (roxo e dourado)
-if (!semMovimento) {
+if (!semMovimento && !DENTRO) {
   const cv = document.createElement("canvas");
   cv.id = "ccFundo";
   document.body.prepend(cv);

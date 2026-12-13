@@ -20,8 +20,8 @@ const PAGINAS = [
   ["quem-somos.html", "quem-somos", "Quem somos"]
 ];
 // Pacotes e Álbum agora ficam dentro do CardsBattle: a Coleção sai do menu do topo.
-// Por enquanto só nas páginas de teste ("-nova"); no lançamento, trocar a linha abaixo por: const JOGO_NOVO = true;
-const JOGO_NOVO = /-nova/.test(location.pathname);
+// (para voltar a Coleção ao menu, trocar true por false)
+const JOGO_NOVO = true;
 const PAG_JOGO = /batalha-nova/.test(location.pathname) ? "batalha-nova.html" : "batalha.html";
 if (JOGO_NOVO) PAGINAS.splice(PAGINAS.findIndex(p => p[1] === "colecao"), 1);
 /* ---------- LINKS SEM ".html" ----------
