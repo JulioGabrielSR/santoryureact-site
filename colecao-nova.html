@@ -1312,7 +1312,7 @@ body.col2 #btnSomTopo { flex: none; width: 40px; height: 40px; }
   .abertura { overflow-x: hidden; }
   html.dentro .so-pagina { display: none !important; }
   html.dentro.cheia #conteudo { visibility: hidden; }
-  html.dentro body.col2 .abas { position: relative !important; inset: auto !important; } html.dentro .abas a:is([data-aba="perfil"], [data-aba="missoes"], [data-aba="colecionadores"]) { display: none !important; }   /* no jogo só tem Pacotes, Álbum e Ajuda */
+  html.dentro body.col2 .abas { position: relative !important; inset: auto !important; } html.dentro .cb-hud { display: none !important; }   /* as abas Pacotes, Álbum e Ajuda ficam na barra do jogo */
 </style>
 </head>
 <body data-pagina="colecao" class="col2">
@@ -2629,8 +2629,9 @@ function irPara(aba, nick) {
   const daPessoa = aba === "album" || aba === "perfil";
   location.hash = daPessoa && nick && (!eu || nick !== eu.nick) ? aba + "/" + encodeURIComponent(nick) : aba;
 }
+let abaDoJogo = new URLSearchParams(location.search).get("aba") || "loja";   // a aba escolhida na barra do CardsBattle
 function abrirAbaDoLink() {
-  const [aba0, quem0] = location.hash.replace("#", "").split("/");
+  const [aba0, quem0] = (DENTRO ? abaDoJogo : location.hash).replace("#", "").split("/");
   const aba = ABAS.includes(aba0) ? aba0 : "loja";
   document.querySelectorAll(".aba").forEach(el => el.classList.toggle("ativa", el.dataset.aba === aba));
   document.querySelectorAll(".abas a").forEach(el => el.classList.toggle("ativa", el.dataset.aba === aba));
@@ -2808,11 +2809,9 @@ document.addEventListener("click", e => {
 /* ---------- Dentro do CardsBattle (aba Coleção) ---------- */
 if (DENTRO) {
   const jogo = parent.CB_COLECAO, raiz = document.documentElement, corpo = $("#conteudo");
-  document.querySelector('.abas a[data-aba="loja"]').lastChild.textContent = "Pacotes";   // "Loja" já é outra aba do jogo
-  document.querySelector('.aba[data-aba="loja"] h2').lastChild.textContent = " Pacotes";
-  // troca de aba sem o navegador rolar a página do jogo sozinho
-  const ir = aba => { history.replaceState(null, "", "#" + aba); dispatchEvent(new HashChangeEvent("hashchange")); };
-  $("#abas").addEventListener("click", e => { const a = e.target.closest("a[data-aba]"); if (a) { e.preventDefault(); ir(a.hash.slice(1)); } });
+  document.querySelector('.aba[data-aba="loja"] h2').lastChild.textContent = " Pacotes";   // "Loja" já é outra aba do jogo
+  // quem troca de aba é a barra do jogo (Pacotes, Álbum e Ajuda)
+  const ir = aba => { abaDoJogo = aba; dispatchEvent(new HashChangeEvent("hashchange")); };
   const medir = () => { if (!raiz.classList.contains("cheia") && corpo.offsetHeight) jogo.altura(corpo.offsetHeight); };
   new ResizeObserver(medir).observe(corpo);
   // pacote abrindo, carta aberta ou presente: ocupa a tela toda
