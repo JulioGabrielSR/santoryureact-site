@@ -2677,6 +2677,7 @@ const RANKING = {
     return { top: [eu], eu };
   },
 
+  async iniciar() {},
   async registrar(ganhou) {
     let R = null; try { R = JSON.parse(localStorage.getItem(RANK_CHAVE)); } catch (e) {}
     R = R || { voce: 0, v: 0, d: 0 };
@@ -2919,11 +2920,12 @@ function telaPacote() {
 }
 
 const NOVIDADE = {
-  data: "20261213jackpot",
+  data: "20261213ranking",
   chamada: "NOVIDADE",
   titulo: "O JOGO ESTÁ DE CARA NOVA!",
   texto: "Suas cartas, títulos e pontos do ranking continuam iguais.",
   regras: [
+    "<b>Ranking mais justo:</b> as vitórias vão passar por uma conferência. Se uma luta não contar, atualize a página e jogue de novo.",
     "<b>Corrigido, conquista Jackpot!:</b> ela não marcava quando o Hakari tirava o jackpot. Agora marca. Quem já tinha tirado precisa tirar mais uma vez.",
     "<b>Luta pelo toque:</b> toque no rival para atacar, segure para usar a técnica e toque em você para defender.",
     "<b>Chat do site:</b> converse com os outros jogadores pelo botão do canto. Embaixo da logo você vê quantos estão online.",
@@ -3611,7 +3613,7 @@ async function editarPerfil(depois) {
     if (nome.length < 2) { q("#peErro").textContent = "O nome precisa ter pelo menos 2 letras."; campo.focus(); return; }
     q("#peSalvar").disabled = true;
     try { await salvarPerfil(nome, avatar); await RECOMP.escolherTitulo(titulo || null); TV.forEach(t => usarVisual(t, visual[t])); }
-    catch (e) { q("#peErro").textContent = "Não deu para salvar agora. Tente de novo."; q("#peSalvar").disabled = false; return; }
+    catch (e) { q("#peErro").textContent = e && e.code === "P0001" ? e.message : "Não deu para salvar agora. Tente de novo."; q("#peSalvar").disabled = false; return; }
     J.fechar(); if (ultimoRanking) desenharRanking(); depois();
   };
   q("#peSalvar").onclick = salvar;
@@ -7915,6 +7917,7 @@ async function comecar(p, replay = false) {
   $("#pergunta").innerHTML = replay ? "<b>Replay</b>" : "Preparando...";
   $("#descricao").innerHTML = "";
   window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!replay) RANKING.iniciar();
   jogo = criarJogo(p.timeA, p.timeB, p.semente, p.estiloB);
   ocupado = true;
   await introVS(p.nomeB);
@@ -7956,7 +7959,7 @@ function telaFim(venc) {
       $("#fimPontos").textContent = !info ? (ganhou ? "Vitória! Entre com a Twitch para aparecer no ranking." : "Tente de novo!")
         : info.fora ? (ganhou ? "Vitória! (esta conta fica fora do ranking)" : "Tente de novo! (esta conta fica fora do ranking)")
         : ganhou ? `+15 pontos no ranking · você está em ${info.pos}º lugar` : `−5 pontos no ranking · você está em ${info.pos}º lugar. Tente de novo!`;
-    }).catch(() => { $("#fimPontos").textContent = "Não deu para salvar no ranking agora."; })
+    }).catch(e => { $("#fimPontos").textContent = e && e.code === "P0001" ? e.message : "Não deu para salvar no ranking agora."; })
       .then(() => processarLuta(R)).then(res => {
         if (!res) return;
         const L = [];
@@ -8114,8 +8117,19 @@ RANKING.lista = async () => {
   }
   return { top, eu };
 };
+// avisa o banco que a luta começou: sem isso a vitória não conta. Criado pelo supabase/39-seguranca-batalha.sql
+let lutaIniciada = null;
+RANKING.iniciar = () => lutaIniciada = (async () => {
+  if (!meuNick) return;
+  for (let i = 0; i < 3; i++) {                    // internet falhou: tenta de novo
+    const { error } = await sb.rpc("iniciar_batalha");
+    if (!error || error.code) return;              // deu certo, ou o banco respondeu com um erro (não adianta repetir)
+    await new Promise(r => setTimeout(r, 1500));
+  }
+})().catch(() => {});
 RANKING.registrar = async ganhou => {
   if (!meuNick) return null;                       // não entrou com a Twitch: não conta
+  await lutaIniciada;
   const { error } = await sb.rpc("registrar_batalha", { ganhou });
   if (error) throw error;
   const L = await RANKING.lista();
