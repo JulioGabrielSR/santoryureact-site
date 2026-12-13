@@ -4079,7 +4079,7 @@ const LOJA_TIPOS = {
 const LOJA_LISTA = [
   ...["ciclope/classico", "ciclope/fugitivo", "jean-grey/fenix-negra", "jean-grey/anos-90", "thor/rei", "thor/viking", "feiticeira-escarlate/classica", "feiticeira-escarlate/branca", "loki/presidente",
     "doutor-estranho/sombrio", "homem-aranha/ferro", "homem-aranha/caseiro", "miles-morales/esportivo", "homem-de-ferro/mark1", "pantera-negra/dourado", "pantera-negra/branca", "viuva-negra/branca", "capita-marvel/classica",
-    "wolverine/arma-x", "deadpool/unicornio", "visao/branco", "sentinela/vacuo", "sentinela/bob"].map(v => ({ tipo: "skin", v })),
+    "wolverine/arma-x", "deadpool/unicornio", "visao/branco", "sentinela/vacuo", "sentinela/bob", "thanos/cosmico"].map(v => ({ tipo: "skin", v })),
   { tipo: "moldura", v: "teia", nome: "Moldura Teia" }, { tipo: "moldura", v: "escudo", nome: "Moldura Escudo" }, { tipo: "moldura", v: "asgard", nome: "Moldura Raio de Asgard" }, { tipo: "moldura", v: "garras", nome: "Moldura Garras" },
   { tipo: "moldura", v: "portal", nome: "Moldura Portal Místico" }, { tipo: "moldura", v: "fenix", nome: "Moldura Asas da Fênix" }, { tipo: "moldura", v: "loki", nome: "Moldura Chifres do Loki" }, { tipo: "moldura", v: "ultron", nome: "Moldura Vírus Ultron" },
   { tipo: "titulo", v: "lj-vizinhanca", nome: "Amigão da Vizinhança" }, { tipo: "titulo", v: "lj-digno", nome: "Eu Sou Digno" }, { tipo: "titulo", v: "lj-inevitavel", nome: "Eu Sou Inevitável" },
@@ -8284,6 +8284,8 @@ K.skins = { bob: { ...K, desenha: pinta(BOB), cena: { ...K.cena, quadro: quadroC
    ========================================================= */
 (() => {
 const COR = { pele: "#9468b4", peleS: "#6a4588", peleC: "#b48ad0", roupa: "#2c3d78", roupaS: "#18234c", roupaC: "#5874c4", ouro: "#d89f34", ouroS: "#8a5a16", ouroC: "#ffdc80", olho: "#ffffff", iris: "#4fb0ff", sobr: "#4a2c62", boca: "#3a1c48" };
+// skin Cósmico: o corpo é uma janela para o espaço (cosmos: true liga as estrelas e nebulosas; peleE = sombra da testa e dos olhos)
+const COSMICO = { ...COR, cosmos: true, pele: "#2c2468", peleS: "#7a68e8", peleE: "#120c38", peleC: "#6a5ae0", roupa: "#1a1440", roupaS: "#5040b8", roupaC: "#9a7aff", ouro: "#eeb23c", ouroS: "#96601a", ouroC: "#fff0b0", olho: "#ffffff", iris: "#8af0ff", sobr: "#c4acff", boca: "#e0ccff", bocaE: "#3a0a30" };
 const JOIAS = { poder: "#b45aff", espaco: "#3a9aff", realidade: "#ff3a3a", alma: "#ff9a2a", tempo: "#3aff6a", mente: "#fff6a0" };
 // expressões: [olho aberto, sobrancelha de dentro, de fora, boca aberta, curva da boca, brilho dos olhos]
 const OLHOS = { calmo: [.6, .75, .1, 0, -.1, 0], bravo: [.65, 1.4, -.2, 0, -.5, 0], grito: [.8, 1.6, -.3, 1, -.4, 0], poder: [.8, 1.4, -.3, .5, -.3, 1], dor: [.25, 1, .7, .7, -.7, 0], fechado: [0, .5, .2, 0, 0, 0], feliz: [.5, .2, 0, 0, .9, 0], triste: [.4, -.4, .9, .15, -.5, 0] };
@@ -8375,15 +8377,15 @@ function cabeca(T, E, p, C, o) {
   T.nova(); T.musculo(E.n, entre(E.n, E.cab, .45), 5.6, 5.2, C.pele);                                        // pescoço de touro
   T.nova(); T.chato = .75; T.ovo(g(-.4, -.9), 8.3, 7.9, E.ah, C.pele); T.musculo(g(.4, 2.8), g(3.4, 5), 7.2, 6.3, C.pele); T.musculo(g(3.6, 6.2), g(5.6, 6.6), 4.6, 4.2, C.pele); T.ovo(g(8.2, 1.4), 1.6, 1.5, E.ah, C.pele); T.chato = 1;
   const k = T.parte, X = (a, b, c, d, r, cor, e = 0) => T.risco(g(a, b), g(c, d), r, cor, e, k);
-  T.mancha(M([[1, -3], [10, -2.6], [9.6, -1.2], [1.4, -1.4]]), C.peleS, 0, k);                               // sombra da testa pesada
+  T.mancha(M([[1, -3], [10, -2.6], [9.6, -1.2], [1.4, -1.4]]), C.peleE || C.peleS, 0, k);                               // sombra da testa pesada
   const olho = (x0, x1, f) => { const alto = .3 - 1.5 * ab, bx = .8, fora = f ? x1 : x0, den = f ? x0 : x1; if (ab < .12) { X(x0, .4, x1, .5, .32, C.sobr); return; }
-    T.mancha(M([[x0 - .5, alto - .7], [x1 + .5, alto - .7], [x1 + .5, bx + .7], [x0 - .5, bx + .7]]), C.peleS, 0, k);
+    T.mancha(M([[x0 - .5, alto - .7], [x1 + .5, alto - .7], [x1 + .5, bx + .7], [x0 - .5, bx + .7]]), C.peleE || C.peleS, 0, k);
     T.mancha(M([[fora, alto + .3], [den, alto + Math.max(0, bi) * .4], [den, bx], [fora, bx - .1]]), br > .5 ? "#f0d8ff" : C.olho, br > .5 ? 1 : .4, k);
     if (br <= .5) { const c = (x0 + x1) / 2 + .4, w = f ? .5 : .7; T.mancha(M([[c - w, alto + .3], [c + w, alto + .3], [c + w, bx], [c - w, bx]]), C.iris, .5, k); } };
   olho(2.4, 5.8, 0); olho(7.4, 9.2, 1);
   X(1.6, -1.6 - bo * .6, 6.3, -1.9 + bi * .75, .75, C.sobr); X(7.1, -1.9 + bi * .75, 9.6, -1.6 - bo * .5, .6, C.sobr);       // sobrancelhas
   X(2, -5.4, 7.6, -5.6, .2, C.peleS); X(2.6, -7.2, 7, -7.4, .18, C.peleS); X(8.4, 2.6, 9.8, 2.4, .25, C.peleS); X(2.2, 2.4, 3.8, 3.4, .2, C.peleS);      // rugas e nariz
-  if (abre > .12) { const h = 1 + abre * 1.7; T.mancha(M([[4.2, 4.1], [9, 3.9], [8.6, 4 + h], [6.6, 4.4 + h], [4.8, 4.1 + h]]), C.boca, 0, k); T.mancha(M([[4.6, 4.1], [8.8, 4], [8.6, 4.8], [4.8, 4.9]]), "#f2ecff", .25, k); }
+  if (abre > .12) { const h = 1 + abre * 1.7; T.mancha(M([[4.2, 4.1], [9, 3.9], [8.6, 4 + h], [6.6, 4.4 + h], [4.8, 4.1 + h]]), C.bocaE || C.boca, 0, k); T.mancha(M([[4.6, 4.1], [8.8, 4], [8.6, 4.8], [4.8, 4.9]]), "#f2ecff", .25, k); }
   else { X(4.2, 4.6 - curva * .6, 6.8, 4.8 + curva * .3, .32, C.boca); X(6.8, 4.8 + curva * .3, 9.2, 4.4 - curva * .6, .32, C.boca); }
   const y0 = 6.1 + Math.max(0, abre - .12) * 1.1; for (const [x, y, z] of [[2.6, -.4, 2.8], [4.3, 0, 3.8], [6, .1, 4.2], [7.7, 0, 3.6], [9.2, -.3, 2.2]]) X(x, y0 + y, x - .25, y0 + y + z, .24, C.peleS);      // as marcas do queixo
   X(-.4, 3.4, .4, 8, .22, C.peleS);  
@@ -8398,13 +8400,33 @@ function trono(T, E, C) {
 }
 function apoio(T, E, C) { const x = 22, y = T.piso - 10.5, ch = T.piso; T.nova(); T.forma([[x - 18, y - 4], [x - 4, y - 4], [x - 5, y - .4], [x - 8, ch], [x - 16, ch]], "#5a5478", 1); T.risco([x - 18, y - 3.2], [x - 4, y - 3.2], .6, C.ouro, .3, T.parte); }
 const grao = (X, Y) => ((X * 73 + Y * 151 + (X * Y) % 13) % 17) / 17;                                      // bagunça sempre igual, para o pó
+// skin Cósmico: pinta nebulosas e estrelas só no corpo (a armadura de ouro e as Joias ficam como são). O céu fica parado e o corpo passa na frente dele
+const sorte = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+function cosmos(T, de) {
+  const { w, h, S, mx, mt, alb, emi, par } = T, s = performance.now() / 1000, corpo = i => { const j = i * 3, b = alb[j + 2]; return par[i] > de && b < 120 && b > alb[j] * 1.5 && b > alb[j + 1] * 1.5; };
+  const ceu = [];                                                                                          // as estrelas são escolhidas antes de a nebulosa mudar a cor do corpo
+  for (let a = Math.floor(-mx / 3) - 1; a * 3 < w / S - mx + 3; a++) for (let b = Math.floor((-mt + s * .9) / 3) - 1; b * 3 < h / S - mt + s * .9 + 3; b++) {
+    const q = sorte(a, b); if (q > .62) continue; const X = Math.floor((a * 3 + sorte(b, a) * 3 + mx) * S), Y = Math.floor((b * 3 + sorte(a + 9, b) * 3 - s * .9 + mt) * S), f = .5 + .5 * Math.sin(s * (1.5 + q * 5) + q * 60);      // sobem devagar e piscam
+    if (X < 0 || Y < 0 || X >= w || Y >= h || !corpo(Y * w + X)) continue; ceu.push([X, Y, q < .13 ? 1 : 0, f, q]); }
+  for (let Y = 0, i = 0; Y < h; Y++) { const y = (Y + .5) / S - mt; for (let X = 0; X < w; X++, i++) {
+    if (!par[i] || !corpo(i)) continue; const x = (X + .5) / S - mx, j = i * 3;
+    const n = Math.sin(x * .26 + y * .17 + s * .5) + Math.sin(x * .16 - y * .3 + 1.3 - s * .37) + Math.sin(y * .4 + x * .05 + 2 + s * .6);
+    if (n > .45) { const a = Math.min(1, Math.floor((n - .45) * 3.2) / 4); alb[j] += a * 165; alb[j + 1] += a * 36; alb[j + 2] += a * 125; emi[i] = a * .5; }                 // nebulosa rosa
+    else if (n < -.8) { const a = Math.min(1, Math.floor((-.8 - n) * 4) / 4); alb[j + 1] += a * 105; alb[j + 2] += a * 135; emi[i] = a * .5; } } }                             // nebulosa azul
+  const acende = (X, Y, c, e) => { if (X < 0 || Y < 0 || X >= w || Y >= h) return; const i = Y * w + X, j = i * 3; if (!par[i] || par[i] <= de || alb[j] > alb[j + 2] * 1.4) return; alb[j] = c[0]; alb[j + 1] = c[1]; alb[j + 2] = c[2]; emi[i] = e; };
+  const g = Math.max(1, Math.round(S / 4));
+  for (const [X, Y, grande, f, q] of ceu) { const c = q < .05 ? [255, 236, 170] : q < .3 ? [255, 255, 255] : [190, 225, 255], e = .45 + f * .55; if (!grande && f < .15) continue;
+    for (let a = 0; a < g; a++) for (let b = 0; b < g; b++) acende(X + a, Y + b, c, e);
+    if (grande && f > .45) for (let k = 1; k <= (f > .85 ? g * 2 : g); k++) for (const [a, b] of [[g - 1 + k, 0], [-k, 0], [0, g - 1 + k], [0, -k]]) acende(X + a, Y + b, [150, 170, 255], .7); }                 // as grandes brilham em cruz
+}
 const pinta = C => (T, p, olho) => {
   const E = esqueleto(p); T.limpa(); T.piso = E.piso;
   if (p.trono > 0) { const lim = T.piso - p.trono * 60; T.filtro = p.trono < 1 ? (X, Y, x, y) => y < lim ? 0 : y < lim + 1.5 ? 2 : 1 : null; trono(T, E, C); T.filtro = null; }
+  const de = T.parte;
   if (p.po > 0) { const h = 14 + p.po * 72; T.filtro = (X, Y, x, y) => { const v = y + (40 - x) * .35 + grao(X, Y) * 9; return v < h ? 0 : 1; }; }                  // vira pó de cima para baixo
   else if (p.corte > -90) T.filtro = (X, Y, x, y) => { const v = x - p.corte + Math.sin(y * .5) * .8; return v < 0 ? 0 : v < 1.2 ? 2 : 1; };                          // saindo do portal
   T.sombra = .72; perna(T, E.pt, C); if (p.trono < .5) braco(T, E.T, p, C, false); T.sombra = 1;
-  perna(T, E.pf, C); tronco(T, E, p, C); if (p.trono >= .5 && p.y > 4) apoio(T, E, C); if (p.trono >= .5) braco(T, E.T, p, C, false); cabeca(T, E, p, C, olho); braco(T, E.F, p, C, true); T.filtro = null;
+  perna(T, E.pf, C); tronco(T, E, p, C); if (p.trono >= .5 && p.y > 4) apoio(T, E, C); if (p.trono >= .5) braco(T, E.T, p, C, false); cabeca(T, E, p, C, olho); braco(T, E.F, p, C, true); T.filtro = null; if (C.cosmos) cosmos(T, de);
   return E;
 };
 
@@ -8456,16 +8478,16 @@ function parado(t) {                                                            
 }
 
 // ---------- efeitos ----------
-const ROXO = ["#ffffff", "#f0c8ff", "#b45aff", "#5a1fa0"], AZUL = ["#ffffff", "#bfe6ff", "#3a9aff", "#123a8a"], SEIS = ORDEM.map(n => JOIAS[n]);
+const ROXO = ["#ffffff", "#f0c8ff", "#b45aff", "#5a1fa0"], AZUL = ["#ffffff", "#bfe6ff", "#3a9aff", "#123a8a"], SEIS = ORDEM.map(n => JOIAS[n]), ASTRO = ["#ffffff", "#bff0ff", "#ff5ad8", "#3a22a8"];      // ASTRO = energia da skin Cósmico
 const ponta = (l, q) => { const v = VIVO[l], d = l === "A" ? 1 : -1; return { x: v.cx + d * (q[0] - 24) * v.u, y: v.pe + (q[1] - 63) * v.u }; };
 function anel(x, y, R, cores, dur = 26, alto = .27) { novoFx(dur, (g, k) => { for (let i = 0; i < 3; i++) { const r = (k * 1.35 - i * .15) * R; if (r <= 0) continue; g.globalAlpha = Math.max(0, 1 - k); g.strokeStyle = cores[i % cores.length]; g.lineWidth = i ? 1 : 2; g.beginPath(); g.ellipse(x, y, r, r * alto, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }); }
 function passoFx(l, f = 1) { const v = VIVO[l], x = v.cx + (l === "A" ? 1 : -1) * (4 + Math.max(-18, v.pose.x) * v.u); SOM.tocar("cai"); anima($("#palco"), "treme"); poeiraChao(x, cenaPx.CHAO, 0, Math.round(14 * f)); anel(x, cenaPx.CHAO + 2, 26 * f, ["#d8c8a8", "#8a7a6a"], 18); }
 function ondaPoder(l) {                                                                                    // espinhos de energia saindo do chão, um atrás do outro, até o rival
-  const r = l === "A" ? "B" : "A", d = l === "A" ? 1 : -1, v = VIVO[l], x0 = v.cx + d * 18, x1 = posLado(r).x, y = cenaPx.CHAO + 3, n = Math.max(4, Math.round(Math.abs(x1 - x0) / 11));
-  SOM.tocar("tecAcerta"); anima($("#palco"), "treme"); hitStop(50); anel(x0, y - 1, 46, ROXO); poeiraChao(x0, cenaPx.CHAO, 0, 22); fagulhas(x0, y - 4, ROXO, 18, 2.4, .07); acende(x0, y - 8, JOIAS.poder, 1.5, 420, 46);
+  const r = l === "A" ? "B" : "A", d = l === "A" ? 1 : -1, v = VIVO[l], tons = v.K.tons || ROXO, x0 = v.cx + d * 18, x1 = posLado(r).x, y = cenaPx.CHAO + 3, n = Math.max(4, Math.round(Math.abs(x1 - x0) / 11));
+  SOM.tocar("tecAcerta"); anima($("#palco"), "treme"); hitStop(50); anel(x0, y - 1, 46, tons); poeiraChao(x0, cenaPx.CHAO, 0, 22); fagulhas(x0, y - 4, tons, 18, 2.4, .07); acende(x0, y - 8, tons[2], 1.5, 420, 46);
   for (let i = 0; i <= n; i++) depois(20 + i / n * 250, () => {
-    const x = x0 + (x1 - x0) * i / n, alto = 16 + i / n * 22 + (i * 7 % 5); if (i % 2) acende(x, y - 10, JOIAS.poder, 1, 260, 30); fagulhas(x, y - 4, ROXO, 4, 1.8, .06);
-    novoFx(24, (g, k) => { const h = alto * (k < .22 ? k / .22 : 1 - ((k - .22) / .78) ** 2); if (h < 1) return; for (const [o, q, w] of [[-3, .6, 5], [4, .72, 5], [0, 1, 8]]) for (let j = 0; j < h * q; j++) { const z = 1 - j / (h * q), m = w * z, X = x + o + d * j * .3; pxr(g, X - m / 2 - 1, y - j, m + 2, 1, ROXO[3]); pxr(g, X - m / 2, y - j, m, 1, ROXO[2]); if (m > 2) pxr(g, X - m / 5, y - j, m / 2.5, 1, ROXO[z > .5 ? 0 : 1]); } });
+    const x = x0 + (x1 - x0) * i / n, alto = 16 + i / n * 22 + (i * 7 % 5); if (i % 2) acende(x, y - 10, tons[2], 1, 260, 30); fagulhas(x, y - 4, tons, 4, 1.8, .06);
+    novoFx(24, (g, k) => { const h = alto * (k < .22 ? k / .22 : 1 - ((k - .22) / .78) ** 2); if (h < 1) return; for (const [o, q, w] of [[-3, .6, 5], [4, .72, 5], [0, 1, 8]]) for (let j = 0; j < h * q; j++) { const z = 1 - j / (h * q), m = w * z, X = x + o + d * j * .3; pxr(g, X - m / 2 - 1, y - j, m + 2, 1, tons[3]); pxr(g, X - m / 2, y - j, m, 1, tons[2]); if (m > 2) pxr(g, X - m / 5, y - j, m / 2.5, 1, tons[z > .5 ? 0 : 1]); } });
   });
 }
 // tira pedacinhos da imagem do próprio boneco e deixa o vento levar
@@ -8493,19 +8515,25 @@ function atras(g, v, P, agora) {
   const x = 2, y = 31, R = 34 * k; g.globalAlpha = .35; disco(g, x, y, R + 4, AZUL[2], .36); g.globalAlpha = .8; disco(g, x, y, R + 1.5, AZUL[2], .33); g.globalAlpha = 1; disco(g, x, y, R - .5, "#0a1a4a", .31); disco(g, x, y, R * .72, "#050a24", .28);
   for (let i = 0; i < 70; i++) { const a = i * 2.4 + s * (2 + i % 3), q = R * (.55 + (i * 37 % 50) / 100), X = x + Math.cos(a) * q * .33, Y = y + Math.sin(a) * q; g.globalAlpha = .5 + .5 * Math.sin(s * 9 + i); ponto(g, X, Y, i % 4 ? 1 : 1.5, AZUL[i % 3]); } g.globalAlpha = 1;
 }
+// skin Cósmico: poeira de estrelas girando devagar em volta do corpo
+function poeiraEstelar(g, v, P, agora) {
+  atras(g, v, P, agora); if (P.po > 0 || P.corte > -90) return; const s = agora / 1000, c = v.E.c;
+  for (let i = 0; i < 46; i++) { const a = i * 2.4 + s * (.25 + i % 4 * .06), r = 17 + i * 7 % 17, f = .5 + .5 * Math.sin(s * 3 + i * 1.7); g.globalAlpha = (.25 + .6 * f) * (.6 + P.luz * .4); ponto(g, c[0] + Math.cos(a) * r, c[1] + 2 + Math.sin(a) * r * .95, i % 6 ? .5 : 1, ASTRO[i % 3]); }
+  g.globalAlpha = 1;
+}
 function frente(g, v, P, agora) {
-  const s = agora / 1000, m = v.E.F[2], b = v.E.F[1], n = Math.hypot(m[0] - b[0], m[1] - b[1]) || 1, q = [m[0] + (m[0] - b[0]) / n * 1.6, m[1] + (m[1] - b[1]) / n * 1.6];
+  const s = agora / 1000, tons = v.K.tons || ROXO, m = v.E.F[2], b = v.E.F[1], n = Math.hypot(m[0] - b[0], m[1] - b[1]) || 1, q = [m[0] + (m[0] - b[0]) / n * 1.6, m[1] + (m[1] - b[1]) / n * 1.6];
   if (v.acao === "poder" || (v.acao === "onda" && v.t < 420)) {                                             // energia roxa em volta da Manopla
-    const k = v.acao === "poder" ? Math.min(1, v.t / 500) : 1; g.globalAlpha = .22 * k; disco(g, q[0], q[1], 9 + Math.sin(s * 26), ROXO[2]); g.globalAlpha = .2 * k; disco(g, q[0], q[1], 6, ROXO[1]);
-    for (let i = 0; i < 16; i++) { const z = 1 - (s * 1.8 + i / 16) % 1, a = i * 2.4 + s * 2; g.globalAlpha = k * (1 - z); ponto(g, q[0] + Math.cos(a) * z * 22, q[1] + Math.sin(a) * z * 22, i % 3 ? 1 : 1.5, ROXO[i % 3]); }
-    for (let i = 0; i < 3; i++) { let x = q[0], y = q[1], a = i * 2.1 + Math.floor(s * 18) * 1.7; g.globalAlpha = k; for (let j = 0; j < 12; j++) { a += Math.sin(i * 9 + j * 5 + Math.floor(s * 18)) * .9; x += Math.cos(a); y += Math.sin(a); ponto(g, x, y, j < 6 ? 1 : .5, j < 6 ? ROXO[0] : ROXO[2]); } }
+    const k = v.acao === "poder" ? Math.min(1, v.t / 500) : 1; g.globalAlpha = .22 * k; disco(g, q[0], q[1], 9 + Math.sin(s * 26), tons[2]); g.globalAlpha = .2 * k; disco(g, q[0], q[1], 6, tons[1]);
+    for (let i = 0; i < 16; i++) { const z = 1 - (s * 1.8 + i / 16) % 1, a = i * 2.4 + s * 2; g.globalAlpha = k * (1 - z); ponto(g, q[0] + Math.cos(a) * z * 22, q[1] + Math.sin(a) * z * 22, i % 3 ? 1 : 1.5, tons[i % 3]); }
+    for (let i = 0; i < 3; i++) { let x = q[0], y = q[1], a = i * 2.1 + Math.floor(s * 18) * 1.7; g.globalAlpha = k; for (let j = 0; j < 12; j++) { a += Math.sin(i * 9 + j * 5 + Math.floor(s * 18)) * .9; x += Math.cos(a); y += Math.sin(a); ponto(g, x, y, j < 6 ? 1 : .5, j < 6 ? tons[0] : tons[2]); } }
   }
   if (P.joia > .9 && P.po === 0 && v.acao !== "poder" && v.acao !== "onda") { const f = (P.joia - .9) * 10 * (.6 + .4 * Math.sin(s * 8)), cores = P.so === "espaco" ? [AZUL[2], AZUL[1]] : SEIS; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + s * 1.5, r = 5 + (i % 2) * 2.5 + Math.sin(s * 5 + i); g.globalAlpha = f * .8; ponto(g, q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, i % 2 ? .5 : 1, cores[i % cores.length]); } }
   if (v.acao === "estalo" && v.t > 425 && v.t < 800) { const k = (v.t - 425) / 375; g.globalAlpha = 1 - k; g.strokeStyle = "#fff8e0"; g.lineWidth = 1; for (const z of [1, .6]) { g.beginPath(); g.arc(q[0], q[1], 3 + k * 34 * z, 0, 7); g.stroke(); } g.globalAlpha = Math.max(0, 1 - k * 2.5); disco(g, q[0], q[1], 8 * (1 - k), "#ffffff"); }
   if (v.acao === "defesa") {                                                                               // escudo de hexágonos azuis
     const k = Math.min(1, v.t / 180); g.lineWidth = .5; for (let i = -3; i <= 3; i++) for (let j = 0; j < 2; j++) { const x = 47 + j * 4.6 - Math.abs(i) * Math.abs(i) * .55, y = 31 + i * 8 * k + (j ? 4 : 0); if (j && i === 3) continue; const f = (.45 + .4 * Math.sin(s * 5 + i + j * 2)) * k; g.beginPath(); for (let z = 0; z < 6; z++) { const a = z * Math.PI / 3 + Math.PI / 6; g.lineTo(x + Math.cos(a) * 2.6, y + Math.sin(a) * 4.6); } g.closePath(); g.globalAlpha = f * .35; g.fillStyle = AZUL[2]; g.fill(); g.globalAlpha = f + .15; g.strokeStyle = AZUL[1]; g.stroke(); }
   }
-  if (P.po > 0 && P.po < 1) { const y = P.po * 60 + 4; for (let i = 0; i < 46; i++) { const k = (s * (.9 + i % 5 * .12) + i * .37) % 1; g.globalAlpha = (1 - k) * .9; ponto(g, 12 + (i * 53 % 30) + k * 24, y + (i * 29 % 14) - k * 14, i % 3 ? .5 : 1, ["#8a7060", "#b09080", "#6a4588", "#5a4a3a"][i % 4]); } }
+  if (P.po > 0 && P.po < 1) { const y = P.po * 60 + 4; for (let i = 0; i < 46; i++) { const k = (s * (.9 + i % 5 * .12) + i * .37) % 1; g.globalAlpha = (1 - k) * .9; ponto(g, 12 + (i * 53 % 30) + k * 24, y + (i * 29 % 14) - k * 14, i % 3 ? .5 : 1, (v.K.tons ? [...ASTRO.slice(0, 3), "#8a7aff"] : ["#8a7060", "#b09080", "#6a4588", "#5a4a3a"])[i % 4]); } }
   if (P.trono > 0 && P.trono < 1) for (let i = 0; i < 22; i++) ponto(g, 4 + (i * 31 % 34), 62 - P.trono * 54 + Math.sin(i * 3 + s * 20) * 2, 1, i % 2 ? JOIAS.realidade : "#ffb0a0");
   g.globalAlpha = 1;
 }
@@ -8515,12 +8543,12 @@ const CENA_DURA = 3500;
 GOLPES.cena = { de: { y: 0, inc: .02, cab: .28, mf: [4, 9], mt: [-4, 11.5], olho: "fechado", luz: .2, joia: 0, acesas: 0 }, linhas: [
   [520, { mf: [10, -6.5], cab: .04, abre: .9 }, "s"], [640, { olho: "calmo" }, "s"], [760, {}, "l"], [1720, { acesas: 6 }, "l"], [1900, { olho: "bravo", luz: 1, abre: .3 }, "s"], [2300, { snap: 1, cab: -.04 }, "s"], [2560, { mf: [9.6, -6.8] }, "s"], [2590, { feito: 1, mf: [10.4, -6.2] }, "l"], [3500, { olho: "calmo", cab: .06 }, "s"] ] };
 const CAMERAS = [[0, 34, 24, 16], [700, 32, 27, 17], [720, 18, 46, 19.5], [1760, 16.5, 46, 19.5], [1780, 25, 33, 16], [2140, 23, 33, 16], [2160, 19, 45, 18], [2590, 16.5, 45, 18], [2610, 40, 27, 22], [3500, 37, 27, 21]];      // [tempo, altura da tela em unidades, centro x, centro y]
-const quadroCena = desenha => (c, t) => {
+const quadroCena = (desenha, claro) => (c, t) => {
   const { W, H, g, T, img, off } = c, P = poseEm(K, "cena", t), abre = Math.min(1, t / 160), feito = t > 2590, depoisEle = Math.max(0, Math.min(1, (t - 2620) / 500));
   let i = 1; while (i < CAMERAS.length - 1 && t > CAMERAS[i][0]) i++; const [A, B] = [CAMERAS[i - 1], CAMERAS[i]], kc = Math.max(0, Math.min(1, (t - A[0]) / (B[0] - A[0]))), cam = A.map((q, j) => q + (B[j] - q) * kc), n = P.acesas, passou = n % 1, qual = Math.min(5, Math.floor(n)), batida = t > 760 && t < 1720 ? Math.max(0, 1 - passou * 2.2) : 0;
   const treme = batida * 1.5 * Math.sin(t) + (feito && t < 2900 ? Math.sin(t * .7) * 2.5 * (1 - (t - 2590) / 310) : 0), S = H / cam[1];
   // fundo: espaço, com um planeta de anéis; depois do estalo, o céu fica claro e sem cor
-  for (let y = 0; y < H; y++) { const f = Math.floor((y / H + (y % 2) * .04) * 6) / 6, q = feito ? 1 : 0; g.fillStyle = q ? `rgb(${196 - 70 * f},${178 - 76 * f},${160 - 70 * f})` : `rgb(${14 + 40 * f},${8 + 12 * f},${34 + 54 * f})`; g.fillRect(0, y, W, 1); }
+  for (let y = 0; y < H; y++) { const f = Math.floor((y / H + (y % 2) * .04) * 6) / 6, q = feito ? 1 : 0; g.fillStyle = q ? `rgb(${196 - 70 * f},${178 - 76 * f},${160 - 70 * f})` : claro ? `rgb(${84 + 110 * f},${26 + 46 * f},${92 + 16 * f})` : `rgb(${14 + 40 * f},${8 + 12 * f},${34 + 54 * f})`; g.fillRect(0, y, W, 1); }
   const X = u => Math.round((u - cam[2]) * S * .25 + W * .5);
   if (!feito) { for (let j = 0; j < 60; j++) { g.fillStyle = j % 5 ? "rgba(200,190,255,.5)" : "#fff"; g.fillRect((j * 73 + 11) % W, (j * 47) % H, j % 9 ? 1 : 2, 1); }
     const px = X(90), py = H * .34, R = H * .3; for (let j = -R; j < R; j++) { const w = Math.sqrt(R * R - j * j), f = Math.floor((j / R + 1) * 3); g.fillStyle = ["#c8743a", "#b05e34", "#8f4830", "#6e3430", "#522834", "#3c2034"][f]; g.fillRect(Math.round(px - w), Math.round(py + j), Math.round(w * 2), 1); } g.strokeStyle = "rgba(240,190,130,.6)"; g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, R * 1.7, R * .34, -.3, 0, 7); g.stroke(); }
@@ -8565,6 +8593,7 @@ const K = {
   habs: ["Joia do Poder", "O Estalo"],
 };
 preparaGolpes(K);
+K.skins = { cosmico: { ...K, desenha: pinta(COSMICO), tons: ASTRO, atras: poeiraEstelar, cena: { ...K.cena, quadro: quadroCena(pinta(COSMICO), true) }, luz: "#c05aff", sombra: "190,90,255", vulto: "255,90,216", riscos: ["#ff8ae8", "#ffffff"] } };
 })();
 /* =========================================================
    BONECOS NO MÁXIMO - nas outras telas (loja, coleção, skins, VS, vitória...)
@@ -8970,6 +8999,7 @@ const SKINS_T2 = {
   "visao":           [{ id: "branco", nome: "Visão Branco", muda: VISAO_BRANCO }],
   "sentinela":       [{ id: "vacuo", nome: "Traje do Vácuo", muda: { max: MAXIMO.sentinela.skins.vacuo } },
                       { id: "bob", nome: "Bob Reynolds", muda: { max: MAXIMO.sentinela.skins.bob } }],
+  "thanos":          [{ id: "cosmico", nome: "Thanos Cósmico", muda: { max: MAXIMO.thanos.skins.cosmico } }],
 };
 const SKIN_CHAVE = "cb2-skins";   // a skin escolhida de cada carta (só neste navegador; no lançamento vai para o Supabase)
 const lerSkins = () => { try { return JSON.parse(localStorage.getItem(SKIN_CHAVE)) || {}; } catch (e) { return {}; } };
