@@ -6482,30 +6482,6 @@ const PODER = q => {                                       // poses em que o pod
   if (q.includes("#")) return /^(soco#(2m|3|3m|4)|tras#(2|2m|3|3m|4)|ult#(2|2m|3|3m|4|4m))$/.test(q.split(".")[0]);   // quadros novos: acende só na hora do golpe
   return q === "carrega" || q === "soco" || q === "tras" || q === "ult"; };
 
-// THANOS: gigante roxo, queixo marcado, armadura azul e dourada, Manopla com as 6 Joias
-const THANOS = { id: "thanos", nome: "THANOS", parado: "baixo", olhos: "bravo", largo: 3, tamanho: 1.15,
-  pele: "#8d62ad", olho: "#1e1430", cabeloCor: "#4a2e66", roupa: "#2f4a8f", calca: "#26386e", sapato: "#c9982f", manga: "#2f4a8f", mao: "#8d62ad",
-  rosto(d, pose) {
-    const p = this.pele, s = tom(p, -45);
-    d.poli([[26, 23], [34, 23], [34.5, 27], [32, 29.5], [27, 29]], p);                 // queixão
-    [28.5, 30.5, 32.5].forEach(x => d.linha(x, 24.5, x - .3, 28.5, .45, s, true));      // as marcas do queixo
-    d.ret(26, 15, 7, 1, tom(p, -30), true);                                             // testa franzida
-    d.ret(21, 13, 1, 6, tom(p, -25), true);
-  },
-  veste(d) {
-    const o = "#c9982f", oc = "#f0c45a";
-    d.poli([[13, 30], [25, 29], [24, 37], [12, 36]], o); d.ret(14, 30, 9, 1, oc, true);    // ombreira
-    d.poli([[19, 33], [31, 33], [30, 39], [20, 39]], tom(this.roupa, 18));               // peitoral
-    d.ret(13, 41, 22, 3, o); d.ret(23, 41, 3, 3, oc, true);                              // cinto com fivela
-    d.ret(25, 34, 1, 5, "#5a78c8", true);
-  },
-  extra(d, pose) {                                                                       // Manopla do Infinito
-    const [x, y] = maoFrente(pose), o = "#e2b440";
-    d.elip(x, y, acaoDe(pose) === "soco" || acaoDe(pose) === "tras" ? 3.3 : 2.8, 3.1, o);
-    d.ret(x - 3, y + 2.5, 6, 2, tom(o, -30));                                            // punho da manopla
-    [["#ff3a3a", -1, -1], ["#3a8aff", 0, -2], ["#ffe14a", 1, -1], ["#a050ff", -1, 1], ["#ff8a2a", 1, 1], ["#4aff6a", 0, 0]].forEach(([c, dx, dy]) => d.px(x + dx, y + dy, c, true));
-  } };
-
 // THOR: cabelo loiro comprido, barba, armadura escura com discos, capa vermelha e o Mjölnir
 const THOR = { id: "thor", nome: "THOR", parado: "baixo", olhos: "bravo", largo: 1,
   pele: "#f2c9a8", olho: "#3f86e0", cabeloCor: "#e3b955", roupa: "#2b303c", calca: "#25282f", sapato: "#3d3f48", manga: "#2b303c",
@@ -6760,7 +6736,7 @@ const ARANHA_HD = { id: "homem-aranha", nome: "PETER", S: 2, parado: "baixo",
     if (teiaPulso(d, pose)) return;
     if (PODER(pose)) { d.linha(x + 2, y, x + 9, y - 1, .3, "#f4f4f4"); d.linha(x + 4, y - 2, x + 8, y + 2, .25, "#f4f4f4"); d.linha(x + 4, y + 2, x + 8, y - 2.5, .25, "#e0e4ea"); d.fino(x + 9, y - 1, "#ffffff", true); }
   } };
-Object.assign(BONECOS, { "homem-aranha": ARANHA, thanos: THANOS, thor: THOR, "feiticeira-escarlate": WANDA, "homem-de-ferro": IRONMAN, "capitao-america": CAPITAO });
+Object.assign(BONECOS, { "homem-aranha": ARANHA, thor: THOR, "feiticeira-escarlate": WANDA, "homem-de-ferro": IRONMAN, "capitao-america": CAPITAO });
 
 // LOKI: cabelo preto comprido, capacete dourado de chifres, roupa verde e preta, capa verde e adaga
 const LOKI = { id: "loki", nome: "LOKI", parado: "baixo", olhos: "fino",
@@ -7442,7 +7418,7 @@ const MILES = { id: "miles-morales", nome: "MILES", parado: "baixo",
 Object.assign(JEAN, { hdx: { bota: ["#e0a92e", .42] } }); Object.assign(CICLOPE, { hdx: { pulso: ["#f0c22e", .55], bota: ["#e0b028", .7] } });
 Object.assign(SHANG, { hdx: { bota: ["#16171c", .7] } }); Object.assign(MILES, { hdx: { pulso: ["#c8202c", .7], bota: ["#c8202c", .78] } });
 Object.assign(BONECOS, { "jean-grey": JEAN, ciclope: CICLOPE, "shang-chi": SHANG, "miles-morales": MILES });
-[THANOS, THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, GAVIAO, GROOT, QUILL, BABYGROOT, FALCAO, BUCKY, GAMORA, FORMIGA, JEAN, CICLOPE, SHANG, MILES]
+[THOR, WANDA, CAPITAO, LOKI, ESTRANHO, VIUVA, CAPITA, WOLVERINE, DEADPOOL, VISAO, ULTRON, MISTICA, XAVIER, GAVIAO, GROOT, QUILL, BABYGROOT, FALCAO, BUCKY, GAMORA, FORMIGA, JEAN, CICLOPE, SHANG, MILES]
   .forEach(P => { P.S = 2; P.hd = true; });
 // ULTIMATE com pose própria (12/12)
 THOR.poses = { ult: { oy: 0, frente: [[31, 33], [33, 25], [34, 17], "punho"], tras: [[21, 33], [18, 38], [21, 43], "punho"] },
@@ -7450,11 +7426,9 @@ THOR.poses = { ult: { oy: 0, frente: [[31, 33], [33, 25], [34, 17], "punho"], tr
 ARANHA_HD.poses = { ult: { ox: 1, oy: 4, passo: 1, frente: [[31, 33], [37, 34], [42, 33], "aberta"], tras: [[22, 33], [23, 40], [26, 46], "aberta"] } };   // agachado, uma mão no chão, soltando teia
 ESTRANHO.poses = { ult: { frente: [[31, 33], [36, 31], [40, 29], "aberta"], tras: [[21, 33], [29, 32], [36, 30], "aberta"] } };   // as duas mãos no feitiço
 WANDA.poses = { ult: { oy: -1, frente: [[31, 33], [35, 27], [38, 21], "aberta"], tras: [[20, 33], [15, 28], [12, 22], "aberta"] } };   // braços abertos para cima (magia do caos)
-THANOS.poses = { ult: { frente: [[31, 33], [34, 26], [35, 18], "punho"] } };                         // ergue a Manopla para o estalo
 GALACTUS.poses = { ult: { frente: [[31, 33], [36, 26], [39, 19], "aberta"], tras: [[20, 33], [15, 26], [12, 19], "aberta"] } };   // braços erguidos (devorar)
 LOKI.poses = { ult: { frente: [[31, 33], [35, 27], [37, 21], "punho"] } };                            // cetro erguido
 CAPITA.poses = { ult: { oy: -2, frente: [[31, 33], [37, 31], [42, 28], "punho"], tras: [[21, 33], [27, 30], [33, 27], "punho"] } };   // voando para frente
-Object.assign(THANOS, { hdx: { bota: ["#c9982f", .72] } });
 Object.assign(THOR, { hdx: { pulso: ["#9aa0aa", .4], bota: ["#3d3f48", .62] } });
 Object.assign(CAPITAO, { hdx: { pulso: ["#c62a2a", .62], bota: ["#8a5a2a", .66] } });
 Object.assign(LOKI, { hdx: { pulso: ["#d4a63a", .82], bota: ["#1f5a3a", .68] } });
@@ -7565,17 +7539,17 @@ function junta(a, c, l1, l2, lado) {                          // acha o cotovelo
 }
 // trava do chão: quadril, tronco, joelhos, mãos e pés nunca passam da linha do chão (63), em nenhum golpe
 function esqueleto(p) {
-  const piso = 63 + (p.alt || 0), chao = 63;
+  const piso = 63 + (p.alt || 0), chao = 63, tam = p.tam || 1, omb = p.omb || 0, ey = p.esc * tam;      // tam = boneco maior, omb = ombros mais largos
   const monta = sobe => {
     const q0 = [24 + p.x, 46 + p.y - sobe], u = [Math.sin(p.inc), -Math.cos(p.inc)], f = [-u[1], u[0]], loc = (o, a, b) => [o[0] + f[0] * a + u[0] * b, o[1] + f[1] * a + u[1] * b];
-    const c0 = loc(q0, 0, 12.8), n0 = loc(q0, .8, 17.4), ah = p.inc * .45 + p.cab, oF = loc(c0, 7.4, 1.2), oT = loc(c0, -8, 1.2), cab0 = [n0[0] + Math.sin(ah) * 11, n0[1] - Math.cos(ah) * 11], meio = [24 + p.x, 40 + p.y - sobe];
-    const G = P => { const r = p.rot ? giraP(P, meio, p.rot) : P; return p.esc === 1 ? r : [24 + p.x + (r[0] - 24 - p.x) / Math.sqrt(p.esc), chao + (r[1] - chao) * p.esc]; };
+    const c0 = loc(q0, 0, 12.8), n0 = loc(q0, .8, 17.4), ah = p.inc * .45 + p.cab, oF = loc(c0, 7.4 + omb, 1.2), oT = loc(c0, -8 - omb, 1.2), cab0 = [n0[0] + Math.sin(ah) * 11, n0[1] - Math.cos(ah) * 11], meio = [24 + p.x, 40 + p.y - sobe];
+    const G = P => { const r = p.rot ? giraP(P, meio, p.rot) : P; return p.esc === 1 && tam === 1 ? r : [24 + p.x + (r[0] - 24 - p.x) * tam / Math.sqrt(p.esc), chao + (r[1] - chao) * ey]; };
     return { q0, loc, c0, n0, ah, oF, oT, cab0, G };
   };
   let B = monta(0), sobe = 0;
-  for (let i = 0; i < 3; i++) { const G = B.G, passa = Math.max(G(B.q0)[1] + 4.4, G(B.loc(B.q0, -2.4, -.4))[1] + 3.9, G(B.loc(B.q0, 2.4, -.4))[1] + 3.9, G(B.c0)[1] + 7.3, G(B.loc(B.c0, 4.2, 1))[1] + 5.5, G(B.oF)[1] + 3.6, G(B.oT)[1] + 3.6, G(B.cab0)[1] + 9.8) - piso; if (passa <= 0) break; B = monta(sobe += passa / p.esc); }
+  for (let i = 0; i < 3; i++) { const G = B.G, passa = Math.max(G(B.q0)[1] + 4.4, G(B.loc(B.q0, -2.4, -.4))[1] + 3.9, G(B.loc(B.q0, 2.4, -.4))[1] + 3.9, G(B.c0)[1] + 7.3 + (p.grosso || 0), G(B.loc(B.c0, 4.2, 1))[1] + 5.5, G(B.oF)[1] + 3.6, G(B.oT)[1] + 3.6, G(B.cab0)[1] + 9.8) - piso; if (passa <= 0) break; B = monta(sobe += passa / ey); }
   const { q0, loc, c0, n0, ah, oF, oT, cab0, G } = B, baixo = (P, r) => { const y = piso - r; return P[1] > y ? [P[0], y] : P; };
-  const br = p.br || 1, braco = (o, m, lado) => { const y = p.rot ? 1e9 : chao - (chao - piso + 2.5) / p.esc, alvo = [o[0] + m[0], Math.min(y, o[1] + m[1])], [c, h] = junta(o, alvo, 7, 6.8 * br, lado); return [G(o), baixo(G(c), 2.6), baixo(G(h), 2.5)]; };
+  const br = p.br || 1, braco = (o, m, lado) => { const y = p.rot ? 1e9 : chao - (chao - piso + 2.5) / ey, alvo = [o[0] + m[0], Math.min(y, o[1] + m[1])], [c, h] = junta(o, alvo, 7, 6.8 * br, lado); return [G(o), baixo(G(c), 2.6), baixo(G(h), 2.5)]; };
   const perna = (hx, pe) => { const h = loc(q0, hx, 0), [j, t] = junta(h, [pe[0], 60.4 - pe[1]], 8.2, 8.2, -1), a = pe[2] || 0, d = [t[0] + Math.cos(a) * 4.6, t[1] + .9 + Math.sin(a) * 4.6]; return [G(h), baixo(G(j), 2.9), baixo(G(t), 2.1), baixo(G(d), 1.5)]; };
   return { p, G, piso, loc: (o, a, b) => G(loc(o, a, b)), c0, q0, q: G(q0), c: G(c0), n: G(n0), cab: G(cab0), ah: ah + p.rot, inc: p.inc + p.rot, F: braco(oF, p.mf, p.cf), T: braco(oT, p.mt, p.ct), pf: perna(3, p.pf), pt: perna(-3.2, p.pt) };
 }
@@ -8302,6 +8276,295 @@ K.topo = KV.topo = 80;
 K.skins = { bob: { ...K, desenha: pinta(BOB), cena: { ...K.cena, quadro: quadroCena(pinta(BOB)) } }, vacuo: { ...K, escuro: true, desenha: pinta(TRAJE), capa: CAPA_T, cena: { ...K.cena, quadro: quadroCena(pinta(TRAJE)) } } };
 })();
 /* =========================================================
+   THANOS
+   Gigante e pesado: "tam" deixa ele maior que os outros e "omb" alarga os ombros.
+   A mão da frente é a Manopla do Infinito. As Joias: poder, espaço, realidade, alma, tempo e mente.
+   ========================================================= */
+(() => {
+const COR = { pele: "#9468b4", peleS: "#6a4588", peleC: "#b48ad0", roupa: "#2c3d78", roupaS: "#18234c", roupaC: "#5874c4", ouro: "#d89f34", ouroS: "#8a5a16", ouroC: "#ffdc80", olho: "#ffffff", iris: "#4fb0ff", sobr: "#4a2c62", boca: "#3a1c48" };
+const JOIAS = { poder: "#b45aff", espaco: "#3a9aff", realidade: "#ff3a3a", alma: "#ff9a2a", tempo: "#3aff6a", mente: "#fff6a0" };
+// expressões: [olho aberto, sobrancelha de dentro, de fora, boca aberta, curva da boca, brilho dos olhos]
+const OLHOS = { calmo: [.6, .75, .1, 0, -.1, 0], bravo: [.65, 1.4, -.2, 0, -.5, 0], grito: [.8, 1.6, -.3, 1, -.4, 0], poder: [.8, 1.4, -.3, .5, -.3, 1], dor: [.25, 1, .7, .7, -.7, 0], fechado: [0, .5, .2, 0, 0, 0], feliz: [.5, .2, 0, 0, .9, 0], triste: [.4, -.4, .9, .15, -.5, 0] };
+const BASE = {
+  x: 0, y: -.4, inc: .07, cab: -.05, rot: 0, esc: 1, tam: 1.13, omb: 2.6, grosso: 2.2,
+  mf: [6, 9], mt: [-3.5, 11.5], cf: 1, ct: 1, br: 1,            // Manopla na frente do corpo, outra mão caída
+  pf: [31.5, 0, 0], pt: [16, 0, 0],
+  abre: .05, abreT: .25, snap: 0, feito: 0,                  // dedos da Manopla, da outra mão, prontos para o estalo, estalo feito
+  luz: .25, joia: .35, olho: "calmo",                         // joia = brilho das Joias
+  so: null, acesas: null,                                  // so = uma Joia só acesa; acesas = quantas já acenderam (cena da ultimate)
+  trono: 0, po: 0, corte: -99,                             // trono aparecendo, corpo virando pó, linha do portal (some o que está atrás dela)
+  ava: 0, alt: 0, vento: 0, rastro: 0,
+};
+const anda = (q, v, n) => [q[0] + v[0] * n, q[1] + v[1] * n];
+
+// ---------- desenho ----------
+function perna(T, [h, j, t, d], C) {
+  T.nova(); const m = entre(j, t, .12); T.musculo(h, j, 5.3, 3.9, C.roupa); T.musculo(j, m, 3.9, 3.7, C.roupa);
+  const k0 = T.parte; T.risco(entre(h, j, .1), entre(h, j, .8), .25, C.roupaS, 0, k0);
+  T.nova(); T.musculo(m, t, 3.8, 2.9, C.ouro); T.musculo([t[0], t[1] + .2], d, 2.8, 2, C.ouro);                // bota
+  const k = T.parte, v = [t[0] - j[0], t[1] - j[1]], n = Math.hypot(...v) || 1, l = [-v[1] / n, v[0] / n];
+  T.risco(anda(entre(m, t, .55), l, -3.6), anda(entre(m, t, .55), l, 3.6), .3, C.ouroS, 0, k); T.risco(entre(m, t, .1), entre(m, t, .9), .28, C.ouroC, .2, k); T.risco(anda(t, l, -3.2), anda(t, l, 3.2), .3, C.ouroS, 0, k);
+  T.nova(); T.ovo(j, 3, 2.8, 0, C.ouro); T.ovo(anda(j, l, -.4), 1.3, 1.2, 0, C.roupaC);                       // joelheira
+}
+// a mão: cada dedo tem 3 pontos [para a frente, para o lado] em quatro jeitos: punho, aberta, pronta para o estalo e depois do estalo
+const DEDOS = [
+  { b: [1.5, -1.65], p: [[2.7, -1.7], [1.9, -1.6]], a: [[3.3, -2.2], [4.9, -2.6]], s: [[3.6, -2.1], [5.4, -2.2]], f: [[3.7, -1.8], [5.5, -1.5]] },
+  { b: [1.8, -.55], p: [[2.95, -.55], [2, -.55]], a: [[3.9, -.7], [5.7, -.8]], s: [[3.6, -1.3], [3.9, -3.1]], f: [[3.1, -.8], [1.7, -1.5]] },
+  { b: [1.7, .6], p: [[2.8, .6], [1.9, .6]], a: [[3.7, .9], [5.3, 1.2]], s: [[3.2, .6], [2.3, .2]], f: [[3.1, .6], [2.1, .3]] },
+  { b: [1.3, 1.65], p: [[2.4, 1.7], [1.6, 1.6]], a: [[2.9, 2.3], [4.2, 2.9]], s: [[2.7, 1.8], [1.8, 1.4]], f: [[2.6, 1.8], [1.7, 1.4]] },
+  { b: [-.5, -1.8], p: [[.8, -2.7], [2, -2]], a: [[.7, -3.5], [2, -4.4]], s: [[1.3, -3.5], [3.1, -3.9]], f: [[.9, -3.6], [2.5, -4.6]] },
+];
+const pontoDedo = (D, i, abre, snap, feito) => [0, 1].map(c => { let v = D.p[i][c] + (D.a[i][c] - D.p[i][c]) * abre; v += (D.s[i][c] - v) * snap; return v + (D.f[i][c] - v) * feito; });
+function joia(T, q, r, cor, f) {                                                                            // pedra lapidada com brilho
+  if (T.S < 3) { T.mancha([[q[0] - .5, q[1] - .5], [q[0] + .5, q[1] - .5], [q[0] + .5, q[1] + .5], [q[0] - .5, q[1] + .5]], cor, .6 + f * .4, 0); return; }
+  const R = r * 1.18, c = R * .42; T.mancha([[q[0] - R, q[1] - c], [q[0] - c, q[1] - R], [q[0] + c, q[1] - R], [q[0] + R, q[1] - c], [q[0] + R, q[1] + c], [q[0] + c, q[1] + R], [q[0] - c, q[1] + R], [q[0] - R, q[1] + c]], "#4a2808", 0, 0);      // engaste escuro
+  if (f < .3) cor = "#" + rgb(cor).map(v => Math.round(v * (.4 + f * 2)).toString(16).padStart(2, "0")).join("");                                // apagada
+  T.mancha([[q[0] - r * .8, q[1] - r * .25], [q[0] - r * .25, q[1] - r * .8], [q[0] + r * .6, q[1] - r * .6], [q[0] + r * .8, q[1] + r * .25], [q[0] + r * .25, q[1] + r * .8], [q[0] - r * .6, q[1] + r * .6]], cor, .35 + f * .65, 0);
+  if (f > .75 || T.S > 3) T.mancha([[q[0] - r * .4, q[1] - r * .1], [q[0] - r * .05, q[1] - r * .5], [q[0] + r * .25, q[1] - r * .2], [q[0], q[1] + r * .1]], "#ffffff", 1, 0);
+}
+function mao(T, p, C, m, d, manopla) {
+  const l = [-d[1], d[0]], z = manopla ? 1.36 : 1.22, em = (a, c) => [m[0] + (d[0] * a + l[0] * c) * z, m[1] + (d[1] * a + l[1] * c) * z], raso = P => { if (P[1] > T.piso - .9) P[1] = T.piso - .9; return P; };
+  const cor = manopla ? C.ouro : C.pele, sul = manopla ? C.ouroS : C.peleS, perto = T.S > 3, ab = manopla ? p.abre : p.abreT, sn = manopla ? p.snap : 0, fe = manopla ? p.feito : 0;
+  const dedo = i => { const D = DEDOS[i]; if (perto) T.nova(); const a = raso(em(...D.b)), b = raso(em(...pontoDedo(D, 0, ab, sn, fe))), c = raso(em(...pontoDedo(D, 1, ab, sn, fe)));
+    T.musculo(a, b, 1.2 * z, 1.1 * z, cor); T.musculo(b, c, 1.1 * z, .9 * z, cor);
+    if (perto) { const v = [c[0] - b[0], c[1] - b[1]], n = Math.hypot(...v) || 1, u = [-v[1] / n, v[0] / n], k = T.parte; T.risco(anda(b, u, -1.2), anda(b, u, 1.2), .14, sul, 0, k); if (manopla) { const w = entre(b, c, .55); T.risco(anda(w, u, -1.1), anda(w, u, 1.1), .12, sul, 0, k); T.risco(entre(a, b, .25), entre(a, b, .85), .16, C.ouroC, .25, k); } } };
+  const dobra = sn + fe > .4;                                                                              // no estalo o médio passa na frente
+  for (const i of dobra ? [3, 2, 0] : [3, 2, 1, 0]) dedo(i);
+  if (perto) T.nova(); T.musculo(em(-1, 0), em(1.1, 0), 2.35 * z, 2.5 * z, cor); const k = T.parte;
+  if (perto) { T.risco(em(-1.6, -2.2), em(-1.6, 2.2), .14, sul, 0, k); T.risco(em(1.9, -2.3), em(1.9, 2.3), .14, sul, 0, k); }
+  if (dobra) dedo(1); dedo(4);
+  if (!manopla) return;
+  const f = p.joia, J = JOIAS, r = .8;                                                       // as seis Joias
+  [["poder", 1.35, -1.75], ["espaco", 1.75, -.6], ["realidade", 1.7, .6], ["alma", 1.3, 1.75]].forEach(([n, a, c]) => joia(T, em(a, c), r, J[n], brilhoJoia(p, n)));
+  joia(T, em(-.1, -2.1), r * .95, J.tempo, brilhoJoia(p, "tempo")); joia(T, em(-.35, 0), 1.4, J.mente, brilhoJoia(p, "mente"));
+}
+const ORDEM = ["espaco", "realidade", "poder", "alma", "tempo", "mente"];
+const brilhoJoia = (p, n) => p.acesas == null ? (p.so === n ? 1 : p.joia * (p.so ? .4 : 1)) : Math.max(0, Math.min(1, p.acesas - ORDEM.indexOf(n)));      // acesas = quantas já acenderam (cena)
+function braco(T, [o, b, m], p, C, manopla) {
+  const dx = m[0] - b[0], dy = m[1] - b[1], n = Math.hypot(dx, dy) || 1, d = [dx / n, dy / n], l = [-d[1], d[0]], c0 = entre(b, m, .3), c1 = entre(b, m, .82);
+  T.nova(); T.musculo(o, b, 5, 4, C.pele); T.musculo(b, c0, 4.1, 3.9, C.pele); const k = T.parte;           // braço nu, só músculo
+  T.risco(entre(o, b, .45).map((x, i) => x + l[i] * 1.6), entre(o, b, .95).map((x, i) => x + l[i] * 1), .24, C.peleS, 0, k);
+  if (manopla) {                                                                                           // Manopla: cano largo com friso
+    T.nova(); T.musculo(c0, c1, 4.5, 3.3, C.ouro); const q = T.parte; T.risco(anda(c0, l, -4.3), anda(c0, l, 4.3), .7, C.ouroC, .25, q); T.risco(anda(c1, l, -3.3), anda(c1, l, 3.3), .4, C.ouroS, 0, q);
+    const x = entre(c0, c1, .5); T.risco(anda(x, l, -3.8), anda(x, l, 3.8), .28, C.ouroS, 0, q); T.risco(entre(c0, c1, .55), c1, .3, C.ouroC, .2, q);
+    if (T.S > 3) for (const s of [-1, 1]) { T.risco(anda(entre(c0, c1, .12), l, s * 2.4), anda(x, l, s * .6), .16, C.ouroS, 0, q); T.risco(anda(x, l, s * .6), anda(entre(c0, c1, .9), l, s * 2), .16, C.ouroS, 0, q); }
+  } else { T.nova(); T.musculo(c0, c1, 4.1, 3.1, C.roupa); const q = T.parte; T.risco(anda(c0, l, -4), anda(c0, l, 4), .5, C.ouro, .15, q); T.risco(anda(c1, l, -3.2), anda(c1, l, 3.2), .5, C.ouro, .15, q); T.risco(entre(c0, c1, .2), entre(c0, c1, .9), .22, C.roupaC, 0, q); }
+  if (manopla || T.S > 3) T.nova(); mao(T, p, C, m, d, manopla);
+  // ombreira de ouro em duas camadas
+  const u = entre(o, b, .28), s = Math.sign(o[0] - p.x - 24) || 1; T.nova(); T.ovo([u[0], u[1] + .3], 5.2, 3.6, 0, C.ouroS); T.nova(); T.ovo([o[0], o[1] - .8], 5.6, 4.1, s * .22, C.ouro); const q = T.parte;
+  T.risco([o[0] - 4.8, o[1] + 1.4], [o[0] + 4.8, o[1] + 1.4], .3, C.ouroS, 0, q); T.risco([o[0] - 2.6, o[1] - 3.2], [o[0] + 2.6, o[1] - 3.2], .32, C.ouroC, .3, q); T.risco([o[0] - .2, o[1] - 2.4], [o[0] - .2, o[1] + 1.2], .25, C.ouroS, 0, q);
+}
+function tronco(T, E, p, C) {
+  const L = E.loc, c0 = E.c0, q0 = E.q0;
+  T.nova(); T.musculo(L(q0, -2.6, .2), L(q0, 2.6, .2), 4.9, 4.9, C.roupa);
+  T.nova(); T.musculo(E.q, E.c, 6.4, 9.8, C.roupa); T.musculo(L(c0, -6.4, 1), L(c0, 6, 1), 7.2, 7.2, C.roupa); T.musculo(L(c0, 0, 3), E.n, 6.6, 5, C.roupa);
+  const k = T.parte, P = (pts, cor, e = 0) => T.mancha(pts.map(([a, b]) => L(c0, a, b)), cor, e, k), R = (a, b, c, d, r, cor, e = 0) => T.risco(L(c0, a, b), L(c0, c, d), r, cor, e, k);
+  R(-6.4, -7, 6.6, -7, .25, C.roupaS); R(-5.6, -9.4, 5.8, -9.4, .25, C.roupaS); R(.6, -3, .6, -12, .25, C.roupaS); R(-7.4, -4.6, -5, -11.5, .28, C.roupaC); R(7.8, -4.6, 5.6, -11.5, .28, C.roupaC);      // placas da barriga
+  // peitoral de ouro em V, com friso claro
+  T.nova(); const M = pts => pts.map(([a, b]) => L(c0, a, b)); T.forma(M([[-8.6, 4.2], [8.4, 4.2], [8, -.6], [4.6, -3.6], [.7, -5.4], [-3.6, -3.6], [-8, -.6]]), C.ouro); const q = T.parte;
+  const F = (a, b, c, d, r, cor, e = 0) => T.risco(L(c0, a, b), L(c0, c, d), r, cor, e, q);
+  F(-7.8, -.2, -3.4, -3, .3, C.ouroC, .25); F(-3.4, -3, .7, -4.7, .3, C.ouroC, .25); F(.7, -4.7, 4.4, -3, .3, C.ouroC, .25); F(4.4, -3, 7.8, -.2, .3, C.ouroC, .25);
+  T.mancha(M([[-4.8, 4.4], [5.6, 4.4], [3.4, .4], [.7, -2], [-2.4, .4]]), C.roupa, 0, q); F(-4.8, 4.4, .7, -2, .28, C.ouroS); F(5.6, 4.4, .7, -2, .28, C.ouroS); F(.7, -2, .7, -5.2, .28, C.ouroS);
+  T.nova(); T.musculo(L(q0, -4.6, 2.2), L(q0, 4.8, 2.2), 1.8, 1.8, C.ouro); T.risco(L(q0, -6, 1.2), L(q0, 6.4, 1.2), .25, C.ouroS, 0, T.parte);                                     // cinto
+  T.nova(); T.forma([L(q0, -1.6, 3.6), L(q0, 3.4, 3.6), L(q0, 3, -3.4), L(q0, .9, -5), L(q0, -1.2, -3.4)], C.ouro); T.risco(L(q0, .9, 2.8), L(q0, .9, -4), .3, C.ouroC, .25, T.parte); T.mancha([L(q0, -.4, 2.6), L(q0, 2.2, 2.6), L(q0, .9, .4)], C.roupaC, .2, T.parte);
+}
+function cabeca(T, E, p, C, o) {
+  const g = (x, y) => giraP([E.cab[0] + x, E.cab[1] + 1.6 + y], E.cab, E.ah), M = L => L.map(([x, y]) => g(x, y)), [ab, bi, bo, abre, curva, br] = o;
+  T.nova(); T.musculo(E.n, entre(E.n, E.cab, .45), 5.6, 5.2, C.pele);                                        // pescoço de touro
+  T.nova(); T.chato = .75; T.ovo(g(-.4, -.9), 8.3, 7.9, E.ah, C.pele); T.musculo(g(.4, 2.8), g(3.4, 5), 7.2, 6.3, C.pele); T.musculo(g(3.6, 6.2), g(5.6, 6.6), 4.6, 4.2, C.pele); T.ovo(g(8.2, 1.4), 1.6, 1.5, E.ah, C.pele); T.chato = 1;
+  const k = T.parte, X = (a, b, c, d, r, cor, e = 0) => T.risco(g(a, b), g(c, d), r, cor, e, k);
+  T.mancha(M([[1, -3], [10, -2.6], [9.6, -1.2], [1.4, -1.4]]), C.peleS, 0, k);                               // sombra da testa pesada
+  const olho = (x0, x1, f) => { const alto = .3 - 1.5 * ab, bx = .8, fora = f ? x1 : x0, den = f ? x0 : x1; if (ab < .12) { X(x0, .4, x1, .5, .32, C.sobr); return; }
+    T.mancha(M([[x0 - .5, alto - .7], [x1 + .5, alto - .7], [x1 + .5, bx + .7], [x0 - .5, bx + .7]]), C.peleS, 0, k);
+    T.mancha(M([[fora, alto + .3], [den, alto + Math.max(0, bi) * .4], [den, bx], [fora, bx - .1]]), br > .5 ? "#f0d8ff" : C.olho, br > .5 ? 1 : .4, k);
+    if (br <= .5) { const c = (x0 + x1) / 2 + .4, w = f ? .5 : .7; T.mancha(M([[c - w, alto + .3], [c + w, alto + .3], [c + w, bx], [c - w, bx]]), C.iris, .5, k); } };
+  olho(2.4, 5.8, 0); olho(7.4, 9.2, 1);
+  X(1.6, -1.6 - bo * .6, 6.3, -1.9 + bi * .75, .75, C.sobr); X(7.1, -1.9 + bi * .75, 9.6, -1.6 - bo * .5, .6, C.sobr);       // sobrancelhas
+  X(2, -5.4, 7.6, -5.6, .2, C.peleS); X(2.6, -7.2, 7, -7.4, .18, C.peleS); X(8.4, 2.6, 9.8, 2.4, .25, C.peleS); X(2.2, 2.4, 3.8, 3.4, .2, C.peleS);      // rugas e nariz
+  if (abre > .12) { const h = 1 + abre * 1.7; T.mancha(M([[4.2, 4.1], [9, 3.9], [8.6, 4 + h], [6.6, 4.4 + h], [4.8, 4.1 + h]]), C.boca, 0, k); T.mancha(M([[4.6, 4.1], [8.8, 4], [8.6, 4.8], [4.8, 4.9]]), "#f2ecff", .25, k); }
+  else { X(4.2, 4.6 - curva * .6, 6.8, 4.8 + curva * .3, .32, C.boca); X(6.8, 4.8 + curva * .3, 9.2, 4.4 - curva * .6, .32, C.boca); }
+  const y0 = 6.1 + Math.max(0, abre - .12) * 1.1; for (const [x, y, z] of [[2.6, -.4, 2.8], [4.3, 0, 3.8], [6, .1, 4.2], [7.7, 0, 3.6], [9.2, -.3, 2.2]]) X(x, y0 + y, x - .25, y0 + y + z, .24, C.peleS);      // as marcas do queixo
+  X(-.4, 3.4, .4, 8, .22, C.peleS);  
+  T.ovo(g(-3.2, .6), 1.5, 2.2, E.ah, C.pele); T.risco(g(-3.6, -.4), g(-2.9, 1.6), .28, C.peleS, 0, T.parte);      // orelha
+}
+// o trono de pedra (só na vitória)
+function trono(T, E, C) {
+  const x = 22, y = T.piso - 10.5, ch = T.piso, P = L => L.map(([a, b]) => [x + a, b]);
+  T.nova(); T.forma(P([[-15, ch], [-19, y - 26], [-16, y - 39], [-9, y - 45], [-4, y - 38], [-4, ch]]), "#4a4466", 1.5); let k = T.parte;
+  T.risco([x - 17.8, y - 26], [x - 15, y - 38], .7, C.ouro, .3, k); T.risco([x - 15, y - 38], [x - 9, y - 43.4], .7, C.ouro, .3, k); T.risco([x - 9, y - 43.4], [x - 5, y - 37.4], .7, C.ouro, .3, k); for (const i of [0, 1, 2, 3]) T.risco([x - 15, y - 16 + i * 7], [x - 5, y - 18 + i * 7], .3, "#2a2542", 0, k);
+  T.nova(); T.forma(P([[-12, y + 4], [12, y + 4], [9.5, ch], [-10, ch]]), "#3a3556", 1); k = T.parte; T.risco([x - 12, y + 5], [x + 12, y + 5], .6, C.ouro, .3, k); T.risco([x + 1, y + 7], [x, ch], .3, "#221e38", 0, k);
+}
+function apoio(T, E, C) { const x = 22, y = T.piso - 10.5, ch = T.piso; T.nova(); T.forma([[x - 18, y - 4], [x - 4, y - 4], [x - 5, y - .4], [x - 8, ch], [x - 16, ch]], "#5a5478", 1); T.risco([x - 18, y - 3.2], [x - 4, y - 3.2], .6, C.ouro, .3, T.parte); }
+const grao = (X, Y) => ((X * 73 + Y * 151 + (X * Y) % 13) % 17) / 17;                                      // bagunça sempre igual, para o pó
+const pinta = C => (T, p, olho) => {
+  const E = esqueleto(p); T.limpa(); T.piso = E.piso;
+  if (p.trono > 0) { const lim = T.piso - p.trono * 60; T.filtro = p.trono < 1 ? (X, Y, x, y) => y < lim ? 0 : y < lim + 1.5 ? 2 : 1 : null; trono(T, E, C); T.filtro = null; }
+  if (p.po > 0) { const h = 14 + p.po * 72; T.filtro = (X, Y, x, y) => { const v = y + (40 - x) * .35 + grao(X, Y) * 9; return v < h ? 0 : 1; }; }                  // vira pó de cima para baixo
+  else if (p.corte > -90) T.filtro = (X, Y, x, y) => { const v = x - p.corte + Math.sin(y * .5) * .8; return v < 0 ? 0 : v < 1.2 ? 2 : 1; };                          // saindo do portal
+  T.sombra = .72; perna(T, E.pt, C); if (p.trono < .5) braco(T, E.T, p, C, false); T.sombra = 1;
+  perna(T, E.pf, C); tronco(T, E, p, C); if (p.trono >= .5 && p.y > 4) apoio(T, E, C); if (p.trono >= .5) braco(T, E.T, p, C, false); cabeca(T, E, p, C, olho); braco(T, E.F, p, C, true); T.filtro = null;
+  return E;
+};
+
+// ---------- movimentos ----------
+const ERGUE = { mf: [9, -8.5], mt: [-4, 11], inc: 0, cab: -.08, joia: 1, luz: .8 };                          // Manopla no alto
+const GOLPES = {
+  // ATAQUE: arma o braço, dá um passo pesado e solta o soco da Manopla
+  golpe: { acerta: 430, perto: 37, linhas: [
+    [170, { x: -4, y: 2.5, inc: -.24, cab: .14, mf: [-6, 4], mt: [8, 4], pf: [31, 0, 0], pt: [13, 0, 0], olho: "bravo", luz: .5, joia: .8, esc: .97 }, "out"], [275, { x: -5.5, inc: -.3 }, "s"],
+    [405, { ava: .92, alt: 3, x: 0, y: 1, inc: .42, cab: -.28, mf: [13.6, -.5], mt: [-8.5, 5], br: 1.12, pf: [37, 2, -.3], pt: [9, 4, .9], rastro: 1, luz: .9, joia: 1, olho: "grito", esc: 1 }, "in"], [430, { ava: 1, alt: 0, pf: [38, 0, 0], pt: [9, 2, .7] }, "l"],
+    [560, { inc: .52, y: 4, mf: [13, 2], rastro: 0, esc: .96 }, "out"], [720, { inc: .35, olho: "bravo", esc: 1 }, "s"],
+    [920, { ava: .5, alt: 5, y: 3, inc: -.05, cab: -.02, br: 1, mf: [8, 7], mt: [-7, 8], pf: [33, 5, .4], pt: [18, 6, .6], luz: .4, joia: .5 }, "out"], [1090, { ava: 0, alt: 0, y: 6, inc: .25, pf: [33, 0, 0], pt: [14, 0, 0], esc: .9 }, "in"], [1270, "base", "mola"] ] },
+  // TÉCNICA (preparo): ergue a Manopla e a Joia do Poder acende
+  poder: { linhas: [ [240, { ...ERGUE, so: "poder", olho: "bravo" }, "out"], [600, { luz: 1, inc: -.12, cab: -.16, olho: "poder" }, "s"], [3000, {}, "l"] ] },
+  // TÉCNICA: crava o punho no chão e a energia roxa corre até o rival
+  onda: { acerta: 540, de: { ...ERGUE, so: "poder", olho: "poder", luz: 1 }, linhas: [
+    [130, { y: -2, inc: -.24, cab: -.1, mf: [5, -12.5], mt: [-8, 4], esc: 1.06 }, "out"], [250, { y: 9, inc: .8, cab: -.5, mf: [9, 14], mt: [-11, -2], pf: [36, 0, 0], pt: [10, 1, .5], esc: .86, rastro: 1, olho: "grito" }, "in"],
+    [420, { rastro: 0, esc: 1 }, "mola"], [900, { y: 8.5, inc: .7, luz: .8, olho: "bravo" }, "s"], [1200, "base", "s"] ] },
+  // ULTIMATE (preparo) e o estalo
+  ergue: { linhas: [ [320, { ...ERGUE, olho: "calmo" }, "s"], [6000, {}, "l"] ] },
+  estalo: { acerta: 440, de: { ...ERGUE, snap: .6 }, linhas: [
+    [260, { snap: 1, mf: [7.5, -9], inc: -.04, luz: 1, olho: "bravo", esc: .98 }, "out"], [400, {}, "l"], [430, { feito: 1, mf: [10, -8], inc: .04, esc: 1.02 }, "l"], [1000, { esc: 1 }, "s"], [1350, { snap: 0, feito: 0, abre: .3, olho: "calmo", luz: .4, mf: [8, 2] }, "s"], [1600, "base", "s"] ] },
+  // APANHAR: quase não sente
+  dano: { linhas: [ [60, { x: -2, inc: -.14, cab: -.3, mf: [5.5, 7], olho: "dor", luz: .4 }, "out"], [190, { x: -3 }, "out"], [320, { x: -1, inc: .14, cab: .06, olho: "bravo" }, "s"], [470, "base", "s"] ] },
+  danoForte: { linhas: [
+    [70, { x: -4, inc: -.42, cab: -.4, mf: [9.5, -4], mt: [-9, 2], pf: [35, 3, -.4], pt: [14, 0, 0], olho: "dor", luz: .7 }, "out"], [330, { x: -9, y: 3, inc: .15, cab: .1, mf: [8, 6], mt: [-8, 5], pf: [29, 0, 0], pt: [5, 0, 0] }, "out"],
+    [540, { x: -7, y: 8.5, inc: .62, cab: .1, mf: [7, 13.5], mt: [-7, 7], pt: [2, 1.5, .9], olho: "fechado", luz: .2 }, "s"], [760, { cab: -.45, olho: "bravo", luz: .9, joia: 1 }, "s"], [1060, "base", "s"] ] },
+  // DEFESA: a Joia do Espaço abre um escudo
+  defesa: { linhas: [ [150, { y: 2.5, inc: .12, cab: 0, mf: [10.5, -2], mt: [-3, 9], abre: 1, so: "espaco", joia: 1, luz: .7, olho: "bravo", pf: [33.5, 0, 0], pt: [13, 0, 0] }, "mola"], [60000, {}, "l"] ] },
+  // VITÓRIA: a Manopla ergue um trono do chão e ele senta para descansar
+  vitoria: { linhas: [
+    [260, { mf: [10, -5], mt: [-4, 10], abre: .7, joia: 1, luz: .9, inc: 0, cab: -.1, olho: "calmo" }, "s"], [340, {}, "l"], [720, { trono: 1 }, "s"], [800, { abre: .2, joia: .5, luz: .4 }, "s"],
+    [1080, { x: -3, y: 8, inc: -.08, cab: .1, mf: [5, 9], mt: [-3, 8.4], abreT: .1, pf: [35.5, 0, 0], pt: [26, 0, 0] }, "in"], [1220, { inc: -.12, cab: .04, esc: 1 }, "mola"], [1700, { olho: "feliz", cab: -.02 }, "s"], [60000, {}, "l"] ] },
+  // CHEGADA: o portal da Joia do Espaço abre e ele sai andando, cada passo treme o chão
+  chega: { perto: 20, linhas: [
+    [1, { x: -54, corte: 2, pf: [-14, 0, 0], pt: [-30, 0, 0], inc: .14, so: "espaco", joia: 1, olho: "fechado", luz: .6 }, "l"], [330, {}, "l"],
+    [480, { x: -36, y: -1, pf: [1, 6, -.2], pt: [-30, 0, .4], mf: [4, 10], mt: [0, 11] }, "s"], [610, { x: -26, y: 1.5, pf: [3, 0, 0], pt: [-22, 2, .8] }, "in"], [790, { x: -15, y: -1, pt: [4, 6, 0], pf: [3, 0, .3], mf: [7, 9], mt: [-5, 10] }, "s"],
+    [920, { x: -8, y: 1.5, pt: [16, 0, 0], pf: [4, 2, .8] }, "in"], [1080, { x: -2, y: -1, pf: [24, 6, -.2], mf: [4, 10], mt: [-2, 11], corte: 1 }, "s"], [1200, { x: 0, y: 2, pf: [31.5, 0, 0], inc: .16, corte: -20 }, "in"],
+    [1330, { corte: -99, so: null, inc: .02, cab: -.02, mf: [9.5, -1], joia: 1, luz: 1, olho: "bravo" }, "out"], [1750, {}, "l"], [1980, "base", "s"] ] },
+  // PERDEU: cai de joelhos, olha para a própria mão e vira pó
+  caido: { linhas: [
+    [110, { x: -4, inc: -.32, cab: -.35, mf: [9, -4], mt: [-8, 3], olho: "dor", luz: .8 }, "out"], [400, { x: -3, inc: .1, cab: .1, mf: [7, 7], mt: [-6, 8], joia: .2, luz: .1 }, "s"],
+    [700, { y: 10, inc: .2, cab: .3, mf: [8, 5], abre: .8, mt: [-5, 11], pf: [24, 1, .9], pt: [10, 1, .9], olho: "triste", joia: 0 }, "in"], [800, { y: 9 }, "out"], [900, { y: 10 }, "s"], [1800, { po: 1, cab: .4, olho: "fechado" }, "l"], [60000, {}, "l"] ] },
+};
+GOLPES.anda = { dura: 1e9, pose(t) { const A = pernasAndar(t), b = Math.cos(A.f * Math.PI * 2), z = q => [24 + (q[0] - 24) / BASE.tam, q[1], q[2]]; return { ...BASE, y: .6 - Math.cos(A.f * Math.PI * 4) * .9, inc: .13, cab: -.06, mf: [4.5 - b * 2.6, 10], mt: [-2 + b * 2.8, 11], pf: z(A.pf), pt: z(A.pt) }; } };
+function parado(t) {                                                                                       // respiração lenta de gigante; de vez em quando fecha o punho e as Joias brilham
+  const s = t / 1000, r = Math.sin(s * 1.7), a = Math.sin(s * 1.7 - .8), P = abreOlho(K, BASE), f = Math.max(0, Math.sin(s * .9 - 1.2)) ** 6, z = s % 4.3; if (z > 4.15) P.olho[0] *= Math.abs(z - 4.225) / .075;
+  P.y += r * .55; P.inc += r * .016; P.cab -= a * .025; P.mf = [P.mf[0] + a * .3, P.mf[1] - a * .5 - f * 1.5]; P.mt = [P.mt[0] - a * .4, P.mt[1] - a * .35]; P.abre = .3 - f * .3 + a * .05; P.joia += f * .65; P.luz += f * .2; return P;
+}
+
+// ---------- efeitos ----------
+const ROXO = ["#ffffff", "#f0c8ff", "#b45aff", "#5a1fa0"], AZUL = ["#ffffff", "#bfe6ff", "#3a9aff", "#123a8a"], SEIS = ORDEM.map(n => JOIAS[n]);
+const ponta = (l, q) => { const v = VIVO[l], d = l === "A" ? 1 : -1; return { x: v.cx + d * (q[0] - 24) * v.u, y: v.pe + (q[1] - 63) * v.u }; };
+function anel(x, y, R, cores, dur = 26, alto = .27) { novoFx(dur, (g, k) => { for (let i = 0; i < 3; i++) { const r = (k * 1.35 - i * .15) * R; if (r <= 0) continue; g.globalAlpha = Math.max(0, 1 - k); g.strokeStyle = cores[i % cores.length]; g.lineWidth = i ? 1 : 2; g.beginPath(); g.ellipse(x, y, r, r * alto, 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }); }
+function passoFx(l, f = 1) { const v = VIVO[l], x = v.cx + (l === "A" ? 1 : -1) * (4 + Math.max(-18, v.pose.x) * v.u); SOM.tocar("cai"); anima($("#palco"), "treme"); poeiraChao(x, cenaPx.CHAO, 0, Math.round(14 * f)); anel(x, cenaPx.CHAO + 2, 26 * f, ["#d8c8a8", "#8a7a6a"], 18); }
+function ondaPoder(l) {                                                                                    // espinhos de energia saindo do chão, um atrás do outro, até o rival
+  const r = l === "A" ? "B" : "A", d = l === "A" ? 1 : -1, v = VIVO[l], x0 = v.cx + d * 18, x1 = posLado(r).x, y = cenaPx.CHAO + 3, n = Math.max(4, Math.round(Math.abs(x1 - x0) / 11));
+  SOM.tocar("tecAcerta"); anima($("#palco"), "treme"); hitStop(50); anel(x0, y - 1, 46, ROXO); poeiraChao(x0, cenaPx.CHAO, 0, 22); fagulhas(x0, y - 4, ROXO, 18, 2.4, .07); acende(x0, y - 8, JOIAS.poder, 1.5, 420, 46);
+  for (let i = 0; i <= n; i++) depois(20 + i / n * 250, () => {
+    const x = x0 + (x1 - x0) * i / n, alto = 16 + i / n * 22 + (i * 7 % 5); if (i % 2) acende(x, y - 10, JOIAS.poder, 1, 260, 30); fagulhas(x, y - 4, ROXO, 4, 1.8, .06);
+    novoFx(24, (g, k) => { const h = alto * (k < .22 ? k / .22 : 1 - ((k - .22) / .78) ** 2); if (h < 1) return; for (const [o, q, w] of [[-3, .6, 5], [4, .72, 5], [0, 1, 8]]) for (let j = 0; j < h * q; j++) { const z = 1 - j / (h * q), m = w * z, X = x + o + d * j * .3; pxr(g, X - m / 2 - 1, y - j, m + 2, 1, ROXO[3]); pxr(g, X - m / 2, y - j, m, 1, ROXO[2]); if (m > 2) pxr(g, X - m / 5, y - j, m / 2.5, 1, ROXO[z > .5 ? 0 : 1]); } });
+  });
+}
+// tira pedacinhos da imagem do próprio boneco e deixa o vento levar
+function viraPo(l, n = 150, dura = 700) {
+  const el = PX[l] && PX[l].el; if (!el || !el.width) return; const w = el.width, h = el.height, pal = $("#palco").getBoundingClientRect(), q = el.getBoundingClientRect(); let p; try { p = el.getContext("2d").getImageData(0, 0, w, h).data; } catch { return; }
+  const cheios = []; for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (p[(y * w + x) * 4 + 3] > 200) cheios.push([x, y]); if (!cheios.length) return;
+  for (let z = 0; z < 6; z++) depois(z * dura / 6, () => { for (let i = 0; i < n / 6; i++) { const de = z / 6 * cheios.length, [x, y] = cheios[Math.min(cheios.length - 1, Math.floor(de + Math.random() * cheios.length / 6))], j = (y * w + x) * 4, m = .55, c = [0, 1, 2].map(k => Math.round(p[j + k] * m + [120, 100, 84][k] * (1 - m)).toString(16).padStart(2, "0")).join("");
+    FAGULHAS.push({ x: (q.left - pal.left + x / w * q.width) / 3, y: (q.top - pal.top + y / h * q.height) / 3, vx: .25 + Math.random() * 1.1, vy: -.15 - Math.random() * .55, peso: -.008, cor: "#" + c, vida: 34 + Math.random() * 36, tam: Math.random() < .45 ? 2 : 1 }); } });
+}
+const FX = {
+  cor: "#b45aff",
+  golpe(a, b) { estouro(b.x, b.y, ["#ffe14a", "#b45aff", "#ffffff"], 18); anel(b.x, b.y, 34, ["#ffe8a0", "#b45aff"], 18, 1); fagulhas(b.x, b.y, SEIS, 14, 2.6, .05); },
+  tecnica: () => 640, ultInicio: () => 0,
+  tecImpacto(a, b) { explosao(b, [ROXO[2], "#ff5aff", "#ffffff"], 22); anel(b.x, b.pe || cenaPx.CHAO, 56, ROXO); textoFx(b.x, b.topo, "PODER!", "#c890ff"); },
+  ult(a, b) {
+    const r = b.x > a.x ? "B" : "A"; flashTela("rgba(255,250,235,.95)", 26); anel(a.x, a.y, 190, ["#ffffff", "#ffe8a0"], 34, .6);
+    SEIS.forEach((c, i) => depois(i * 45, () => { fagulhas(a.x + (b.x > a.x ? 12 : -12), a.y - 10, [c, "#fff"], 7, 2); acende(a.x, a.y - 10, c, .8, 260, 50); }));
+    depois(260, () => { viraPo(r, 210, 800); textoFx(b.x, b.topo, "PÓ...", "#d8b890", 56); });
+  },
+};
+const meio = n => Math.round(n * 2) / 2, ponto = (g, x, y, t, cor) => { g.fillStyle = cor; g.fillRect(meio(x), meio(y), t, t); };
+const disco = (g, x, y, r, cor, e = 1) => { g.fillStyle = cor; for (let j = -Math.ceil(r); j < r; j += .5) { const w = meio(Math.sqrt(Math.max(0, r * r - j * j)) * e); if (w > 0) g.fillRect(meio(x) - w, meio(y + j), w * 2, .5); } };
+function atras(g, v, P, agora) {
+  if (v.acao !== "chega") return; const s = agora / 1000, k = Math.min(1, v.t / 280) * (v.t > 1180 ? Math.max(0, 1 - (v.t - 1180) / 260) : 1); if (k <= 0) return;      // portal azul de fumaça
+  const x = 2, y = 31, R = 34 * k; g.globalAlpha = .35; disco(g, x, y, R + 4, AZUL[2], .36); g.globalAlpha = .8; disco(g, x, y, R + 1.5, AZUL[2], .33); g.globalAlpha = 1; disco(g, x, y, R - .5, "#0a1a4a", .31); disco(g, x, y, R * .72, "#050a24", .28);
+  for (let i = 0; i < 70; i++) { const a = i * 2.4 + s * (2 + i % 3), q = R * (.55 + (i * 37 % 50) / 100), X = x + Math.cos(a) * q * .33, Y = y + Math.sin(a) * q; g.globalAlpha = .5 + .5 * Math.sin(s * 9 + i); ponto(g, X, Y, i % 4 ? 1 : 1.5, AZUL[i % 3]); } g.globalAlpha = 1;
+}
+function frente(g, v, P, agora) {
+  const s = agora / 1000, m = v.E.F[2], b = v.E.F[1], n = Math.hypot(m[0] - b[0], m[1] - b[1]) || 1, q = [m[0] + (m[0] - b[0]) / n * 1.6, m[1] + (m[1] - b[1]) / n * 1.6];
+  if (v.acao === "poder" || (v.acao === "onda" && v.t < 420)) {                                             // energia roxa em volta da Manopla
+    const k = v.acao === "poder" ? Math.min(1, v.t / 500) : 1; g.globalAlpha = .22 * k; disco(g, q[0], q[1], 9 + Math.sin(s * 26), ROXO[2]); g.globalAlpha = .2 * k; disco(g, q[0], q[1], 6, ROXO[1]);
+    for (let i = 0; i < 16; i++) { const z = 1 - (s * 1.8 + i / 16) % 1, a = i * 2.4 + s * 2; g.globalAlpha = k * (1 - z); ponto(g, q[0] + Math.cos(a) * z * 22, q[1] + Math.sin(a) * z * 22, i % 3 ? 1 : 1.5, ROXO[i % 3]); }
+    for (let i = 0; i < 3; i++) { let x = q[0], y = q[1], a = i * 2.1 + Math.floor(s * 18) * 1.7; g.globalAlpha = k; for (let j = 0; j < 12; j++) { a += Math.sin(i * 9 + j * 5 + Math.floor(s * 18)) * .9; x += Math.cos(a); y += Math.sin(a); ponto(g, x, y, j < 6 ? 1 : .5, j < 6 ? ROXO[0] : ROXO[2]); } }
+  }
+  if (P.joia > .9 && P.po === 0 && v.acao !== "poder" && v.acao !== "onda") { const f = (P.joia - .9) * 10 * (.6 + .4 * Math.sin(s * 8)), cores = P.so === "espaco" ? [AZUL[2], AZUL[1]] : SEIS; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + s * 1.5, r = 5 + (i % 2) * 2.5 + Math.sin(s * 5 + i); g.globalAlpha = f * .8; ponto(g, q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, i % 2 ? .5 : 1, cores[i % cores.length]); } }
+  if (v.acao === "estalo" && v.t > 425 && v.t < 800) { const k = (v.t - 425) / 375; g.globalAlpha = 1 - k; g.strokeStyle = "#fff8e0"; g.lineWidth = 1; for (const z of [1, .6]) { g.beginPath(); g.arc(q[0], q[1], 3 + k * 34 * z, 0, 7); g.stroke(); } g.globalAlpha = Math.max(0, 1 - k * 2.5); disco(g, q[0], q[1], 8 * (1 - k), "#ffffff"); }
+  if (v.acao === "defesa") {                                                                               // escudo de hexágonos azuis
+    const k = Math.min(1, v.t / 180); g.lineWidth = .5; for (let i = -3; i <= 3; i++) for (let j = 0; j < 2; j++) { const x = 47 + j * 4.6 - Math.abs(i) * Math.abs(i) * .55, y = 31 + i * 8 * k + (j ? 4 : 0); if (j && i === 3) continue; const f = (.45 + .4 * Math.sin(s * 5 + i + j * 2)) * k; g.beginPath(); for (let z = 0; z < 6; z++) { const a = z * Math.PI / 3 + Math.PI / 6; g.lineTo(x + Math.cos(a) * 2.6, y + Math.sin(a) * 4.6); } g.closePath(); g.globalAlpha = f * .35; g.fillStyle = AZUL[2]; g.fill(); g.globalAlpha = f + .15; g.strokeStyle = AZUL[1]; g.stroke(); }
+  }
+  if (P.po > 0 && P.po < 1) { const y = P.po * 60 + 4; for (let i = 0; i < 46; i++) { const k = (s * (.9 + i % 5 * .12) + i * .37) % 1; g.globalAlpha = (1 - k) * .9; ponto(g, 12 + (i * 53 % 30) + k * 24, y + (i * 29 % 14) - k * 14, i % 3 ? .5 : 1, ["#8a7060", "#b09080", "#6a4588", "#5a4a3a"][i % 4]); } }
+  if (P.trono > 0 && P.trono < 1) for (let i = 0; i < 22; i++) ponto(g, 4 + (i * 31 % 34), 62 - P.trono * 54 + Math.sin(i * 3 + s * 20) * 2, 1, i % 2 ? JOIAS.realidade : "#ffb0a0");
+  g.globalAlpha = 1;
+}
+
+// ---------- ULTIMATE: O Estalo (cena em close) ----------
+const CENA_DURA = 3500;
+GOLPES.cena = { de: { y: 0, inc: .02, cab: .28, mf: [4, 9], mt: [-4, 11.5], olho: "fechado", luz: .2, joia: 0, acesas: 0 }, linhas: [
+  [520, { mf: [10, -6.5], cab: .04, abre: .9 }, "s"], [640, { olho: "calmo" }, "s"], [760, {}, "l"], [1720, { acesas: 6 }, "l"], [1900, { olho: "bravo", luz: 1, abre: .3 }, "s"], [2300, { snap: 1, cab: -.04 }, "s"], [2560, { mf: [9.6, -6.8] }, "s"], [2590, { feito: 1, mf: [10.4, -6.2] }, "l"], [3500, { olho: "calmo", cab: .06 }, "s"] ] };
+const CAMERAS = [[0, 34, 24, 16], [700, 32, 27, 17], [720, 18, 46, 19.5], [1760, 16.5, 46, 19.5], [1780, 25, 33, 16], [2140, 23, 33, 16], [2160, 19, 45, 18], [2590, 16.5, 45, 18], [2610, 40, 27, 22], [3500, 37, 27, 21]];      // [tempo, altura da tela em unidades, centro x, centro y]
+const quadroCena = desenha => (c, t) => {
+  const { W, H, g, T, img, off } = c, P = poseEm(K, "cena", t), abre = Math.min(1, t / 160), feito = t > 2590, depoisEle = Math.max(0, Math.min(1, (t - 2620) / 500));
+  let i = 1; while (i < CAMERAS.length - 1 && t > CAMERAS[i][0]) i++; const [A, B] = [CAMERAS[i - 1], CAMERAS[i]], kc = Math.max(0, Math.min(1, (t - A[0]) / (B[0] - A[0]))), cam = A.map((q, j) => q + (B[j] - q) * kc), n = P.acesas, passou = n % 1, qual = Math.min(5, Math.floor(n)), batida = t > 760 && t < 1720 ? Math.max(0, 1 - passou * 2.2) : 0;
+  const treme = batida * 1.5 * Math.sin(t) + (feito && t < 2900 ? Math.sin(t * .7) * 2.5 * (1 - (t - 2590) / 310) : 0), S = H / cam[1];
+  // fundo: espaço, com um planeta de anéis; depois do estalo, o céu fica claro e sem cor
+  for (let y = 0; y < H; y++) { const f = Math.floor((y / H + (y % 2) * .04) * 6) / 6, q = feito ? 1 : 0; g.fillStyle = q ? `rgb(${196 - 70 * f},${178 - 76 * f},${160 - 70 * f})` : `rgb(${14 + 40 * f},${8 + 12 * f},${34 + 54 * f})`; g.fillRect(0, y, W, 1); }
+  const X = u => Math.round((u - cam[2]) * S * .25 + W * .5);
+  if (!feito) { for (let j = 0; j < 60; j++) { g.fillStyle = j % 5 ? "rgba(200,190,255,.5)" : "#fff"; g.fillRect((j * 73 + 11) % W, (j * 47) % H, j % 9 ? 1 : 2, 1); }
+    const px = X(90), py = H * .34, R = H * .3; for (let j = -R; j < R; j++) { const w = Math.sqrt(R * R - j * j), f = Math.floor((j / R + 1) * 3); g.fillStyle = ["#c8743a", "#b05e34", "#8f4830", "#6e3430", "#522834", "#3c2034"][f]; g.fillRect(Math.round(px - w), Math.round(py + j), Math.round(w * 2), 1); } g.strokeStyle = "rgba(240,190,130,.6)"; g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, R * 1.7, R * .34, -.3, 0, 7); g.stroke(); }
+  if (t > 760 && t < 1740) { const cor = SEIS[qual], ox = W * .5, oy = H * .5; g.globalAlpha = .18 + batida * .5; g.fillStyle = cor; for (let j = 0; j < 12; j++) { const a = j / 12 * 6.283 + t * .0006, w = .09; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + Math.cos(a - w) * W, oy + Math.sin(a - w) * W); g.lineTo(ox + Math.cos(a + w) * W, oy + Math.sin(a + w) * W); g.fill(); } g.globalAlpha = 1; }
+  if (t > 1760 && !feito) { for (let j = 0; j < 24; j++) { g.globalAlpha = .4; g.fillStyle = SEIS[j % 6]; const v = .1 + (j * 37 % 10) / 24, x = W + 50 - ((t * v + j * 97) % (W + 110)); g.fillRect(Math.round(x), (j * 53) % H, 14 + j * 29 % 40, 1 + j % 2); } g.globalAlpha = 1; }
+  // boneco
+  T.S = S; T.mx = W / S * .5 - cam[2] + treme / S; T.mt = H / S * .5 - cam[3]; const E = desenha(T, P, P.olho);
+  const h = E.F[2], cor = rgb(SEIS[t < 1760 ? qual : Math.floor(t / 70) % 6]), pontos = feito ? [] : [{ x: h[0], y: h[1] - 4, cor, f: t > 760 ? .55 + batida * .9 : 0, raio: 13 }];
+  if (feito) pontos.push({ x: h[0], y: h[1] - 4, cor: [255, 245, 220], f: 1.4 * Math.max(0, 1 - depoisEle), raio: 26 });
+  ilumina(T, img, { amb: feito ? .42 : .24, cor: feito ? [255, 236, 206] : [226, 206, 255], dir: [.5, -.55, .67], fundo: feito ? [230, 200, 160] : [110, 60, 190], pontos }); off.getContext("2d").putImageData(img, 0, 0); g.drawImage(off, 0, 0);
+  const u = (x, y) => [(x + T.mx) * S, (y + T.mt) * S];
+  if (batida > 0) { const b = E.F[1], z = Math.hypot(h[0] - b[0], h[1] - b[1]) || 1, d = [(h[0] - b[0]) / z, (h[1] - b[1]) / z], l = [-d[1], d[0]], L = { poder: [1.35, -1.75], espaco: [1.75, -.6], realidade: [1.7, .6], alma: [1.3, 1.75], tempo: [-.1, -2.1], mente: [-.35, 0] }[ORDEM[qual]], [x, y] = u(h[0] + (d[0] * L[0] + l[0] * L[1]) * 1.36, h[1] + (d[1] * L[0] + l[1] * L[1]) * 1.36), w = H * .9 * batida;      // brilho em cruz na Joia que acendeu
+    g.fillStyle = SEIS[qual]; g.fillRect(x - w / 2, y - 1, w, 3); g.fillRect(x - 1, y - w / 2, 3, w); g.fillStyle = "#fff"; g.fillRect(x - w / 4, y, w / 2, 1); g.fillRect(x, y - w / 4, 1, w / 2); g.strokeStyle = SEIS[qual]; g.lineWidth = 2; g.globalAlpha = batida; g.beginPath(); g.arc(x, y, (1 - batida) * H * .8, 0, 7); g.stroke(); g.globalAlpha = 1; }
+  if (feito) for (let j = 0; j < 90; j++) { const k = (t * .00045 + j * .173) % 1; g.globalAlpha = depoisEle * Math.sin(k * Math.PI); g.fillStyle = ["#6a5040", "#8a7060", "#3a2a20", "#4a3a34"][j % 4]; g.fillRect(Math.round((j * 61 % (W + 60)) - 60 + k * 90), Math.round(H * (1.05 - k * 1.1) + Math.sin(j + t / 260) * 5), 1 + j % 3, 1 + j % 2); } g.globalAlpha = 1;      // cinzas no vento
+  if (t > 700 && t < 800) { g.fillStyle = `rgba(0,0,0,${1 - (t - 700) / 100})`; g.fillRect(0, 0, W, H); }
+  if (feito && t < 3000) { g.fillStyle = `rgba(255,252,240,${1 - (t - 2590) / 410})`; g.fillRect(0, 0, W, H); }
+  if (abre < 1) { g.fillStyle = "#05030c"; const m = H / 2 * (1 - abre); g.fillRect(0, 0, W, m); g.fillRect(0, H - m, W, m); }
+  if (t > CENA_DURA - 110) { g.fillStyle = `rgba(255,250,235,${1 - (CENA_DURA - t) / 110})`; g.fillRect(0, 0, W, H); }
+};
+
+// ---------- registro ----------
+const K = {
+  id: "thanos", nome: "THANOS", base: BASE, olhos: OLHOS, golpes: GOLPES, parado, desenha: pinta(COR), topo: 66, leve: true, capa: null, fx: FX, atras, frente,
+  troca: { soco: "golpe", tras: "poder", ult: "ergue", dano: "dano", danoForte: "danoForte", defesa: "defesa", vitoria: "vitoria", andar: "anda" }, bate: { nor: "golpe", tec: "onda", ult: "estalo" },
+  descansa: { golpe: 480, onda: 380, estalo: 900 }, entra: 1250, chega: "chega", duraChega: 1980, caiEm: 700, horaFoto: { caido: 820, onda: 300, estalo: 600 },
+  luz: "#b45aff", sombra: "180,90,255", vulto: "150,90,220", riscos: ["#ffd86a", "#ffffff"],
+  ajusta(v, P, agora) {
+    const a = Math.sin(agora / 1000 * 1.9); if (["defesa", "ergue"].includes(v.acao) || (v.acao === "vitoria" && v.t > 1300)) { P.y += a * .35; P.cab += a * .015; P.mf = [P.mf[0], P.mf[1] - a * .25]; }
+    if (v.acao === "poder" && v.t > 240) { P.x += Math.sin(agora / 22) * .3; P.mf = [P.mf[0] + Math.sin(agora / 17) * .25, P.mf[1]]; }
+  },
+  aoChegar(l, vale) {
+    SOM.tocar("tecnica"); const v = VIVO[l], d = l === "A" ? 1 : -1; acende(v.cx - d * 22 * v.u, v.pe - 30 * v.u, AZUL[2], 1.2, 1200, 50); fagulhas(v.cx - d * 22 * v.u, v.pe - 30 * v.u, AZUL, 20, 2, 0);
+    for (const t of [610, 920, 1200]) depois(t, () => { if (vale()) passoFx(l, t > 1000 ? 1.6 : 1); });
+    depois(1330, () => { if (!vale() || !VIVO[l].E) return; const p = ponta(l, VIVO[l].E.F[2]); SOM.tocar("hab"); SEIS.forEach((c, i) => depois(i * 50, () => { fagulhas(p.x, p.y, [c, "#ffffff"], 5, 1.8, .02); acende(p.x, p.y, c, .7, 240, 34); })); });
+  },
+  aoCair(l) { depois(930, () => { if (maxDe(l)) viraPo(l, 170, 750); }); },
+  aoBater(l, n) { SOM.tocar("troca"); if (n === "onda") depois(250, () => { if (maxDe(l) && VIVO[l].acao === "onda") ondaPoder(l); }); if (n === "estalo") depois(428, () => SOM.tocar("ultAcerta")); },
+  rastro(f, v, agora) {                                                                                     // rastro dourado do soco
+    for (const d of [-4, -2, 0, 2, 4]) for (let i = 1; i < v.rastros.length; i++) { const A = v.rastros[i - 1], B = v.rastros[i], k = 1 - (agora - B.t) / 170; if (k <= 0) continue; f.globalAlpha = k * .7; f.strokeStyle = d ? v.K.riscos[0] : v.K.riscos[1]; f.lineWidth = 1 + k; f.beginPath(); f.moveTo(A.a[0], Math.min(cenaPx.CHAO, A.a[1] + d)); f.lineTo(B.a[0], Math.min(cenaPx.CHAO, B.a[1] + d)); f.stroke(); }
+  },
+  cena: { dura: CENA_DURA, quadro: quadroCena(pinta(COR)), nomeEm: 2700, sons: [[760, "hab"], [920, "hab"], [1080, "hab"], [1240, "hab"], [1400, "hab"], [1560, "hab"], [2585, "ultAcerta"]] },
+  habs: ["Joia do Poder", "O Estalo"],
+};
+preparaGolpes(K);
+})();
+/* =========================================================
    BONECOS NO MÁXIMO - nas outras telas (loja, coleção, skins, VS, vitória...)
    Troca o boneco antigo pelo novo em BONECOS. Quem pede um desenho parado recebe fotoMax;
    quem mostra o boneco grande usa animaMax (VS e vitória) ou pintaPersonagem (tela do personagem).
@@ -8338,7 +8601,7 @@ const folhaFoto = () => { const c = document.createElement("canvas"); c.width = 
 const FOTOS_MAX = {}, HORA_FOTO = { golpe: 350, vitoria: 1400, caido: 1500, dano: 90, telaUlt: 2000 };
 function fotoMax(P, pose) {
   const K = P.max, acao = acaoTela(K, pose), chave = P.id + "@" + (P.skin || "") + acao; if (FOTOS_MAX[chave]) return FOTOS_MAX[chave];
-  const c = folhaFoto(), g = c.getContext("2d"), S = novoEstado(K), t = HORA_FOTO[acao] || 500;
+  const c = folhaFoto(), g = c.getContext("2d"), S = novoEstado(K), t = (K.horaFoto || {})[acao] || HORA_FOTO[acao] || 500;
   for (let i = 0; i < 45 && S.capa; i++) { const p = acao === "parado" ? K.parado(0) : acao === "telaUlt" ? K.telaUlt.pose(t) : poseEm(K, acao, t); moveCapa(S.capa, esqueleto(p), [0, -p.alt], 1 / 60, p.vento); }      // deixa a capa assentar
   pintaFora(g, S, acao, acao === "parado" ? 0 : t, 16, 1000, false); return FOTOS_MAX[chave] = c;
 }
@@ -12673,7 +12936,8 @@ const fxNormal = desenhaFx;
 desenhaFx = () => {
   const agora = performance.now(), g = $("#cenaPx").getContext("2d"); LUZES = LUZES.filter(z => agora - z.ini < z.ms);
   for (const z of LUZES) { const f = forcaLuz(z, agora); if (f < .05) continue; for (const [q, o] of [[1.3, .1], [.85, .14], [.45, .2]]) { g.fillStyle = `rgba(${z.cor},${(o * f).toFixed(3)})`; g.beginPath(); g.ellipse(Math.round(z.x), cenaPx.CHAO + 5, z.raio * q, z.raio * q * .24, 0, 0, 7); g.fill(); } }
-  for (const l of ["A", "B"]) if (maxDe(l) && VIVO[l] && VIVO[l].pose && PX[l].el.style.opacity !== "0") { const v = VIVO[l], a = v.pose.alt, w = 15 * v.u * Math.max(.45, 1 - a / 110); g.fillStyle = `rgba(6,4,14,${Math.max(.15, .5 - a / 180)})`; g.beginPath(); g.ellipse(Math.round(v.cx), cenaPx.CHAO, w, 2.6, 0, 0, 7); g.fill(); }
+  for (const l of ["A", "B"]) if (maxDe(l) && VIVO[l] && VIVO[l].pose && PX[l].el.style.opacity !== "0") { const v = VIVO[l], a = v.pose.alt, porta = v.pose.corte > -50, w = 15 * v.u * Math.max(.45, 1 - a / 110); if (porta && v.pose.x < -20) continue;      // ainda dentro do portal: sem sombra
+    g.fillStyle = `rgba(6,4,14,${Math.max(.15, .5 - a / 180)})`; g.beginPath(); g.ellipse(Math.round(v.cx + (porta ? (l === "A" ? 1 : -1) * v.pose.x * v.u : 0)), cenaPx.CHAO, w, 2.6, 0, 0, 7); g.fill(); }
   fxNormal();
   const f = fxg();
   for (const l of ["A", "B"]) { const v = maxDe(l) && VIVO[l]; if (!v || !v.rastros || v.rastros.length < 2) continue;                 // riscos das garras no ar
