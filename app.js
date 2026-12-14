@@ -469,8 +469,7 @@ async function montarConta() {
     <button class="avatar" type="button" aria-expanded="false" aria-label="Minha conta">${foto ? `<img src="${esc(foto)}" alt="">` : esc(nome[0])}</button>
     <div class="conta-menu" hidden>
       <div class="conta-quem"><b>@${esc(nome)}</b><small class="conta-pontos">${icone("moeda")} carregando...</small></div>
-      <a href="${JOGO_NOVO ? PAG_JOGO : "colecao.html"}#album">${icone("livro")} Meu álbum</a>
-      <a href="${JOGO_NOVO ? PAG_JOGO + "#pacotes" : "colecao.html#loja"}">${icone("cartas")} Pacotes da coleção</a>
+      ${CONFIG.avisoJogo ? "" : `<a href="${JOGO_NOVO ? PAG_JOGO : "colecao.html"}#album">${icone("livro")} Meu álbum</a><a href="${JOGO_NOVO ? PAG_JOGO + "#pacotes" : "colecao.html#loja"}">${icone("cartas")} Pacotes da coleção</a>`}
       <a href="loja.html">${icone("carrinho")} Resgates</a>
       ${ehCanal ? `<a href="painel.html">${icone("olhos")} Painel do Canal</a><a href="resgates.html">${icone("prancheta")} Painel de Resgates</a>` : ""}
       <button class="sair" type="button">Sair</button>
@@ -746,8 +745,13 @@ function paginaApoiadores() {
 
 /* Banner do CardsBattle (Início). Os textos ficam no dados.js, em CONFIG.bannerCardsBattle.
    Os desenhos (img/banner-cardsbattle) saíram do próprio jogo: Gojo contra Sukuna, cada um no seu domínio. */
+/* Aviso de jogo fora do ar. O texto fica no dados.js, em CONFIG.avisoJogo. "tag" = h1 na página do jogo, h2 na inicial. */
+function avisoJogoHTML(tag = "h2") {
+  const a = CONFIG.avisoJogo; if (!a) return "";
+  return `<section class="aviso-jogo"><${tag}>${esc(a.titulo)}</${tag}><p>${esc(a.texto)}</p><p>${esc(a.final)}</p></section>`;
+}
 function bannerCardsBattleHTML() {
-  const b = CONFIG.bannerCardsBattle; if (!b) return "";
+  const b = CONFIG.bannerCardsBattle; if (!b) return avisoJogoHTML();
   return `<a class="bcb" href="batalha.html" aria-label="CardsBattle: ${esc(b.botao)}">
     <span class="bcb-cena bcb-azul"></span><span class="bcb-cena bcb-vermelho"></span><span class="bcb-raio"></span><span class="bcb-sombra"></span>
     <span class="bcb-lutador bcb-gojo"></span><span class="bcb-lutador bcb-sukuna"></span>

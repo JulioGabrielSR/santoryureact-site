@@ -1312,3 +1312,8 @@ html.celular .cc-hero::before, html.celular .cc-hero :is(h1, h1 em, .cc-selo) { 
 .vd-proximo:hover::before, .rd-destaque:hover::before, .insig:hover::before {
   content: ""; position: absolute; inset: -12px; z-index: -1; background: none; border: 0; box-shadow: none; pointer-events: auto;
 }
+
+/* ---------- Aviso de jogo fora do ar ---------- */
+.aviso-jogo { margin: 28px 0; padding: 28px 24px; text-align: center; border: 1px solid var(--marrom); border-radius: 14px; }
+.aviso-jogo h1, .aviso-jogo h2 { margin: 0 0 12px; color: var(--marrom); }
+.aviso-jogo p { max-width: 620px; margin: 0 auto 10px; line-height: 1.6; }
