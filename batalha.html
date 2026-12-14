@@ -2212,6 +2212,20 @@ html.col-cheia { overflow: hidden !important; } html:has(#abaPacotes:not([hidden
   @keyframes cgPulsa { 50% { transform: scale(1.03); } }
   @keyframes cgRespira { 50% { transform: scaleY(.97); } }
   @media (prefers-reduced-motion: reduce) { .cb-carrega * { animation: none !important; } }
+/* ===== BOAS-VINDAS (3 Megas grátis) ===== */
+#batalha:has(#abaPacotes:not([hidden])) #convite { display: none; }   /* já está na aba dos pacotes: não precisa do recado */
+#batalha .aviso-novo.bv .av-caixa { display: block; width: min(560px, 100%); text-align: center; padding: 22px 22px 18px; }
+#batalha .bv h2 { font-family: var(--titulo); font-weight: 400; font-size: clamp(21px, 5vw, 30px); color: #fff; margin: 4px 0 8px; }
+#batalha .bv .av-sub { font-size: 16px; line-height: 1.45; margin: 0 auto 8px; max-width: 440px; } #batalha .bv .av-sub b { color: #FDAC2F; }
+#batalha .bv-pacotes { display: flex; justify-content: center; gap: 4px; margin: 16px 0 24px; }
+#batalha .bv-pacotes .sache { font-size: clamp(8px, 2.4vw, 11px); }
+#batalha .bv-pacotes > div:first-child { transform: rotate(-8deg) translateY(8px); } #batalha .bv-pacotes > div:last-child { transform: rotate(8deg) translateY(8px); }
+#batalha .bv-pacotes > div:nth-child(2) { z-index: 1; transform: translateY(-4px) scale(1.06); }
+#batalha .bv-passos { list-style: none; counter-reset: p; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0; margin: 0 0 16px; font-size: 14px; line-height: 1.25; }
+#batalha .bv-passos li { counter-increment: p; padding: 8px 6px; border: 1px solid rgba(253,172,47,.3); border-radius: 8px; background: rgba(0,0,0,.3); }
+#batalha .bv-passos li::before { content: counter(p); display: block; font-family: var(--titulo); font-size: 18px; color: #FDAC2F; }
+#batalha .bv .av-btn:disabled { opacity: .6; } #batalha .bv-erro { color: #ff8a8a; font-size: 14px; margin-top: 6px; } #batalha .bv-erro:empty { display: none; }
+#batalha .bv-depois { display: block; margin: 8px auto 0; padding: 8px 14px; background: none; border: 0; color: var(--creme); opacity: .7; font-size: 14px; text-decoration: underline; }
 </style>
 <div class="cb-carrega" id="cbCarrega" role="status">
   <div class="cg-raios"></div>
@@ -2921,11 +2935,12 @@ function telaPacote() {
 }
 
 const NOVIDADE = {
-  data: "20261213versao",
+  data: "20261213megas",
   chamada: "NOVIDADE",
   titulo: "O JOGO ESTÁ DE CARA NOVA!",
   texto: "Suas cartas, títulos e pontos do ranking continuam iguais.",
   regras: [
+    "<b>3 Pacotes Mega grátis:</b> toda conta ganha uma vez, para começar a jogar sem precisar de pontos. Quem já pegou o presente antigo não pega de novo.",
     "<b>Aviso de versão nova:</b> quando o jogo atualizar, ele avisa antes da luta e você atualiza com um toque. Assim nenhuma luta fica sem contar.",
     "<b>Ranking mais justo:</b> as vitórias agora passam por uma conferência.",
     "<b>Corrigido, conquista Jackpot!:</b> ela não marcava quando o Hakari tirava o jackpot. Agora marca. Quem já tinha tirado precisa tirar mais uma vez.",
@@ -3398,7 +3413,7 @@ RECOMP.carregarLogin = async () => {
     if (!podePegarLogin() || localStorage.getItem("cb1-login-visto") === hojeBR() || !$("#montar").offsetParent) return;
 
     const faltaAviso = !location.hash.startsWith("#r=") && !localStorage.getItem("santoryu-novidades-" + NOVIDADE.data);
-    if (faltaAviso || document.querySelector(".aviso-novo, .cb-fundo")) { setTimeout(abre, 700); return; }
+    if (faltaAviso || BV.espera() || document.querySelector(".aviso-novo, .cb-fundo")) { setTimeout(abre, 700); return; }
     localStorage.setItem("cb1-login-visto", hojeBR()); abrirLogin();
   };
   setTimeout(abre, 600);
@@ -3712,7 +3727,7 @@ setInterval(() => { const b = document.getElementById("cbLogin"); if (b) b.class
 
 function aoEntrar() {
   if (document.querySelector(".aviso-novo")) { setTimeout(aoEntrar, 700); return; }
-  let livre = 0; const esperaLogin = () => { livre = document.querySelector(".cb-fundo, .aviso-novo, #cbCarrega") ? 0 : livre + 1; if (livre < 3) setTimeout(esperaLogin, 600); else abrirGuia("batalha"); };
+  let livre = 0; const esperaLogin = () => { livre = BV.espera() || document.querySelector(".cb-fundo, .aviso-novo, #cbCarrega") ? 0 : livre + 1; if (livre < 3) setTimeout(esperaLogin, 600); else abrirGuia("batalha"); };
   setTimeout(esperaLogin, 400);
 }
 setTimeout(aoEntrar, 1500);
@@ -8131,7 +8146,7 @@ RANKING.iniciar = () => lutaIniciada = (async () => {
 })().catch(() => {});
 // PÁGINA DESATUALIZADA: antes de cada luta confere se saiu uma versão nova do jogo (versao-batalha.txt).
 // O número é preenchido sozinho pelo publicar-oficial.py; vazio = não confere (páginas de teste)
-const VERSAO_PAGINA = "d484edbbc8";
+const VERSAO_PAGINA = "fe1128d53b";
 async function versaoNova() {
   if (!VERSAO_PAGINA) return "";
   try {
@@ -8292,13 +8307,83 @@ perfilDe = async nome => {
   } catch (e) {}
   return P;
 };
+// BOAS-VINDAS: 3 Pacotes Mega grátis para quem chega, 1 vez por conta. Criado pelo supabase/42-boas-vindas.sql
+// megas: null = ainda não pegou; 3, 2, 1 = quantos faltam abrir; 0 = já abriu todos
+const BV = { ligado: false, megas: null, lido: false, abrindo: false };   // abrindo: a pessoa está no meio das boas-vindas
+BV.ler = async () => {
+  const [p, m] = await Promise.all([
+    sb.from("pacotes").select("nome, preco").eq("id", "presente").maybeSingle(),
+    meuId ? sb.from("presentes").select("megas").eq("user_id", meuId).maybeSingle() : { data: null }]);
+  BV.ligado = !!p.data && p.data.preco != null && p.data.nome === "Mega de Boas-vindas" && !m.error;
+  BV.megas = m.data ? m.data.megas : null;
+};
+BV.falta = () => BV.ligado && !!meuId && BV.megas === null;
+// o login do mês e o guia esperam: primeiro as boas-vindas e os pacotes de quem ainda não tem cartas
+BV.espera = () => !!meuId && (!BV.lido || (BV.falta() && !sessionStorage.getItem("cb1-bv")) || BV.abrindo);
+BV.janela = html => {
+  const d = document.createElement("div"); d.className = "aviso-novo bv";
+  d.innerHTML = `<div class="av-raios"></div><div class="av-caixa"><div class="av-topo"><img class="av-logo" src="${LOGO_JOGO}" alt="CardsBattle"></div>${html}</div>`;
+  $("#batalha").append(d); return d;
+};
+BV.irPara = aba => { abaAtual2 = aba; trocarAba(aba); scrollTo({ top: 0 }); };
+BV.mostrar = (pediu) => {
+  if (!BV.falta() || document.querySelector(".bv") || (!pediu && sessionStorage.getItem("cb1-bv"))) return;
+  // espera a tela de carregamento, as novidades e as outras janelas
+  if (document.querySelector("#cbCarrega, .aviso-novo, .cb-fundo, .cb-guia") || !$("#montar").offsetParent) { setTimeout(BV.mostrar, 700, pediu); return; }
+  sessionStorage.setItem("cb1-bv", "1");
+  const novato = !Object.keys(MINHA).length;
+  const d = BV.janela(`<h2>${novato ? "Bem-vindo ao CardsBattle!" : "Um presente para você!"}</h2>
+    <p class="av-sub">${novato ? "Para começar, você ganha" : "Todo jogador ganha, uma vez só,"} <b>3 Pacotes Mega grátis</b>: são <b>15 cartas</b>, com pelo menos 1 Rara ou melhor em cada pacote.</p>
+    <div class="bv-pacotes">${[1, 2, 3].map(() => `<div>${sacheHTML()}</div>`).join("")}</div>
+    ${novato ? `<ol class="bv-passos"><li><b>Abra</b> os pacotes</li><li><b>Monte</b> um deck com 5 cartas</li><li><b>Lute</b> e ganhe Ryus para abrir mais</li></ol>` : ""}
+    <button class="av-btn" type="button">Pegar meus 3 Megas</button><p class="bv-erro" role="alert"></p>
+    <button class="bv-depois" type="button">Agora não</button>`);
+  SOM.tocar("ultAcerta");
+  d.querySelector(".bv-depois").onclick = () => d.remove();
+  const b = d.querySelector(".av-btn");
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = "Pegando...";
+    const { data, error } = await sb.rpc("pegar_boas_vindas");
+    if (error || !data) { d.querySelector(".bv-erro").textContent = "Não deu para pegar agora. Tente de novo."; b.disabled = false; b.textContent = "Tentar de novo"; return; }
+    BV.megas = data.megas; d.remove(); BV.convite();
+    COLECAO.retrato = null;   // a aba Pacotes lê a conta de novo e mostra os Megas
+    BV.irPara("pacotes");
+  };
+};
+// abriu o último Mega: chama para montar o deck
+BV.acabou = () => {
+  const n = Object.keys(MINHA).length; if (n < 5) { BV.abrindo = false; return; }
+  if (document.querySelector(".bv")) return;
+  BV.abrindo = true;
+  const d = BV.janela(`<h2>Sua coleção começou!</h2>
+    <p class="av-sub">Você já tem <b>${n} cartas diferentes</b>. Escolha 5 para o seu deck, ou toque em <b>Aleatório</b> que o jogo monta um para você.</p>
+    <button class="av-btn" type="button">Montar meu deck</button>`);
+  d.querySelector(".av-btn").onclick = () => { d.remove(); BV.irPara("batalha"); BV.abrindo = false; };
+};
+// o recado que aparece no lugar do deck para quem tem menos de 5 cartas
+BV.convite = () => {
+  const n = Object.keys(MINHA).length;
+  if (n >= 5) { convite(""); return; }
+  const ganha = BV.falta(), tem = BV.ligado && BV.megas > 0;
+  if (tem) BV.abrindo = true;
+  convite(ganha ? `<h3>Ganhe suas primeiras cartas</h3><p>Para batalhar você precisa de <b>5 cartas diferentes</b>. Pegue <b>3 Pacotes Mega grátis</b> e comece agora!</p>
+      <button class="btn btn-principal" id="bvPegar" type="button">Pegar 3 Megas grátis</button>`
+    : tem ? `<h3>Abra seus pacotes</h3><p>Você tem <b>${BV.megas} ${BV.megas > 1 ? "Megas" : "Mega"} grátis</b> esperando na aba Pacotes.</p>
+      <button class="btn btn-principal" id="bvAbrir" type="button">Abrir agora</button>`
+    : `<h3>Faltam cartas</h3><p>Para batalhar você precisa de <b>5 cartas diferentes</b> no álbum. Você tem <b>${n}</b>.</p>
+      <button class="btn btn-principal" id="bvAbrir" type="button">Abrir pacotes</button>`);
+  if ($("#bvPegar")) $("#bvPegar").onclick = () => BV.mostrar(true);
+  if ($("#bvAbrir")) $("#bvAbrir").onclick = () => BV.irPara("pacotes");
+};
 function convite(html) { const c = $("#convite"); c.innerHTML = html; c.hidden = !html; $(".deck-corpo").style.display = html && !Object.keys(MINHA).length ? "none" : ""; }
 async function entrarTwitch() { await sb.auth.signInWithOAuth({ provider: "twitch", options: { redirectTo: location.origin + location.pathname } }); }
 async function carregarAlbum() {
   convite(`<p>Carregando suas cartas...</p>`);
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
+    await BV.ler().catch(() => {});
     convite(`<p>Entre com a Twitch para batalhar com as cartas do <b>seu álbum</b>.</p>
+      ${BV.ligado ? `<p>Primeira vez aqui? Você ganha <b>3 Pacotes Mega grátis</b> (15 cartas) para começar.</p>` : ""}
       <button class="cc-btn-twitch" id="btnEntrarTwitch">${ICO.twitch} Entrar com a Twitch</button>`);
     $("#btnEntrarTwitch").onclick = entrarTwitch;
     return;
@@ -8307,8 +8392,10 @@ async function carregarAlbum() {
   const nick = String(m.name || m.full_name || m.nickname || "").trim().replace(/^@/, "").toLowerCase();
   meuNick = nick; meuId = session.user.id;
   CARGA.passo(60, "Buscando suas cartas...");
+  const megasAntes = BV.lido ? BV.megas : null, leBV = BV.ler().catch(() => {}).then(() => { BV.lido = true; });
   // seu nome e foto: os do perfil da Coleção (apelido e a foto escolhida na vitrine; se não escolheu, a da Twitch)
-  sb.from("perfis").select("nome, apelido, foto, avatar").eq("user_id", meuId).maybeSingle().then(({ data: pf }) => {
+  sb.from("perfis").select("nome, apelido, foto, avatar").eq("user_id", meuId).maybeSingle().then(({ data: pf, error: semLer }) => {
+    if (!pf && !semLer) sb.from("perfis").upsert({ user_id: meuId, nick, nome: m.nickname || m.name, foto: m.avatar_url || m.picture }, { onConflict: "user_id" }).then(() => {});
     meuPf.padrao = (pf && pf.nome) || m.nickname || m.name || nick;
     meuPf.fotoPadrao = (pf && pf.foto) || m.avatar_url || m.picture || "";
     meuPf.apelido = (pf && pf.apelido) || ""; meuPf.avatar = (pf && pf.avatar) || "";
@@ -8323,15 +8410,16 @@ async function carregarAlbum() {
   for (const k in MINHA) delete MINHA[k];
   (data || []).forEach(r => { if (PORID[r.card_id]) MINHA[r.card_id] = (MINHA[r.card_id] || 0) + 1; });
   const qtd = Object.keys(MINHA).length;
-  if (qtd < 5) convite(`<h3>Faltam cartas</h3><p>Para batalhar você precisa de <b>5 cartas diferentes</b> no álbum. Você tem <b>${qtd}</b>.</p>
-      <a class="btn btn-principal" href="colecao.html#loja">Abrir pacotes</a>`);
-  else convite("");
+  await leBV; BV.convite();
   desenharFiltros(); desenharTime();
+  if (!rep) { if (megasAntes > 0 && BV.megas === 0) BV.acabou(); else BV.mostrar(); }
 }
 
 sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && !Object.keys(MINHA).length) carregarAlbum(); });
 const CARGA = window.CARREGA || { passo() {}, pronto() {}, lutadores() {}, fim: Promise.resolve() };
-if (!location.hash.startsWith("#r=")) CARGA.fim.then(avisoNovidades);
+if (!location.hash.startsWith("#r=")) CARGA.fim.then(() => {
+  if (BV.falta() && !Object.keys(MINHA).length) localStorage.setItem("santoryu-novidades-" + NOVIDADE.data, "1"); else avisoNovidades();
+});
 try {   // dois personagens sorteados na tela de carregamento
   const dupla = CARTAS.filter(c => BONECOS[c.id]).sort(() => Math.random() - .5).slice(0, 2).map(c => {
     const P = BONECOS[c.id], img = sprite(P, P.parado || "baixo", 0), cv = document.createElement("canvas");

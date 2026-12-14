@@ -23,7 +23,7 @@ const CONFIG = {
   // Para esconder: bannerCardsBattle: false,
   bannerCardsBattle: {
     selo: "Temporada 1 · Jujutsu Kaisen",
-    texto: "Monte seu deck e enfrente rivais em batalhas por turnos, direto no navegador.",
+    texto: "Comece com 3 Pacotes Mega grátis, monte seu deck e enfrente rivais em batalhas por turnos.",
     botao: "Jogar agora"
   },
 

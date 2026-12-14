@@ -885,7 +885,7 @@
   }
 
 
-/* ===== PRESENTE (baixa de preços): pop-up gigante + escolha da lendária ===== */
+/* ===== PRESENTE (baixa de preços): pop-up das boas-vindas ===== */
 .cc-presente-fundo { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; overflow-y: auto;
   background: radial-gradient(circle at 50% 40%, rgba(253,172,47,.25), rgba(3,8,22,.96) 65%); backdrop-filter: blur(6px); animation: ccPresEntra .35s ease; }
 @keyframes ccPresEntra { from { opacity: 0; } }
@@ -902,11 +902,6 @@
 .cc-presente-caixa p b { color: #FDAC2F; }
 .cc-presente-caixa .btn-ouro.cc-pres-btn { font-size: 22px; padding: 16px 48px; border-radius: 16px; }
 .cc-presente-caixa .cc-pres-depois { display: block; margin: 16px auto 0; background: none; border: 0; color: inherit; opacity: .55; font-size: 13px; cursor: pointer; text-decoration: underline; }
-.cc-pres-lendarias { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin: 4px 0 22px; }
-.cc-pres-lendarias .cc-pres-op { width: min(190px, 40vw); padding: 0; background: none; border: 3px solid transparent; border-radius: 16px; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
-.cc-pres-lendarias .cc-pres-op:hover { transform: translateY(-6px); }
-.cc-pres-lendarias .cc-pres-op.on { border-color: #FDAC2F; box-shadow: 0 0 30px rgba(253,172,47,.8); transform: translateY(-6px) scale(1.04); }
-.cc-pres-lendarias .cc-pres-op > * { pointer-events: none; }
 .cc-pres-erro { color: #ff8a8a; font-weight: 700; margin-top: 12px; }
 .pacote.cc-presente { border-color: #FDAC2F; box-shadow: 0 0 40px rgba(253,172,47,.45); }
 </style>
@@ -1729,7 +1724,7 @@ let usadosHoje = {};
 let pegouEvento = false;  // já pegou o pacote do evento que está acontecendo?      // quantos de cada pacote a pessoa já abriu hoje
 let ilimitado = false;    // conta de teste sem limites (segredo ILIMITADOS no Supabase)
 let PRESENTE = null;      // pacote "Mega de Presente" (preco null = presente desligado). Ver supabase/23-presente.sql
-let meuPresente = null;   // { lendaria, megas } se a pessoa já resgatou o presente
+let meuPresente = null;   // { megas } se a pessoa já pegou as boas-vindas
 const ESTRELAS = { comum: 1, raro: 2, epico: 3, lendario: 4, especial: 5 };
 
 // Começo do dia de hoje no horário de Brasília (meia-noite = 03:00 UTC)
@@ -1819,58 +1814,32 @@ async function lerConta() {
   ultimoGratis = g.data ? new Date(g.data.ultimo).getTime() : 0;
   desenharConta(); desenharLoja();
   // presente ligado e a pessoa ainda não resgatou (e a tabela existe: sem erro) → pop-up gigante
-  if (PRESENTE && !meuPresente && !meuPres.error) mostrarPresente();
+  if (PRESENTE && PRESENTE.nome === "Mega de Boas-vindas" && !meuPresente && !meuPres.error) mostrarPresente();
 }
 
-/* ---------- PRESENTE: pop-up gigante → escolhe 1 lendária → ganha 3 Megas de Presente ---------- */
+/* ---------- BOAS-VINDAS: pop-up → ganha 3 Megas grátis, 1 vez por conta. Ver supabase/42-boas-vindas.sql ---------- */
 function mostrarPresente() {
   if (document.querySelector(".cc-presente-fundo")) return;
   const f = document.createElement("div");
   f.className = "cc-presente-fundo";
   f.innerHTML = `<div class="cc-presente-caixa">
       <div class="cc-pres-ico">${icone("presente")}</div>
-      <h2>Resgate seu presente!</h2>
-      <p>Os pacotes ficaram mais baratos! Para agradecer quem já estava colecionando, você ganha <b>1 carta Lendária à sua escolha</b> e <b>3 Pacotes Mega grátis</b>.</p>
-      <button class="btn-ouro cc-pres-btn" id="ccPresResgatar">Resgatar</button>
-      <button class="cc-pres-depois" id="ccPresDepois">Depois</button>
+      <h2>3 Megas grátis!</h2>
+      <p>Para começar a jogar, você ganha <b>3 Pacotes Mega</b>: são <b>15 cartas</b>, com pelo menos 1 Rara ou melhor em cada pacote.</p>
+      <button class="btn-ouro cc-pres-btn" id="ccPresResgatar">Pegar</button>
+      <div class="cc-pres-erro" id="ccPresErro"></div>
+      <button class="cc-pres-depois" id="ccPresDepois">Agora não</button>
     </div>`;
   document.body.append(f);
   $("#ccPresDepois").onclick = () => f.remove();
-  $("#ccPresResgatar").onclick = () => escolherLendaria(f);
-}
-function escolherLendaria(f) {
-  const lendarias = CARDS.filter(c => c.raridade === "lendario");
-  let escolha = null;
-  const caixa = f.querySelector(".cc-presente-caixa");
-  caixa.innerHTML = `<h2>Escolha sua Lendária</h2>
-    <p>Toque na carta que você quer. Ela vai direto para o seu álbum.</p>
-    <div class="cc-pres-lendarias">${lendarias.map(c => `<button class="cc-pres-op" data-esc="${esc(c.id)}">${cardHTML(c, 0, false)}</button>`).join("")}</div>
-    <button class="btn-ouro cc-pres-btn" id="ccPresConfirma" disabled>Escolha uma carta</button>
-    <div class="cc-pres-erro" id="ccPresErro"></div>`;
-  caixa.querySelectorAll("[data-esc]").forEach(b => b.onclick = () => {
-    escolha = b.dataset.esc;
-    caixa.querySelectorAll("[data-esc]").forEach(x => x.classList.toggle("on", x === b));
-    const btn = $("#ccPresConfirma"); btn.disabled = false; btn.textContent = "Quero " + (porId[escolha]?.nome || "essa");
-  });
-  $("#ccPresConfirma").onclick = async () => {
-    if (!escolha) return;
-    const btn = $("#ccPresConfirma"); btn.disabled = true; btn.textContent = "Resgatando...";
-    const { data, error } = await sb.functions.invoke("abrir-pacote", { body: { acao: "presente", escolha } });
-    if (error || !data || data.erro) {
-      const msg = error ? await error.context?.json?.().catch(() => null) : data;
-      $("#ccPresErro").textContent = msg?.erro || "Não deu para resgatar agora. Tente de novo.";
-      btn.disabled = false; btn.textContent = "Tentar de novo"; return;
-    }
-    f.remove();
-    meuPresente = { lendaria: escolha, megas: data.megas ?? 3 };
-    desenharLoja();
-    avisar("Você ganhou 3 Pacotes Mega de presente! Eles estão aqui na loja, é só abrir.");
-    // mostra a lendária saindo, igual a abrir um pacote
-    sorteados = data.cards.map(id => porId[id]).filter(Boolean);
+  $("#ccPresResgatar").onclick = async () => {
+    const btn = $("#ccPresResgatar"); btn.disabled = true; btn.textContent = "Pegando...";
+    const { data, error } = await sb.rpc("pegar_boas_vindas");
+    if (error || !data) { $("#ccPresErro").textContent = "Não deu para pegar agora. Tente de novo."; btn.disabled = false; btn.textContent = "Tentar de novo"; return; }
+    meuPresente = { megas: data.megas };
     if (DENTRO) avisarJogo = true;
-    $("#abertura").classList.add("ativo");
-    $("#btnFechar").style.display = "none";
-    mostrarCards();
+    f.remove(); desenharLoja();
+    avisar("Seus 3 Pacotes Mega grátis estão aqui na loja, é só abrir.");
   };
 }
 
@@ -2535,6 +2504,11 @@ function desenharAbertura() {
   $("#abSaldos").innerHTML = `<span title="Pontos do canal">${iconePx("estrela")}<b>${num(meusPontos)}</b><small>pontos</small></span><span title="Ryus do CardsBattle">${iconePx("ryu")}<b>${meusRyus() >= 900000 ? "∞" : num(meusRyus())}</b><small>Ryus</small></span>`;
   const p = ultimoPacote && ultimoPacote.preco > 0 ? ultimoPacote : PACOTES.find(x => x.id === "simples");
   const b = $("#btnOutro"); if (!p) return;
+  if (ultimoPacote && ultimoPacote.id === "presente" && meuPresente && meuPresente.megas > 0) {   // ainda tem Mega de boas-vindas: abre o próximo
+    b.disabled = abrindo; b.innerHTML = abrindo ? "Abrindo..." : `Abrir outro grátis (${meuPresente.megas > 1 ? "faltam" : "falta"} ${meuPresente.megas})`;
+    b.onclick = async () => { document.querySelectorAll(".efeito").forEach(e => e.remove()); const espera = abrirPacote(PRESENTE); desenharAbertura(); await espera; desenharAbertura(); atualizarListas(); mostrarAlbum(eu.nick); };
+    return;
+  }
   // "Abrir outro" usa a mesma moeda; se ela acabou, usa a outra
   const daRyu = p.preco_ryus > 0 && meusRyus() >= p.preco_ryus, limite = !ilimitado && p.limite_dia && (usadosHoje[p.id] || 0) >= p.limite_dia, daPonto = !limite && meusPontos >= p.preco;
   const moeda = (ultimaMoeda === "ryus" ? daRyu || !daPonto : !daPonto && daRyu) && p.preco_ryus > 0 ? "ryus" : undefined;
