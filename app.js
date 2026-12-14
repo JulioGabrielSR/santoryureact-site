@@ -744,6 +744,22 @@ function paginaApoiadores() {
   </div>`;
 }
 
+/* Banner do CardsBattle (Início). Os textos ficam no dados.js, em CONFIG.bannerCardsBattle.
+   Os desenhos (img/banner-cardsbattle) saíram do próprio jogo: Gojo contra Sukuna, cada um no seu domínio. */
+function bannerCardsBattleHTML() {
+  const b = CONFIG.bannerCardsBattle; if (!b) return "";
+  return `<a class="bcb" href="batalha.html" aria-label="CardsBattle: ${esc(b.botao)}">
+    <span class="bcb-cena bcb-azul"></span><span class="bcb-cena bcb-vermelho"></span><span class="bcb-raio"></span><span class="bcb-sombra"></span>
+    <span class="bcb-lutador bcb-gojo"></span><span class="bcb-lutador bcb-sukuna"></span>
+    <span class="bcb-meio">
+      <small>${esc(b.selo)}</small>
+      <img src="img/logo-cardsbattle.webp" alt="CardsBattle" width="900" height="256">
+      <span class="bcb-texto">${esc(b.texto)}</span>
+      <span class="btn btn-cheio">${esc(b.botao)}</span>
+    </span>
+  </a>`;
+}
+
 function paginaInicio() {
   const midia = ITENS.filter(t => t.tipo !== "video");
   const vistos = midia.filter(t => t.status !== "em-breve");
@@ -753,6 +769,7 @@ function paginaInicio() {
     <div class="container">
       <h1 class="so-leitor">${esc(CONFIG.nome)} — ${esc(CONFIG.frase)}</h1>
       <div id="lancamentos"></div><!-- "Últimos lançamentos na Cinefy" entra aqui sozinho (carregarLancamentos) -->
+      ${bannerCardsBattleHTML()}
       ${fileiraHTML("✓ Adiantados", fila.filter(t => t.adiantado && t.tipo !== "leitura"), "em-breve.html?tipo=adiantado")}
       ${fileiraHTML("Lista de leitura", fila.filter(t => t.tipo === "leitura"), "em-breve.html?tipo=leitura")}
       ${(() => { const fv = videos.filter(v => v.status === "em-breve"); return fv.length ? `<section class="secao">

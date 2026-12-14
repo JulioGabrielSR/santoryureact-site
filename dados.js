@@ -19,6 +19,14 @@ const CONFIG = {
   // Liga sozinho entre as datas (dia/mês) e volta ao normal depois. natal: false = desligado.
   natal: { inicio: "01/12", fim: "06/01" },   // para desligar: natal: false,
 
+  // BANNER DO CARDSBATTLE na página inicial (embaixo de "Últimos lançamentos na Cinefy").
+  // Para esconder: bannerCardsBattle: false,
+  bannerCardsBattle: {
+    selo: "Temporada 1 · Jujutsu Kaisen",
+    texto: "Monte seu deck e enfrente rivais em batalhas por turnos, direto no navegador.",
+    botao: "Jogar agora"
+  },
+
   // Links extras no menu. Deixe "" (vazio) para esconder.
   linkVods: "https://cinefy.gg/santoryureact",
   linkApoie: "https://incentive.gg/SantoryuReact",                       // ex.: "https://livepix.gg/seucanal"
