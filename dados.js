@@ -69,28 +69,24 @@ const PLANILHA = {
    tipo: "filme", "serie", "anime", "leitura", "video", "jogo" ou "evento"
    Dia sem live: deixe []  */
 const CRONOGRAMA = {
-  segunda: [
+  segunda: [],
+  terca: [
     { inicio: "11:30", fim: "16:30", titulo: "Homem-Formiga e a Vespa: Quantumania", tipo: "filme" },
     { inicio: "11:30", fim: "16:30", titulo: "Guardiões da Galáxia Vol. 3", tipo: "filme" },
-    { inicio: "19:00", titulo: "Falcão e o Soldado Invernal", tipo: "serie", detalhe: "1ª Temporada, Episódios 05 e 06" }
-  ],
-  terca: [
-    { inicio: "11:30", fim: "16:30", titulo: "As Marvels", tipo: "filme" },
-    { inicio: "11:30", fim: "16:30", titulo: "Capitão América: Admirável Mundo Novo", tipo: "filme" },
     { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
   ],
   quarta: [
-    { inicio: "11:30", fim: "16:30", titulo: "X-Men: O Filme", tipo: "filme" },
-    { inicio: "11:30", fim: "16:30", titulo: "X-Men 2", tipo: "filme" },
-    { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
+    { inicio: "10:00", fim: "17:00", titulo: "As Marvels", tipo: "filme" },
+    { inicio: "10:00", fim: "17:00", titulo: "Capitão América: Admirável Mundo Novo", tipo: "filme" },
+    { inicio: "10:00", fim: "17:00", titulo: "X-Men: O Filme", tipo: "filme" }
   ],
   quinta: [
+    { inicio: "11:30", fim: "16:30", titulo: "X-Men 2", tipo: "filme" },
     { inicio: "11:30", fim: "16:30", titulo: "X-Men: O Confronto Final", tipo: "filme" },
-    { inicio: "11:30", fim: "16:30", titulo: "Reagindo a um Vídeo Especial", tipo: "video" },
-    { inicio: "11:30", fim: "16:30", titulo: "Your Lie in April", tipo: "anime", detalhe: "1ª Temporada, Episódio 17 em diante", capa: "capas/your-lie-in-april.jpg" },
     { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
   ],
   sexta: [
+    { inicio: "11:30", fim: "16:30", titulo: "Reagindo a um Vídeo Especial", tipo: "video" },
     { inicio: "11:30", fim: "16:30", titulo: "Reacts Patrocinados", tipo: "video", detalhe: "Vídeos da fila de patrocínios" },
     { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
   ],
@@ -99,7 +95,7 @@ const CRONOGRAMA = {
 };
 
 // Mensagem para dias sem live (opcional). Ex.: segunda: "Segunda é dia de descanso."
-const FOLGAS = {};
+const FOLGAS = { segunda: "Sem Live" };
 
 /* ---------- 3. FILMES, SÉRIES E ANIMES  +  4. LISTA DE LEITURA ----------
    Ficam nos arquivos dados/fila.json (Nossa Lista), dados/catalogo.json e dados/leituras.json.
