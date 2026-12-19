@@ -13,17 +13,10 @@ const PAGINAS = [
   ["videos.html", "videos", "Vídeos"],
   ["marvel.html", "marvel", "Marvel"],
   ["apoiadores.html", "apoiadores", "Apoiadores"],
-  ["colecao.html", "colecao", "Coleção"],
-  ["batalha.html", "batalha", "CardsBattle"],
   ["loja.html", "loja", "Resgates"],
   ["redes.html", "redes", "Redes"],
   ["quem-somos.html", "quem-somos", "Quem somos"]
 ];
-// Pacotes e Álbum agora ficam dentro do CardsBattle: a Coleção sai do menu do topo.
-// (para voltar a Coleção ao menu, trocar true por false)
-const JOGO_NOVO = true;
-const PAG_JOGO = /batalha-nova/.test(location.pathname) ? "batalha-nova.html" : "batalha.html";
-if (JOGO_NOVO) PAGINAS.splice(PAGINAS.findIndex(p => p[1] === "colecao"), 1);
 /* ---------- LINKS SEM ".html" ----------
    No site publicado (Netlify), "santoryureact.com.br/catalogo" já abre o catalogo.html.
    Aqui o site troca os links "catalogo.html" por "catalogo" e limpa o endereço da barra.
@@ -430,7 +423,7 @@ function montarTopo() {
   });
 }
 
-/* ---------- Login com a Twitch (o mesmo da Coleção, vale para o site todo) ----------
+/* ---------- Login com a Twitch (vale para o site todo) ----------
    Mostra "Entrar" na barra de cima. Depois de entrar, aparece a foto da pessoa;
    clicando nela abre um menuzinho com os pontos, o álbum e o botão de sair.
    A chave abaixo é PÚBLICA (pode ficar aqui). Nunca coloque a chave secreta. */
@@ -438,7 +431,7 @@ const SUPA_URL = "https://pjzpqulhoinqqybdtmwe.supabase.co";
 const SUPA_CHAVE = "sb_publishable_cu-0MFvhWVB4BKuynK-kag_FuRhLi3k";
 const CONTAS_CANAL = ["santoryureact"];   // nicks que veem o link "Painel de Resgates" no menu da conta
 function carregarSupabase() {
-  if (window.supabase) return Promise.resolve();   // a página da Coleção já carrega
+  if (window.supabase) return Promise.resolve();   // já carregado
   return new Promise((ok, erro) => {
     const s = document.createElement("script");
     s.src = "supabase.js?v=2.120.0";
@@ -469,7 +462,6 @@ async function montarConta() {
     <button class="avatar" type="button" aria-expanded="false" aria-label="Minha conta">${foto ? `<img src="${esc(foto)}" alt="">` : esc(nome[0])}</button>
     <div class="conta-menu" hidden>
       <div class="conta-quem"><b>@${esc(nome)}</b><small class="conta-pontos">${icone("moeda")} carregando...</small></div>
-      ${CONFIG.avisoJogo ? "" : `<a href="${JOGO_NOVO ? PAG_JOGO : "colecao.html"}#album">${icone("livro")} Meu álbum</a><a href="${JOGO_NOVO ? PAG_JOGO + "#pacotes" : "colecao.html#loja"}">${icone("cartas")} Pacotes da coleção</a>`}
       <a href="loja.html">${icone("carrinho")} Resgates</a>
       ${ehCanal ? `<a href="painel.html">${icone("olhos")} Painel do Canal</a><a href="resgates.html">${icone("prancheta")} Painel de Resgates</a>` : ""}
       <button class="sair" type="button">Sair</button>
@@ -743,27 +735,6 @@ function paginaApoiadores() {
   </div>`;
 }
 
-/* Banner do CardsBattle (Início). Os textos ficam no dados.js, em CONFIG.bannerCardsBattle.
-   Os desenhos (img/banner-cardsbattle) saíram do próprio jogo: Gojo contra Sukuna, cada um no seu domínio. */
-/* Aviso de jogo fora do ar. O texto fica no dados.js, em CONFIG.avisoJogo. "tag" = h1 na página do jogo, h2 na inicial. */
-function avisoJogoHTML(tag = "h2") {
-  const a = CONFIG.avisoJogo; if (!a) return "";
-  return `<section class="aviso-jogo"><${tag}>${esc(a.titulo)}</${tag}><p>${esc(a.texto)}</p><p>${esc(a.final)}</p></section>`;
-}
-function bannerCardsBattleHTML() {
-  const b = CONFIG.bannerCardsBattle; if (!b) return avisoJogoHTML();
-  return `<a class="bcb" href="batalha.html" aria-label="CardsBattle: ${esc(b.botao)}">
-    <span class="bcb-cena bcb-azul"></span><span class="bcb-cena bcb-vermelho"></span><span class="bcb-raio"></span><span class="bcb-sombra"></span>
-    <span class="bcb-lutador bcb-gojo"></span><span class="bcb-lutador bcb-sukuna"></span>
-    <span class="bcb-meio">
-      <small>${esc(b.selo)}</small>
-      <img src="img/logo-cardsbattle.webp" alt="CardsBattle" width="900" height="256">
-      <span class="bcb-texto">${esc(b.texto)}</span>
-      <span class="btn btn-cheio">${esc(b.botao)}</span>
-    </span>
-  </a>`;
-}
-
 function paginaInicio() {
   const midia = ITENS.filter(t => t.tipo !== "video");
   const vistos = midia.filter(t => t.status !== "em-breve");
@@ -773,7 +744,6 @@ function paginaInicio() {
     <div class="container">
       <h1 class="so-leitor">${esc(CONFIG.nome)} — ${esc(CONFIG.frase)}</h1>
       <div id="lancamentos"></div><!-- "Últimos lançamentos na Cinefy" entra aqui sozinho (carregarLancamentos) -->
-      ${bannerCardsBattleHTML()}
       ${fileiraHTML("✓ Adiantados", fila.filter(t => t.adiantado && t.tipo !== "leitura"), "em-breve.html?tipo=adiantado")}
       ${fileiraHTML("Lista de leitura", fila.filter(t => t.tipo === "leitura"), "em-breve.html?tipo=leitura")}
       ${(() => { const fv = videos.filter(v => v.status === "em-breve"); return fv.length ? `<section class="secao">
@@ -1273,15 +1243,13 @@ function ativarRevelar() {
 
 /* ---------- Economia de bateria (só no celular) ----------
    SITE_LEVE.cel     = é aparelho de toque
-   SITE_LEVE.parado  = ninguém toca na tela há 20 segundos: os enfeites descansam e voltam no próximo toque
-   A Coleção e o CardsBattle também olham estes valores. */
+   SITE_LEVE.parado  = ninguém toca na tela há 20 segundos: os enfeites descansam e voltam no próximo toque */
 window.SITE_LEVE = { cel: matchMedia("(hover: none) and (pointer: coarse)").matches, parado: false };
 function economizarBateria() {
   if (!SITE_LEVE.cel) return;
   document.documentElement.classList.add("celular");
   const ESPERA = 20000;
   let ultimo = Date.now(), pausadas = [];
-  const emLuta = () => { const p = document.querySelector("#palco"); return !!(p && p.offsetParent); };
   const acorda = () => {
     ultimo = Date.now();
     if (!SITE_LEVE.parado) return;
@@ -1292,7 +1260,6 @@ function economizarBateria() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) acorda(); });
   setInterval(() => {
     if (document.hidden) return;
-    if (emLuta()) { acorda(); return; }              // no meio da luta nada é pausado
     if (Date.now() - ultimo < ESPERA) return;
     SITE_LEVE.parado = true;
     // pausa só as animações que ficam rodando para sempre (as de abrir janela, carta etc. continuam)
@@ -1345,10 +1312,10 @@ function natalNeve() {
     ctx.stroke(); ctx.restore();
   }
   // no celular: 30 desenhos por segundo (no PC, até 60). A velocidade da neve é a mesma nos dois.
-  // Com a tela sem toque, ou na luta do CardsBattle, os flocos terminam de cair e a neve para de gastar bateria.
+  // Com a tela sem toque, os flocos terminam de cair e a neve para de gastar bateria.
   const MINIMO = SITE_LEVE.cel ? 31 : 15;
   let antes = 0;
-  const descansa = () => { const p = document.querySelector("#palco"); return SITE_LEVE.cel && (SITE_LEVE.parado || !!(p && p.offsetParent)); };
+  const descansa = () => SITE_LEVE.cel && SITE_LEVE.parado;
   function quadro(t = 0) {
     if (t && t - antes < MINIMO) { requestAnimationFrame(quadro); return; }
     const k = antes ? Math.min(4, (t - antes) / 16.7) : 1; antes = t;   // quantos passos de 1/60 s andar

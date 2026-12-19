@@ -80,9 +80,8 @@ html { scroll-behavior: smooth; }
    mas os efeitos de passar o mouse continuam, só que mais rápidos. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  /* as páginas da Coleção e da Batalha ficam de fora: as animações das cartas e das lutas fazem parte da brincadeira */
-  body:not([data-pagina="colecao"]):not([data-pagina="batalha"]) *, body:not([data-pagina="colecao"]):not([data-pagina="batalha"]) *::before, body:not([data-pagina="colecao"]):not([data-pagina="batalha"]) *::after { animation: none !important; }
-  body:not([data-pagina="colecao"]):not([data-pagina="batalha"]) * { transition-duration: .15s !important; }
+  *, *::before, *::after { animation: none !important; }
+  * { transition-duration: .15s !important; }
   .podio-lugar .nome-rgb, .coroa-rgb, .podio .lugar-1::before { animation: rgb-anda 3s linear infinite !important; }   /* o RGB do 1º lugar gira sempre */
 }
 body {
@@ -347,11 +346,10 @@ h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; margin: 0; letter-sp
 @keyframes cartaoEntra { from { transform: scale(.3) rotate(-12deg); opacity: 0; } }
 @keyframes cartaoSai { to { transform: scale(.6) translateY(40px); opacity: 0; } }
 @keyframes piadaResposta { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-/* no celular os enfeites ficam menores e não cobrem as abas de baixo da Coleção */
+/* no celular os enfeites ficam menores */
 @media (max-width: 760px) {
   .natal-boneco { width: 56px; }
   .natal-presentes { width: 64px; }
-  body[data-pagina="colecao"] .natal-boneco, body[data-pagina="colecao"] .natal-presentes { bottom: 84px; }
 }
 
 /* Neve acumulada em cima do rodapé */
@@ -1131,44 +1129,6 @@ html.tema-noite body::before {
 .card-lanc:hover .card-capa .lanc-poster { transform: none; filter: none; }
 .card-lanc.com-temporada:hover .card-capa .lanc-fundo { filter: blur(14px) brightness(.4); transform: scale(1.25); }
 
-/* ---------- Banner do CardsBattle (Início) ----------
-   Dois domínios se chocando. Cada lutador é uma tira de 10 quadros de 140x134 (img/banner-cardsbattle). */
-.bcb { --z: 2; position: relative; display: block; height: 300px; margin: 14px 0 22px; overflow: hidden; border-radius: 18px; background: #05020f;
-  border: 2px solid #FDAC2F; text-decoration: none; color: #FBE8CF; isolation: isolate; transition: transform .25s, box-shadow .25s; }
-.bcb:hover, .bcb:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(253,172,47,.28); }
-.bcb > span { position: absolute; }
-.bcb-cena { inset: 0; image-rendering: pixelated; background-repeat: no-repeat; background-size: 750px 330px; }
-.bcb-azul { background-image: url("img/banner-cardsbattle/cena-gojo.png"); background-position: -110px bottom; }
-.bcb-vermelho { background-image: url("img/banner-cardsbattle/cena-sukuna.png"); background-position: right bottom; background-color: #050000;
-  clip-path: polygon(55% 0, 100% 0, 100% 100%, 45% 100%, 49% 66%, 47.5% 62%, 52% 36%, 50.5% 32%); }
-/* a rachadura entre os dois domínios */
-.bcb-raio { inset: 0; background: linear-gradient(90deg, #8fb4ff, #fff 50%, #ff8a70);
-  clip-path: polygon(54.8% 0, 55.4% 0, 50.9% 32%, 52.4% 36%, 47.9% 62%, 49.4% 66%, 45.4% 100%, 44.8% 100%, 48.7% 66%, 47.2% 62%, 51.7% 36%, 50.2% 32%); animation: bcb-pisca 4s steps(2) infinite; }
-.bcb-sombra { inset: 0; background: radial-gradient(ellipse 36% 78% at 50% 50%, rgba(4,2,14,.86) 30%, rgba(4,2,14,.55) 65%, transparent); }
-.bcb-lutador { bottom: 10px; width: calc(140px * var(--z)); height: calc(134px * var(--z)); background-size: calc(1400px * var(--z)) 100%; image-rendering: pixelated; animation: bcb-golpe 4s step-end infinite; }
-.bcb-gojo { left: 26px; background-image: url("img/banner-cardsbattle/gojo.png"); }
-.bcb-sukuna { right: 26px; background-image: url("img/banner-cardsbattle/sukuna.png"); transform: scaleX(-1); }
-.bcb-meio { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
-.bcb-meio small { font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #FDAC2F; }
-.bcb-meio img { width: 400px; max-width: 86%; height: auto; filter: drop-shadow(0 4px 14px rgba(0,0,0,.8)); }
-.bcb-texto { max-width: 400px; font-size: 1rem; line-height: 1.4; text-shadow: 0 1px 4px #000; }
-.bcb-meio .btn { margin-top: 4px; }
-/* prepara, solta a energia, segura e volta */
-@keyframes bcb-golpe { 0% { background-position-x: 0; } 34% { background-position-x: calc(-140px * var(--z)); } 37% { background-position-x: calc(-280px * var(--z)); } 41% { background-position-x: calc(-420px * var(--z)); }
-  44% { background-position-x: calc(-560px * var(--z)); } 48% { background-position-x: calc(-700px * var(--z)); } 52% { background-position-x: calc(-840px * var(--z)); } 55% { background-position-x: calc(-980px * var(--z)); }
-  59% { background-position-x: calc(-1120px * var(--z)); } 63% { background-position-x: calc(-1260px * var(--z)); } 67% { background-position-x: calc(-980px * var(--z)); } 71% { background-position-x: calc(-1120px * var(--z)); }
-  75% { background-position-x: calc(-1260px * var(--z)); } 79% { background-position-x: calc(-1120px * var(--z)); } 83% { background-position-x: calc(-700px * var(--z)); } 87% { background-position-x: calc(-420px * var(--z)); } 91%, 100% { background-position-x: 0; } }
-@keyframes bcb-pisca { 0%, 50%, 84%, 100% { opacity: .55; } 54%, 62%, 70%, 78% { opacity: 1; } 58%, 66%, 74% { opacity: .7; } }
-@media (max-width: 1000px) { .bcb { --z: 1.5; } .bcb-gojo { left: 4px; } .bcb-sukuna { right: 4px; } .bcb-meio img { width: 300px; } .bcb-texto { max-width: 300px; font-size: .92rem; } }
-@media (max-width: 760px) {   /* celular: texto em cima, lutadores embaixo */
-  .bcb { --z: 1; height: 404px; }
-  .bcb-azul { background-position: -380px bottom; } .bcb-vermelho { background-position: right -90px bottom; }
-  .bcb-meio { justify-content: flex-start; padding: 22px 14px 0; gap: 9px; }
-  .bcb-sombra { background: linear-gradient(rgba(4,2,14,.82) 50%, transparent 72%); }
-  .bcb-gojo { left: calc(50% - 154px); } .bcb-sukuna { right: calc(50% - 154px); }
-}
-@media (prefers-reduced-motion: reduce) { .bcb-lutador { animation: none !important; background-position-x: calc(-1260px * var(--z)); } .bcb-raio { animation: none !important; } }
-
 /* ================= LOJA DE PONTOS (loja.html) e RESGATES (resgates.html) ================= */
 .lj { padding: 48px 0 72px; max-width: 1080px; }
 .lj-rotulo { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--suave); font-weight: 600; }
@@ -1292,28 +1252,15 @@ html.celular.tema-natal :is(.natal-faixa, .natal-estrela) { animation: none !imp
 html.celular.tema-natal h1 em { animation: none !important; }
 html.celular.tema-natal .natal-boneco { animation: none !important; filter: none; }   /* o bonequinho continua acenando */
 html.celular .topo { -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* Coleção e CardsBattle: raios girando, texto com degradê e sombra pulsando são os que mais gastam: ficam parados */
-html.celular :is(.av-raios, .av-topo, .aviso-novo .acao) { animation: none !important; }
-html.celular :is(.pacote .booster, .pacote .booster *, .caixa h2 .ic) { animation: none !important; }
-html.celular #abas { -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.celular .cc-hero::before, html.celular .cc-hero :is(h1, h1 em, .cc-selo) { animation-iteration-count: 1 !important; }
-
 /* ===================== ANTI-TREMOR NO HOVER =====================
    Vários itens sobem/andam alguns pixels quando o mouse passa em cima.
    Com o mouse bem na borda, o item saía de baixo do mouse, voltava, saía...
    e a tela ficava "bugando". Aqui, enquanto o mouse está em cima, cada item
    ganha uma área invisível um pouco maior: ele nunca sai de baixo do mouse. */
 :where(.card, .btn, .pessoa, .linha-video, .rede, .marvel-linha, .vd-proximo, .pg-cron .dia, .rd-destaque, .chip, .lj-item,
-       .btn-ouro, .pacote, .slot-card, .degrau, .lista li, .foto-op, .frase-op, .missao, .insig, .como-item, .cc-pres-op) { position: relative; }
+       .lista li) { position: relative; }
 .card:hover::after, .btn:hover::after, .pessoa:hover::after, .linha-video:hover::after, .rede:hover::after,
-.marvel-linha:hover::after, .pg-cron .dia:hover::after, .chip:hover::after, .lj-item:hover::after,
-.btn-ouro:hover::after, .pacote:hover::after, .slot-card:hover::after, .degrau:hover::after, .lista li:hover::after,
-.foto-op:hover::after, .frase-op:hover::after, .missao:hover::after, .como-item:hover::after, .cc-pres-op:hover::after,
-.vd-proximo:hover::before, .rd-destaque:hover::before, .insig:hover::before {
+.marvel-linha:hover::after, .pg-cron .dia:hover::after, .chip:hover::after, .lj-item:hover::after, .lista li:hover::after,
+.vd-proximo:hover::before, .rd-destaque:hover::before {
   content: ""; position: absolute; inset: -12px; z-index: -1; background: none; border: 0; box-shadow: none; pointer-events: auto;
 }
-
-/* ---------- Aviso de jogo fora do ar ---------- */
-.aviso-jogo { margin: 28px 0; padding: 28px 24px; text-align: center; border: 1px solid var(--marrom); border-radius: 14px; }
-.aviso-jogo h1, .aviso-jogo h2 { margin: 0 0 12px; color: var(--marrom); }
-.aviso-jogo p { max-width: 620px; margin: 0 auto 10px; line-height: 1.6; }

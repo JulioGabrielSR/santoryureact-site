@@ -19,18 +19,6 @@ const CONFIG = {
   // Liga sozinho entre as datas (dia/mês) e volta ao normal depois. natal: false = desligado.
   natal: { inicio: "01/12", fim: "06/01" },   // para desligar: natal: false,
 
-  // BANNER DO CARDSBATTLE na página inicial (embaixo de "Últimos lançamentos na Cinefy").
-  // Para esconder: bannerCardsBattle: false,
-  bannerCardsBattle: false,
-
-  // AVISO DE JOGO FORA DO AR (aparece na página inicial e nas páginas do CardsBattle e da Coleção).
-  // Para esconder da página inicial: avisoJogo: false,
-  avisoJogo: {
-    titulo: "O CardsBattle foi fechado",
-    texto: "O jogo foi fechado por problemas com direitos autorais. As batalhas, os pacotes e a coleção estão desligados.",
-    final: "Em breve, voltaremos com um conteúdo autoral. Obrigado a todo mundo que jogou!"
-  },
-
   // Links extras no menu. Deixe "" (vazio) para esconder.
   linkVods: "https://cinefy.gg/santoryureact",
   linkApoie: "https://incentive.gg/SantoryuReact",                       // ex.: "https://livepix.gg/seucanal"

@@ -53,9 +53,6 @@ COMO USAR O SITE DO SANTORYUREACT
    liga neve + gorrinho na logo + cores de Natal entre essas datas (dia/mês)
    e volta ao normal sozinho. Para desligar de vez: natal: false,
 
-   BANNER DO CARDSBATTLE (página inicial): no dados.js, CONFIG.bannerCardsBattle
-   tem o selo, o texto e o botão. Para esconder: bannerCardsBattle: false,
-
    APENAS UM DE NÓS: para obra patrocinada só para um, adicione
      para: "Julio",   ou   para: "Flávia",
    Aparece o selo "Apenas Julio/Flávia" e ela entra no filtro certo da
