@@ -123,7 +123,19 @@ const VIDEOS = [
   { titulo: "A Queda dos Deuses: O Evento Mais Caótico de D&D", link: "https://www.youtube.com/watch?v=HaLLR_bRfZw", status: "em-breve", detalhe: "19:53", patrocinadoPor: "ViniJk" },
   { titulo: "Palácio de Prata | Trailer Promocional da Casa da Ganância - Um Pacto Selado pela Ganância", link: "https://www.youtube.com/watch?v=R9ujlQyw9hg", status: "em-breve", detalhe: "02:30", patrocinadoPor: "Saske" },
   { titulo: "Zenless Zone Zero - Ver 3.4: Void Hunter & Enchainer Agent Sunbringer - Preview Showcase | PS5 Games", link: "https://www.youtube.com/watch?v=AWLoPghMI6o", status: "em-breve", detalhe: "01:23", patrocinadoPor: "Saske" },
-  { titulo: "GROK INTERROGA SHEREK (DUBS FORA DO ROTEIRO#1) - dollydubs", link: "https://www.youtube.com/watch?v=i6Ms9iS2M7o", status: "em-breve", detalhe: "05:39", resgatadoPor: "SantoryuGustavoPeixe" }
+  { titulo: "GROK INTERROGA SHEREK (DUBS FORA DO ROTEIRO#1) - dollydubs", link: "https://www.youtube.com/watch?v=i6Ms9iS2M7o", status: "em-breve", detalhe: "05:39", resgatadoPor: "SantoryuGustavoPeixe" },
+  { titulo: "O Criador Original, a entidade que CRIOU e ACABARÁ com o universo de LORD OF MYSTERIES! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=ra_7ASUq8Ow", status: "em-breve", detalhe: "04:54", patrocinadoPor: "Wally" },
+  { titulo: "Os TRÊS MUNDOS fundamentais do misticismo de LORD OF MYSTERIES! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=NcfQ_CHTKZo", status: "em-breve", detalhe: "04:46", patrocinadoPor: "Wally" },
+  { titulo: "Os Três Pilares, as entidades FUNDAMENTAIS de Lord of Mysteries! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=wXXeA2zdPCg", status: "em-breve", detalhe: "04:56", patrocinadoPor: "Wally" },
+  { titulo: "A Segunda Época, a ERA DAS TREVAS de Lord of Mysteries! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=QAmj5FtlnOg", status: "em-breve", detalhe: "05:55", patrocinadoPor: "Wally" },
+  { titulo: "O Antigo Deus Sol, o TODO-PODEROSO que SALVOU a humanidade em Lord of Mysteries! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=fp7ZMjRsnC8", status: "em-breve", detalhe: "05:00", patrocinadoPor: "Wally" },
+  { titulo: "Adam, o FILHO do Antigo Deus Sol que carregou SUA VONTADE em Lord of Mysteries - Overlord dos Animes", link: "https://www.youtube.com/watch?v=UQKjrjBQq1Q", status: "em-breve", detalhe: "05:58", patrocinadoPor: "Wally" },
+  { titulo: "A MUDANÇA de caminhos e suas VANTAGENS E DESVANTAGENS em Lord of Mysteries! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=E8ty02kMzy0", status: "em-breve", detalhe: "06:10", patrocinadoPor: "Wally" },
+  { titulo: "As formas de CRIATURAS MÍTICAS, a VERDADEIRA forma das divindades em Lord of Mysteries! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=2psAilNd570", status: "em-breve", detalhe: "06:00", patrocinadoPor: "Wally" },
+  { titulo: "Os RITUAIS de avanço do caminho do VIDENTE em Lord of Mysteres! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=eh5DkCctZGc", status: "em-breve", detalhe: "04:52", patrocinadoPor: "Wally" },
+  { titulo: "Os RITUAIS de avanço do caminho do SAQUEADOR em Lord of Mysteres! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=cgvDGReQNBg", status: "em-breve", detalhe: "05:09", patrocinadoPor: "Wally" },
+  { titulo: "Os RITUAIS de avanço do caminho do APRENDIZ em Lord of Mysteres! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=tfZQO4HNaUs", status: "em-breve", detalhe: "05:02", patrocinadoPor: "Wally" },
+  { titulo: "Os RITUAIS de avanço do caminho do MONSTRO em Lord of Mysteres! - Overlord dos Animes", link: "https://www.youtube.com/watch?v=ICxMhoEVo58", status: "em-breve", detalhe: "05:21", patrocinadoPor: "Wally" }
 ];
 
 
