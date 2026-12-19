@@ -146,7 +146,10 @@ const VIDEOS = [
   { titulo: "FanDUBLADO - A Million Gruesome Ways To Die (Completo) - Fera do Acre", link: "https://www.youtube.com/watch?v=1bGfruUHZTA", status: "em-breve", detalhe: "03:28", patrocinadoPor: "Wally" },
   { titulo: "Libero Sim (Bet On It) - High's Cu Musical (HSM - Paródia - Parte 1 de 3) - brunohvisqui", link: "https://www.youtube.com/watch?v=ClvSqVaiKcU", status: "em-breve", detalhe: "04:06", patrocinadoPor: "Wally" },
   { titulo: "O Poder Da Periquita (HD) High's Cu Musical (HSM - Paródia - Parte 2 de 3) - brunohvisqui", link: "https://www.youtube.com/watch?v=bqt0I-JDraU", status: "em-breve", detalhe: "04:17", patrocinadoPor: "Wally" },
-  { titulo: "Agora Eu Sei Que Tu É Gay (HD) High's Cu Musical (HSM - Paródia - Parte 3 de 3) - brunohvisqui", link: "https://www.youtube.com/watch?v=HggrWIkpkIY", status: "em-breve", detalhe: "04:18", patrocinadoPor: "Wally" }
+  { titulo: "Agora Eu Sei Que Tu É Gay (HD) High's Cu Musical (HSM - Paródia - Parte 3 de 3) - brunohvisqui", link: "https://www.youtube.com/watch?v=HggrWIkpkIY", status: "em-breve", detalhe: "04:18", patrocinadoPor: "Wally" },
+  { titulo: "Character Trailer - \"Flins: Nocturne Sentinel\" | Genshin Impact #GenshinImpact #Flins", link: "https://www.youtube.com/watch?v=bxya0iOjQMk", status: "em-breve", detalhe: "02:25", patrocinadoPor: "Andaime" },
+  { titulo: "Character Demo - \"Arlecchino: Lullaby\" | Genshin Impact #CharacterDemo #Arlecchino #Lullaby", link: "https://www.youtube.com/watch?v=TnYFVP3c_bs", status: "em-breve", detalhe: "02:50", patrocinadoPor: "Andaime" },
+  { titulo: "Sparxie Character Trailer — \"Ravings\" | Honkai: Star Rail", link: "https://www.youtube.com/watch?v=NU6J88t4luM", status: "em-breve", detalhe: "02:07", patrocinadoPor: "Andaime" }
 ];
 
 
