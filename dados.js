@@ -139,8 +139,8 @@ const VIDEOS = [
   { titulo: "A COALIZÃO CONTRA QIN | Kingdom arco da Coalizão | PARTE 1 - LoxMago", link: "https://www.youtube.com/watch?v=hLhDmxQnK-g", status: "em-breve", detalhe: "21:09", patrocinadoPor: "Mystogan" },
   { titulo: "O MELHOR PERSONAGEM DA ATUALIDADE - Hb", link: "https://www.youtube.com/watch?v=LjQFk7e6iJc", status: "em-breve", detalhe: "26:20", patrocinadoPor: "Ninicio245" },
   { titulo: "ORIGEM: KANG, O CONQUISTADOR | Biografia - Nerd All Stars", link: "https://www.youtube.com/watch?v=g5BiD1KziTU", status: "em-breve", detalhe: "19:49", patrocinadoPor: "HiagoNeves" },
-  { titulo: "Yu (The Boxer) - Aberração | Duelista - Duelista", link: "https://www.youtube.com/watch?v=N9xDisqbViY", status: "em-breve", detalhe: "06:10", patrocinadoPor: "Jefferson" },
-  { titulo: "Ruge Zabimaru (Renji Abarai) | Ranori - Ranori", link: "https://www.youtube.com/watch?v=H4CSTTefcl4", status: "em-breve", detalhe: "04:15", patrocinadoPor: "Antônio" },
+  { titulo: "Yu (The Boxer) - Aberração | Duelista", link: "https://www.youtube.com/watch?v=N9xDisqbViY", status: "em-breve", detalhe: "06:10", patrocinadoPor: "Jefferson" },
+  { titulo: "Ruge Zabimaru (Renji Abarai) | Ranori", link: "https://www.youtube.com/watch?v=H4CSTTefcl4", status: "em-breve", detalhe: "04:15", patrocinadoPor: "Antônio" },
   { titulo: "O MAIOR ENCONTRO DO ANO AO VIVO - RESENHA 062 | Funk e Sertanejo Juntos - GR6 EXPLODE", link: "https://www.youtube.com/watch?v=JBl3zhHpnzo", status: "em-breve", detalhe: "13:12", patrocinadoPor: "DINDOCAPTALISTA" }
 ];
 
