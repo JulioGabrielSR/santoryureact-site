@@ -123,7 +123,7 @@ const VIDEOS = [
   { titulo: "A Queda dos Deuses: O Evento Mais Caótico de D&D", link: "https://www.youtube.com/watch?v=HaLLR_bRfZw", status: "em-breve", detalhe: "19:53", patrocinadoPor: "ViniJk" },
   { titulo: "Palácio de Prata | Trailer Promocional da Casa da Ganância - Um Pacto Selado pela Ganância", link: "https://www.youtube.com/watch?v=R9ujlQyw9hg", status: "em-breve", detalhe: "02:30", patrocinadoPor: "Saske" },
   { titulo: "Zenless Zone Zero - Ver 3.4: Void Hunter & Enchainer Agent Sunbringer - Preview Showcase | PS5 Games", link: "https://www.youtube.com/watch?v=AWLoPghMI6o", status: "em-breve", detalhe: "01:23", patrocinadoPor: "Saske" },
-  { titulo: "Nárnia: O Sobrinho do Mago | Trailer Oficial Dublado", link: "https://www.youtube.com/watch?v=j6x5IZMYDsU", status: "em-breve", detalhe: "02:30", resgatadoPor: "SantoryuGustavoPeixe" }
+  { titulo: "GROK INTERROGA SHEREK (DUBS FORA DO ROTEIRO#1) - dollydubs", link: "https://www.youtube.com/watch?v=i6Ms9iS2M7o", status: "em-breve", detalhe: "05:39", resgatadoPor: "SantoryuGustavoPeixe" }
 ];
 
 
