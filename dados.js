@@ -141,7 +141,12 @@ const VIDEOS = [
   { titulo: "ORIGEM: KANG, O CONQUISTADOR | Biografia - Nerd All Stars", link: "https://www.youtube.com/watch?v=g5BiD1KziTU", status: "em-breve", detalhe: "19:49", patrocinadoPor: "HiagoNeves" },
   { titulo: "Yu (The Boxer) - Aberração | Duelista", link: "https://www.youtube.com/watch?v=N9xDisqbViY", status: "em-breve", detalhe: "06:10", patrocinadoPor: "Jefferson" },
   { titulo: "Ruge Zabimaru (Renji Abarai) | Ranori", link: "https://www.youtube.com/watch?v=H4CSTTefcl4", status: "em-breve", detalhe: "04:15", patrocinadoPor: "Antônio" },
-  { titulo: "O MAIOR ENCONTRO DO ANO AO VIVO - RESENHA 062 | Funk e Sertanejo Juntos - GR6 EXPLODE", link: "https://www.youtube.com/watch?v=JBl3zhHpnzo", status: "em-breve", detalhe: "13:12", patrocinadoPor: "DINDOCAPTALISTA" }
+  { titulo: "O MAIOR ENCONTRO DO ANO AO VIVO - RESENHA 062 | Funk e Sertanejo Juntos - GR6 EXPLODE", link: "https://www.youtube.com/watch?v=JBl3zhHpnzo", status: "em-breve", detalhe: "13:12", patrocinadoPor: "DINDOCAPTALISTA" },
+  { titulo: "Como foi estudar no COLÉGIO MILITAR - Ribas", link: "https://www.youtube.com/watch?v=sbpADvXA7rM", status: "em-breve", detalhe: "46:28", patrocinadoPor: "Wally" },
+  { titulo: "FanDUBLADO - A Million Gruesome Ways To Die (Completo) - Fera do Acre", link: "https://www.youtube.com/watch?v=1bGfruUHZTA", status: "em-breve", detalhe: "03:28", patrocinadoPor: "Wally" },
+  { titulo: "Libero Sim (Bet On It) - High's Cu Musical (HSM - Paródia - Parte 1 de 3) - brunohvisqui", link: "https://www.youtube.com/watch?v=ClvSqVaiKcU", status: "em-breve", detalhe: "04:06", patrocinadoPor: "Wally" },
+  { titulo: "O Poder Da Periquita (HD) High's Cu Musical (HSM - Paródia - Parte 2 de 3) - brunohvisqui", link: "https://www.youtube.com/watch?v=bqt0I-JDraU", status: "em-breve", detalhe: "04:17", patrocinadoPor: "Wally" },
+  { titulo: "Agora Eu Sei Que Tu É Gay (HD) High's Cu Musical (HSM - Paródia - Parte 3 de 3) - brunohvisqui", link: "https://www.youtube.com/watch?v=HggrWIkpkIY", status: "em-breve", detalhe: "04:18", patrocinadoPor: "Wally" }
 ];
 
 
