@@ -508,9 +508,9 @@ function proximaLive(agora = new Date()) {
     const chave = DIAS[dia.getDay()];
     for (const ev of eventosDoDia(chave)) {
       const ini = horaEm(dia, ev.inicio);
-      const fim = horaEm(dia, ev.fim || ev.inicio);
+      const fim = horaEm(dia, ev.inicio ? ev.fim || ev.inicio : "23:59");   // sem horário: vale até o fim do dia
       if (fim <= ini) fim.setDate(fim.getDate() + 1);
-      if (fim > agora) return { ...ev, ini, chave, rolando: ini <= agora, diasAte: i };
+      if (fim > agora) return { ...ev, ini, chave, rolando: !!ev.inicio && ini <= agora, diasAte: i };
     }
   }
   return null;
@@ -527,8 +527,8 @@ function proximaLiveHTML() {
   return `<section class="prox" aria-label="Próxima live">
     <div class="prox-rotulo"><span class="pulso"></span>${p.rolando ? "No horário da live agora" : "Próxima live"}</div>
     <h3>${esc(p.titulo)}</h3>
-    <p>${quando} • ${esc(p.inicio)}${p.fim ? " – " + esc(p.fim) : ""}${p.detalhe ? " • " + esc(p.detalhe) : ""}</p>
-    ${p.rolando ? '<div style="height:20px"></div>' : `<div class="contagem" data-alvo="${p.ini.getTime()}" aria-live="off">
+    <p>${quando} • ${esc(p.inicio || "Horário a definir")}${p.fim ? " – " + esc(p.fim) : ""}${p.detalhe ? " • " + esc(p.detalhe) : ""}</p>
+    ${p.rolando || !p.inicio ? '<div style="height:20px"></div>' : `<div class="contagem" data-alvo="${p.ini.getTime()}" aria-live="off">
       <div><strong data-u="d">0</strong>dias</div><div><strong data-u="h">0</strong>horas</div>
       <div><strong data-u="m">0</strong>min</div><div><strong data-u="s">0</strong>seg</div></div>`}
     <a class="btn" href="${linkTwitch()}" target="_blank" rel="noopener">${p.rolando ? "Assistir agora na Twitch" : "Seguir na Twitch"}</a>
@@ -548,7 +548,7 @@ function iniciarContagem() {
 
 function eventoHTML(ev) {
   const item = itemPorTitulo(ev.titulo);
-  const tag = `${esc(ev.inicio)}${ev.fim ? " – " + esc(ev.fim) : ""}`;
+  const tag = `${esc(ev.inicio || "Horário a definir")}${ev.fim ? " – " + esc(ev.fim) : ""}`;
   const titulo = item ? `<a href="${linkDoItem(item)}">${esc(ev.titulo)}</a>` : esc(ev.titulo);
   const creditos = creditosHTML(ev);
   return `<div class="evento">

@@ -55,35 +55,24 @@ const PLANILHA = {
        { inicio: "19:00", fim: "22:00", titulo: "Bugonia", tipo: "filme", detalhe: "Filme da semana", indicadoPor: "Harley" }
      ],
    tipo: "filme", "serie", "anime", "leitura", "video", "jogo" ou "evento"
+   Sem horário certo ainda: não escreva "inicio" nem "fim" (aparece "Horário a definir").
    Dia sem live: deixe []  */
 const CRONOGRAMA = {
   segunda: [],
-  terca: [
-    { inicio: "11:30", fim: "16:30", titulo: "Homem-Formiga e a Vespa: Quantumania", tipo: "filme" },
-    { inicio: "11:30", fim: "16:30", titulo: "Guardiões da Galáxia Vol. 3", tipo: "filme" },
-    { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
-  ],
+  terca: [],
   quarta: [
-    { inicio: "10:00", fim: "17:00", titulo: "As Marvels", tipo: "filme" },
-    { inicio: "10:00", fim: "17:00", titulo: "Capitão América: Admirável Mundo Novo", tipo: "filme" },
-    { inicio: "10:00", fim: "17:00", titulo: "X-Men: O Filme", tipo: "filme" }
+    { inicio: "14:00", fim: "18:00", titulo: "Jogando Wuthering Waves", tipo: "jogo" }
   ],
-  quinta: [
-    { inicio: "11:30", fim: "16:30", titulo: "X-Men 2", tipo: "filme" },
-    { inicio: "11:30", fim: "16:30", titulo: "X-Men: O Confronto Final", tipo: "filme" },
-    { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
+  quinta: [],
+  sexta: [],
+  sabado: [
+    { titulo: "Crônicas de Natal 2", tipo: "filme" }
   ],
-  sexta: [
-    { inicio: "11:30", fim: "16:30", titulo: "Reagindo a um Vídeo Especial", tipo: "video" },
-    { inicio: "11:30", fim: "16:30", titulo: "Reacts Patrocinados", tipo: "video", detalhe: "Vídeos da fila de patrocínios" },
-    { inicio: "19:00", titulo: "Gameplay GTA VI", tipo: "jogo" }
-  ],
-  sabado: [],
   domingo: []
 };
 
 // Mensagem para dias sem live (opcional). Ex.: segunda: "Segunda é dia de descanso."
-const FOLGAS = { segunda: "Sem Live" };
+const FOLGAS = { segunda: "Sem Live", terca: "Sem Live", quinta: "Sem Live", sexta: "Sem Live", domingo: "Sem Live" };
 
 /* ---------- 3. FILMES, SÉRIES E ANIMES  +  4. LISTA DE LEITURA ----------
    Ficam nos arquivos dados/fila.json (Nossa Lista), dados/catalogo.json e dados/leituras.json.
