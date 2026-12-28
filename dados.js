@@ -58,7 +58,9 @@ const PLANILHA = {
    Sem horário certo ainda: não escreva "inicio" nem "fim" (aparece "Horário a definir").
    Dia sem live: deixe []  */
 const CRONOGRAMA = {
-  segunda: [],
+  segunda: [
+    { inicio: "19:00", titulo: "Gameplay GTA 6 (Apenas o Julio)", tipo: "jogo" }
+  ],
   terca: [],
   quarta: [
     { inicio: "14:00", fim: "18:00", titulo: "Jogando Wuthering Waves", tipo: "jogo" }
