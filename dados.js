@@ -65,7 +65,6 @@ const CRONOGRAMA = {
     { inicio: "14:00", titulo: "Capitão América: Admirável Mundo Novo + X-Men 1 (Julio e Flávia)", tipo: "filme" }
   ],
   quarta: [
-    { inicio: "14:00", fim: "18:00", titulo: "Jogando Wuthering Waves", tipo: "jogo" },
     { inicio: "18:00", titulo: "Gameplay GTA 6 (Apenas o Julio)", tipo: "jogo" }
   ],
   quinta: [],
