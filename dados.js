@@ -69,8 +69,12 @@ const CRONOGRAMA = {
   ],
   quinta: [],
   sexta: [],
-  sabado: [],
-  domingo: []
+  sabado: [
+    { inicio: "13:00", titulo: "Crônicas de Natal 2", tipo: "filme" }
+  ],
+  domingo: [
+    { inicio: "14:00", titulo: "Reacts dos lançamentos", tipo: "video" }
+  ]
 };
 
 // Mensagem para dias sem live (opcional). Ex.: segunda: "Segunda é dia de descanso."
