@@ -77,7 +77,7 @@ const CRONOGRAMA = {
 };
 
 // Mensagem para dias sem live (opcional). Ex.: segunda: "Segunda é dia de descanso."
-const FOLGAS = { segunda: "Sem Live", terca: "Sem Live", quinta: "Sem Live", sexta: "Sem Live", domingo: "Sem Live" };
+const FOLGAS = { segunda: "Sem Live", terca: "Sem Live", quinta: "Sem Live", sexta: "Indefinido", domingo: "Sem Live" };
 
 /* ---------- 3. FILMES, SÉRIES E ANIMES  +  4. LISTA DE LEITURA ----------
    Ficam nos arquivos dados/fila.json (Nossa Lista), dados/catalogo.json e dados/leituras.json.
