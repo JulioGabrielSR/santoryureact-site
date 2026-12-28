@@ -65,7 +65,8 @@ const CRONOGRAMA = {
     { inicio: "14:00", titulo: "Reacts patrocinados (Julio e Flávia)", tipo: "video" }
   ],
   quarta: [
-    { inicio: "14:00", fim: "18:00", titulo: "Jogando Wuthering Waves", tipo: "jogo" }
+    { inicio: "14:00", fim: "18:00", titulo: "Jogando Wuthering Waves", tipo: "jogo" },
+    { inicio: "18:00", titulo: "Gameplay GTA 6 (Apenas o Julio)", tipo: "jogo" }
   ],
   quinta: [],
   sexta: [],
