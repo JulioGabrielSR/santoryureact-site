@@ -213,6 +213,13 @@
       "status": "incompleto",
       "detalhe": "Cap 01 lido",
       "cinefy": "https://cinefy.gg/watch/F3jt6Q5EVgDTd"
+    },
+    {
+      "titulo": "Lord of Mysteries",
+      "capa": "capas/lord-of-mysteries.jpg",
+      "status": "em-breve",
+      "detalhe": "Cap 01 – Cap 213",
+      "patrocinadoPor": "Meta *Panda*"
     }
   ]
 }
