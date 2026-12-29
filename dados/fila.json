@@ -391,6 +391,15 @@
       "sinopse": "Uma assassina treinada pela Ruska Roma busca vingança pela morte do pai."
     },
     {
+      "titulo": "13 Horas: Os Soldados Secretos de Benghazi",
+      "capa": "capas/13-horas-os-soldados-secretos-de-benghazi.jpg",
+      "tipo": "filme",
+      "status": "em-breve",
+      "ano": 2016,
+      "resgatadoPor": "PedroMotta",
+      "sinopse": "Seguranças contratados defendem um complexo dos EUA durante o ataque de 2012 em Benghazi, na Líbia."
+    },
+    {
       "titulo": "Zatch Bell!",
       "capa": "capas/zatch-bell.jpg",
       "tipo": "anime",
@@ -530,6 +539,16 @@
       "sinopse": "Um assalariado japonês é sequestrado por mercenários e acaba virando parte da tripulação."
     },
     {
+      "titulo": "Hell's Paradise",
+      "capa": "capas/hell-s-paradise.jpg",
+      "tipo": "anime",
+      "status": "em-breve",
+      "ano": 2023,
+      "detalhe": "Ep 03 ao 06",
+      "patrocinadoPor": "Gabriel Merhere",
+      "sinopse": "Um ninja condenado à morte recebe o perdão se trouxer o elixir da vida de uma ilha misteriosa."
+    },
+    {
       "titulo": "Fruits Basket",
       "capa": "capas/fruits-basket.jpg",
       "tipo": "anime",
@@ -592,25 +611,6 @@
       "detalhe": "Ep 01 – Ep 02",
       "patrocinadoPor": "Rafael Paes",
       "sinopse": "Os Quincy invadem a Soul Society, e Ichigo enfrenta a guerra final."
-    },
-    {
-      "titulo": "13 Horas: Os Soldados Secretos de Benghazi",
-      "capa": "capas/13-horas-os-soldados-secretos-de-benghazi.jpg",
-      "tipo": "filme",
-      "status": "em-breve",
-      "ano": 2016,
-      "resgatadoPor": "PedroMotta",
-      "sinopse": "Seguranças contratados defendem um complexo dos EUA durante o ataque de 2012 em Benghazi, na Líbia."
-    },
-    {
-      "titulo": "Hell's Paradise",
-      "capa": "capas/hell-s-paradise.jpg",
-      "tipo": "anime",
-      "status": "em-breve",
-      "ano": 2023,
-      "detalhe": "Ep 03 ao 06",
-      "patrocinadoPor": "Gabriel Merhere",
-      "sinopse": "Um ninja condenado à morte recebe o perdão se trouxer o elixir da vida de uma ilha misteriosa."
     },
     {
       "titulo": "Supernatural",
