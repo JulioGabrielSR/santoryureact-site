@@ -17,7 +17,7 @@ const CONFIG = {
 
   // TEMA DE NATAL (neve, luzinhas, boneco de neve, presentes e contagem para o Natal).
   // Liga sozinho entre as datas (dia/mês) e volta ao normal depois. natal: false = desligado.
-  natal: { inicio: "01/12", fim: "06/01" },   // para desligar: natal: false,
+  natal: false,   // para ligar de novo: natal: { inicio: "01/12", fim: "06/01" },
 
   // Links extras no menu. Deixe "" (vazio) para esconder.
   linkVods: "https://cinefy.gg/santoryureact",
